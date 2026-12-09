@@ -1,9 +1,12 @@
 import type { Feature } from '../../core/feature';
 import { icons } from '../../core/icons';
-import { Placeholder } from '../../core/Placeholder';
+import { ExamScreen, ExamsScreen } from './screens';
 
 export default {
   id: 'exams',
   tab: { label: 'Exams', path: '/exams', order: 30, icon: icons.exams },
-  routes: [{ path: '/exams', element: <Placeholder title="Exams" note="Past exams, timed mock exams and revision sheets will live here (M4)." /> }],
+  routes: [
+    { path: '/exams', element: <ExamsScreen /> },
+    { path: '/exam/:id', element: <ExamScreen /> },
+  ],
 } satisfies Feature;

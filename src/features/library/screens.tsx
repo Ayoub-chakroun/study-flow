@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
-import Markdown from 'react-markdown';
 import { Link, useParams } from 'react-router';
-import remarkGfm from 'remark-gfm';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
+import { RichText } from '../../core/RichText';
+import { examName } from '../exams/names';
 import { LessonView } from './LessonView';
 
 const NotFound = () => (
@@ -94,6 +94,24 @@ export function SubjectScreen() {
       </header>
       <h2 className="section-title">Topics</h2>
       <TopicRows ids={s.topics} />
+      {s.exams.length > 0 && (
+        <>
+          <h2 className="section-title">Past exams</h2>
+          <ul className="topic-rows">
+            {s.exams.map((eid) => {
+              const e = content.exams[eid];
+              return (
+                <li key={eid}>
+                  <Link to={`/exam/${eid}`} className="topic-row">
+                    <span className="topic-row-title">{e ? examName(e) : eid}</span>
+                    {e?.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </main>
   );
 }
@@ -147,7 +165,7 @@ export function TopicScreen() {
       {t.keyPoints.length > 0 && (
         <aside className="key-points">
           <h2 className="section-title">Key points</h2>
-          <Markdown remarkPlugins={[remarkGfm]}>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</Markdown>
+          <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
         </aside>
       )}
     </main>

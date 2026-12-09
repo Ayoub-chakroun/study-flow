@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { LoopGrid } from './LoopGrid';
 import { PaperRace } from './PaperRace';
+import { PodiumTeam } from './PodiumTeam';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -9,4 +10,5 @@ import { PaperRace } from './PaperRace';
 export const visuals: Record<string, ComponentType> = {
   'paper-race': PaperRace,
   'loop-grid': LoopGrid,
+  'podium-team': PodiumTeam,
 };

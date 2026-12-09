@@ -1,28 +1,7 @@
 import { useState } from 'react';
-import Markdown, { type Components } from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
 import { levels } from '../../core/config';
+import { RichText } from '../../core/RichText';
 import type { Topic } from '../../types';
-import { Diagram } from './Diagram';
-import { visuals } from '../../visuals';
-
-// ```mermaid blocks become diagrams; everything else renders as normal Markdown.
-const components: Components = {
-  pre({ children, ...rest }) {
-    const child = Array.isArray(children) ? children[0] : children;
-    const props = (child as { props?: { className?: string; children?: unknown } })?.props;
-    if (props?.className === 'language-mermaid') return <Diagram code={String(props.children).trim()} />;
-    return <pre {...rest}>{children}</pre>;
-  },
-  // <visual name="paper-race"></visual> embeds an interactive visual from src/visuals/.
-  ...({
-    visual({ name }: { name?: string }) {
-      const Visual = name ? visuals[name] : undefined;
-      return Visual ? <Visual /> : <p className="diagram-error">Unknown visual "{name}".</p>;
-    },
-  } as Components),
-};
 
 const STORAGE_KEY = 'study-flow:lesson-level';
 
@@ -55,7 +34,7 @@ export function LessonView({ topic }: { topic: Topic }) {
         </div>
       )}
       <div className="lesson">
-        <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={components}>{topic.levels[level?.id] ?? ''}</Markdown>
+        <RichText>{topic.levels[level?.id] ?? ''}</RichText>
       </div>
     </>
   );

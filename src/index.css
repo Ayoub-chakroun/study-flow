@@ -216,3 +216,31 @@ code, pre { font-family: var(--font-code); }
   .dot { transition: background-color 0.15s; }
   .bar-fill { transition: width 0.1s linear; }
 }
+
+/* Exams */
+.lede { margin: -12px 0 8px; color: var(--muted); max-width: 62ch; }
+.terms { margin: 0 0 28px; padding: 12px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
+.terms summary { font-weight: 700; cursor: pointer; }
+.terms dl { margin: 12px 0 0; display: grid; gap: 8px; }
+.term { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 4px 16px; }
+.term dt { font-weight: 700; font-style: italic; }
+.term dd, .term dd p { margin: 0; }
+@media (max-width: 560px) { .term { grid-template-columns: 1fr; } }
+.exercise { margin: 0 0 40px; }
+.exercise-title { font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 6px; }
+.exercise-topics { margin: 0 0 8px; color: var(--muted); }
+
+/* Podium vs team */
+.people { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.person { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--rule); background: var(--paper); font-weight: 750; }
+.person-on { background: var(--blue); border-color: var(--blue); color: var(--surface); }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.slot { display: grid; justify-items: center; min-width: 76px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--blue); background: var(--paper); }
+.slot strong { font-family: var(--font-display); font-size: 1.5rem; }
+.slot-place, .slot-note { font-size: 0.85rem; color: var(--muted); }
+.orders { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.order { padding: 3px 10px; border-radius: 8px; background: var(--highlight); color: var(--highlight-ink); font-family: var(--font-mono); font-weight: 700; }
+
+/* Maths */
+.lesson .katex { font-size: 1.08em; }
+.lesson .katex-display { margin: 1em 0; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; background: var(--surface); border-radius: 10px; }
