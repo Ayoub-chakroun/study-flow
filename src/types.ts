@@ -1,5 +1,10 @@
 // Shapes of the content bundle that scripts/build-content.ts produces
 // from the Markdown and YAML files in content/.
+//
+// Every item also carries `meta`: all fields from its file header, including ones
+// this code does not know yet, so new features can read new fields without a schema change.
+
+export type Meta = Record<string, unknown>;
 
 export type Card = { front: string; back: string };
 
@@ -16,24 +21,27 @@ export type Topic = {
   minutes?: number;
   tags: string[];
   prereqs: string[];
-  /** Raw Markdown of each section, keyed by heading (Learn, Key points, ...). */
+  /** Raw Markdown of every section, keyed by heading (Learn, Key points, or any new one). */
   sections: Record<string, string>;
   keyPoints: string[];
   cards: Card[];
   quiz: QuizQuestion[];
+  meta: Meta;
   file: string;
 };
 
 export type Subject = {
   id: string;
   title: string;
-  kind: 'course' | 'language' | 'stack';
+  /** course | language | stack, or any new kind listed in src/core/config.ts */
+  kind: string;
   lang: string;
   examTerms?: string;
   semester?: string;
   examDate?: string;
   topics: string[];
   exams: string[];
+  meta: Meta;
 };
 
 export type Stage = { title: string; topics: string[]; project?: string };
@@ -41,9 +49,10 @@ export type Stage = { title: string; topics: string[]; project?: string };
 export type Roadmap = {
   id: string;
   title: string;
-  kind: 'stack';
+  kind: string;
   lang: string;
   stages: Stage[];
+  meta: Meta;
 };
 
 export type Exercise = { title: string; topics: string[]; body: string };
@@ -56,6 +65,7 @@ export type Exam = {
   session?: string;
   durationMin?: number;
   exercises: Exercise[];
+  meta: Meta;
   file: string;
 };
 

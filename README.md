@@ -41,6 +41,13 @@ Language rule: explanations are in English. Exam material keeps the French keywo
 
 `npm run content` checks every file (unique ids, a correct answer in each quiz question, topic references that exist) and prints the file and problem if something is wrong. See `content/subjects/algorithms/topics/big-o.md` for a full example.
 
+## Adding features (nothing is hard-coded)
+
+- **A new screen or tab:** create `src/features/<name>/index.tsx` that default-exports a `Feature` (see `src/core/feature.ts`). It is loaded automatically: its routes are added and, if it has a `tab`, it appears in the tab bar. Set `enabled: false` to switch it off.
+- **A new kind of subject** (e.g. `certification`): add its label in `src/core/config.ts` and use `kind: certification` in a `subject.yaml`.
+- **A new section in topic files** (e.g. `## Common mistakes`): just write it. Every section is kept as Markdown in `topic.sections`. To turn it into structured data, add a parser to `SECTION_PARSERS` in `scripts/build-content.ts`.
+- **A new field in a file header** (e.g. `difficulty: 3`): just write it. Every header field is available as `meta` on topics, subjects, roadmaps and exams.
+
 ## Plan
 
 1. **M0 Setup** (this): app shell, content pipeline, installable and offline
