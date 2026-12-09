@@ -76,7 +76,7 @@ The lesson: covariance 0 does **not** mean independent.
 </details>
 
 ### Exercice 2 (5 points)
-topics: []
+topics: [continuous-random-variables]
 
 La densité de probabilité d'une variable $X$ est donnée par :
 
@@ -122,7 +122,7 @@ $$
 </details>
 
 ### Exercice 3 (5 points)
-topics: []
+topics: [normal-law]
 
 Un examen de probabilité est constitué de deux parties (discrète et continue) notées chacune sur 10 points. Un étudiant a préparé son examen de façon telle que :
 
@@ -160,7 +160,7 @@ Note: the chance in question 2 is already above 95 %. So any $\sigma^2 \le 3.53$
 </details>
 
 ### Exercice 4 (6 points)
-topics: []
+topics: [normal-law]
 
 Les durées des trajectoires dans cet exercice sont supposées de loi normale.
 
@@ -179,6 +179,8 @@ Les durées des trajectoires dans cet exercice sont supposées de loi normale.
 $$
 P(D > 15) = P\!\left(Z > \tfrac{2}{3}\right) = 1 - \Phi(0.67) \approx 1 - 0.7486 = 0.2514
 $$
+
+Your teacher solved this exact exercise in class (chapter 10, Ex 13) and rounded $\frac{2}{3}$ down to 0.66, giving $1 - \Phi(0.66) \approx 0.25$. Either way the answer is about 25%.
 
 **1b.** We want a time $t$ with $P(D \le t) = 0.90$. The table gives $u_{0.90} = 1.2816$.
 

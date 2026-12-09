@@ -260,6 +260,14 @@ code, pre { font-family: var(--font-code); }
 .column-label { text-align: center; font-size: 0.8rem; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .column-bar { transition: height 0.2s; } }
 
+/* Bell area */
+.bell { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 0 10px; overflow: visible; }
+.bell-line { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+.bell-late { fill: var(--spine-stack); opacity: 0.55; }
+.bell-limit { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bell-axis { stroke: var(--rule); stroke-width: 2; }
+.bell-tick { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+
 /* Maths */
 .lesson .katex { font-size: 1.08em; white-space: nowrap; }
 .lesson .katex-display { margin: 1em 0; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; background: var(--surface); border-radius: 10px; }

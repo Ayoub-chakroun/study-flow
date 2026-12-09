@@ -5,4 +5,4 @@ lang: en
 semester: L2 S1
 # exam_date: 2027-01-15   # add your real exam date to see the countdown
 source: ISIMM L2 Info course (handwritten notes, TDs and past exams)
-topics: [counting-arrangements, combinations, probability-spaces, conditional-probability, discrete-random-variables, random-vectors, expectation-variance]
+topics: [counting-arrangements, combinations, probability-spaces, conditional-probability, discrete-random-variables, random-vectors, expectation-variance, continuous-random-variables, normal-law]

@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { BellArea } from './BellArea';
 import { CoinStack } from './CoinStack';
 import { GuessCrowd } from './GuessCrowd';
 import { LoopGrid } from './LoopGrid';
@@ -15,4 +16,5 @@ export const visuals: Record<string, ComponentType> = {
   'podium-team': PodiumTeam,
   'guess-crowd': GuessCrowd,
   'coin-stack': CoinStack,
+  'bell-area': BellArea,
 };
