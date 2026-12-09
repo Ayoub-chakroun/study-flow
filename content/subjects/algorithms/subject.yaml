@@ -1,0 +1,8 @@
+id: algorithms
+title: Algorithms and Complexity
+kind: course            # course | language | stack
+lang: en                # explanations in English
+exam_terms: fr          # keep the French exam keywords
+semester: S3
+exam_date: 2027-01-20   # placeholder, set your real date
+topics: [big-o]

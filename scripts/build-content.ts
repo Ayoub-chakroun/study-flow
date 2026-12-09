@@ -1,0 +1,205 @@
+// Reads every file in content/, checks it, and writes one JSON bundle
+// to src/generated/content.json that the app ships with (so it works offline).
+// Run: npm run content
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { load as loadYaml } from 'js-yaml';
+import type {
+  Card,
+  ContentBundle,
+  Exam,
+  Exercise,
+  QuizQuestion,
+  Roadmap,
+  Subject,
+  Topic,
+} from '../src/types.ts';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const CONTENT = path.join(ROOT, 'content');
+const OUT = path.join(ROOT, 'src', 'generated', 'content.json');
+
+const errors: string[] = [];
+const rel = (f: string) => path.relative(ROOT, f);
+const fail = (file: string, msg: string) => errors.push(`${rel(file)}: ${msg}`);
+
+function walk(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : [p];
+  });
+}
+
+/** Split Markdown into sections by a heading prefix ("## " or "### "). */
+function splitSections(body: string, prefix: string): { heading: string; text: string }[] {
+  const out: { heading: string; text: string }[] = [];
+  let current: { heading: string; lines: string[] } | null = null;
+  let inFence = false;
+  for (const line of body.split('\n')) {
+    if (line.trimStart().startsWith('```')) inFence = !inFence;
+    if (!inFence && line.startsWith(prefix)) {
+      if (current) out.push({ heading: current.heading, text: current.lines.join('\n').trim() });
+      current = { heading: line.slice(prefix.length).trim(), lines: [] };
+    } else if (current) {
+      current.lines.push(line);
+    }
+  }
+  if (current) out.push({ heading: current.heading, text: current.lines.join('\n').trim() });
+  return out;
+}
+
+function parseCards(text: string, file: string): Card[] {
+  const cards: Card[] = [];
+  for (const block of text.split(/\n\s*\n/)) {
+    const b = block.trim();
+    if (!b) continue;
+    const qa = b.match(/^Q:\s*([\s\S]+?)\nA:\s*([\s\S]+)$/);
+    if (qa) {
+      cards.push({ front: qa[1].trim(), back: qa[2].trim() });
+      continue;
+    }
+    for (const line of b.split('\n')) {
+      const idx = line.indexOf('::');
+      if (idx > 0) cards.push({ front: line.slice(0, idx).trim(), back: line.slice(idx + 2).trim() });
+      else fail(file, `card not understood: "${line.trim()}" (use Q:/A: or "term :: definition")`);
+    }
+  }
+  return cards;
+}
+
+function parseQuiz(text: string, file: string): QuizQuestion[] {
+  return splitSections(text, '### ').map(({ heading, text: body }) => {
+    const options: QuizQuestion['options'] = [];
+    const explanation: string[] = [];
+    for (const line of body.split('\n')) {
+      const opt = line.match(/^- \[( |x|X)\]\s*(.+)$/);
+      if (opt) options.push({ text: opt[2].trim(), correct: opt[1] !== ' ' });
+      else if (line.startsWith('>')) explanation.push(line.replace(/^>\s?/, ''));
+    }
+    if (options.length < 2) fail(file, `quiz "${heading}" needs at least 2 options`);
+    if (!options.some((o) => o.correct)) fail(file, `quiz "${heading}" has no correct answer ([x])`);
+    return { question: heading, options, explanation: explanation.join('\n') || undefined };
+  });
+}
+
+function parseTopic(file: string): Topic | null {
+  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+  if (!data.id) return fail(file, 'missing "id" in the header'), null;
+  if (!data.title) fail(file, 'missing "title" in the header');
+  const sections: Record<string, string> = {};
+  for (const s of splitSections(content, '## ')) sections[s.heading] = s.text;
+  if (!sections['Learn']) fail(file, 'missing "## Learn" section');
+  const keyPoints = (sections['Key points'] ?? '')
+    .split('\n')
+    .filter((l) => l.startsWith('- '))
+    .map((l) => l.slice(2).trim());
+  return {
+    id: String(data.id),
+    title: String(data.title ?? data.id),
+    lang: String(data.lang ?? 'en'),
+    minutes: data.minutes,
+    tags: data.tags ?? [],
+    prereqs: data.prereqs ?? [],
+    sections,
+    keyPoints,
+    cards: sections['Cards'] ? parseCards(sections['Cards'], file) : [],
+    quiz: sections['Quiz'] ? parseQuiz(sections['Quiz'], file) : [],
+    file: rel(file),
+  };
+}
+
+function parseExam(file: string): Exam | null {
+  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+  if (!data.id) return fail(file, 'missing "id" in the header'), null;
+  const exercises: Exercise[] = splitSections(content, '### ').map(({ heading, text }) => {
+    const m = text.match(/^topics:\s*\[(.*)\]\s*$/m);
+    const topics = m ? m[1].split(',').map((t) => t.trim()).filter(Boolean) : [];
+    return { title: heading, topics, body: text.replace(/^topics:.*$/m, '').trim() };
+  });
+  return {
+    id: String(data.id),
+    subject: String(data.subject ?? ''),
+    type: data.type ?? 'past-exam',
+    year: data.year,
+    session: data.session,
+    durationMin: data.duration_min,
+    exercises,
+    file: rel(file),
+  };
+}
+
+const files = walk(CONTENT);
+const topics: Record<string, Topic> = {};
+const exams: Record<string, Exam> = {};
+const subjects: Subject[] = [];
+const roadmaps: Roadmap[] = [];
+
+for (const file of files.filter((f) => f.endsWith('.md'))) {
+  const isExam = file.split(path.sep).includes('exams');
+  const item = isExam ? parseExam(file) : parseTopic(file);
+  if (!item) continue;
+  const table: Record<string, Topic | Exam> = isExam ? exams : topics;
+  if (table[item.id]) fail(file, `id "${item.id}" is already used by ${table[item.id].file}`);
+  table[item.id] = item;
+}
+
+for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
+  const data = loadYaml(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+  if (!data?.id) {
+    fail(file, 'missing "id"');
+    continue;
+  }
+  const dir = path.dirname(file);
+  if (path.basename(file).startsWith('roadmap')) {
+    roadmaps.push({
+      id: String(data.id),
+      title: String(data.title ?? data.id),
+      kind: 'stack',
+      lang: String(data.lang ?? 'en'),
+      stages: (data.stages as Roadmap['stages']) ?? [],
+    });
+  } else {
+    subjects.push({
+      id: String(data.id),
+      title: String(data.title ?? data.id),
+      kind: (data.kind as Subject['kind']) ?? 'course',
+      lang: String(data.lang ?? 'en'),
+      examTerms: data.exam_terms as string | undefined,
+      semester: data.semester as string | undefined,
+      examDate: data.exam_date ? new Date(data.exam_date as string).toISOString().slice(0, 10) : undefined,
+      topics: (data.topics as string[]) ?? [],
+      exams: Object.values(exams)
+        .filter((e) => e.file.startsWith(rel(dir) + path.sep))
+        .map((e) => e.id),
+    });
+  }
+}
+
+// Cross-file checks: every referenced topic must exist.
+const known = (id: string) => id in topics;
+for (const t of Object.values(topics))
+  for (const p of t.prereqs) if (!known(p)) fail(path.join(ROOT, t.file), `prereq "${p}" is not a topic id`);
+for (const s of subjects)
+  for (const id of s.topics) if (!known(id)) errors.push(`subject "${s.id}": unknown topic "${id}"`);
+for (const r of roadmaps)
+  for (const st of r.stages)
+    for (const id of st.topics ?? []) if (!known(id)) errors.push(`roadmap "${r.id}": unknown topic "${id}"`);
+for (const e of Object.values(exams))
+  for (const ex of e.exercises)
+    for (const id of ex.topics) if (!known(id)) fail(path.join(ROOT, e.file), `"${ex.title}" tests unknown topic "${id}"`);
+
+if (errors.length) {
+  console.error(`Content has ${errors.length} problem(s):\n` + errors.map((e) => '  - ' + e).join('\n'));
+  process.exit(1);
+}
+
+const bundle: ContentBundle = { builtAt: new Date().toISOString(), subjects, roadmaps, topics, exams };
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(bundle, null, 2));
+const cardCount = Object.values(topics).reduce((n, t) => n + t.cards.length, 0);
+console.log(
+  `Content OK: ${subjects.length} subject(s), ${roadmaps.length} roadmap(s), ` +
+    `${Object.keys(topics).length} topic(s), ${cardCount} card(s), ${Object.keys(exams).length} exam(s)`,
+);
