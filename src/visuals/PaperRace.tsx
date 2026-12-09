@@ -95,7 +95,7 @@ function Lane(props: { name: string; method: string; pile: number; total: number
   return (
     <div className="lane" style={{ ['--lane' as string]: color }}>
       <div className="lane-who">
-        <span className="avatar" aria-hidden="true">{done ? '🎉' : '🧑‍🎓'}</span>
+        <Student done={done} />
         <span><strong>{name}</strong> {method}</span>
       </div>
       <div className="pile" aria-hidden="true">
@@ -108,5 +108,20 @@ function Lane(props: { name: string; method: string; pile: number; total: number
         {done && <span className="found">Found it!</span>}
       </div>
     </div>
+  );
+}
+
+/** A simple drawn student in the lane's colour; raises both arms when the paper is found. */
+function Student({ done }: { done: boolean }) {
+  return (
+    <svg className="avatar" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <circle cx="20" cy="11" r="7" fill="var(--lane)" />
+      <path d="M8 38c0-8 5-14 12-14s12 6 12 14z" fill="var(--lane)" />
+      {done ? (
+        <path d="M10 26 4 14M30 26l6-12" stroke="var(--lane)" strokeWidth="3.5" strokeLinecap="round" />
+      ) : (
+        <rect x="12" y="25" width="16" height="11" rx="1.5" fill="var(--surface)" stroke="var(--lane)" strokeWidth="2" />
+      )}
+    </svg>
   );
 }
