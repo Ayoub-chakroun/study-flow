@@ -6,6 +6,10 @@ React + TypeScript web app, installable on PC (Chrome/Edge "Install app") and An
 
 ## Run it
 
+**Easiest (Windows):** double-click `Start Study Flow.bat`. The first time it installs what the app needs, then it opens the app in your browser. Keep the black window open while you study; close it to stop.
+
+From a terminal:
+
 ```bash
 npm install
 npm run dev        # builds the content, then opens http://localhost:5173
