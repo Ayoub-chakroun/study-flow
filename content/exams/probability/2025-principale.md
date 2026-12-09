@@ -27,7 +27,7 @@ rater le bus :: to miss the bus
 fractile :: quantile, the value $u_\alpha$ with $\Phi(u_\alpha) = \alpha$
 
 ### Exercice 1 (6 points)
-topics: []
+topics: [random-vectors, expectation-variance]
 
 Soient $X$ et $Y$ deux variables aléatoires indépendantes de même loi de Bernoulli de paramètre $p \in \,]0,1[$. On pose $S = X + Y$ et $T = X - Y$.
 
