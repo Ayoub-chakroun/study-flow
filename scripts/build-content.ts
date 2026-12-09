@@ -84,6 +84,20 @@ function parseQuiz(text: string, file: string): QuizQuestion[] {
   });
 }
 
+function parseBullets(text: string): string[] {
+  return text
+    .split('\n')
+    .filter((l) => l.startsWith('- '))
+    .map((l) => l.slice(2).trim());
+}
+
+/** Which "## Section" of a topic file becomes which structured field. Add a parser here for a new section type. */
+const SECTION_PARSERS = {
+  keyPoints: { heading: 'Key points', parse: parseBullets },
+  cards: { heading: 'Cards', parse: parseCards },
+  quiz: { heading: 'Quiz', parse: parseQuiz },
+} satisfies Record<string, { heading: string; parse: (text: string, file: string) => unknown[] }>;
+
 function parseTopic(file: string): Topic | null {
   const { data, content } = matter(fs.readFileSync(file, 'utf8'));
   if (!data.id) return fail(file, 'missing "id" in the header'), null;
@@ -91,10 +105,13 @@ function parseTopic(file: string): Topic | null {
   const sections: Record<string, string> = {};
   for (const s of splitSections(content, '## ')) sections[s.heading] = s.text;
   if (!sections['Learn']) fail(file, 'missing "## Learn" section');
-  const keyPoints = (sections['Key points'] ?? '')
-    .split('\n')
-    .filter((l) => l.startsWith('- '))
-    .map((l) => l.slice(2).trim());
+  // Sections listed in SECTION_PARSERS get turned into structured data.
+  // Any other "## Heading" is still kept as raw Markdown in `sections`, so a new
+  // feature can use a new kind of section without changing this script.
+  const parse = <K extends keyof typeof SECTION_PARSERS>(k: K) => {
+    const { heading, parse: fn } = SECTION_PARSERS[k];
+    return (sections[heading] ? fn(sections[heading], file) : []) as ReturnType<(typeof SECTION_PARSERS)[K]['parse']>;
+  };
   return {
     id: String(data.id),
     title: String(data.title ?? data.id),
@@ -103,9 +120,10 @@ function parseTopic(file: string): Topic | null {
     tags: data.tags ?? [],
     prereqs: data.prereqs ?? [],
     sections,
-    keyPoints,
-    cards: sections['Cards'] ? parseCards(sections['Cards'], file) : [],
-    quiz: sections['Quiz'] ? parseQuiz(sections['Quiz'], file) : [],
+    keyPoints: parse('keyPoints'),
+    cards: parse('cards'),
+    quiz: parse('quiz'),
+    meta: data,
     file: rel(file),
   };
 }
@@ -126,6 +144,7 @@ function parseExam(file: string): Exam | null {
     session: data.session,
     durationMin: data.duration_min,
     exercises,
+    meta: data,
     file: rel(file),
   };
 }
@@ -156,15 +175,16 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
     roadmaps.push({
       id: String(data.id),
       title: String(data.title ?? data.id),
-      kind: 'stack',
+      kind: String(data.kind ?? 'stack'),
       lang: String(data.lang ?? 'en'),
       stages: (data.stages as Roadmap['stages']) ?? [],
+      meta: data,
     });
   } else {
     subjects.push({
       id: String(data.id),
       title: String(data.title ?? data.id),
-      kind: (data.kind as Subject['kind']) ?? 'course',
+      kind: String(data.kind ?? 'course'),
       lang: String(data.lang ?? 'en'),
       examTerms: data.exam_terms as string | undefined,
       semester: data.semester as string | undefined,
@@ -173,6 +193,7 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
       exams: Object.values(exams)
         .filter((e) => e.file.startsWith(rel(dir) + path.sep))
         .map((e) => e.id),
+      meta: data,
     });
   }
 }
