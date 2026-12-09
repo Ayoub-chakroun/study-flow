@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
+import { LessonView } from './LessonView';
 
 const NotFound = () => (
   <Placeholder title="Not in your library" note="This item isn't in your content folder. Check its id, or go back to the Library." />
@@ -142,10 +143,7 @@ export function TopicScreen() {
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
-      {/* M1 adds code colours and diagrams. */}
-      <div className="lesson">
-        <Markdown remarkPlugins={[remarkGfm]}>{t.sections['Learn']}</Markdown>
-      </div>
+      <LessonView topic={t} />
       {t.keyPoints.length > 0 && (
         <aside className="key-points">
           <h2 className="section-title">Key points</h2>

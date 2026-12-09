@@ -2,6 +2,37 @@
 
 Every topic should feel quick to study, even when you're tired. These rules keep it that way.
 
+## Two levels per topic
+
+- `## Learn` is the **Standard** lesson: short, for when you already have some background.
+- `## Learn (beginner)` is the **Beginner** lesson: longer and slower, assumes nothing. The app shows a switch between the two and remembers your choice.
+- Both cover the same ideas, so the flashcards and quiz fit either one.
+
+## Teaching methods every lesson uses
+
+| Method | What it looks like in a lesson | Why it works |
+| --- | --- | --- |
+| Why first | Open with the problem the idea solves | You remember what you care about |
+| Concrete before abstract | A real situation, then the general rule | The rule has something to hang on |
+| Analogy | Compare to something familiar (a pile of exam papers) | Reuses what you already know |
+| Worked example | Solve one problem step by step, numbered | Shows how to think, not just the answer |
+| Dual coding | A table or diagram next to the words | Two ways in, easier to recall |
+| Check yourself | A question with a hidden answer (`<details>`) every few sections | Retrieval practice makes memory stick |
+| Common mistakes | List the traps, say why they're wrong | Stops errors before they become habits |
+| One-sentence summary | End with the idea in one line | Easy to recall during the exam |
+
+The Beginner version uses all of them. The Standard version keeps at least the worked example, a table or diagram, one Check yourself and the common mistake.
+
+A Check yourself block looks like this (keep the blank lines):
+
+```
+<details><summary>Check yourself: what is O(5n + n²)?</summary>
+
+O(n²). Drop the constant 5, then keep the biggest term.
+
+</details>
+```
+
 ## Paragraphs
 
 - One idea per paragraph. Start a new one when the idea changes.

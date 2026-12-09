@@ -9,21 +9,132 @@ prereqs: []
 
 ## Learn
 
-Big-O tells you how fast an algorithm slows down as its input grows.
+Big-O tells you how fast an algorithm slows down as its input grows. It lets you compare two solutions without running them.
 
-We call the input size **n**. If a list has 1,000 items, n is 1,000.
+We call the input size **n**. Big-O ignores the exact time and keeps only the shape of the growth.
 
-Big-O ignores the exact time. It only cares about the shape of the growth: does the work double when n doubles, or does it grow four times?
+### Worked example
 
-> **Example:** a loop inside a loop over n items does n × n steps. That is O(n²).
+Count the steps of this code for a list of n items:
+
+```python
+for i in range(n):        # runs n times
+    for j in range(n):    # runs n times for each i
+        total += 1        # 1 step
+```
+
+1. The inner loop does n steps.
+2. The outer loop repeats it n times.
+3. Total: n × n = n² steps, so the code is **O(n²)**.
+
+### The common growth rates
+
+| Big-O | Name | n = 10 | n = 1,000 | Typical code |
+| --- | --- | --- | --- | --- |
+| O(1) | constant | 1 | 1 | read `list[0]` |
+| O(log n) | logarithmic | ~3 | ~10 | binary search |
+| O(n) | linear | 10 | 1,000 | one loop |
+| O(n log n) | linearithmic | ~33 | ~10,000 | merge sort |
+| O(n²) | quadratic | 100 | 1,000,000 | two nested loops |
+
+### Rules
+
+- Drop constants: O(3n) is O(n).
+- Keep the biggest term: O(n² + n) is O(n²).
+- Loops one after another add; nested loops multiply.
+
+<details><summary>Check yourself: what is O(5n + n²)?</summary>
+
+O(n²). Drop the constant 5, then keep the biggest term.
+
+</details>
+
+### Common mistake
+
+Two loops are not always O(n²). If they run one after the other, it is n + n = 2n, which is O(n).
+
+## Learn (beginner)
+
+### Why this matters
+
+Imagine two friends who both wrote code that sorts a list. Both work. Which one is better?
+
+You could time them, but the answer changes with the computer. Big-O gives an answer that doesn't depend on the computer. It tells you how the work grows when the input gets bigger.
+
+### Start with a real situation
+
+You have a stack of exam papers and you want to find yours.
+
+- **Way 1:** look at every paper, one by one. 10 papers means up to 10 looks. 1,000 papers means up to 1,000 looks.
+- **Way 2:** the papers are sorted by name. Open the middle, see if your name comes before or after, throw away the wrong half. Repeat.
+
+With Way 2, 1,000 papers take only about 10 looks. That's the whole idea of Big-O: Way 1 grows with the pile, Way 2 barely grows at all.
+
+### The word "n"
+
+We use the letter **n** for the size of the input. In the exam-paper story, n is the number of papers.
+
+Big-O describes the number of steps as a formula of n. Way 1 is **O(n)**: the steps grow like n. Way 2 is **O(log n)**: the steps grow very slowly.
+
+### Counting steps, one line at a time
+
+Let's count the steps of a tiny program.
+
+```python
+for i in range(n):
+    print(i)
+```
+
+The loop runs once per item. With n = 5 it prints 5 times; with n = 100, 100 times. The work grows exactly like n, so this is **O(n)**.
+
+Now a loop inside a loop:
 
 ```python
 for i in range(n):
     for j in range(n):
-        total += 1
+        print(i, j)
 ```
 
-Double n and this code does four times the work. That's what O(n²) means.
+For each of the n values of i, the inner loop runs n times. That's n × n steps.
+
+| n | steps (n × n) |
+| --- | --- |
+| 2 | 4 |
+| 10 | 100 |
+| 1,000 | 1,000,000 |
+
+When n gets 10 times bigger, the work gets 100 times bigger. We write this as **O(n²)**.
+
+<details><summary>Check yourself: a loop over n items, then another loop over n items, not nested. How many steps?</summary>
+
+n + n = 2n steps. That's still **O(n)**, because Big-O ignores the 2. The loops are side by side, so they add instead of multiply.
+
+</details>
+
+### Why we ignore small details
+
+Big-O only cares about what happens when n is huge. For n = 1,000,000:
+
+- 3n is 3 million, and n² is a million million.
+- The 3 barely matters next to the jump from n to n².
+
+So we drop constants (O(3n) becomes O(n)) and keep only the biggest term (O(n² + n) becomes O(n²)).
+
+### Mistakes beginners make
+
+- Thinking Big-O is the time in seconds. It's the shape of the growth, not a time.
+- Calling every two loops O(n²). Only nested loops multiply.
+- Forgetting the input size. Always ask first: what is n here?
+
+### In one sentence
+
+Big-O counts how the steps grow as n grows, and keeps only the part that matters when n is huge.
+
+<details><summary>Check yourself: why is binary search so fast?</summary>
+
+Each look throws away half of what's left. Halving 1,000 items reaches 1 item in about 10 steps, so it's **O(log n)**.
+
+</details>
 
 ## Key points
 

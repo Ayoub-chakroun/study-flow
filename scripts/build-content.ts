@@ -110,6 +110,12 @@ function parseTopic(file: string): Topic | null {
   const sections: Record<string, string> = {};
   for (const s of splitSections(content, '## ')) sections[s.heading] = s.text;
   if (!sections['Learn']) fail(file, 'missing "## Learn" section');
+  // "## Learn" is the standard lesson; "## Learn (beginner)" or any "## Learn (<level>)" adds another level.
+  const levels: Record<string, string> = {};
+  for (const [heading, text] of Object.entries(sections)) {
+    const m = heading.match(/^Learn(?:\s*\((.+)\))?$/i);
+    if (m) levels[m[1] ? m[1].trim().toLowerCase() : 'standard'] = text;
+  }
   // Sections listed in SECTION_PARSERS get turned into structured data.
   // Any other "## Heading" is still kept as raw Markdown in `sections`, so a new
   // feature can use a new kind of section without changing this script.
@@ -125,6 +131,7 @@ function parseTopic(file: string): Topic | null {
     tags: data.tags ?? [],
     prereqs: data.prereqs ?? [],
     sections,
+    levels,
     keyPoints: parse('keyPoints'),
     cards: parse('cards'),
     quiz: parse('quiz'),
@@ -224,17 +231,18 @@ for (const e of Object.values(exams))
 const warnings: string[] = [];
 const MAX_PARAGRAPH_WORDS = 60;
 const MAX_SENTENCE_WORDS = 28;
-for (const t of Object.values(topics)) {
-  const prose = (t.sections['Learn'] ?? '').replace(/```[\s\S]*?```/g, '');
+for (const t of Object.values(topics)) for (const [level, lesson] of Object.entries(t.levels)) {
+  const where = `${t.file} (${level})`;
+  const prose = lesson.replace(/```[\s\S]*?```/g, '').replace(/<details>[\s\S]*?<\/details>/g, '');
   const paragraphs = prose.split(/\n\s*\n/).filter((p) => p.trim() && !/^\s*([-*>|]|\d+\.)/.test(p));
   for (const p of paragraphs) {
     const words = p.split(/\s+/).filter(Boolean).length;
     if (words > MAX_PARAGRAPH_WORDS)
-      warnings.push(`${t.file}: a Learn paragraph has ${words} words (aim for ${MAX_PARAGRAPH_WORDS} or fewer): "${p.slice(0, 50)}..."`);
+      warnings.push(`${where}: a paragraph has ${words} words (aim for ${MAX_PARAGRAPH_WORDS} or fewer): "${p.slice(0, 50)}..."`);
     for (const sentence of p.split(/(?<=[.!?])\s+/)) {
       const n = sentence.split(/\s+/).filter(Boolean).length;
       if (n > MAX_SENTENCE_WORDS)
-        warnings.push(`${t.file}: a sentence has ${n} words (aim for ${MAX_SENTENCE_WORDS} or fewer): "${sentence.slice(0, 50)}..."`);
+        warnings.push(`${where}: a sentence has ${n} words (aim for ${MAX_SENTENCE_WORDS} or fewer): "${sentence.slice(0, 50)}..."`);
     }
   }
 }

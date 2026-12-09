@@ -12,5 +12,14 @@ export const config = {
   } as Record<string, { label: string; color: string }>,
 };
 
+/**
+ * Lesson levels a topic can offer, in the order the switch shows them.
+ * A topic file adds one with a section like "## Learn (beginner)".
+ */
+export const levels = [
+  { id: 'standard', label: 'Standard', hint: 'The short version' },
+  { id: 'beginner', label: 'Beginner', hint: 'Slower, with more examples' },
+];
+
 export const kindOf = (kind: string) =>
   config.kinds[kind] ?? { label: kind, color: 'var(--muted)' };

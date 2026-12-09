@@ -159,3 +159,24 @@ code, pre { font-family: var(--font-code); }
 @media (prefers-reduced-motion: no-preference) {
   .notebook, .nav-link { transition: border-color 0.15s, background-color 0.15s; }
 }
+
+/* Lesson level switch: Standard / Beginner */
+.level-switch { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 28px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
+.level-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 8px 16px; border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+  font: inherit; cursor: pointer; text-align: left;
+}
+.level-option:hover { color: var(--ink); }
+.level-option[aria-checked='true'] { background: var(--highlight); color: var(--highlight-ink); }
+.level-label { font-weight: 700; font-size: 0.98rem; }
+.level-hint { font-size: 0.8rem; }
+
+/* Teaching blocks inside lessons */
+.lesson details { margin: 1.2em 0; padding: 12px 16px; border: 2px dashed var(--rule); border-radius: 12px; }
+.lesson details[open] { border-style: solid; border-color: var(--blue); }
+.lesson summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+.lesson details > :not(summary) { margin-top: 0.6em; }
+.lesson h3 { scroll-margin-top: 16px; }
+.lesson > :first-child { margin-top: 0; }
+.lesson summary { line-height: 1.45; }

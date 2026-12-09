@@ -23,6 +23,8 @@ export type Topic = {
   prereqs: string[];
   /** Raw Markdown of every section, keyed by heading (Learn, Key points, or any new one). */
   sections: Record<string, string>;
+  /** The lesson at each level: "standard" from ## Learn, "beginner" from ## Learn (beginner), ... */
+  levels: Record<string, string>;
   keyPoints: string[];
   cards: Card[];
   quiz: QuizQuestion[];
