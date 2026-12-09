@@ -1,8 +1,10 @@
 export function Placeholder({ title, note }: { title: string; note: string }) {
   return (
-    <main>
-      <h1>{title}</h1>
-      <p className="meta">{note}</p>
+    <main className="page">
+      <h1 className="page-title">{title}</h1>
+      <div className="empty">
+        <p>{note}</p>
+      </div>
     </main>
   );
 }

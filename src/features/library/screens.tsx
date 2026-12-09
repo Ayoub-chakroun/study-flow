@@ -1,54 +1,81 @@
+import type { CSSProperties } from 'react';
+import Markdown from 'react-markdown';
 import { Link, useParams } from 'react-router';
-import { config } from '../../core/config';
+import remarkGfm from 'remark-gfm';
+import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 
-const NotFound = () => <Placeholder title="Not found" note="This item is not in your content folder." />;
+const NotFound = () => (
+  <Placeholder title="Not in your library" note="This item isn't in your content folder. Check its id, or go back to the Library." />
+);
+
+const spine = (kind: string) => ({ '--spine': kindOf(kind).color }) as CSSProperties;
+
+function daysUntil(date: string) {
+  const ms = Date.parse(date) - Date.parse(new Date().toISOString().slice(0, 10));
+  return Math.round(ms / 864e5);
+}
+
+function ExamBadge({ date }: { date: string }) {
+  const d = daysUntil(date);
+  const label = d > 1 ? `Exam in ${d} days` : d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed';
+  return <span className={d >= 0 && d <= 14 ? 'badge badge-soon' : 'badge'}>{label}</span>;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function LibraryScreen() {
   const items = [
     ...content.subjects.map((s) => ({
-      key: s.id,
-      to: `/subject/${s.id}`,
-      kind: s.kind,
-      title: s.title,
-      meta: `${s.topics.length} topic(s)${s.examDate ? ` · exam ${s.examDate}` : ''}`,
+      key: s.id, to: `/subject/${s.id}`, kind: s.kind, title: s.title,
+      detail: plural(s.topics.length, 'topic'), examDate: s.examDate,
     })),
     ...content.roadmaps.map((r) => ({
-      key: r.id,
-      to: `/roadmap/${r.id}`,
-      kind: r.kind,
-      title: r.title,
-      meta: `${r.stages.length} stage(s)`,
+      key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
+      detail: plural(r.stages.length, 'stage'), examDate: undefined as string | undefined,
     })),
   ];
   return (
-    <main>
-      <h1>Library</h1>
-      <ul className="cards">
-        {items.map((it) => (
-          <li key={it.key}>
-            <Link to={it.to}>
-              <span className="kind">{config.kindLabels[it.kind] ?? it.kind}</span>
-              <strong>{it.title}</strong>
-              <span className="meta">{it.meta}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <main className="page">
+      <h1 className="page-title">Library</h1>
+      {items.length === 0 ? (
+        <div className="empty"><p>Your library is empty. Add a folder under content/ to start a subject.</p></div>
+      ) : (
+        <ul className="shelf">
+          {items.map((it) => (
+            <li key={it.key}>
+              <Link to={it.to} className="notebook" style={spine(it.kind)}>
+                <span className="notebook-kind">{kindOf(it.kind).label}</span>
+                <span className="notebook-title">{it.title}</span>
+                <span className="notebook-foot">
+                  <span>{it.detail}</span>
+                  {it.examDate && <ExamBadge date={it.examDate} />}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }
 
-function TopicList({ ids }: { ids: string[] }) {
+function TopicRows({ ids }: { ids: string[] }) {
   return (
-    <ol className="topics">
-      {ids.map((id) => (
-        <li key={id}>
-          <Link to={`/topic/${id}`}>{content.topics[id]?.title ?? id}</Link>
-        </li>
-      ))}
-    </ol>
+    <ul className="topic-rows">
+      {ids.map((id) => {
+        const t = content.topics[id];
+        return (
+          <li key={id}>
+            <Link to={`/topic/${id}`} className="topic-row">
+              <span className="topic-row-title">{t?.title ?? id}</span>
+              {t?.minutes && <span className="topic-row-time">{t.minutes} min</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -57,11 +84,15 @@ export function SubjectScreen() {
   const s = content.subjects.find((x) => x.id === id);
   if (!s) return <NotFound />;
   return (
-    <main>
-      <Link to="/library" className="back">← Library</Link>
-      <h1>{s.title}</h1>
-      {s.examDate && <p className="meta">Exam on {s.examDate}</p>}
-      <TopicList ids={s.topics} />
+    <main className="page" style={spine(s.kind)}>
+      <Link to="/library" className="back">Library</Link>
+      <header className="subject-head">
+        <span className="notebook-kind">{kindOf(s.kind).label}{s.semester ? `, ${s.semester}` : ''}</span>
+        <h1 className="page-title">{s.title}</h1>
+        {s.examDate && <ExamBadge date={s.examDate} />}
+      </header>
+      <h2 className="section-title">Topics</h2>
+      <TopicRows ids={s.topics} />
     </main>
   );
 }
@@ -71,18 +102,26 @@ export function RoadmapScreen() {
   const r = content.roadmaps.find((x) => x.id === id);
   if (!r) return <NotFound />;
   return (
-    <main>
-      <Link to="/library" className="back">← Library</Link>
-      <h1>{r.title}</h1>
-      {r.stages.map((st, i) => (
-        <section key={st.title} className="stage">
-          <h2>
-            Stage {i + 1}: {st.title}
-          </h2>
-          <TopicList ids={st.topics} />
-          {st.project && <p className="meta">Mini-project: {st.project}</p>}
-        </section>
-      ))}
+    <main className="page" style={spine(r.kind)}>
+      <Link to="/library" className="back">Library</Link>
+      <header className="subject-head">
+        <span className="notebook-kind">{kindOf(r.kind).label}</span>
+        <h1 className="page-title">{r.title}</h1>
+      </header>
+      <ol className="path">
+        {r.stages.map((st, i) => (
+          <li key={st.title} className="stage">
+            <span className="stage-marker" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h2 className="stage-title">{st.title}</h2>
+              <TopicRows ids={st.topics} />
+              {st.project && (
+                <p className="project"><strong>Build it:</strong> {st.project}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
     </main>
   );
 }
@@ -91,16 +130,28 @@ export function TopicScreen() {
   const { id } = useParams();
   const t = id ? content.topics[id] : undefined;
   if (!t) return <NotFound />;
+  const owner = content.subjects.find((s) => s.topics.includes(t.id));
   return (
-    <main>
-      <Link to="/library" className="back">← Library</Link>
-      <h1>{t.title}</h1>
-      <p className="meta">
-        {t.minutes ? `${t.minutes} min · ` : ''}
-        {t.cards.length} card(s) · {t.quiz.length} quiz question(s)
-      </p>
-      {/* M1 replaces this with proper Markdown, code highlighting and diagrams. */}
-      <pre className="lesson">{t.sections['Learn']}</pre>
+    <main className="page reading">
+      <Link to={owner ? `/subject/${owner.id}` : '/library'} className="back">
+        {owner?.title ?? 'Library'}
+      </Link>
+      <h1 className="topic-title"><mark>{t.title}</mark></h1>
+      <ul className="facts">
+        {t.minutes && <li>{t.minutes} min read</li>}
+        <li>{plural(t.cards.length, 'flashcard')}</li>
+        <li>{plural(t.quiz.length, 'quiz question')}</li>
+      </ul>
+      {/* M1 adds code colours and diagrams. */}
+      <div className="lesson">
+        <Markdown remarkPlugins={[remarkGfm]}>{t.sections['Learn']}</Markdown>
+      </div>
+      {t.keyPoints.length > 0 && (
+        <aside className="key-points">
+          <h2 className="section-title">Key points</h2>
+          <Markdown remarkPlugins={[remarkGfm]}>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</Markdown>
+        </aside>
+      )}
     </main>
   );
 }

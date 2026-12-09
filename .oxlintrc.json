@@ -17,7 +17,8 @@
   "overrides": [
     {
       "files": [
-        "src/features/*/index.tsx"
+        "src/features/*/index.tsx",
+        "src/core/icons.tsx"
       ],
       "rules": {
         "react/only-export-components": "off"
