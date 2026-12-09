@@ -24,6 +24,11 @@ const errors: string[] = [];
 const rel = (f: string) => path.relative(ROOT, f);
 const fail = (file: string, msg: string) => errors.push(`${rel(file)}: ${msg}`);
 
+/** Read a text file with Windows line endings (\r\n) turned into \n, so parsing works the same on every PC. */
+function readText(file: string): string {
+  return fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+}
+
 function walk(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -99,7 +104,7 @@ const SECTION_PARSERS = {
 } satisfies Record<string, { heading: string; parse: (text: string, file: string) => unknown[] }>;
 
 function parseTopic(file: string): Topic | null {
-  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+  const { data, content } = matter(readText(file));
   if (!data.id) return fail(file, 'missing "id" in the header'), null;
   if (!data.title) fail(file, 'missing "title" in the header');
   const sections: Record<string, string> = {};
@@ -129,7 +134,7 @@ function parseTopic(file: string): Topic | null {
 }
 
 function parseExam(file: string): Exam | null {
-  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+  const { data, content } = matter(readText(file));
   if (!data.id) return fail(file, 'missing "id" in the header'), null;
   const exercises: Exercise[] = splitSections(content, '### ').map(({ heading, text }) => {
     const m = text.match(/^topics:\s*\[(.*)\]\s*$/m);
@@ -165,7 +170,7 @@ for (const file of files.filter((f) => f.endsWith('.md'))) {
 }
 
 for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
-  const data = loadYaml(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+  const data = loadYaml(readText(file)) as Record<string, unknown>;
   if (!data?.id) {
     fail(file, 'missing "id"');
     continue;
