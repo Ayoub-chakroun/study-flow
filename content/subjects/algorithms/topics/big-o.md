@@ -1,18 +1,21 @@
 ---
 id: big-o
-title: Big-O notation (complexité)
+title: Big-O notation
 lang: en
 minutes: 15
-tags: [complexity, exam]
+tags: [complexity]
 prereqs: []
 ---
 
 ## Learn
 
-Big-O describes how the running time of an algorithm grows with the input size n.
-On the exam this is called **complexité temporelle** (time complexity).
+Big-O tells you how fast an algorithm slows down as its input grows.
 
-> **Example:** a loop inside a loop over n items is O(n²).
+We call the input size **n**. If a list has 1,000 items, n is 1,000.
+
+Big-O ignores the exact time. It only cares about the shape of the growth: does the work double when n doubles, or does it grow four times?
+
+> **Example:** a loop inside a loop over n items does n × n steps. That is O(n²).
 
 ```python
 for i in range(n):
@@ -20,27 +23,27 @@ for i in range(n):
         total += 1
 ```
 
+Double n and this code does four times the work. That's what O(n²) means.
+
 ## Key points
 
 - Drop constants and smaller terms: O(3n + 5) is O(n)
 - Nested loops multiply, loops one after another add
-- **pire cas** = worst case, **meilleur cas** = best case
+- Worst case is the slowest possible input, best case the fastest
 
 ## Explain it back
 
-Explain to a friend why binary search (recherche dichotomique) is O(log n).
+Explain to a friend why binary search is O(log n).
 
 ## Cards
 
-Q: What is the complexity of binary search (recherche dichotomique)?
+Q: What is the complexity of binary search?
 A: O(log n)
 
 Q: Two nested loops over n items?
 A: O(n²)
 
-pire cas :: worst case
-
-merge sort (tri fusion) :: O(n log n) in every case
+merge sort :: O(n log n) in every case
 
 ## Quiz
 
@@ -50,12 +53,12 @@ merge sort (tri fusion) :: O(n log n) in every case
 - [ ] O(n²)
 > One step per item, so it grows linearly.
 
-### What does "meilleur cas" mean?
-- [x] Best case
-- [ ] Average case
-- [ ] Worst case
+### What does "worst case" mean?
+- [x] The input that makes the algorithm slowest
+- [ ] The average running time
+- [ ] The input that makes it fastest
 
 ## Practice
 
-1. Give the complexity of insertion sort (tri par insertion) in the best and worst case.
+1. Give the complexity of insertion sort in the best and worst case.
    <details><summary>Solution</summary>Best O(n) when the list is already sorted, worst O(n²).</details>

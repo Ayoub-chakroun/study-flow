@@ -36,7 +36,6 @@ export type Subject = {
   /** course | language | stack, or any new kind listed in src/core/config.ts */
   kind: string;
   lang: string;
-  examTerms?: string;
   semester?: string;
   examDate?: string;
   topics: string[];
@@ -64,6 +63,10 @@ export type Exam = {
   year?: number;
   session?: string;
   durationMin?: number;
+  /** Exams keep their original language (usually French). */
+  lang: string;
+  /** French exam term -> English meaning, from the exam file's "## Terms" section. */
+  terms: { term: string; meaning: string }[];
   exercises: Exercise[];
   meta: Meta;
   file: string;

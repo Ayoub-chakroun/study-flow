@@ -136,6 +136,7 @@ function parseTopic(file: string): Topic | null {
 function parseExam(file: string): Exam | null {
   const { data, content } = matter(readText(file));
   if (!data.id) return fail(file, 'missing "id" in the header'), null;
+  const termsText = (splitSections(content, '## ').find((x) => x.heading === 'Terms')?.text ?? '').split(/^### /m)[0];
   const exercises: Exercise[] = splitSections(content, '### ').map(({ heading, text }) => {
     const m = text.match(/^topics:\s*\[(.*)\]\s*$/m);
     const topics = m ? m[1].split(',').map((t) => t.trim()).filter(Boolean) : [];
@@ -148,6 +149,8 @@ function parseExam(file: string): Exam | null {
     year: data.year,
     session: data.session,
     durationMin: data.duration_min,
+    lang: String(data.lang ?? 'fr'),
+    terms: termsText ? parseCards(termsText, file).map((c) => ({ term: c.front, meaning: c.back })) : [],
     exercises,
     meta: data,
     file: rel(file),
@@ -160,7 +163,7 @@ const exams: Record<string, Exam> = {};
 const subjects: Subject[] = [];
 const roadmaps: Roadmap[] = [];
 
-for (const file of files.filter((f) => f.endsWith('.md'))) {
+for (const file of files.filter((f) => f.endsWith('.md') && /[\\/](topics|exams)[\\/]/.test(f))) {
   const isExam = file.split(path.sep).includes('exams');
   const item = isExam ? parseExam(file) : parseTopic(file);
   if (!item) continue;
@@ -175,7 +178,6 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
     fail(file, 'missing "id"');
     continue;
   }
-  const dir = path.dirname(file);
   if (path.basename(file).startsWith('roadmap')) {
     roadmaps.push({
       id: String(data.id),
@@ -191,12 +193,11 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
       title: String(data.title ?? data.id),
       kind: String(data.kind ?? 'course'),
       lang: String(data.lang ?? 'en'),
-      examTerms: data.exam_terms as string | undefined,
       semester: data.semester as string | undefined,
       examDate: data.exam_date ? new Date(data.exam_date as string).toISOString().slice(0, 10) : undefined,
       topics: (data.topics as string[]) ?? [],
       exams: Object.values(exams)
-        .filter((e) => e.file.startsWith(rel(dir) + path.sep))
+        .filter((e) => e.subject === String(data.id))
         .map((e) => e.id),
       meta: data,
     });
@@ -213,8 +214,31 @@ for (const r of roadmaps)
   for (const st of r.stages)
     for (const id of st.topics ?? []) if (!known(id)) errors.push(`roadmap "${r.id}": unknown topic "${id}"`);
 for (const e of Object.values(exams))
+  if (!subjects.some((s) => s.id === e.subject))
+    fail(path.join(ROOT, e.file), `subject "${e.subject}" is not a course id (set "subject:" in the header)`);
+for (const e of Object.values(exams))
   for (const ex of e.exercises)
     for (const id of ex.topics) if (!known(id)) fail(path.join(ROOT, e.file), `"${ex.title}" tests unknown topic "${id}"`);
+
+// Readability: long paragraphs and sentences are hard to study from. These are warnings, not errors.
+const warnings: string[] = [];
+const MAX_PARAGRAPH_WORDS = 60;
+const MAX_SENTENCE_WORDS = 28;
+for (const t of Object.values(topics)) {
+  const prose = (t.sections['Learn'] ?? '').replace(/```[\s\S]*?```/g, '');
+  const paragraphs = prose.split(/\n\s*\n/).filter((p) => p.trim() && !/^\s*([-*>|]|\d+\.)/.test(p));
+  for (const p of paragraphs) {
+    const words = p.split(/\s+/).filter(Boolean).length;
+    if (words > MAX_PARAGRAPH_WORDS)
+      warnings.push(`${t.file}: a Learn paragraph has ${words} words (aim for ${MAX_PARAGRAPH_WORDS} or fewer): "${p.slice(0, 50)}..."`);
+    for (const sentence of p.split(/(?<=[.!?])\s+/)) {
+      const n = sentence.split(/\s+/).filter(Boolean).length;
+      if (n > MAX_SENTENCE_WORDS)
+        warnings.push(`${t.file}: a sentence has ${n} words (aim for ${MAX_SENTENCE_WORDS} or fewer): "${sentence.slice(0, 50)}..."`);
+    }
+  }
+}
+if (warnings.length) console.warn(`Readability tips (${warnings.length}):\n` + warnings.map((w) => '  - ' + w).join('\n'));
 
 if (errors.length) {
   console.error(`Content has ${errors.length} problem(s):\n` + errors.map((e) => '  - ' + e).join('\n'));

@@ -21,7 +21,7 @@ To try it on your phone, run `npm run dev -- --host` and open the "Network" addr
 content/
   subjects/<course>/subject.yaml       # a uni course or language: title, exam date, topic order
   subjects/<course>/topics/<id>.md     # one topic = one file
-  subjects/<course>/exams/<id>.md      # past exams and revision sheets
+  exams/<course>/<id>.md               # past exams and revision sheets, kept apart from courses
   roadmaps/<stack>/roadmap.yaml        # stages, mini-projects, topic order
   roadmaps/<stack>/topics/<id>.md
 ```
@@ -37,7 +37,9 @@ A topic file has a YAML header and these sections (only `## Learn` is required):
 | `## Quiz` | `### Question`, then `- [ ]` / `- [x]` options, optional `> explanation` |
 | `## Practice` | Exercises with `<details>` solutions |
 
-Language rule: explanations are in English. Exam material keeps the French keywords the exams use, e.g. "complexité (complexity)".
+Language rule: courses, languages and roadmaps are written in English only. French lives only in `content/exams/`: exam questions stay in French as on the paper, solutions are explained in English, and each exam file lists its French terms under `## Terms` (`pire cas :: worst case`), which become the exam glossary.
+
+How to write lessons that are easy to read: see [content/WRITING.md](content/WRITING.md). `npm run content` prints readability tips for paragraphs or sentences that run too long.
 
 `npm run content` checks every file (unique ids, a correct answer in each quiz question, topic references that exist) and prints the file and problem if something is wrong. See `content/subjects/algorithms/topics/big-o.md` for a full example.
 
