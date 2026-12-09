@@ -180,3 +180,9 @@ code, pre { font-family: var(--font-code); }
 .lesson h3 { scroll-margin-top: 16px; }
 .lesson > :first-child { margin-top: 0; }
 .lesson summary { line-height: 1.45; }
+
+/* Diagrams in lessons */
+.diagram { margin: 1.4em 0; padding: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow-x: auto; text-align: center; min-height: 80px; }
+.diagram svg { max-width: 100%; height: auto; }
+.diagram-error { color: #B42318; white-space: pre-wrap; }
+.lesson figcaption, .lesson .caption { color: var(--muted); font-size: 0.95rem; }

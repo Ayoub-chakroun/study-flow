@@ -16,12 +16,26 @@ Every topic should feel quick to study, even when you're tired. These rules keep
 | Concrete before abstract | A real situation, then the general rule | The rule has something to hang on |
 | Analogy | Compare to something familiar (a pile of exam papers) | Reuses what you already know |
 | Worked example | Solve one problem step by step, numbered | Shows how to think, not just the answer |
-| Dual coding | A table or diagram next to the words | Two ways in, easier to recall |
+| Dual coding | A Mermaid diagram or table next to the words | Two ways in, easier to recall |
 | Check yourself | A question with a hidden answer (`<details>`) every few sections | Retrieval practice makes memory stick |
 | Common mistakes | List the traps, say why they're wrong | Stops errors before they become habits |
 | One-sentence summary | End with the idea in one line | Easy to recall during the exam |
 
 The Beginner version uses all of them. The Standard version keeps at least the worked example, a table or diagram, one Check yourself and the common mistake.
+
+## Diagrams
+
+Every topic needs at least one picture: research shows words plus a diagram beat words alone, for everyone (there's no such thing as a "visual learner" who needs only pictures). Write diagrams as Mermaid code; the app draws them:
+
+````
+```mermaid
+flowchart TD
+  A[Is a loop inside another loop?] -- yes --> B[Multiply]
+  A -- no --> C[Add]
+```
+````
+
+Good choices: `flowchart` for steps and decisions, `xychart-beta` for growth and numbers, `block-beta` for grids and memory layouts, `sequenceDiagram` for messages between parts, `classDiagram` for OOP. Add a one-line caption under it with `<p class="caption">...</p>` saying what to notice.
 
 A Check yourself block looks like this (keep the blank lines):
 

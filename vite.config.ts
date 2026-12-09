@@ -4,12 +4,15 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: { chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),
     // Makes the app installable on PC (Chrome/Edge "Install app") and Android, and work offline.
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
+      // Diagrams (Mermaid) are large; cache them too so lessons work fully offline.
+      workbox: { maximumFileSizeToCacheInBytes: 8 * 1024 * 1024, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
         name: 'Study Flow',
         short_name: 'Study Flow',

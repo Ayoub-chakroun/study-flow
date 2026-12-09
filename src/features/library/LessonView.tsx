@@ -1,9 +1,20 @@
 import { useState } from 'react';
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { levels } from '../../core/config';
 import type { Topic } from '../../types';
+import { Diagram } from './Diagram';
+
+// ```mermaid blocks become diagrams; everything else renders as normal Markdown.
+const components: Components = {
+  pre({ children, ...rest }) {
+    const child = Array.isArray(children) ? children[0] : children;
+    const props = (child as { props?: { className?: string; children?: unknown } })?.props;
+    if (props?.className === 'language-mermaid') return <Diagram code={String(props.children).trim()} />;
+    return <pre {...rest}>{children}</pre>;
+  },
+};
 
 const STORAGE_KEY = 'study-flow:lesson-level';
 
@@ -36,7 +47,7 @@ export function LessonView({ topic }: { topic: Topic }) {
         </div>
       )}
       <div className="lesson">
-        <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>{topic.levels[level?.id] ?? ''}</Markdown>
+        <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={components}>{topic.levels[level?.id] ?? ''}</Markdown>
       </div>
     </>
   );

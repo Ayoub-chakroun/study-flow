@@ -37,6 +37,18 @@ for i in range(n):        # runs n times
 | O(n log n) | linearithmic | ~33 | ~10,000 | merge sort |
 | O(n²) | quadratic | 100 | 1,000,000 | two nested loops |
 
+### How to find the Big-O of code
+
+```mermaid
+flowchart TD
+  A[Look at each loop] --> B{Is a loop inside another loop?}
+  B -- yes --> C[Multiply: n × n = n²]
+  B -- no --> D[Add: n + n = 2n]
+  C --> E[Keep the biggest term]
+  D --> E
+  E --> F[Drop constants: 2n becomes n]
+```
+
 ### Rules
 
 - Drop constants: O(3n) is O(n).
@@ -70,11 +82,34 @@ You have a stack of exam papers and you want to find yours.
 
 With Way 2, 1,000 papers take only about 10 looks. That's the whole idea of Big-O: Way 1 grows with the pile, Way 2 barely grows at all.
 
+```mermaid
+xychart-beta
+  title "Looks needed to find your paper"
+  x-axis "Papers in the stack" [10, 100, 250, 500, 1000]
+  y-axis "Looks" 0 --> 1000
+  bar [10, 100, 250, 500, 1000]
+  line [4, 7, 8, 9, 10]
+```
+
+<p class="caption">Blue bars: Way 1, one by one. Pink line along the bottom: Way 2, splitting in half. It stays near 10 however big the stack gets.</p>
+
 ### The word "n"
 
 We use the letter **n** for the size of the input. In the exam-paper story, n is the number of papers.
 
 Big-O describes the number of steps as a formula of n. Way 1 is **O(n)**: the steps grow like n. Way 2 is **O(log n)**: the steps grow very slowly.
+
+Here is Way 2 on 1,000 papers. Each look throws away half:
+
+```mermaid
+xychart-beta
+  title "Papers left after each look"
+  x-axis "Look number" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  y-axis "Papers left" 0 --> 1000
+  bar [500, 250, 125, 63, 32, 16, 8, 4, 2, 1]
+```
+
+<p class="caption">Each look halves the pile. After 10 looks only your paper is left.</p>
 
 ### Counting steps, one line at a time
 
@@ -96,6 +131,20 @@ for i in range(n):
 ```
 
 For each of the n values of i, the inner loop runs n times. That's n × n steps.
+
+Picture it as a grid. With n = 4, every cell is one step:
+
+```mermaid
+block-beta
+  columns 5
+  space j0["j=0"] j1["j=1"] j2["j=2"] j3["j=3"]
+  i0["i=0"] a1["●"] a2["●"] a3["●"] a4["●"]
+  i1["i=1"] b1["●"] b2["●"] b3["●"] b4["●"]
+  i2["i=2"] c1["●"] c2["●"] c3["●"] c4["●"]
+  i3["i=3"] d1["●"] d2["●"] d3["●"] d4["●"]
+```
+
+<p class="caption">4 rows × 4 columns = 16 steps. A grid of n by n is n² steps.</p>
 
 | n | steps (n × n) |
 | --- | --- |
