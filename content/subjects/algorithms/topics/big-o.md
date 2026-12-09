@@ -82,7 +82,7 @@ Yassine and Mariem each need to find their paper in a pile of exam papers, sorte
 - **Yassine** looks at every paper, one by one. 1,000 papers can mean 1,000 looks.
 - **Mariem** opens the middle, sees if her name comes before or after, and throws away the wrong half. Then she repeats.
 
-Press start and watch them race:
+Press Start. The bar is the pile they still have to search:
 
 <visual name="paper-race"></visual>
 
@@ -115,7 +115,7 @@ for i in range(n):
 
 For each of the n values of i, the inner loop runs n times. That's n × n steps.
 
-Picture it as a grid of dots. Every dot is one step. Slide n and press play:
+Every dot below is one step. Move the slider and press Play:
 
 <visual name="loop-grid"></visual>
 

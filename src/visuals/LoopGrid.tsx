@@ -1,51 +1,41 @@
 import { useEffect, useState } from 'react';
 
-/** Shows why a loop inside a loop costs n × n: dots light up one step at a time. */
+/** One loop = a row of n dots. A loop inside a loop = a square of n × n dots. */
 export function LoopGrid() {
-  const [n, setN] = useState(4);
-  const [step, setStep] = useState(0);
+  const [n, setN] = useState(5);
+  const [lit, setLit] = useState(-1); // -1 means "show all"
   const total = n * n;
 
   useEffect(() => {
-    if (step === 0 || step >= total) return;
-    const t = window.setTimeout(() => setStep((s) => s + 1), Math.max(30, 1200 / total));
+    if (lit < 0 || lit >= total) return;
+    const t = window.setTimeout(() => setLit((s) => s + 1), Math.max(25, 1500 / total));
     return () => clearTimeout(t);
-  }, [step, total]);
+  }, [lit, total]);
 
-  const play = () => setStep(1);
-  const i = Math.min(Math.floor(Math.max(step - 1, 0) / n), n - 1);
-  const j = Math.max(step - 1, 0) % n;
+  const shown = lit < 0 ? total : lit;
 
   return (
     <div className="visual">
       <div className="visual-controls">
-        <label htmlFor="loop-n">n =</label>
-        <input id="loop-n" type="range" min={1} max={10} value={n}
-          onChange={(e) => { setN(Number(e.target.value)); setStep(0); }} />
+        <label htmlFor="loop-n">Items (n):</label>
+        <input id="loop-n" type="range" min={2} max={10} value={n}
+          onChange={(e) => { setN(Number(e.target.value)); setLit(-1); }} />
         <strong className="big">{n}</strong>
       </div>
-      <div className="loop-compare">
-        <div>
-          <p className="visual-label">One loop</p>
-          <div className="dots" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, ['--n' as string]: n }}>
-            {Array.from({ length: n }, (_, k) => <span key={k} className="dot dot-on" />)}
-          </div>
-          <p className="visual-note"><strong>{n}</strong> steps</p>
-        </div>
-        <div>
-          <p className="visual-label">Loop inside a loop</p>
-          <div className="dots" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, ['--n' as string]: n }}>
-            {Array.from({ length: total }, (_, k) => (
-              <span key={k} className={k < step ? 'dot dot-on' : 'dot'} />
-            ))}
-          </div>
-          <p className="visual-note"><strong>{step || total}</strong> steps{step > 0 && step < total ? ` (i = ${i}, j = ${j})` : ''}</p>
-        </div>
+
+      <p className="visual-label">One loop: <strong>{n}</strong> steps</p>
+      <div className="dots" style={{ ['--n' as string]: n }}>
+        {Array.from({ length: n }, (_, k) => <span key={k} className="dot dot-on" />)}
       </div>
+
+      <p className="visual-label">Loop inside a loop: <strong>{shown}</strong> steps</p>
+      <div className="dots" style={{ ['--n' as string]: n }}>
+        {Array.from({ length: total }, (_, k) => <span key={k} className={k < shown ? 'dot dot-on' : 'dot'} />)}
+      </div>
+
       <div className="visual-controls">
-        <button type="button" className="go" onClick={play}>Watch it run</button>
+        <button type="button" className="go" onClick={() => setLit(0)}>Play</button>
       </div>
-      <p className="visual-note">Make n bigger: one loop grows a little, the grid grows a lot.</p>
     </div>
   );
 }
