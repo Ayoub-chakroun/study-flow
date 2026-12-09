@@ -239,8 +239,17 @@ code, pre { font-family: var(--font-code); }
 .slot strong { font-family: var(--font-display); font-size: 1.5rem; }
 .slot-place, .slot-note { font-size: 0.85rem; color: var(--muted); }
 .orders { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.order { padding: 3px 10px; border-radius: 8px; background: var(--highlight); color: var(--highlight-ink); font-family: var(--font-mono); font-weight: 700; }
+.order { padding: 3px 10px; border-radius: 8px; background: var(--highlight); color: var(--highlight-ink); font-family: var(--font-code); font-weight: 700; }
+
+/* Guess crowd */
+.crowd { display: grid; grid-template-columns: repeat(10, 22px); gap: 5px; margin: 0 0 14px; }
+.head { display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: middle; }
+.head-know { background: var(--blue); }
+.head-lucky { background: var(--spine-stack); }
+.head-wrong { background: var(--paper); border: 2px solid var(--rule); }
+.legend { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.legend .head { width: 16px; height: 16px; margin-right: 6px; }
 
 /* Maths */
-.lesson .katex { font-size: 1.08em; }
+.lesson .katex { font-size: 1.08em; white-space: nowrap; }
 .lesson .katex-display { margin: 1em 0; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; background: var(--surface); border-radius: 10px; }

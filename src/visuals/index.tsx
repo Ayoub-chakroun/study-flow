@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { GuessCrowd } from './GuessCrowd';
 import { LoopGrid } from './LoopGrid';
 import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
@@ -11,4 +12,5 @@ export const visuals: Record<string, ComponentType> = {
   'paper-race': PaperRace,
   'loop-grid': LoopGrid,
   'podium-team': PodiumTeam,
+  'guess-crowd': GuessCrowd,
 };
