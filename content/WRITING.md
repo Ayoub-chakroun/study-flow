@@ -23,9 +23,19 @@ Every topic should feel quick to study, even when you're tired. These rules keep
 
 The Beginner version uses all of them. The Standard version keeps at least the worked example, a table or diagram, one Check yourself and the common mistake.
 
+## Fun visuals first
+
+Visuals are there to make an idea simpler, not to add a chart. Prefer a small interactive scene (a race, a grid you can slide) over a graph with axes. Embed one with:
+
+```
+<visual name="paper-race"></visual>
+```
+
+Available: `paper-race` (searching one by one vs halving), `loop-grid` (why nested loops cost n × n). New ones are React components in `src/visuals/`, listed in `src/visuals/index.tsx`.
+
 ## Diagrams
 
-Every topic needs at least one picture: research shows words plus a diagram beat words alone, for everyone (there's no such thing as a "visual learner" who needs only pictures). Write diagrams as Mermaid code; the app draws them:
+Use a diagram when a flow or structure is the point. Every topic needs at least one picture (a visual or a diagram): research shows words plus a diagram beat words alone, for everyone (there's no such thing as a "visual learner" who needs only pictures). Write diagrams as Mermaid code; the app draws them:
 
 ````
 ```mermaid

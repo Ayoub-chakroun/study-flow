@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { levels } from '../../core/config';
 import type { Topic } from '../../types';
 import { Diagram } from './Diagram';
+import { visuals } from '../../visuals';
 
 // ```mermaid blocks become diagrams; everything else renders as normal Markdown.
 const components: Components = {
@@ -14,6 +15,13 @@ const components: Components = {
     if (props?.className === 'language-mermaid') return <Diagram code={String(props.children).trim()} />;
     return <pre {...rest}>{children}</pre>;
   },
+  // <visual name="paper-race"></visual> embeds an interactive visual from src/visuals/.
+  ...({
+    visual({ name }: { name?: string }) {
+      const Visual = name ? visuals[name] : undefined;
+      return Visual ? <Visual /> : <p className="diagram-error">Unknown visual "{name}".</p>;
+    },
+  } as Components),
 };
 
 const STORAGE_KEY = 'study-flow:lesson-level';
