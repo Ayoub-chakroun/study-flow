@@ -11,6 +11,7 @@ import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
 import { RowFilter } from './RowFilter';
 import { SubnetCalc } from './SubnetCalc';
+import { DfaRunner } from './DfaRunner';
 import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
 import { MonteCarloPi } from './MonteCarloPi';
@@ -30,6 +31,7 @@ export const visuals: Record<string, ComponentType> = {
   'subnet-calc': SubnetCalc,
   'lcg-steps': LcgSteps,
   'loan-table': LoanTable,
+  'dfa-runner': DfaRunner,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,

@@ -110,6 +110,10 @@ Run it on $aab$:
 
 Run it on $aba$: 0, 1, 2, then $a$ sends us to 1. State 1 is not final. Rejected.
 
+Try it yourself. Pick a machine, press the letters, and watch the state move.
+
+<visual name="dfa-runner"></visual>
+
 ### Formal description
 
 The five parts are $A = (X, Q, I, \delta, F)$: the alphabet, the states, the initial states, the transitions, the final states. The same automaton can be written as a table:
