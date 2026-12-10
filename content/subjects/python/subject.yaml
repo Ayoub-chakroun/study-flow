@@ -1,0 +1,6 @@
+id: python
+title: Python for beginners
+kind: language
+lang: en
+source: Written for this app from general Python knowledge. Not from an ISIMM file.
+topics: [python-basics, python-collections-functions]
