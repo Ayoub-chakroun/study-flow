@@ -1,0 +1,30 @@
+import type { ComponentType } from 'react';
+import { BellArea } from './BellArea';
+import { CoinStack } from './CoinStack';
+import { GroupCount } from './GroupCount';
+import { GuessCrowd } from './GuessCrowd';
+import { JoinMatch } from './JoinMatch';
+import { LoopGrid } from './LoopGrid';
+import { LpRegion } from './LpRegion';
+import { DijkstraSteps } from './DijkstraSteps';
+import { PaperRace } from './PaperRace';
+import { PodiumTeam } from './PodiumTeam';
+import { RowFilter } from './RowFilter';
+
+/**
+ * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
+ * To add one: write a component in src/visuals/ and list it here under the name lessons will use.
+ */
+export const visuals: Record<string, ComponentType> = {
+  'paper-race': PaperRace,
+  'loop-grid': LoopGrid,
+  'podium-team': PodiumTeam,
+  'guess-crowd': GuessCrowd,
+  'coin-stack': CoinStack,
+  'bell-area': BellArea,
+  'row-filter': RowFilter,
+  'group-count': GroupCount,
+  'join-match': JoinMatch,
+  'lp-region': LpRegion,
+  'dijkstra-steps': DijkstraSteps,
+};

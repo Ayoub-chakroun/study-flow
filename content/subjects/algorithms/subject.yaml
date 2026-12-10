@@ -1,0 +1,7 @@
+id: algorithms
+title: Algorithms and Complexity
+kind: course            # course | language | stack
+lang: en
+semester: S3
+exam_date: 2027-01-03   # exam week starts (approximate)
+topics: [big-o]
