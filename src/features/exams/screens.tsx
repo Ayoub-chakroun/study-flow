@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { groupItems } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { RichText } from '../../core/RichText';
@@ -13,7 +14,10 @@ export function ExamsScreen() {
     <main className="page">
       <h1 className="page-title">Exams</h1>
       <p className="lede">Past papers for each course. Questions stay in French, as on the paper. Solutions are in English.</p>
-      {withExams.map((s) => (
+      {groupItems(withExams).map((g) => (
+        <div key={g.id}>
+          <h2 className="group-title">{g.label}</h2>
+          {g.items.map((s) => (
         <section key={s.id}>
           <h2 className="section-title">{s.title}</h2>
           <ul className="topic-rows">
@@ -30,6 +34,8 @@ export function ExamsScreen() {
             })}
           </ul>
         </section>
+          ))}
+        </div>
       ))}
     </main>
   );
