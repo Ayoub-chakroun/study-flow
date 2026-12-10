@@ -24,8 +24,23 @@
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #10151F;
+  --surface: #171E2B;
+  --ink: #E4E8F0;
+  --muted: #98A2B6;
+  --rule: #283247;
+  --blue: #9DB1FF;
+  --highlight: rgb(233 210 90 / 0.85);
+  --highlight-ink: #10151F;
+  --spine-course: #7F97FF;
+  --spine-language: #3FC39C;
+  --spine-stack: #E07ACB;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --paper: #10151F;
     --surface: #171E2B;
     --ink: #E4E8F0;
@@ -39,6 +54,10 @@
     --spine-stack: #E07ACB;
   }
 }
+
+/* Font choices from Settings */
+:root[data-font='system'] { --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-display: var(--font-ui); }
+:root[data-font='serif'] { --font-ui: Georgia, 'Iowan Old Style', 'Times New Roman', serif; --font-display: var(--font-ui); }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -61,7 +80,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .nav-link.active { color: var(--ink); }
 .nav-link.active svg { color: var(--blue); }
 .nav-link.active span { background: linear-gradient(transparent 55%, var(--highlight) 55%); color: var(--highlight-ink); padding: 0 3px; }
-@media (prefers-color-scheme: dark) { .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
 
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 232px 1fr; }
@@ -116,7 +135,8 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
   padding: 14px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); font-weight: 600; font-size: 1.05rem;
 }
-.topic-row:hover .topic-row-title { background: linear-gradient(transparent 60%, var(--highlight) 60%); color: var(--highlight-ink); }
+@media (hover: hover) { .topic-row:hover { background: color-mix(in srgb, var(--highlight) 22%, transparent); } }
+.topic-row-title { flex: 1; min-width: 0; }
 .topic-row-time { color: var(--muted); font-weight: 400; font-size: 0.9rem; white-space: nowrap; }
 
 .path { list-style: none; margin: 32px 0 0; padding: 0; }
@@ -136,7 +156,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   color: var(--highlight-ink); background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px;
 }
-@media (prefers-color-scheme: dark) { .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
 .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0 0 28px; color: var(--muted); font-size: 0.95rem; }
 .lesson { font-size: 1.125rem; line-height: 1.75; max-width: 62ch; text-wrap: pretty; }
 .lesson p { margin: 0 0 1.15em; }
@@ -474,3 +494,11 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .today-group[open] > summary::before { content: '\25BE'; }
 .count { font-weight: 400; }
 .today-subject-stats { font-size: 0.88rem; }
+
+:root[data-theme='dark'] .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); }
+:root[data-theme='dark'] .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.seg .chip { font-size: 0.95rem; }
+.preview { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; }
+.preview h3 { margin: 0 0 4px; font-family: var(--font-display); }
+.preview p { margin: 0; }
