@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
-import { localDay, useProgress, type Progress } from '../../core/progress';
+import { examDateOf, localDay, useProgress, type Progress } from '../../core/progress';
 import { buildDeck, cardKey } from '../../core/srs';
 
 const daysUntil = (date: string) =>
@@ -36,6 +36,7 @@ export function TodayScreen() {
   const reviewedToday = p.log.filter((l) => localDay(new Date(l.t)) === localDay()).length;
 
   const exams = content.subjects
+    .map((x) => ({ ...x, examDate: examDateOf(p, x) }))
     .filter((x) => x.examDate && daysUntil(x.examDate) >= 0)
     .sort((a, b) => a.examDate!.localeCompare(b.examDate!));
   const next = exams[0];
@@ -54,6 +55,21 @@ export function TodayScreen() {
       passed: sub.topics.filter((t) => p.quiz[t] && p.quiz[t].best / p.quiz[t].of >= 0.7).length,
     };
   });
+
+  // Weak spots: lessons where you recently forgot cards or scored under 70% on the quiz.
+  const since = new Date(localDay()).getTime() - 13 * 864e5;
+  const slips: Record<string, number> = {};
+  for (const l of p.log)
+    if (l.g === 1 && Date.parse(l.t) >= since) { const t = l.k.split(':')[0]; slips[t] = (slips[t] ?? 0) + 1; }
+  const weak = Object.keys(content.topics)
+    .map((id) => {
+      const q = p.quiz[id];
+      const lowQuiz = q ? q.last / q.of < 0.7 : false;
+      return { id, slips: slips[id] ?? 0, lowQuiz, score: (slips[id] ?? 0) + (lowQuiz ? 3 : 0) };
+    })
+    .filter((w) => w.slips >= 2 || w.lowQuiz)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
 
   const [date] = useState(() => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
 
@@ -101,11 +117,30 @@ export function TodayScreen() {
         {s > 0 && <p className="streak">{s}-day streak</p>}
       </section>
 
+      {weak.length > 0 && (
+        <>
+          <h2 className="section-title">Weak spots</h2>
+          <ul className="topic-rows weak">
+            {weak.map((w) => (
+              <li key={w.id}>
+                <Link to={`/topic/${w.id}`} className="topic-row">
+                  <span className="topic-row-title">{content.topics[w.id].title}</span>
+                  <span className="topic-row-time">
+                    {w.lowQuiz ? 'low quiz score' : `forgot ${w.slips} cards`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <h2 className="section-title">Your subjects</h2>
       <ul className="today-subjects">
         {subjects.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
           const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
-          const days = sub.examDate ? daysUntil(sub.examDate) : undefined;
+          const examDate = examDateOf(p, sub);
+          const days = examDate ? daysUntil(examDate) : undefined;
           return (
             <li key={sub.id} className="today-subject" style={{ '--spine': kindOf(sub.kind).color } as CSSProperties}>
               <Link to={`/subject/${sub.id}`} className="today-subject-title">{sub.title}</Link>

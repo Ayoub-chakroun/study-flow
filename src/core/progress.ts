@@ -14,16 +14,25 @@ export type Progress = {
   log: { k: string; g: number; t: string; n?: 1 }[];
   /** Quiz results by topic: best and last score, out of `of`, and when you last took it. */
   quiz: Record<string, { best: number; last: number; of: number; at: string }>;
+  /** Topics where you tried the "explain it back" check: how many key points you covered. */
+  explained: Record<string, { covered: number; of: number; at: string }>;
+  /** Your own choices. They override the defaults in config.ts and the dates in subject files. */
+  settings: { examDates: Record<string, string>; newPerDay?: number };
 };
 
 const KEY = 'study-flow:progress:v1';
 const MAX_LOG = 20000;
-const empty: Progress = { cards: {}, opened: {}, log: [], quiz: {} };
+const empty: Progress = { cards: {}, opened: {}, log: [], quiz: {}, explained: {}, settings: { examDates: {} } };
+
+/** Fills in anything missing, so progress saved by an older version still loads. */
+export function normalize(raw: Partial<Progress>): Progress {
+  return { ...empty, ...raw, settings: { ...empty.settings, ...raw.settings, examDates: { ...raw.settings?.examDates } } };
+}
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...empty, ...JSON.parse(raw) } : empty;
+    return raw ? normalize(JSON.parse(raw)) : empty;
   } catch {
     return empty;
   }
@@ -73,3 +82,33 @@ export function saveQuiz(topicId: string, right: number, of: number) {
     return { ...p, quiz: { ...p.quiz, [topicId]: { best, last: right, of, at: new Date().toISOString() } } };
   });
 }
+
+export function saveExplained(topicId: string, covered: number, of: number) {
+  updateProgress((p) => ({ ...p, explained: { ...p.explained, [topicId]: { covered, of, at: new Date().toISOString() } } }));
+}
+
+export function setExamDate(subjectId: string, date: string) {
+  updateProgress((p) => {
+    const examDates = { ...p.settings.examDates };
+    if (date) examDates[subjectId] = date; else delete examDates[subjectId];
+    return { ...p, settings: { ...p.settings, examDates } };
+  });
+}
+
+export function setNewPerDay(n: number | undefined) {
+  updateProgress((p) => ({ ...p, settings: { ...p.settings, newPerDay: n } }));
+}
+
+/** Replaces everything with a backup file's content. */
+export function importProgress(raw: unknown) {
+  if (typeof raw !== 'object' || raw === null || !('cards' in raw)) throw new Error('This file is not a Study Flow backup.');
+  updateProgress(() => normalize(raw as Partial<Progress>));
+}
+
+export function resetProgress() {
+  updateProgress(() => empty);
+}
+
+/** A subject's exam date: the one you set, or else the one in its file. */
+export const examDateOf = (p: Progress, subject: { id: string; examDate?: string }) =>
+  p.settings.examDates[subject.id] || subject.examDate;

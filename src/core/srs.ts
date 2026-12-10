@@ -86,7 +86,7 @@ export function buildDeck(scope: Scope, p: Progress = getProgress(), now = new D
     }
   }
   due.sort((a, b) => a.dueAt - b.dueAt);
-  const room = scope.topic ? fresh.length : Math.max(0, config.review.newPerDay - newToday(p));
+  const room = scope.topic ? fresh.length : Math.max(0, (p.settings.newPerDay ?? config.review.newPerDay) - newToday(p));
   return { due, fresh: fresh.slice(0, room), freshWaiting: fresh.length };
 }
 

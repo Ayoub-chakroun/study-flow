@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
@@ -34,13 +35,51 @@ export function ExamsScreen() {
   );
 }
 
+const clock = (sec: number) => {
+  const s = Math.max(0, sec);
+  const h = Math.floor(s / 3600);
+  const m = String(Math.floor((s % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  return `${h ? `${h}:` : ''}${m}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** Mock exam mode: a countdown for the paper's real duration, with solutions hidden until you finish. */
+function MockTimer({ minutes, running, onStart, onStop }: { minutes: number; running: boolean; onStart: () => void; onStop: () => void }) {
+  const [left, setLeft] = useState(minutes * 60);
+  useEffect(() => {
+    if (!running) return;
+    const end = Date.now() + left * 1000;
+    const id = setInterval(() => {
+      const l = Math.round((end - Date.now()) / 1000);
+      setLeft(l);
+      if (l <= 0) { clearInterval(id); onStop(); }
+    }, 1000);
+    return () => clearInterval(id);
+    // The countdown restarts only when the mock exam starts or stops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+  if (!running)
+    return (
+      <div className="mock">
+        <p>Try it as a real exam: a {minutes} minute timer, with solutions hidden until you stop.</p>
+        <button type="button" className="big-button big-button-light" onClick={() => { setLeft(minutes * 60); onStart(); }}>Start mock exam</button>
+      </div>
+    );
+  return (
+    <div className="mock mock-running" role="timer">
+      <span className="mock-time">{clock(left)}</span>
+      <button type="button" className="pill-link" onClick={onStop}>Finish and see solutions</button>
+    </div>
+  );
+}
+
 export function ExamScreen() {
+  const [timed, setTimed] = useState(false);
   const { id } = useParams();
   const e = id ? content.exams[id] : undefined;
   if (!e) return <Placeholder title="Exam not found" note="Check its id, or go back to Exams." />;
   const subject = content.subjects.find((s) => s.id === e.subject);
   return (
-    <main className="page reading">
+    <main className={timed ? 'page reading timed' : 'page reading'}>
       <Link to={subject ? `/subject/${subject.id}` : '/exams'} className="back">{subject?.title ?? 'Exams'}</Link>
       <h1 className="topic-title"><mark>{examName(e)}</mark></h1>
       <ul className="facts">
@@ -48,6 +87,8 @@ export function ExamScreen() {
         <li>{e.exercises.length} exercises</li>
         {e.lang === 'fr' && <li>Questions in French, solutions in English</li>}
       </ul>
+
+      {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
 
       {e.terms.length > 0 && (
         <details className="terms">

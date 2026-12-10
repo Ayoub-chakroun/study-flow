@@ -54,11 +54,17 @@ How to write lessons that are easy to read: see [content/WRITING.md](content/WRI
 - **A new section in topic files** (e.g. `## Common mistakes`): just write it. Every section is kept as Markdown in `topic.sections`. To turn it into structured data, add a parser to `SECTION_PARSERS` in `scripts/build-content.ts`.
 - **A new field in a file header** (e.g. `difficulty: 3`): just write it. Every header field is available as `meta` on topics, subjects, roadmaps and exams.
 
-## Plan
+## What is in the app
 
-1. **M0 Setup** (this): app shell, content pipeline, installable and offline
-2. **M1 Read**: Markdown lessons with code highlighting and diagrams
-3. **M2 Remember**: flashcards with FSRS spaced repetition, Today screen, local progress
-4. **M3 Practice**: quizzes, explain it back, topic states, search
-5. **M4 Exams**: exam packs, countdown, cram plan, mock exams, weak spots
-6. **M5 Roadmaps and install**: roadmap screen, French exam glossary, Tauri builds (.exe and .apk)
+- **Today:** exam countdown, flashcards due, streak, weak spots, and your reading pace for each subject.
+- **Library:** lessons with a Standard and a Beginner level, flashcards, a quiz and "explain it back" for each one.
+- **Exams:** past papers with solutions, a French word glossary, and a timed mock exam mode.
+- **Search:** lessons, flashcards, exam exercises and French exam words, accent-insensitive.
+- **Settings:** your own exam dates, new cards per day, and a backup file for your progress.
+
+Your progress is saved in the browser (`src/core/progress.ts`). Flashcards use FSRS spaced repetition (`src/core/srs.ts`).
+
+## Still to do
+
+- Tauri builds (.exe and .apk). They need a Windows or Android toolchain, so they are built on your own computer.
+- More courses from the ISIMM repo: add them under `content/` as described above.

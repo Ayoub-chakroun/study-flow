@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
-import { markOpened, useProgress } from '../../core/progress';
+import { examDateOf, markOpened, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { examName } from '../exams/names';
+import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
 
 const NotFound = () => (
@@ -28,10 +29,11 @@ function ExamBadge({ date }: { date: string }) {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function LibraryScreen() {
+  const progress = useProgress();
   const items = [
     ...content.subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, title: s.title,
-      detail: plural(s.topics.length, 'topic'), examDate: s.examDate,
+      detail: plural(s.topics.length, 'topic'), examDate: examDateOf(progress, s),
     })),
     ...content.roadmaps.map((r) => ({
       key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
@@ -89,15 +91,17 @@ function TopicRows({ ids }: { ids: string[] }) {
 
 export function SubjectScreen() {
   const { id } = useParams();
+  const progress = useProgress();
   const s = content.subjects.find((x) => x.id === id);
   if (!s) return <NotFound />;
+  const examDate = examDateOf(progress, s);
   return (
     <main className="page" style={spine(s.kind)}>
       <Link to="/library" className="back">Library</Link>
       <header className="subject-head">
         <span className="notebook-kind">{kindOf(s.kind).label}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
-        {s.examDate && <ExamBadge date={s.examDate} />}
+        {examDate && <ExamBadge date={examDate} />}
       </header>
       <h2 className="section-title">Topics</h2>
       <TopicRows ids={s.topics} />
@@ -182,6 +186,7 @@ export function TopicScreen() {
           <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
         </aside>
       )}
+      <ExplainBack key={t.id} topic={t} />
       {t.cards.length > 0 && (
         <aside className="lesson-cta">
           <p>Done reading? Test yourself. The flashcards will also show up on Today from now on.</p>
