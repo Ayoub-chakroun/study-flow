@@ -122,6 +122,18 @@ A: It recomputes the same values again and again, giving about 2^n calls.
 Q: Master theorem for T(n) = aT(n/b) + n^d when d = log_b(a)?
 A: T(n) = O(n^d log n).
 
+Q: What are the two parts every recursive function needs?
+A: A base case that stops the recursion and a recursive case that calls itself on a smaller problem.
+
+Q: What recurrence describes merge sort?
+A: T(n) = 2T(n/2) + n, which gives O(n log n).
+
+Q: What recurrence describes binary search?
+A: T(n) = T(n/2) + 1, which gives O(log n).
+
+Q: Why is a naive recursive Fibonacci slow?
+A: It recomputes the same values many times, and the number of calls grows exponentially (about O(2^n)).
+
 ## Quiz
 
 ### T(n) = 2T(n/2) + n has complexity...
@@ -135,6 +147,24 @@ A: T(n) = O(n^d log n).
 - [x] It never stops (stack overflow)
 - [ ] It is faster
 > The calls pile up without end.
+
+### T(n) = T(n/2) + 1 has complexity...
+- [ ] O(n)
+- [x] O(log n)
+- [ ] O(n log n)
+> The problem halves each time and each step does constant work, like binary search.
+
+### Why is naive recursive Fibonacci slow?
+- [ ] It uses too many variables
+- [x] It recomputes the same values again and again
+- [ ] Recursion is always slow
+> fib(n) calls fib(n-1) and fib(n-2), and those calls overlap heavily.
+
+### What does a base case do?
+- [x] Stops the recursion
+- [ ] Doubles the input
+- [ ] Starts the recursion
+> Without it, the calls never end.
 
 ## Practice
 
