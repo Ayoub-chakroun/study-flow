@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { kindOf } from '../../core/config';
+import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, useProgress, type Progress } from '../../core/progress';
 import { buildDeck, cardKey } from '../../core/srs';
@@ -135,9 +135,12 @@ export function TodayScreen() {
         </>
       )}
 
-      <h2 className="section-title">Your subjects</h2>
-      <ul className="today-subjects">
-        {subjects.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
+      {groupItems(subjects.map((x) => ({ ...x, kind: x.sub.kind, semester: x.sub.semester }))).map((g) => (
+        <section key={g.id}>
+          <h2 className="section-title">{g.label}</h2>
+          <p className="group-note">{g.note}</p>
+          <ul className="today-subjects">
+            {g.items.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
           const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
           const examDate = examDateOf(p, sub);
           const days = examDate ? daysUntil(examDate) : undefined;
@@ -163,7 +166,9 @@ export function TodayScreen() {
             </li>
           );
         })}
-      </ul>
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

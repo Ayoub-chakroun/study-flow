@@ -3,6 +3,5 @@ title: Data Warehouse Design
 kind: course
 lang: en
 semester: L2 S2
-exam_date: 2027-01-03   # approximate, change it in this file
 source: ISIMM L2 Info course "Entrepot de Donnees" (N. Haffar), chapters 2 and 3 (architecture, ETL, multidimensional modelling) and their exercises. It goes deeper than the Business Intelligence course.
 topics: [dw-architecture-etl, dimensional-modeling]

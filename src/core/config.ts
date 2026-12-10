@@ -34,5 +34,22 @@ export const levels = [
   { id: 'beginner', label: 'Beginner', hint: 'Slower, with more examples' },
 ];
 
+/**
+ * How the Library and Today screens group things. The first group whose `test` matches wins.
+ * Add a group here (for example a Semester 3) and it shows up everywhere.
+ */
+export const groups: { id: string; label: string; note: string; test: (x: { kind: string; semester?: string }) => boolean }[] = [
+  { id: 's1', label: 'Semester 1', note: 'These exams come first.', test: (x) => x.kind === 'course' && /S1/.test(x.semester ?? '') },
+  { id: 's2', label: 'Semester 2', note: 'Later in the year, no countdown yet.', test: (x) => x.kind === 'course' && /S2/.test(x.semester ?? '') },
+  { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
+  { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
+];
+
+export function groupItems<T extends { kind: string; semester?: string }>(items: T[]) {
+  return groups
+    .map((g) => ({ ...g, items: items.filter((x) => groups.find((h) => h.test(x)) === g) }))
+    .filter((g) => g.items.length > 0);
+}
+
 export const kindOf = (kind: string) =>
   config.kinds[kind] ?? { label: kind, color: 'var(--muted)' };
