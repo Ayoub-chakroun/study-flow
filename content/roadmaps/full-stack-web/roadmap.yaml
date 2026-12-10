@@ -1,0 +1,24 @@
+id: full-stack-web
+title: Full stack web developer
+kind: stack
+lang: en
+stages:
+  - title: The page itself
+    goal: Learn HTML and CSS until you can rebuild any simple page from a screenshot.
+    topics: [html-structure-forms, css-essentials]
+    project: A one-page personal profile with a contact form
+  - title: Make it react
+    goal: JavaScript in the browser. Then move to TypeScript, which adds types and catches mistakes early.
+    topics: [javascript-basics, javascript-arrays-objects]
+    project: A to-do list that adds and removes items in the browser
+  - title: A front-end framework
+    goal: Learn React (components, state, props). Official tutorial at react.dev. Lessons for this stage are not in the app yet.
+    project: Rebuild the to-do list in React with TypeScript
+  - title: The back end
+    goal: Server code, sessions and a database. You can use PHP as in your course, or Node.js or Python later.
+    topics: [php-basics-forms, php-sessions-database, relational-model, select-queries]
+    project: A login page that saves users in a database
+  - title: Ship it
+    goal: Version control, then put the site online with a free host.
+    topics: [git-essentials]
+    project: Deploy the full project and share the link

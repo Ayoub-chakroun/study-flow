@@ -17,7 +17,7 @@ export type Progress = {
   /** Topics where you tried the "explain it back" check: how many key points you covered. */
   explained: Record<string, { covered: number; of: number; at: string }>;
   /** Your own choices. They override the defaults in config.ts and the dates in subject files. */
-  settings: { examDates: Record<string, string>; newPerDay?: number };
+  settings: { examDates: Record<string, string>; newPerDay?: number; focus?: string };
 };
 
 const KEY = 'study-flow:progress:v1';
@@ -93,6 +93,11 @@ export function setExamDate(subjectId: string, date: string) {
     if (date) examDates[subjectId] = date; else delete examDates[subjectId];
     return { ...p, settings: { ...p.settings, examDates } };
   });
+}
+
+/** The one subject or roadmap you work on first. Today shows it on top. */
+export function setFocus(id: string | undefined) {
+  updateProgress((p) => ({ ...p, settings: { ...p.settings, focus: id } }));
 }
 
 export function setNewPerDay(n: number | undefined) {

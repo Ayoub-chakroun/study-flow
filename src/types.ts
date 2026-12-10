@@ -45,7 +45,7 @@ export type Subject = {
   meta: Meta;
 };
 
-export type Stage = { title: string; topics: string[]; project?: string };
+export type Stage = { title: string; topics?: string[]; goal?: string; project?: string };
 
 export type Roadmap = {
   id: string;

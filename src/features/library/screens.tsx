@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
-import { examDateOf, markOpened, useProgress } from '../../core/progress';
+import { examDateOf, markOpened, setFocus, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
@@ -24,6 +24,16 @@ function ExamBadge({ date }: { date: string }) {
   const d = daysUntil(date);
   const label = d > 1 ? `Exam in ${d} days` : d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed';
   return <span className={d >= 0 && d <= 14 ? 'badge badge-soon' : 'badge'}>{label}</span>;
+}
+
+function FocusButton({ id }: { id: string }) {
+  const { settings } = useProgress();
+  const on = settings.focus === id;
+  return (
+    <button className={on ? 'pill-link chip-on' : 'pill-link'} onClick={() => setFocus(on ? undefined : id)}>
+      {on ? 'This is your focus (tap to clear)' : 'Make this my focus'}
+    </button>
+  );
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -108,6 +118,7 @@ export function SubjectScreen() {
         <span className="notebook-kind">{kindOf(s.kind).label}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
         {examDate && <ExamBadge date={examDate} />}
+        <FocusButton id={s.id} />
       </header>
       <h2 className="section-title">Topics</h2>
       <TopicRows ids={s.topics} />
@@ -149,6 +160,7 @@ export function RoadmapScreen() {
       <header className="subject-head">
         <span className="notebook-kind">{kindOf(r.kind).label}</span>
         <h1 className="page-title">{r.title}</h1>
+        <FocusButton id={r.id} />
       </header>
       <ol className="path">
         {r.stages.map((st, i) => (
@@ -156,7 +168,8 @@ export function RoadmapScreen() {
             <span className="stage-marker" aria-hidden="true">{i + 1}</span>
             <div>
               <h2 className="stage-title">{st.title}</h2>
-              <TopicRows ids={st.topics} />
+              {st.goal && <p className="stage-goal">{st.goal}</p>}
+              <TopicRows ids={st.topics ?? []} />
               {st.project && (
                 <p className="project"><strong>Build it:</strong> {st.project}</p>
               )}
