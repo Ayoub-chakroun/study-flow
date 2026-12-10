@@ -11,6 +11,8 @@ import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
 import { RowFilter } from './RowFilter';
 import { SubnetCalc } from './SubnetCalc';
+import { LcgSteps } from './LcgSteps';
+import { MonteCarloPi } from './MonteCarloPi';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -25,6 +27,8 @@ export const visuals: Record<string, ComponentType> = {
   'bell-area': BellArea,
   'row-filter': RowFilter,
   'subnet-calc': SubnetCalc,
+  'lcg-steps': LcgSteps,
+  'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
   'lp-region': LpRegion,
