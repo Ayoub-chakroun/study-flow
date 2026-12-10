@@ -148,6 +148,18 @@ A: The one with the longer payment delay.
 - [ ] 2 100
 > 600 + 2 200 - 1 300 = 1 500.
 
+### Which is the correct order of documents?
+- [ ] Invoice, order, quotation, delivery note
+- [x] Quotation, order, delivery note, invoice
+- [ ] Order, invoice, quotation, delivery note
+> The supplier quotes, the client orders, the goods arrive with a delivery note, then the invoice is issued.
+
+### HT is 1 000 D and VAT is 19 %. What is the TTC (before any stamp)?
+- [ ] 1 019 D
+- [x] 1 190 D
+- [ ] 810 D
+> VAT = 190, so TTC = HT + VAT = 1 190.
+
 ## Practice
 
 1. Complete the invoice: brut 2 000, remise 10 %, VAT 19 %, stamp 1 D.

@@ -110,6 +110,24 @@ A: His contributions divided by the nominal value of one share.
 - [ ] 36 000 D
 > Industry contributions are not in the capital.
 
+### A company is created by one single person. Which legal form?
+- [x] SUARL
+- [ ] SARL
+- [ ] SA
+> One associate gives a SUARL.
+
+### Who runs an SA?
+- [ ] A manager
+- [x] A PDG
+- [ ] The oldest shareholder
+> A SA has seven or more shareholders and is run by a PDG.
+
+### A partner contributes 12 000 D and one share is worth 100 D. How many shares?
+- [ ] 12
+- [x] 120
+- [ ] 1 200
+> Shares = contribution divided by the nominal value: 12 000 / 100 = 120.
+
 ## Practice
 
 1. A SARL has a capital of 90 000 D and shares of 100 D. A partner brought 27 000 D. Give his percentage and his number of shares.

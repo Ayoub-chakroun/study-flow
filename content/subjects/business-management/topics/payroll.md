@@ -150,6 +150,18 @@ A: 15 %.
 - [ ] Only above 70 000
 > The scale is progressive by slices.
 
+### Gross 2 000 D with CNSS 9.68 %. What is the CNSS amount?
+- [ ] 96.80 D
+- [x] 193.60 D
+- [ ] 1 806.40 D
+> 2 000 x 0.0968 = 193.60. The taxable salary is 1 806.40.
+
+### What is the limit of the professional expenses deduction?
+- [ ] 1 000 D
+- [x] 2 000 D
+- [ ] 10 000 D
+> It is 10 % of the annual taxable salary, limited to 2 000 D.
+
 ## Practice
 
 1. Gross 1 200 D, single person, no children, CNSS 9.68 %. Find the net taxable income and the annual IRPP.
