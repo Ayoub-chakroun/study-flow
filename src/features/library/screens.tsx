@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
-import { kindOf } from '../../core/config';
+import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { examDateOf, markOpened, useProgress } from '../../core/progress';
@@ -32,11 +32,11 @@ export function LibraryScreen() {
   const progress = useProgress();
   const items = [
     ...content.subjects.map((s) => ({
-      key: s.id, to: `/subject/${s.id}`, kind: s.kind, title: s.title,
+      key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
       detail: plural(s.topics.length, 'topic'), examDate: examDateOf(progress, s),
     })),
     ...content.roadmaps.map((r) => ({
-      key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
+      key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, semester: undefined as string | undefined, title: r.title,
       detail: plural(r.stages.length, 'stage'), examDate: undefined as string | undefined,
     })),
   ];
@@ -46,20 +46,26 @@ export function LibraryScreen() {
       {items.length === 0 ? (
         <div className="empty"><p>Your library is empty. Add a folder under content/ to start a subject.</p></div>
       ) : (
-        <ul className="shelf">
-          {items.map((it) => (
-            <li key={it.key}>
-              <Link to={it.to} className="notebook" style={spine(it.kind)}>
-                <span className="notebook-kind">{kindOf(it.kind).label}</span>
-                <span className="notebook-title">{it.title}</span>
-                <span className="notebook-foot">
-                  <span>{it.detail}</span>
-                  {it.examDate && <ExamBadge date={it.examDate} />}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        groupItems(items).map((g) => (
+          <section key={g.id}>
+            <h2 className="section-title">{g.label}</h2>
+            <p className="group-note">{g.note}</p>
+            <ul className="shelf">
+              {g.items.map((it) => (
+                <li key={it.key}>
+                  <Link to={it.to} className="notebook" style={spine(it.kind)}>
+                    <span className="notebook-kind">{kindOf(it.kind).label}</span>
+                    <span className="notebook-title">{it.title}</span>
+                    <span className="notebook-foot">
+                      <span>{it.detail}</span>
+                      {it.examDate && <ExamBadge date={it.examDate} />}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
     </main>
   );

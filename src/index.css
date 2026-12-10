@@ -447,3 +447,5 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .dot-person { padding: 3px 10px; border-radius: 99px; color: var(--surface); font-size: 0.85rem; font-weight: 700; background: var(--blue); }
 .d-1 { background: var(--spine-language); }
 .d-2 { background: var(--spine-stack); }
+
+.group-note { margin: -0.25rem 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
