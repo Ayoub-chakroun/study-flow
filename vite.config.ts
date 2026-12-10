@@ -19,7 +19,7 @@ export default defineConfig({
         name: 'Study Flow',
         short_name: 'Study Flow',
         description: 'Lessons, flashcards and exam prep for CS courses, languages and stacks.',
-        theme_color: '#2340B8',
+        theme_color: '#F3F5F8',
         background_color: '#F3F5F8',
         display: 'standalone',
         start_url: '.',
