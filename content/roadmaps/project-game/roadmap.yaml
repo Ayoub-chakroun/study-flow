@@ -1,5 +1,5 @@
 id: project-game
-title: Big project, a complete game
+title: Build a complete game
 kind: project
 lang: en
 summary: The goal is one finished game that other people can play. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind for the big build. You need Godot (free) and a few free art and sound packs.

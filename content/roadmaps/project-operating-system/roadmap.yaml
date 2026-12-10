@@ -1,5 +1,5 @@
 id: project-operating-system
-title: Big project, build an operating system
+title: Build an operating system
 kind: project
 lang: en
 summary: The goal is a tiny kernel that boots in an emulator, runs two tasks in turns and has a shell. It is the hardest project here, so start with small steps in C and assembly. You need QEMU (an emulator), a C compiler and an assembler. Expect to read a lot and debug with very little output.

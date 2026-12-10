@@ -1,5 +1,5 @@
 id: project-compiler
-title: Big project, build a compiler and your own language
+title: Build a compiler and your own language
 kind: project
 lang: en
 summary: The goal is a small programming language of your own, with a program that reads it and runs it. A compiler is a pipeline, so you build it one piece at a time. Each stage ends with a small working program. You need a text editor, Node or Python (or C for Bison), and patience for bugs.
