@@ -98,6 +98,10 @@ Documents are then ranked by their probability of relevance. Modelling dependenc
 
 In a detective story, everybody has "a coat", but only one person has "a red scarf". The red scarf is the clue. TF-IDF works like this: a word is important in a document if it appears **often there** (TF) and **rarely elsewhere** (IDF).
 
+Try it below. Pick a word and watch its score change.
+
+<visual name="tf-idf"></visual>
+
 ### Documents as arrows
 
 Draw each document as an arrow from the origin. The more two arrows point in the same direction, the more the documents are alike. The **cosine** measures that angle: 1 means the same direction (very similar), 0 means at right angles (nothing in common).

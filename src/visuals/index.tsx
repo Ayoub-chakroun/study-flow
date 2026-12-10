@@ -23,6 +23,7 @@ import { LcgSteps } from './LcgSteps';
 import { MonteCarloPi } from './MonteCarloPi';
 import { GitAreas } from './GitAreas';
 import { PrecisionRecall } from './PrecisionRecall';
+import { TfIdf } from './TfIdf';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -48,6 +49,7 @@ export const visuals: Record<string, ComponentType> = {
   'kmeans-steps': KMeansSteps,
   'git-areas': GitAreas,
   'precision-recall': PrecisionRecall,
+  'tf-idf': TfIdf,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
