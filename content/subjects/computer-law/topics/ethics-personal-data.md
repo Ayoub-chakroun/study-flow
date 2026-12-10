@@ -61,6 +61,16 @@ Your name, phone number and location are like keys to your life. If someone copi
 - **I**ntegrity: nobody has secretly changed what is inside.
 - **A**vailability: the box opens when you need it.
 
+### Check yourself
+
+Ethics versus law?
+
+<details><summary>Answer</summary>
+
+Ethics reflects on behaviour and values and comes before norms. Law is imposed by fear of sanction.
+
+</details>
+
 ### In one sentence
 
 Personal data is anything that identifies you, and it is protected by keeping it confidential, correct and available, under Tunisian law no. 63 of 2004.

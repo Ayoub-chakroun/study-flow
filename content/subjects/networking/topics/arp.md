@@ -67,6 +67,16 @@ If Sara is in another room, shouting is useless, since the shout does not pass t
 
 Imagine a parcel travelling by relay. The final address on the parcel (IP) never changes. But the courier changes at every relay, so the "from" and "to" courier (MAC) change each time.
 
+### Check yourself
+
+Is an ARP request broadcast or unicast? And the reply?
+
+<details><summary>Answer</summary>
+
+The request is broadcast (FF:FF:FF:FF:FF:FF). The reply is unicast.
+
+</details>
+
 ### In one sentence
 
 ARP asks "who has this IP?" by broadcast and gets the MAC back by unicast, and it only works inside one LAN.

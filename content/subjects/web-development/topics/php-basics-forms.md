@@ -108,6 +108,16 @@ GET is a postcard: everybody can read it on the way (the URL). POST is a sealed 
 
 Never print what a visitor typed without `htmlspecialchars()`. Otherwise a visitor could write a script instead of a name and attack other visitors.
 
+### Check yourself
+
+Which tools give a local PHP server?
+
+<details><summary>Answer</summary>
+
+XAMPP (all platforms) or WAMP (Windows). They bundle Apache, PHP and MySQL.
+
+</details>
+
 ### In one sentence
 
 PHP runs on the server, builds HTML from variables, arrays and forms, and must clean everything the user sends.

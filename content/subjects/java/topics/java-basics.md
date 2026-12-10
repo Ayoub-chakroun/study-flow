@@ -99,6 +99,16 @@ A reference variable holds the address of an object, like a street address on a 
 - Comparing strings with `==`. Use `equals` instead, as the later lessons explain.
 - Forgetting the `L` or `F` suffix on big or float literals.
 
+### Check yourself
+
+What does `final` do on a variable?
+
+<details><summary>Answer</summary>
+
+It makes it a constant that cannot be reassigned.
+
+</details>
+
 ### In one sentence
 
 Pick the right box type, remember integer division, and cast when you go down.

@@ -60,6 +60,16 @@ A recipe is an algorithm: do step 1, then step 2. But how do you cook "something
 
 Knowledge is information that helps you decide what to do.
 
+### Check yourself
+
+What are the four goals of AI?
+
+<details><summary>Answer</summary>
+
+Systems that think like humans, think rationally, act like humans, act rationally.
+
+</details>
+
 ### In one sentence
 
 AI builds systems that use knowledge and reasoning, or learn, to solve problems that have no simple recipe.

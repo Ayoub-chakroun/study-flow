@@ -117,6 +117,16 @@ You follow the chain: ask root, ask .tn, ask isimm.tn. Each one points to the ne
 - **NS**: who is in charge of this part.
 - **MX**: where to send the mail.
 
+### Check yourself
+
+What is the resolver?
+
+<details><summary>Answer</summary>
+
+Part of the operating system that asks DNS servers for names, and caches the answers.
+
+</details>
+
 ### In one sentence
 
 DNS turns names into IP addresses through a hierarchy of servers, with caches everywhere, and its MX record also tells where to deliver e-mail.

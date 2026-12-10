@@ -100,6 +100,16 @@ Imagine a Rubik's cube. One side is Product, another is Time and another is Stor
 
 Zoom levels on a map: street, city, region, country. Roll-up zooms out and drill-down zooms in.
 
+### Check yourself
+
+What is a measure?
+
+<details><summary>Answer</summary>
+
+A numeric, cumulative analysis indicator, with aggregation functions.
+
+</details>
+
 ### In one sentence
 
 Dimensional modelling puts numeric measures in a fact table and describes them with dimension tables arranged in hierarchies, as a star, a snowflake or a constellation.

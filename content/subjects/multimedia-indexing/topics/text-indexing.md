@@ -124,6 +124,16 @@ Before filing words we clean them:
 
 The list for a very common word is long. Instead of writing page numbers 33, 47, 154, 159, 202 we write the jumps between them: 33, 14, 107, 5, 43. Small numbers need fewer bits, and codes like VB and gamma are made for small numbers.
 
+### Check yourself
+
+Name two disadvantages of manual indexing.
+
+<details><summary>Answer</summary>
+
+It is expensive and subjective (also hard to maintain, and users may not know the vocabulary).
+
+</details>
+
 ### In one sentence
 
 Indexing cleans the words of every document. It files them in an inverted index that maps each term to its documents, so a search is a quick lookup.

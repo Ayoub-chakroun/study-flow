@@ -93,6 +93,16 @@ Read it line by line, from the outside in.
 - Forgetting the `;` at the end of an instruction.
 - Using a lowercase `string` instead of `String`.
 
+### Check yourself
+
+What is a class?
+
+<details><summary>Answer</summary>
+
+A template that describes the attributes and methods of its objects.
+
+</details>
+
 ### In one sentence
 
 A class is the plan, an object is a thing built from the plan, and `main` is where Java starts.

@@ -114,6 +114,16 @@ The staging area is the kitchen table where you do the cutting, and you clean it
 
 Subject-oriented: shelves by topic. Integrated: one language. Non-volatile: nothing is thrown away. Time-variant: every item has a date on it.
 
+### Check yourself
+
+Why can OLTP and OLAP not share one system?
+
+<details><summary>Answer</summary>
+
+Their performance goals are opposite: heavy analytical queries degrade the transactions, and historical data is split between current and archive.
+
+</details>
+
 ### In one sentence
 
 A data warehouse is a clean, integrated, historical copy of company data. ETL feeds it and it is arranged by subject, so managers can analyse it without slowing daily operations.

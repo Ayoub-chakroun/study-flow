@@ -98,6 +98,16 @@ The streets start at 0, 64, 128 and 192. Just add 64 each time.
 
 Public addresses are like real phone numbers valid everywhere. Private addresses are like extension numbers inside one building. Many buildings can reuse the same extension number, but you cannot call an extension from outside.
 
+### Check yourself
+
+What does /24 mean?
+
+<details><summary>Answer</summary>
+
+The first 24 bits are the network part. The mask is 255.255.255.0.
+
+</details>
+
 ### In one sentence
 
 The mask splits an IP into network and host, and subnetting borrows host bits to make smaller networks.

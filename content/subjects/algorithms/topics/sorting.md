@@ -110,6 +110,16 @@ Split the pile in two, sort each small pile, then **zip** them together. Zipping
 
 Pick a person as the pivot. Everyone shorter goes to the left, everyone taller goes to the right. Then repeat on both groups. If you keep picking the shortest person as pivot, the left group is always empty and the work does not shrink, which is the bad case.
 
+### Check yourself
+
+How many comparisons does selection sort make?
+
+<details><summary>Answer</summary>
+
+Always n(n-1)/2, so O(n^2).
+
+</details>
+
 ### In one sentence
 
 Simple sorts cost n squared, and merge sort and quick sort are fast because they split the problem in halves.

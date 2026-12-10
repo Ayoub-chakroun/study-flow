@@ -101,6 +101,16 @@ A package is a folder of classes about the same topic, like `java.io` for input 
 - Writing `name = name;` in a constructor. This changes nothing, because both sides are the parameter.
 - Forgetting `static` on a helper called from `main`.
 
+### Check yourself
+
+Visibility of a member with no modifier?
+
+<details><summary>Answer</summary>
+
+Visible to the classes of the same package.
+
+</details>
+
 ### In one sentence
 
 Hide fields, show methods, share with `static`, and use `this` to mean the current object.

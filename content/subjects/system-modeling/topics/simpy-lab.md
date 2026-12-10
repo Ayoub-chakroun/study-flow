@@ -111,6 +111,16 @@ Imagine three people answer the phone in a shop. Customers call at random times,
 
 For the card games we do not compute anything clever. We play the game 100 000 times and count wins. If you flip a coin 10 times you may get 7 heads. If you flip it 100 000 times you get very near half. More tries, better estimate.
 
+### Check yourself
+
+In the call center, what is the Resource?
+
+<details><summary>Answer</summary>
+
+The pool of agents, simpy.Resource(env, capacity=3).
+
+</details>
+
 ### In one sentence
 
 A simulation plays a random system many times in the computer and averages what it sees, and more trials mean a better estimate.

@@ -65,6 +65,16 @@ When a restaurant asks for your number to book a table, four things should happe
 - Opt-in: tick the box if you want ads. Nothing is sent before.
 - Opt-out: ads are sent and you must complain to stop them. Tunisian law wants the first.
 
+### Check yourself
+
+When must the person be informed?
+
+<details><summary>Answer</summary>
+
+Before the processing starts (art. 31).
+
+</details>
+
 ### In one sentence
 
 People have four rights (information, objection, access, rectification), and controllers must be loyal, respect the purpose, secure the data and control transfers abroad.

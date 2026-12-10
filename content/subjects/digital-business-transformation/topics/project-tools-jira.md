@@ -71,6 +71,16 @@ JQL reads almost like English. `assignee = "ali" AND status = "In Progress"` mea
 
 Quire is the same idea with a tree: a task can contain sub-tasks, and you can type fast with `@` for a person and `#` for a tag.
 
+### Check yourself
+
+Name the four standard Jira ticket types.
+
+<details><summary>Answer</summary>
+
+Story, Task, Bug, Epic.
+
+</details>
+
 ### In one sentence
 
 Jira and Quire track who does what and in which state, so an agile team can see the sprint at a glance.

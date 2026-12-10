@@ -116,6 +116,16 @@ When the bottom row has no negative number. Nothing can improve the profit any m
 - Forgetting to update the whole table after the pivot.
 - Reading the answer from the wrong row.
 
+### Check yourself
+
+Which variables start in the basis?
+
+<details><summary>Answer</summary>
+
+The slack variables.
+
+</details>
+
 ### In one sentence
 
 Pick the best entering column, pick the smallest ratio row, pivot, and stop when the bottom row has no negatives.

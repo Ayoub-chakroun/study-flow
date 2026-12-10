@@ -129,6 +129,16 @@ Agile is about the client and the developers agreeing on what to build in short 
 - Splunk: read all logs in one place.
 - Nagios: ring the alarm when something breaks.
 
+### Check yourself
+
+Name the five steps of the DevOps life cycle.
+
+<details><summary>Answer</summary>
+
+Development, test, integration, deployment, monitoring.
+
+</details>
+
 ### In one sentence
 
 DevOps joins developers and operations in one automated loop so software reaches users faster, safer and in a repeatable way.

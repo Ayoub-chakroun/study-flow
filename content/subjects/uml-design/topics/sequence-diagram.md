@@ -113,6 +113,16 @@ If an arrow goes from object A to object B, the method named on the arrow belong
 - Mixing the analysis and design levels in one diagram.
 - Forgetting the condition in an `alt` or `opt`.
 
+### Check yourself
+
+What is a lifeline?
+
+<details><summary>Answer</summary>
+
+The vertical dashed line that represents one participant over time.
+
+</details>
+
 ### In one sentence
 
 A sequence diagram is a timeline of messages between the actor and the system, with frames for decisions and loops.

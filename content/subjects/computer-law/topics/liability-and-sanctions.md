@@ -68,6 +68,16 @@ If milk is spilled, you cannot un-spill it, so you clean up and pay for damage. 
 
 For civil damages you must show three things, like links of a chain. The controller made a **fault**, the victim suffered **harm**, and the fault **caused** the harm.
 
+### Check yourself
+
+What three conditions engage civil tort liability?
+
+<details><summary>Answer</summary>
+
+A fault, a damage and a causal link between them.
+
+</details>
+
 ### In one sentence
 
 Misusing personal data can bring civil damages, prison and fines, and administrative orders from the INPDP.

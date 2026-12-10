@@ -116,6 +116,16 @@ Imagine a sieve that catches stones larger than 1 cm. After you pass the same sa
 
 If you tell a friend "your essay is bad", they get angry. If you say "I found two sentences I did not understand, can we fix them together?", they listen. Defect reports should sound like the second sentence.
 
+### Check yourself
+
+What is debugging?
+
+<details><summary>Answer</summary>
+
+Finding, analysing and removing the cause of a failure. It is not testing.
+
+</details>
+
 ### In one sentence
 
 Testing finds failures that come from defects that come from human errors, and it can never prove that nothing is wrong.

@@ -84,6 +84,16 @@ If you type "cat" the system can look at the file name. But the file may be name
 
 A database answers "all students with grade 12". An IR system answers "the 10 documents closest to my question", sorted from closest to farthest.
 
+### Check yourself
+
+What are the three key notions of IR?
+
+<details><summary>Answer</summary>
+
+Query, document and relevance.
+
+</details>
+
 ### In one sentence
 
 IR finds the most relevant documents for a query in a huge collection, and for multimedia it must bridge the gap between raw numbers and human meaning.

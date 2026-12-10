@@ -98,6 +98,16 @@ No other route can be shorter. Every other unfinished town is already at least a
 - Adding up the road lengths wrongly.
 - Using the algorithm with a negative road length.
 
+### Check yourself
+
+What condition does Dijkstra need?
+
+<details><summary>Answer</summary>
+
+All weights must be non-negative.
+
+</details>
+
 ### In one sentence
 
 Always finish the closest unfinished town, then update its neighbours, until every town is finished.

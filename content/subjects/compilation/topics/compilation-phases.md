@@ -63,6 +63,16 @@ A compiler is a factory line. The first worker cuts the text into words (lexical
 - "The mat eats the sky": the grammar is fine but the meaning is odd, so a **semantic** problem.
 - "Thx caat ?? 5": some words are not valid at all, so a **lexical** error.
 
+### Check yourself
+
+What is JIT compilation?
+
+<details><summary>Answer</summary>
+
+Translation to machine code during execution, as Java does with bytecode.
+
+</details>
+
 ### In one sentence
 
 A compiler turns characters into tokens, tokens into a tree, checks the tree makes sense, then produces and improves code.

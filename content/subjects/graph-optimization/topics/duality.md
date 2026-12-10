@@ -107,6 +107,16 @@ If you do not use up a resource, getting more of it changes nothing. So its pric
 - Mixing up which table row becomes which dual constraint.
 - Expecting the two answers to differ. They are always equal at the optimum.
 
+### Check yourself
+
+What happens to $c$ and $b$ in the dual?
+
+<details><summary>Answer</summary>
+
+They swap roles: $b$ becomes the objective and $c$ becomes the right-hand side.
+
+</details>
+
 ### In one sentence
 
 The dual turns "how much to make" into "what is each resource worth", and both give the same optimal value.

@@ -132,6 +132,16 @@ A branch is a sticky note on one photo. When you commit, the note moves to the n
 - `pull`: fetch and then merge.
 - `push`: send your commits to the server.
 
+### Check yourself
+
+What does Git store at each commit?
+
+<details><summary>Answer</summary>
+
+A snapshot of the project, with a reference to the previous commit and metadata (author, message).
+
+</details>
+
 ### In one sentence
 
 Git stores snapshots of your project; you choose what to snapshot by staging, you commit to save it, and you branch, merge and push to work with others.

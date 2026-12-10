@@ -99,6 +99,16 @@ Stand up, 5 minutes, three questions: yesterday, today, problems. No long talks.
 
 At the end of a sprint you **show** what you built (review). Then you **talk** about how you worked (retrospective): start, stop, continue.
 
+### Check yourself
+
+Who created Scrum?
+
+<details><summary>Answer</summary>
+
+Jeff Sutherland and Ken Schwaber (1995), strengthened by Mike Beedle.
+
+</details>
+
 ### In one sentence
 
 Scrum builds software in short sprints, with a small self-organised team, a prioritised list of wishes, and a daily huddle.

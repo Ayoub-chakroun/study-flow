@@ -97,6 +97,16 @@ A crowd is a place where many people stand close together. People alone far away
 
 If you already have labelled examples, use k-NN. If you only have unlabelled data and know how many groups you want, use k-means. If the groups can be odd shapes and there are strays, use DBSCAN.
 
+### Check yourself
+
+What are the four steps of k-means?
+
+<details><summary>Answer</summary>
+
+Random initial centroids, assign points to the nearest centroid, recompute centroids as means, repeat until convergence.
+
+</details>
+
 ### In one sentence
 
 k-means finds K groups around centres, k-NN copies the label of the closest neighbours, DBSCAN finds crowds and strays.

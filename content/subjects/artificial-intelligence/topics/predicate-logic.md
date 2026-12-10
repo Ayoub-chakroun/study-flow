@@ -87,6 +87,16 @@ With the facts that Harry is a horse and Ralph a rabbit, we can deduce more. Har
 
 "Everyone has a mother" is fine: each person has their own mother. "There is someone who is everyone's mother" is absurd. Same words, different order of ∀ and ∃, very different meaning.
 
+### Check yourself
+
+How do you translate "some H is M"?
+
+<details><summary>Answer</summary>
+
+∃x (H(x) ∧ M(x)).
+
+</details>
+
 ### In one sentence
 
 Use ∀ with if-then, ∃ with and, and watch the order of the quantifiers.

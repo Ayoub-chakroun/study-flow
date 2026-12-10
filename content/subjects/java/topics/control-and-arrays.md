@@ -96,6 +96,16 @@ avg /= tab.length;   // 13 / 5 = 2.6
 - Starting at 1 instead of 0.
 - Using `<=` with `length`.
 
+### Check yourself
+
+Which loop always runs at least once?
+
+<details><summary>Answer</summary>
+
+`do ... while`.
+
+</details>
+
 ### In one sentence
 
 Use `if` to choose, loops to repeat, and arrays to hold many values, counting from 0.

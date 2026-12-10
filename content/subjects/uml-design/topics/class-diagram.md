@@ -129,6 +129,16 @@ A car **is a** means of transport. So `Car` inherits the name, age and speed of 
 - Reading the multiplicity on the wrong end.
 - Drawing a derived attribute as a normal one.
 
+### Check yourself
+
+Meaning of `+`, `-`, `#`, `~`?
+
+<details><summary>Answer</summary>
+
+Public, private, protected, package visibility.
+
+</details>
+
 ### In one sentence
 
 A class diagram shows the classes, what they hold, and how they are linked by association, containment and inheritance.

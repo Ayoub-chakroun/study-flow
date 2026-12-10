@@ -99,6 +99,16 @@ You pick one of three doors. Behind each door, your sister picks one of two boxe
 
 Suppose door 1 guarantees you 8. At door 2, your sister's first box shows 4. She will pick 4 or less, so door 2 is worse than door 1. You do not need to open her other boxes. Skipping them is a cut.
 
+### Check yourself
+
+What does a MIN node compute?
+
+<details><summary>Answer</summary>
+
+The minimum of its children's values.
+
+</details>
+
 ### In one sentence
 
 Minimax picks the move whose worst case is best, and alpha-beta does the same work but skips the branches that cannot matter.

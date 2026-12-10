@@ -110,6 +110,16 @@ Six friends have pocket money 80, 80, 80, 95, 120 and 5000 dinars. The **mean** 
 - Are there strange values? Boxplot.
 - Do two things move together? Scatter plot.
 
+### Check yourself
+
+What does `df.dropna()` do?
+
+<details><summary>Answer</summary>
+
+It removes all rows that contain missing values.
+
+</details>
+
 ### In one sentence
 
 Look at the data, count what is missing, remove duplicates, check strange values, and choose a chart that matches the question.

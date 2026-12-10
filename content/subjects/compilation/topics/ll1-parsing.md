@@ -125,6 +125,16 @@ Some parts can be empty, for example "no more additions". We then use Follow to 
 
 The top of the stack is what you must find next. If it is a word, you check it and cross it off. If it is a part, you replace it by what it is made of, in order.
 
+### Check yourself
+
+Definition of First(X)?
+
+<details><summary>Answer</summary>
+
+The set of terminals that can begin a string derived from X, with ε if X can derive the empty word.
+
+</details>
+
 ### In one sentence
 
 LL(1) reads left to right, always picks the rule from the next word using a table, and never needs to go back.

@@ -103,6 +103,16 @@ But R2 had told R1 earlier "I can reach Net1 in 1". R1 might believe R2 and answ
 - You mark it 16 and wait 3 more minutes to be sure (hold-down).
 - Then you erase it.
 
+### Check yourself
+
+What type of protocol is RIP?
+
+<details><summary>Answer</summary>
+
+Dynamic distance vector.
+
+</details>
+
 ### In one sentence
 
 RIP shares tables every 30 seconds, counts hops up to 15, and uses split horizon, poison and hold-down to stop wrong news from looping.

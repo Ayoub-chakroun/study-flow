@@ -81,6 +81,16 @@ Just remember the three words: **Enterprise** (the whole company), **Resource** 
 - FI: **F**inance.
 - HR: **H**uman people.
 
+### Check yourself
+
+Give three characteristics of an ERP.
+
+<details><summary>Answer</summary>
+
+A package of several modules, one single database, predefined but configurable.
+
+</details>
+
 ### In one sentence
 
 An ERP is a package of modules sharing one database, so the company enters data once and every department sees it in real time.

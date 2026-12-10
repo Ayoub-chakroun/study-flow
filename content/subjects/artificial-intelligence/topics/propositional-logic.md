@@ -99,6 +99,16 @@ Think of each atom as a switch: on (true) or off (false). A formula is a rule ab
 - Satisfiable: true for some switch settings.
 - Unsatisfiable: never true, like "it rains and it does not rain".
 
+### Check yourself
+
+What is a valid formula?
+
+<details><summary>Answer</summary>
+
+One that is true in every interpretation (a tautology).
+
+</details>
+
 ### In one sentence
 
 A truth table tests a formula on every combination of true and false, and tells you if it is always, sometimes or never true.

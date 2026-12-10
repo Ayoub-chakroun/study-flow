@@ -94,6 +94,16 @@ You fix a leaking tap. You turn it on to check it no longer leaks: that is **con
 
 Red, green, refactor. First write a test and see it fail. Then write the smallest code that passes. Then clean up the code while the test keeps you safe.
 
+### Check yourself
+
+What are the three steps of TDD?
+
+<details><summary>Answer</summary>
+
+Red (write a failing test), green (write code that passes), refactor.
+
+</details>
+
 ### In one sentence
 
 We test small pieces first, then bigger ones, then with real users, and each type of test looks at something different.

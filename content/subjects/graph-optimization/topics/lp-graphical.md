@@ -93,6 +93,16 @@ Put each corner into $Z$ and pick the biggest (or the smallest if you minimise).
 - Using a corner that breaks another constraint.
 - Maximising when the problem says minimise.
 
+### Check yourself
+
+Where is the optimum of an LP?
+
+<details><summary>Answer</summary>
+
+At a vertex of the feasible region.
+
+</details>
+
 ### In one sentence
 
 Draw the allowed area, list its corners, and choose the corner with the best $Z$.

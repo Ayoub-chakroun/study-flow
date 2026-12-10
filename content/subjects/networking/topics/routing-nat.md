@@ -116,6 +116,16 @@ In a building, many people have private extension numbers. When they call outsid
 
 Two people called outside at the same time and both used "line 10". The reception cannot tell who is who. So it gives each call a **new line number** (the port) and writes it in a notebook. That is PAT.
 
+### Check yourself
+
+What is a connected route?
+
+<details><summary>Answer</summary>
+
+A network directly reachable through a local interface of the router.
+
+</details>
+
 ### In one sentence
 
 Routers forward packets using the most specific route in their table, and NAT/PAT lets many private machines share one public address by remembering (IP, port) pairs.

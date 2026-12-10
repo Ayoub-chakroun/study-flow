@@ -93,6 +93,16 @@ Yes. Both give a tree of total weight 33 in the example. They may pick edges in 
 - Counting edges wrongly. A tree on $n$ vertices has $n - 1$ edges.
 - Taking C-D (11) after the cheaper roads already connect C and D.
 
+### Check yourself
+
+How many edges does a tree with $n$ vertices have?
+
+<details><summary>Answer</summary>
+
+$n - 1$.
+
+</details>
+
 ### In one sentence
 
 Build the cheapest roads that do not make a loop until everything is connected.

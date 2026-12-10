@@ -83,6 +83,16 @@ Think of a letter. The envelope has the address of the receiver, the address of 
 
 Half tells you who built the card (like the brand), and half is its own serial number. No two cards in the world should have the same MAC address.
 
+### Check yourself
+
+Unicast, multicast, broadcast?
+
+<details><summary>Answer</summary>
+
+One to one, one to a group, one to all neighbours in the LAN.
+
+</details>
+
 ### In one sentence
 
 On a LAN, every machine hears every frame, and each one keeps only the frames addressed to its own MAC (or to broadcast or its multicast group).

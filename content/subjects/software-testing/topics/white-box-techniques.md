@@ -117,6 +117,16 @@ A control flow graph is a road map of the program: circles are places where some
 
 If a road map has a loop, you can drive around it 1, 2, 3, ... times, so the number of paths is huge. That is why we count independent paths with V = E - N + 2 instead of all of them.
 
+### Check yourself
+
+How do you compute statement coverage?
+
+<details><summary>Answer</summary>
+
+Statements executed divided by total statements.
+
+</details>
+
 ### In one sentence
 
 White-box testing checks that your tests walked through every statement and every decision outcome of the code.

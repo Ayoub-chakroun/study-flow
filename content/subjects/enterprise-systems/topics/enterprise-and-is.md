@@ -82,6 +82,16 @@ Collect, store, process, distribute. That is all an information system does, in 
 
 Imagine the sales team writes orders in one program, and the warehouse uses another one. Someone must read the first screen and type it again into the second. This costs time and creates mistakes. The solution is one shared place for the data, and that is the idea behind ERP.
 
+### Check yourself
+
+Role of the decision system?
+
+<details><summary>Answer</summary>
+
+It controls and regulates the operating system according to the goals. It is the brain of the company.
+
+</details>
+
 ### In one sentence
 
 An enterprise is a system with a brain (decision), a body (operations) and nerves (information system), and the information system collects, stores, processes and distributes information.

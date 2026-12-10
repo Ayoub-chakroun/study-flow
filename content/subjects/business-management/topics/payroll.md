@@ -85,6 +85,16 @@ You do not pay 25 percent on everything. The first 5 000 dinars are free. The ne
 
 Having a family lowers the money that is taxed. The head of family gets 300. A student child gets 1 000. An infirm child gets 2 000. These are removed before using the staircase.
 
+### Check yourself
+
+CNSS rate on the employee side in the course?
+
+<details><summary>Answer</summary>
+
+9.68 % of the gross salary.
+
+</details>
+
 ### In one sentence
 
 Gross minus CNSS gives taxable salary, then tax and CSS come out, and the family deductions only reduce the taxed base.

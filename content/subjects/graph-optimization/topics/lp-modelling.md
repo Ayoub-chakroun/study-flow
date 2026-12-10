@@ -106,6 +106,16 @@ It is the leftover. If the material limit is 10 kg and you use 7 kg, the slack i
 - Mixing units, such as minutes and hours.
 - Forgetting one resource line.
 
+### Check yourself
+
+What is the objective function?
+
+<details><summary>Answer</summary>
+
+The linear function to maximise (profit) or minimise (cost).
+
+</details>
+
 ### In one sentence
 
 Choose the unknowns, write the goal, write one line per limit, and add the leftovers to get equalities.

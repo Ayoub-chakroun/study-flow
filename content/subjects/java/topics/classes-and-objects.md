@@ -100,6 +100,16 @@ Two methods with the same name but different parameters are like two doors with 
 - Declaring a local variable with the same name as a field. This hides the field.
 - Forgetting `new`, then getting a `NullPointerException`.
 
+### Check yourself
+
+When does Java provide a default constructor?
+
+<details><summary>Answer</summary>
+
+Only when the class declares no constructor at all.
+
+</details>
+
 ### In one sentence
 
 A class is the blueprint, `new` builds an object, the constructor sets it up, and arguments are always copied.
