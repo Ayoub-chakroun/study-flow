@@ -6,6 +6,7 @@ import { GuessCrowd } from './GuessCrowd';
 import { JoinMatch } from './JoinMatch';
 import { LoopGrid } from './LoopGrid';
 import { LpRegion } from './LpRegion';
+import { DijkstraSteps } from './DijkstraSteps';
 import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
 import { RowFilter } from './RowFilter';
@@ -25,4 +26,5 @@ export const visuals: Record<string, ComponentType> = {
   'group-count': GroupCount,
   'join-match': JoinMatch,
   'lp-region': LpRegion,
+  'dijkstra-steps': DijkstraSteps,
 };

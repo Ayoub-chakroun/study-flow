@@ -5,4 +5,4 @@ lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
 source: ISIMM L2 Info course "Graphes et optimisation" (linear programming and graph basics)
-topics: [lp-modelling, lp-graphical, simplex, duality, graph-basics]
+topics: [lp-modelling, lp-graphical, simplex, duality, graph-basics, shortest-path, spanning-tree]
