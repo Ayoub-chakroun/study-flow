@@ -271,3 +271,74 @@ code, pre { font-family: var(--font-code); }
 /* Maths */
 .lesson .katex { font-size: 1.08em; white-space: nowrap; }
 .lesson .katex-display { margin: 1em 0; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; background: var(--surface); border-radius: 10px; }
+
+/* Buttons shared by Today, review and lessons */
+.big-button {
+  display: block; width: 100%; max-width: 420px; padding: 14px 20px; border: 0; border-radius: 12px;
+  background: var(--blue); color: var(--surface); font: inherit; font-weight: 700; font-size: 1.05rem;
+  text-align: center; cursor: pointer;
+}
+.big-button:hover { filter: brightness(1.08); }
+.pill-link {
+  display: inline-block; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--paper); font-weight: 600; font-size: 0.92rem;
+}
+.pill-link:hover { border-color: var(--blue); }
+
+/* Today */
+.today-date { margin: 0 0 4px; color: var(--muted); font-weight: 600; }
+.today .page-title { margin-bottom: 20px; }
+.countdown {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 16px 20px;
+  background: var(--highlight); color: var(--highlight-ink); border-radius: 14px; max-width: 560px;
+}
+.countdown-number { font-family: var(--font-display); font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.countdown-text { display: flex; flex-direction: column; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+.countdown-text small { font-weight: 500; font-size: 0.9rem; opacity: 0.8; }
+.today-review {
+  padding: 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; max-width: 560px;
+}
+.today-review-title { margin: 0 0 4px; font-size: 1.4rem; }
+.today-review-detail { margin: 0 0 16px; color: var(--muted); }
+.streak { margin: 14px 0 0; font-weight: 700; color: var(--spine-language); }
+.today-subjects { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 560px; }
+.today-subject {
+  padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule);
+  border-left: 5px solid var(--spine); border-radius: 12px;
+}
+.today-subject-title { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+.meter { height: 8px; margin: 10px 0 8px; background: var(--paper); border-radius: 99px; overflow: hidden; }
+.meter span, .review-bar span { display: block; height: 100%; background: var(--spine, var(--blue)); border-radius: 99px; transition: width 0.3s; }
+.today-subject-stats { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.today-subject-pace { margin: 4px 0 0; font-size: 0.92rem; font-weight: 600; }
+.today-subject-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Review session */
+.review { max-width: 640px; }
+.review-top { display: flex; justify-content: space-between; color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+.review-bar { height: 6px; margin: 8px 0 20px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.flashcard {
+  min-height: 220px; padding: 24px 22px; margin-bottom: 18px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 2px 0 var(--rule);
+}
+.flashcard-topic { display: block; margin-bottom: 10px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.flashcard-front { font-size: 1.2rem; font-weight: 600; }
+.flashcard-front p, .flashcard-back p { margin: 0 0 8px; }
+.flashcard-rule { border: 0; border-top: 2px dashed var(--rule); margin: 18px 0; }
+.flashcard-back { font-size: 1.05rem; }
+.grade-ask { margin: 0 0 10px; font-weight: 700; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.grade {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px;
+  border: 2px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink);
+  font: inherit; cursor: pointer;
+}
+.grade:hover { border-color: var(--ink); }
+.grade-label { font-weight: 700; }
+.grade-wait { font-size: 0.8rem; color: var(--muted); }
+.grade-1 { border-color: color-mix(in srgb, var(--spine-stack) 55%, var(--rule)); }
+.grade-3 { border-color: color-mix(in srgb, var(--spine-language) 55%, var(--rule)); }
+.grade-help { margin: 12px 0 0; color: var(--muted); font-size: 0.88rem; }
+.review-done p + p { margin-top: 12px; }
+.lesson-cta { margin-top: 32px; padding: 18px 22px; border: 2px dashed var(--rule); border-radius: 14px; }
+.lesson-cta p { margin: 0 0 14px; }

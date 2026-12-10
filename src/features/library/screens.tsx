@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
+import { markOpened } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { examName } from '../exams/names';
 import { LessonView } from './LessonView';
@@ -148,6 +149,7 @@ export function RoadmapScreen() {
 export function TopicScreen() {
   const { id } = useParams();
   const t = id ? content.topics[id] : undefined;
+  useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
   const owner = content.subjects.find((s) => s.topics.includes(t.id));
   return (
@@ -166,6 +168,12 @@ export function TopicScreen() {
         <aside className="key-points">
           <h2 className="section-title">Key points</h2>
           <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
+        </aside>
+      )}
+      {t.cards.length > 0 && (
+        <aside className="lesson-cta">
+          <p>Done reading? Test yourself on this lesson's {plural(t.cards.length, 'flashcard')}. They will also show up on Today from now on.</p>
+          <Link to={`/review?topic=${t.id}`} className="big-button">Practise these cards</Link>
         </aside>
       )}
     </main>
