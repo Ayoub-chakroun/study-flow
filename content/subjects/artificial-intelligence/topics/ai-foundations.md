@@ -116,6 +116,18 @@ A: The number of routes, (n-1)!/2, explodes with n, so heuristics are needed.
 - [x] Bubble sort
 > Sorting is an algorithm, not a representation.
 
+### How many goals of AI does the course list?
+- [ ] Two
+- [x] Four
+- [ ] Six
+> Think like humans, think rationally, act like humans, act rationally.
+
+### Why is the travelling salesman problem hard for a plain algorithm?
+- [ ] The map is secret
+- [x] The number of routes explodes with n
+- [ ] Computers cannot add distances
+> The number of routes is (n-1)!/2, so heuristics are needed.
+
 ## Practice
 
 1. Give an example of each of the three ways of solving problems.

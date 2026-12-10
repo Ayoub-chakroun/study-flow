@@ -108,6 +108,24 @@ A: It groups the national authorities of the EU and ensures uniform application 
 - [ ] Convention 108
 > It is a national body created by Law no. 2004-63.
 
+### What is the main Tunisian law on personal data?
+- [ ] Decree-law 2022-54
+- [x] Law no. 2004-63
+- [ ] The GDPR
+> Law no. 2004-63 of 27 July 2004. The decree-law is about cybercrime and the GDPR is European.
+
+### Does the 2004 law cover only automated processing?
+- [ ] Yes
+- [x] No, also non automated processing
+- [ ] Only the public sector
+> It covers automated and non automated processing, public and private.
+
+### Which authority supervises the GDPR in France?
+- [ ] The EDPB
+- [ ] The INPDP
+- [x] The CNIL
+> The CNIL was created in 1978. The EDPB groups the national EU authorities.
+
 ## Practice
 
 1. Why does the GDPR matter to a Tunisian company that sells to French customers?

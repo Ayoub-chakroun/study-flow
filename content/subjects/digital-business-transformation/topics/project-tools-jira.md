@@ -134,6 +134,18 @@ A: Press Tab.
 - [ ] assignee != NULL
 > NULL means no value.
 
+### What does JQL stand for?
+- [ ] Java Query Language
+- [x] Jira Query Language
+- [ ] Join Query Layer
+> It searches tickets with conditions on fields.
+
+### What does a workflow define in Jira?
+- [ ] The users of a project
+- [x] The statuses a ticket goes through
+- [ ] The colour of the board
+> Such as To Do, In Progress and Done.
+
 ## Practice
 
 1. Write a JQL query for tickets in project "Study" assigned to "sara" that are not Done.
