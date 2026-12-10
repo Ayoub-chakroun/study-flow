@@ -1,23 +1,24 @@
 id: project-compiler
-title: Big project, build a compiler
+title: Big project, build a compiler and your own language
 kind: project
 lang: en
+summary: The goal is a small programming language of your own, with a program that reads it and runs it. A compiler is a pipeline, so you build it one piece at a time. Each stage ends with a small working program. You need a text editor, Node or Python (or C for Bison), and patience for bugs.
 stages:
-  - title: The theory you already study
-    goal: Words, grammars and automata are the base of every compiler.
-    topics: [words-and-languages, grammars, finite-automata, regular-expressions]
-    project: Write a regular expression for numbers, names and operators
-  - title: Phases of a compiler
-    goal: Scanner, parser, checker, code generator.
-    topics: [compilation-phases, lexical-analysis]
+  - title: How it works
+    goal: A compiler turns text into tokens, tokens into a tree, then checks and runs the tree. Learn the words before you build.
+    topics: [compilation-phases, words-and-languages]
+    project: Draw the pipeline for "a = 3 + 4" with the tokens and the tree
+  - title: Small project 1, a scanner
+    goal: Regular expressions describe tokens. A scanner applies them in order.
+    topics: [finite-automata, regular-expressions, lexical-analysis]
     project: A scanner that turns "a = 3 + 4" into tokens
-  - title: Parsing
-    goal: Build the syntax tree with LL(1) or Bison.
-    topics: [ll1-parsing, bison-parsing]
-    project: A parser for arithmetic with brackets
-  - title: Run the program
-    goal: Walk the tree and execute it (an interpreter), or generate code for a stack machine. The free book Crafting Interpreters is the best guide. Lessons for this stage are not in the app yet.
-    project: A calculator language with variables and print
-  - title: Your own language
-    goal: Add functions, loops and types, then write a program in your own language. Lessons for this stage are not in the app yet.
-    project: Name it, write its syntax guide, and solve three small problems with it
+  - title: Small project 2, a parser
+    goal: A grammar says which token sequences are valid. LL(1) parsing reads them without backtracking.
+    topics: [grammars, ll1-parsing, bison-parsing]
+    project: A parser for arithmetic with brackets that prints the tree
+  - title: Small project 3, run the tree
+    goal: Walk the tree and compute the result. This is an interpreter. The free book Crafting Interpreters is the best guide. Lessons for this stage are not in the app yet.
+    project: A calculator with variables and print
+  - title: The big build
+    goal: Add functions, loops and types to the calculator until it is a real language. Lessons for this stage are not in the app yet.
+    project: Name your language, write its syntax guide, and solve three small problems with it
