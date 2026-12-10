@@ -144,6 +144,24 @@ A: Three: civil, penal and administrative.
 - [ ] The data subject
 > It has administrative powers.
 
+### How many forms of liability can one violation cause?
+- [ ] One
+- [ ] Two
+- [x] Three
+> Civil, penal and administrative.
+
+### Which articles of the COC found civil liability?
+- [ ] 86 and 87
+- [x] 82 and 83
+- [ ] 24 and 30
+> Articles 82 and 83. Articles 86 and 87 are the criminal penalties for illegal processing.
+
+### Which penalty applies to illegal processing under arts. 86 and 87?
+- [x] 2 to 5 years in prison and a fine
+- [ ] A written warning only
+- [ ] One month in prison
+> The course gives 2 to 5 years and fines of 5 MD to 50 MD.
+
 ## Practice
 
 1. E-commerce case from the exam. A company uses an AI system to analyse customers' behaviour for personalised ads. It does not ask explicit consent, keeps the data for an undetermined time, and sends the data to a server abroad. (1) Identify the violations. (2) What are the conditions for transferring data abroad in Tunisian law? (3) What is the company's liability?
