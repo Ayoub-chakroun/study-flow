@@ -48,7 +48,7 @@ export type Scope = { topic?: string; subject?: string };
 function topicsIn(scope: Scope) {
   if (scope.topic) return [scope.topic];
   const subjects = scope.subject ? content.subjects.filter((s) => s.id === scope.subject) : content.subjects;
-  return [...subjects.flatMap((s) => s.topics), ...(scope.subject ? [] : content.roadmaps.flatMap((r) => r.stages.flatMap((st) => st.topics)))];
+  return [...subjects.flatMap((s) => s.topics), ...(scope.subject ? [] : content.roadmaps.flatMap((r) => r.stages.flatMap((st) => st.topics ?? [])))];
 }
 
 const toDate = (v: unknown) => new Date(v as string);

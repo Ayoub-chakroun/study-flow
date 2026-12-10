@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
-import { examDateOf, localDay, useProgress, type Progress } from '../../core/progress';
+import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
 import { buildDeck, cardKey } from '../../core/srs';
 
 const daysUntil = (date: string) =>
@@ -26,6 +26,31 @@ function pace(lessons: number, days: number) {
   if (days <= 0) return `${plural(lessons, 'lesson')} left to read.`;
   if (lessons >= days) return `${plural(lessons, 'lesson')} left: about ${Math.ceil(lessons / days)} a day.`;
   return `${plural(lessons, 'lesson')} left: about 1 lesson every ${Math.floor(days / lessons)} days.`;
+}
+
+type FocusStep = { text: string; to?: string };
+
+/** A short plan of up to three steps for one subject or roadmap. */
+function focusPlan(id: string, p: Progress): { title: string; steps: FocusStep[] } | undefined {
+  const sub = content.subjects.find((x) => x.id === id);
+  const road = content.roadmaps.find((x) => x.id === id);
+  const topics = sub ? sub.topics : road ? road.stages.flatMap((st) => st.topics ?? []) : [];
+  const title = sub?.title ?? road?.title;
+  if (!title) return undefined;
+  const steps: FocusStep[] = [];
+  const d = buildDeck(sub ? { subject: id } : {}, p);
+  const n = sub ? d.due.length + d.fresh.length : 0;
+  if (n > 0) steps.push({ text: `Review ${plural(Math.min(n, 15), 'card')} (about ${Math.max(1, Math.round(Math.min(n, 15) * 0.25))} min)`, to: `/review?subject=${id}` });
+  const next = topics.find((t) => !p.opened[t]);
+  if (next) steps.push({ text: `Read: ${content.topics[next]?.title ?? next}`, to: `/topic/${next}` });
+  const toQuiz = topics.find((t) => p.opened[t] && content.topics[t]?.quiz.length && !p.quiz[t]);
+  if (toQuiz) steps.push({ text: `Quiz yourself: ${content.topics[toQuiz]?.title ?? toQuiz}`, to: `/topic/${toQuiz}` });
+  if (road && !next) {
+    const stage = road.stages.find((st) => st.project);
+    if (stage) steps.push({ text: `Build: ${stage.project}` });
+  }
+  if (steps.length === 0) steps.push({ text: 'Nothing left for today. Rest, or pick a new focus in the Library.' });
+  return { title, steps: steps.slice(0, 3) };
 }
 
 export function TodayScreen() {
@@ -87,6 +112,34 @@ export function TodayScreen() {
           </span>
         </section>
       )}
+
+      {(() => {
+        const focusId = p.settings.focus;
+        const plan = focusId ? focusPlan(focusId, p) : undefined;
+        if (plan) {
+          return (
+            <section className="focus-card">
+              <h2 className="focus-title">Your focus: {plan.title}</h2>
+              <ol className="focus-steps">
+                {plan.steps.map((st) => (
+                  <li key={st.text}>{st.to ? <Link to={st.to}>{st.text}</Link> : st.text}</li>
+                ))}
+              </ol>
+              <button className="pill-link" onClick={() => setFocus(undefined)}>Clear focus</button>
+            </section>
+          );
+        }
+        const pick = subjects
+          .filter((x) => x.sub.semester?.includes('S1') && x.unread.length > 0)
+          .sort((a, b) => a.read / Math.max(1, a.sub.topics.length) - b.read / Math.max(1, b.sub.topics.length))[0];
+        return pick ? (
+          <section className="focus-card">
+            <h2 className="focus-title">Suggested focus: {pick.sub.title}</h2>
+            <p>Working on one subject at a time is faster than jumping between them. This Semester 1 subject is the least studied.</p>
+            <button className="pill-link" onClick={() => setFocus(pick.sub.id)}>Make it my focus</button>
+          </section>
+        ) : null;
+      })()}
 
       <section className="today-review">
         {todo > 0 ? (
