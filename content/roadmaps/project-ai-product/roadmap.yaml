@@ -1,5 +1,5 @@
 id: project-ai-product
-title: Big project, an AI product
+title: Build an AI product
 kind: project
 lang: en
 summary: The goal is a small app that uses AI to do one narrow job well, and a test that proves how well. The model is the easy part. Clean data, a clear task and honest testing are the real work. You need Python, a notebook or editor, and an API key for a language model.

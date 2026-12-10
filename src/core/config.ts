@@ -9,7 +9,7 @@ export const config = {
     course: { label: 'Uni course', color: 'var(--spine-course)' },
     language: { label: 'Language', color: 'var(--spine-language)' },
     stack: { label: 'Roadmap', color: 'var(--spine-stack)' },
-    project: { label: 'Big project', color: 'var(--spine-language)' },
+    project: { label: 'Goal', color: 'var(--spine-language)' },
   } as Record<string, { label: string; color: string }>,
   /** Flashcard review settings. */
   review: {
@@ -42,7 +42,7 @@ export const levels = [
 export const groups: { id: string; label: string; note: string; test: (x: { kind: string; semester?: string }) => boolean }[] = [
   { id: 's1', label: 'Semester 1', note: 'These exams come first.', test: (x) => x.kind === 'course' && /S1/.test(x.semester ?? '') },
   { id: 's2', label: 'Semester 2', note: 'Later in the year, no countdown yet.', test: (x) => x.kind === 'course' && /S2/.test(x.semester ?? '') },
-  { id: 'projects', label: 'Big projects', note: 'Long builds that put many skills together.', test: (x) => x.kind === 'project' },
+  { id: 'projects', label: 'Goals', note: 'Things you want to build. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
   { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
   { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
 ];
