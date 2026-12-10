@@ -32,7 +32,7 @@ export function SearchScreen() {
       <input ref={input} className="search-box" type="search" value={q} placeholder="Search lessons, cards, exams…"
         aria-label="Search" onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
       {!query.trim() ? (
-        <p className="search-hint">Try "variance", "Bayes" or a French exam word like "espérance".</p>
+        <p className="search-hint">Try "subnet", "Scrum", "inheritance" or a French exam word like "espérance".</p>
       ) : results.length === 0 ? (
         <p className="search-hint">Nothing found for "{query}". Try a shorter word.</p>
       ) : (
