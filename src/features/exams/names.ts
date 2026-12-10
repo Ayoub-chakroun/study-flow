@@ -4,6 +4,6 @@ const TYPE_NAMES: Record<string, string> = { 'past-exam': 'Exam', 'revision-shee
 
 /** "Exam 2025, principale" style name for lists and headings. */
 export function examName(e: Exam) {
-  const kind = e.meta?.kind === 'ds' ? 'DS' : (TYPE_NAMES[e.type] ?? 'Exam');
+  const kind = e.meta?.kind === 'ds' ? 'DS' : e.meta?.kind === 'td' ? 'TD' : (TYPE_NAMES[e.type] ?? 'Exam');
   return [kind, e.year, e.session].filter(Boolean).join(' ').replace(/ (\D+)$/, ', $1');
 }
