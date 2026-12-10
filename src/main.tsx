@@ -5,6 +5,9 @@ import '@fontsource-variable/atkinson-hyperlegible-next'
 import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 import App from './App.tsx'
+import { applyPrefs } from './core/prefs'
+
+applyPrefs()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
