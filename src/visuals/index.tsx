@@ -5,6 +5,7 @@ import { GroupCount } from './GroupCount';
 import { GuessCrowd } from './GuessCrowd';
 import { JoinMatch } from './JoinMatch';
 import { LoopGrid } from './LoopGrid';
+import { LpRegion } from './LpRegion';
 import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
 import { RowFilter } from './RowFilter';
@@ -23,4 +24,5 @@ export const visuals: Record<string, ComponentType> = {
   'row-filter': RowFilter,
   'group-count': GroupCount,
   'join-match': JoinMatch,
+  'lp-region': LpRegion,
 };
