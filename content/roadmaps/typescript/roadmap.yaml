@@ -1,0 +1,18 @@
+id: typescript
+title: TypeScript path
+kind: stack
+lang: en
+stages:
+  - title: JavaScript first
+    goal: TypeScript is JavaScript plus types, so learn the base first.
+    topics: [javascript-basics, javascript-arrays-objects]
+    project: A small script that reads a list and prints statistics
+  - title: Types
+    goal: Annotations, interfaces, unions and generics. The TypeScript Handbook on typescriptlang.org is the best source. Lessons for this stage are not in the app yet.
+    project: Add types to your script and fix every error the compiler shows
+  - title: Tooling
+    goal: npm, a bundler such as Vite and a linter. Lessons for this stage are not in the app yet.
+    project: Start a Vite project in TypeScript
+  - title: A real project
+    goal: Build something with a front end and a back end in the same language. Lessons for this stage are not in the app yet.
+    project: A notes app with a small Node API

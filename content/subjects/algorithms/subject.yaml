@@ -1,0 +1,7 @@
+id: algorithms
+title: Algorithms and Complexity
+kind: course            # course | language | stack
+lang: en
+semester: Extra
+topics: [big-o, searching, sorting, recursion-complexity]
+source: Study Flow general course notes (not taken from an ISIMM file; check them against your own course)

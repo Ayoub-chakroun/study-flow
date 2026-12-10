@@ -1,0 +1,7 @@
+id: digital-business-transformation
+title: Digital Business Transformation (Scrum, DevOps, Git)
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Digital Business Transformation", chapters 1 to 3, TP1 (Quire), TP2 (Jira) and the 2024/2025 exam
+topics: [agile-scrum, devops, version-control-svn, git-essentials, project-tools-jira]

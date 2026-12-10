@@ -1,0 +1,21 @@
+id: game-development
+title: Game development
+kind: stack
+lang: en
+stages:
+  - title: Pick one engine
+    goal: Godot (free, light, a Python-like language) is the best start. Unity uses C#. Do not try both at once.
+    project: Install Godot and finish its official first 2D game tutorial
+  - title: The game loop
+    goal: Every game repeats input, update and draw. Understand it before any engine feature. Lessons for this stage are not in the app yet.
+    project: A moving square you control with the keyboard
+  - title: One small complete game
+    goal: Finish something tiny with a start, a goal, a lose condition and a restart. Lessons for this stage are not in the app yet.
+    project: Pong or a one-screen dodging game
+  - title: Game types and what they need
+    goal: Platformer (physics and levels), top-down (maps and enemies), puzzle (rules and states), card or strategy (data and AI), multiplayer (networking). Choose one type for your next game.
+    topics: [state-space-search, a-star-search, minimax-alpha-beta]
+    project: Add an enemy that finds the player with A* or plays a board game with minimax
+  - title: Share it
+    goal: Export the game, put it on itch.io and ask friends for feedback. Lessons for this stage are not in the app yet.
+    project: Publish your game page

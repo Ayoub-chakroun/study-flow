@@ -1,0 +1,7 @@
+id: artificial-intelligence
+title: Foundations of AI
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Fondements de l'IA" (Dr. Nafaa Haffar), chapters on logic, search, A* and games, TD 1 (logic), TD 2 (state spaces), A* and minimax exercises
+topics: [ai-foundations, propositional-logic, predicate-logic, state-space-search, a-star-search, minimax-alpha-beta]

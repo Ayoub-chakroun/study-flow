@@ -1,0 +1,22 @@
+id: cpp
+title: C++ path
+kind: stack
+lang: en
+stages:
+  - title: C basics inside C++
+    goal: Types, loops, functions, pointers and compiling with g++. learncpp.com is a free, thorough course. Lessons for this stage are not in the app yet.
+    project: A calculator in the terminal
+  - title: Objects
+    goal: Classes, constructors, inheritance and polymorphism. The ideas are the same as in your Java course.
+    topics: [oop-idea, classes-and-objects, inheritance-polymorphism]
+    project: A bank account class with a savings account subclass
+  - title: Memory
+    goal: Stack and heap, pointers, references and RAII (smart pointers). Lessons for this stage are not in the app yet.
+    project: A linked list using smart pointers
+  - title: The standard library
+    goal: vector, map, string and algorithms, plus templates. Lessons for this stage are not in the app yet.
+    topics: [sorting, searching]
+    project: Implement three sorts and compare their speed
+  - title: A performance project
+    goal: Use C++ where speed matters. Lessons for this stage are not in the app yet.
+    project: A small game loop or a file compressor

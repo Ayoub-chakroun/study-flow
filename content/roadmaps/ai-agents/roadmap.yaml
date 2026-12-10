@@ -1,0 +1,8 @@
+id: ai-agents
+title: Build AI agents
+kind: stack
+lang: en
+stages:
+  - title: LLM basics
+    topics: [llm-basics]
+    project: A command-line chatbot that remembers the conversation

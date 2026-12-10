@@ -1,0 +1,7 @@
+id: compilation
+title: Compilation Techniques
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Techniques de compilation" (Dr. Aida Lahouij), chapters 1 to 6 and TP1, TP2, TP5, TP6
+topics: [compilation-phases, lexical-analysis, ll1-parsing, bison-parsing]

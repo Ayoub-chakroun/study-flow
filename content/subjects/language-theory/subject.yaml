@@ -1,0 +1,8 @@
+id: language-theory
+title: Language Theory and Automata
+kind: course            # course | language | stack
+lang: en
+semester: L2 S1
+exam_date: 2027-01-03   # exam week starts (approximate)
+source: ISIMM L2 Info course "Théorie des Langages et Automates", TD with corrections
+topics: [words-and-languages, grammars, finite-automata, dfa-minimization, regular-expressions]

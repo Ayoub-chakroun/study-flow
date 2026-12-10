@@ -1,0 +1,8 @@
+id: business-management
+title: Business Management
+kind: course
+lang: en
+semester: L2 S1
+exam_date: 2027-01-03   # exam week starts (approximate)
+source: ISIMM L2 course "Gestion d'entreprise", B. Taoufik (handwritten course notes and exam of January 2025)
+topics: [management-basics, enterprise-and-capital, purchasing, payroll, loans-depreciation]

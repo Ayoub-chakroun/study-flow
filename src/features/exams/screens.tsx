@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { groupItems } from '../../core/config';
+import { content } from '../../core/content';
+import { Placeholder } from '../../core/Placeholder';
+import { RichText } from '../../core/RichText';
+import { examName } from './names';
+
+export function ExamsScreen() {
+  const withExams = content.subjects.filter((s) => s.exams.length > 0);
+  if (withExams.length === 0)
+    return <Placeholder title="Exams" note="Add past exams in content/exams/<course>/ and they show up here." />;
+  return (
+    <main className="page">
+      <h1 className="page-title">Exams</h1>
+      <p className="lede">Past papers for each course. Questions stay in French, as on the paper. Solutions are in English.</p>
+      {groupItems(withExams).map((g) => (
+        <div key={g.id}>
+          <h2 className="group-title">{g.label}</h2>
+          {g.items.map((s) => (
+        <section key={s.id}>
+          <h2 className="section-title">{s.title}</h2>
+          <ul className="topic-rows">
+            {s.exams.map((id) => {
+              const e = content.exams[id];
+              return (
+                <li key={id}>
+                  <Link to={`/exam/${id}`} className="topic-row">
+                    <span className="topic-row-title">{examName(e)}</span>
+                    {e.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+          ))}
+        </div>
+      ))}
+    </main>
+  );
+}
+
+const clock = (sec: number) => {
+  const s = Math.max(0, sec);
+  const h = Math.floor(s / 3600);
+  const m = String(Math.floor((s % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  return `${h ? `${h}:` : ''}${m}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** Mock exam mode: a countdown for the paper's real duration, with solutions hidden until you finish. */
+function MockTimer({ minutes, running, onStart, onStop }: { minutes: number; running: boolean; onStart: () => void; onStop: () => void }) {
+  const [left, setLeft] = useState(minutes * 60);
+  useEffect(() => {
+    if (!running) return;
+    const end = Date.now() + left * 1000;
+    const id = setInterval(() => {
+      const l = Math.round((end - Date.now()) / 1000);
+      setLeft(l);
+      if (l <= 0) { clearInterval(id); onStop(); }
+    }, 1000);
+    return () => clearInterval(id);
+    // The countdown restarts only when the mock exam starts or stops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+  if (!running)
+    return (
+      <div className="mock">
+        <p>Try it as a real exam: a {minutes} minute timer, with solutions hidden until you stop.</p>
+        <button type="button" className="big-button big-button-light" onClick={() => { setLeft(minutes * 60); onStart(); }}>Start mock exam</button>
+      </div>
+    );
+  return (
+    <div className="mock mock-running" role="timer">
+      <span className="mock-time">{clock(left)}</span>
+      <button type="button" className="pill-link" onClick={onStop}>Finish and see solutions</button>
+    </div>
+  );
+}
+
+export function ExamScreen() {
+  const [timed, setTimed] = useState(false);
+  const { id } = useParams();
+  const e = id ? content.exams[id] : undefined;
+  if (!e) return <Placeholder title="Exam not found" note="Check its id, or go back to Exams." />;
+  const subject = content.subjects.find((s) => s.id === e.subject);
+  return (
+    <main className={timed ? 'page reading timed' : 'page reading'}>
+      <Link to={subject ? `/subject/${subject.id}` : '/exams'} className="back">{subject?.title ?? 'Exams'}</Link>
+      <h1 className="topic-title"><mark>{examName(e)}</mark></h1>
+      <ul className="facts">
+        {e.durationMin && <li>{e.durationMin} min</li>}
+        <li>{e.exercises.length} exercises</li>
+        {e.lang === 'fr' && <li>Questions in French, solutions in English</li>}
+      </ul>
+
+      {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
+
+      {e.terms.length > 0 && (
+        <details className="terms">
+          <summary>French words in this exam ({e.terms.length})</summary>
+          <dl>
+            {e.terms.map((t) => (
+              <div key={t.term} className="term">
+                <dt lang="fr">{t.term}</dt>
+                <dd><RichText>{t.meaning}</RichText></dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+
+      {e.exercises.map((x) => (
+        <section key={x.title} className="exercise">
+          <h2 className="exercise-title">{x.title}</h2>
+          {x.topics.length > 0 && (
+            <p className="exercise-topics">
+              Revise:{' '}
+              {x.topics.map((tid, i) => (
+                <span key={tid}>{i > 0 && ', '}<Link to={`/topic/${tid}`}>{content.topics[tid]?.title ?? tid}</Link></span>
+              ))}
+            </p>
+          )}
+          <div className="lesson">
+            <RichText>{x.body}</RichText>
+          </div>
+        </section>
+      ))}
+    </main>
+  );
+}

@@ -1,0 +1,26 @@
+id: project-ai-product
+title: Build an AI product
+kind: project
+lang: en
+summary: The goal is a small app that uses AI to do one narrow job well, and a test that proves how well. The model is the easy part. Clean data, a clear task and honest testing are the real work. You need Python, a notebook or editor, and an API key for a language model.
+stages:
+  - title: How it works
+    goal: What AI can and cannot do, and the classical ideas under it (logic, search, games).
+    topics: [ai-foundations, state-space-search]
+    project: Write one page about the narrow job your product will do
+  - title: Small project 1, a puzzle solver
+    goal: Search and A* solve problems with clear rules.
+    topics: [a-star-search, minimax-alpha-beta]
+    project: A program that solves a puzzle with A*
+  - title: Small project 2, learn from data
+    goal: Clean data matters more than the model. Explore it with pandas, then group it.
+    topics: [data-exploration-pandas, classification-clustering]
+    project: Cluster a small dataset with k-means
+  - title: Small project 3, use a language model
+    goal: Call a model through an API and give it a clear job. The AI agents roadmap goes further.
+    topics: [llm-basics]
+    project: A command-line assistant for one narrow task
+  - title: The big build
+    goal: Put a web page or app in front of your model and test it on 20 real cases. Lessons for this stage are not in the app yet.
+    topics: [testing-fundamentals]
+    project: A simple page where a user pastes text and gets an answer, plus a table of test cases and results
