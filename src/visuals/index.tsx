@@ -1,10 +1,13 @@
 import type { ComponentType } from 'react';
 import { BellArea } from './BellArea';
 import { CoinStack } from './CoinStack';
+import { GroupCount } from './GroupCount';
 import { GuessCrowd } from './GuessCrowd';
+import { JoinMatch } from './JoinMatch';
 import { LoopGrid } from './LoopGrid';
 import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
+import { RowFilter } from './RowFilter';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -17,4 +20,7 @@ export const visuals: Record<string, ComponentType> = {
   'guess-crowd': GuessCrowd,
   'coin-stack': CoinStack,
   'bell-area': BellArea,
+  'row-filter': RowFilter,
+  'group-count': GroupCount,
+  'join-match': JoinMatch,
 };

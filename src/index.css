@@ -428,3 +428,22 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 }
 .mock-time { font-family: var(--font-code); font-size: 1.6rem; font-weight: 700; }
 .timed details:not(.terms) { display: none; }
+
+/* SQL visuals */
+.chips { flex-wrap: wrap; }
+.sql-line { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; font-family: var(--font-code); font-size: 0.88rem; overflow-x: auto; }
+.sql-table { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 0.92rem; }
+.sql-table th, .sql-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--rule); }
+.sql-table th { color: var(--muted); font-size: 0.8rem; }
+.sql-table em { color: var(--muted); }
+.sql-table .row-hit { background: var(--highlight); color: var(--highlight-ink); font-weight: 600; }
+.sql-table .row-hit em { color: inherit; }
+.sql-table .row-miss { opacity: 0.45; }
+.buckets { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.bucket { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border: 2px dashed var(--rule); border-radius: 12px; flex: 1 1 140px; }
+.bucket strong { flex: 0 0 100%; }
+.bucket-out { opacity: 0.4; }
+.bucket-count { flex: 0 0 100%; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.dot-person { padding: 3px 10px; border-radius: 99px; color: var(--surface); font-size: 0.85rem; font-weight: 700; background: var(--blue); }
+.d-1 { background: var(--spine-language); }
+.d-2 { background: var(--spine-stack); }
