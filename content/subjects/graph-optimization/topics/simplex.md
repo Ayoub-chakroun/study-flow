@@ -64,7 +64,15 @@ The path was $(0,0) \to (0,4) \to (2,3)$: two moves along the edges of the regio
 
 ### Minimisation
 
-Either maximise $-Z$, or pick the most positive value in the $Z$ row. Constraints with $\ge$ need extra tools (artificial variables), which are not covered here.
+Either maximise $-Z$, or pick the most negative value of $C_i - Z_i$ when you use the cost form of the tableau. In a minimisation you stop when every $C_i - Z_i$ is $\ge 0$.
+
+### Constraints with ≥: the big M method
+
+A constraint $\ge$ gets a **surplus** variable with a minus sign: $x_1 + x_2 - s_1 = 30$. With all $x = 0$ this gives $s_1 = -30$, which is not allowed. So there is no starting basis.
+
+The fix is to add an **artificial variable** $a_i \ge 0$ to each such equation, and to give it a huge cost $M$ in the objective. The artificial variables form the first basis. The cost $M$ pushes them out during the pivots. When all of them have left, you are on a real vertex.
+
+Example: $\min Z = 24x_1 + 20x_2$ with $x_1 + x_2 \ge 30$ and $x_1 + 2x_2 \ge 40$. Two pivots lead to $x_1 = 0$, $x_2 = 30$ and $Z = 600$. The full tableaux are in the DS 2025 exam of this course.
 
 ### Common mistakes
 
