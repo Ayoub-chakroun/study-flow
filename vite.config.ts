@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/, so the deploy sets BASE_PATH.
+  base: process.env.BASE_PATH ?? '/',
   build: { chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),
