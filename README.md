@@ -67,4 +67,4 @@ Your progress is saved in the browser (`src/core/progress.ts`). Flashcards use F
 ## Still to do
 
 - Tauri builds (.exe and .apk). They need a Windows or Android toolchain, so they are built on your own computer.
-- More courses from the ISIMM repo: add them under `content/` as described above.
+- More courses from the ISIMM repo: add them under `content/` as described above. Courses in the app now: Algorithms, Probability, Databases, Language Theory, Java, Graphs and Optimization (linear programming and graph basics). Still missing: simplex and duality, shortest paths and trees, and the scanned-only subjects (Networking, System Modeling, Conception), which need to be read from images.
