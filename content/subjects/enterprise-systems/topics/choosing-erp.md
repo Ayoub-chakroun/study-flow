@@ -77,6 +77,16 @@ The ERP is a ready-made shoe. If it does not fit, you have two choices. You can 
 
 Think of buying a car. The **real cost** is the price on the sticker. **Hidden costs** are insurance, repairs, tires. The **total cost of ownership** is everything you pay until you sell the car.
 
+### Check yourself
+
+What are the three market levels?
+
+<details><summary>Answer</summary>
+
+Level 1 powerful and expensive, level 2 cheaper for mid-size companies, level 3 small tools for small companies.
+
+</details>
+
 ### In one sentence
 
 Choose the ERP that fits the company's needs and size, decide resident or hosted, and look at the whole cost, including hidden costs.

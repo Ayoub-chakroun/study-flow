@@ -78,6 +78,16 @@ A recursive function is like opening Russian dolls. You open one, and inside is 
 - Each step **halves** the problem: you need log n steps.
 - Each step makes **two** problems of size n - 1: the dolls double every level, and it explodes like 2^n.
 
+### Check yourself
+
+Solve T(n) = T(n-1) + 1.
+
+<details><summary>Answer</summary>
+
+O(n).
+
+</details>
+
 ### In one sentence
 
 A recurrence counts the work of a recursive function. Halving gives log n and subtracting one gives n. Two halves with a linear merge give n log n.

@@ -97,6 +97,16 @@ A module is a department program: stock, sales, HR. A process is a story that cr
 
 PostgreSQL (the pantry), Odoo server (the kitchen), web browser (the dining room).
 
+### Check yourself
+
+Four technical architectures?
+
+<details><summary>Answer</summary>
+
+Three tier, web based, SOA, cloud.
+
+</details>
+
 ### In one sentence
 
 An ERP can be seen as a technical architecture (tiers, web, SOA, cloud), cut into modules that implement functions, all over one database on one server.

@@ -105,6 +105,16 @@ The array `{"12", "55", "ab", "63", "29"}` contains "ab". `parseInt` fails on it
 - Forgetting `throws` on a method that throws a checked exception.
 - Catching an error and doing nothing.
 
+### Check yourself
+
+Difference between `throw` and `throws`?
+
+<details><summary>Answer</summary>
+
+`throw` raises an exception. `throws` declares that a method may raise one.
+
+</details>
+
 ### In one sentence
 
 Wrap risky code in `try`, handle it in `catch`, clean up in `finally`, and use `throw` when you find the problem.

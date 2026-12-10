@@ -108,6 +108,16 @@ Chain them: `[2,3,5]` becomes `[5,6,8]`, then `[6,8]`, then 14.
 - `splice` is a pair of scissors that **cuts the original**.
 - `slice` is a photocopier: it copies a piece and leaves the original alone.
 
+### Check yourself
+
+Is the end index included in slice(start, end)?
+
+<details><summary>Answer</summary>
+
+No. start is included and end is excluded.
+
+</details>
+
 ### In one sentence
 
 Arrays hold ordered lists with handy methods like map, filter and reduce, and objects hold named properties and methods.

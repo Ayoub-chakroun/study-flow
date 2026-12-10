@@ -55,6 +55,16 @@ Money and objects go into the **capital**. A friend who brings only her skill is
 
 If the shop is worth 60 000 D and each slice costs 200 D, there are 300 slices. If you put in 36 000 D you own 180 slices, which is 60 percent.
 
+### Check yourself
+
+SUARL in one line?
+
+<details><summary>Answer</summary>
+
+A company created by one single person, run by a manager. The founder is the sole partner.
+
+</details>
+
 ### In one sentence
 
 Capital is cash plus objects (no skills), and each partner's percentage and shares come from his part of that capital.

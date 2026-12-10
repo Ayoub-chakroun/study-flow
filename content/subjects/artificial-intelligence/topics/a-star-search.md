@@ -87,6 +87,16 @@ If your guess is never more than the real distance, A* can trust it and always f
 
 If the guess is always 0, A* still works. It simply behaves like Dijkstra and explores a lot.
 
+### Check yourself
+
+Which node does A* expand next?
+
+<details><summary>Answer</summary>
+
+The open node with the smallest f.
+
+</details>
+
 ### In one sentence
 
 A* picks the node with the smallest cost so far plus guessed cost to go, and finds the best path when the guess never exaggerates.

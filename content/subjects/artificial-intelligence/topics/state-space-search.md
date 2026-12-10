@@ -69,6 +69,16 @@ Walk down one corridor until you hit a dead end, then go back to the last crossr
 
 Without a note of where you have been, you may walk in circles forever.
 
+### Check yourself
+
+Which data structure does DFS use?
+
+<details><summary>Answer</summary>
+
+A stack, or recursion.
+
+</details>
+
 ### In one sentence
 
 A search problem is states plus actions, BFS looks at everything close first, DFS dives deep first.

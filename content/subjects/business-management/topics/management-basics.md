@@ -57,6 +57,16 @@ Think of a football coach. Before the season he **plans** the goals. He **organi
 
 A manager wears three hats. With the staff he is a coach who motivates. With information he is a messenger who passes news inside and outside. With decisions he is a judge who chooses and shares the money and tools.
 
+### Check yourself
+
+Name the four fundamental concepts of management.
+
+<details><summary>Answer</summary>
+
+Planning, organisation, direction and control.
+
+</details>
+
 ### In one sentence
 
 Management means reaching goals with limited resources by planning, organising, directing and controlling.

@@ -111,6 +111,16 @@ If a machine always takes exactly 5 minutes, the model is **deterministic**. If 
 
 You can follow the recipe perfectly (verified) and still bake the wrong cake (not validated).
 
+### Check yourself
+
+Name the four kinds of models.
+
+<details><summary>Answer</summary>
+
+Mathematical, physical (analogue), conceptual and computer simulation.
+
+</details>
+
 ### In one sentence
 
 A simulation study starts from a clear problem, builds a simple model, checks the model twice (verification and validation), and only then runs experiments.

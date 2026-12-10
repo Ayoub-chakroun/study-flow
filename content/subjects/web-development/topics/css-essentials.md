@@ -70,6 +70,16 @@ An id is like a passport number: only one element has it. A class is like a club
 
 Imagine a gift: the present is the content, the bubble wrap is padding, the box is the border, and the space to the next gift is the margin.
 
+### Check yourself
+
+Difference between `#id`, `.class` and `element`?
+
+<details><summary>Answer</summary>
+
+`#id` selects the one element with that id, `.class` selects all elements with that class, and a bare element name selects every element of that type.
+
+</details>
+
 ### In one sentence
 
 CSS selects elements and sets their look, with a box around every element.

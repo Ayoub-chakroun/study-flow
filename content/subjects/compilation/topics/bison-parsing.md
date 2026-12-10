@@ -114,6 +114,16 @@ Think of a recipe: `expr '+' expr` has three ingredients. `$1` is the first ingr
 
 Reading `3 + 5 * 2`, you know to multiply first. A grammar does not know it unless you tell it. `%left '*'` declared after `%left '+'` says "multiplication is stronger".
 
+### Check yourself
+
+What does yyparse() return?
+
+<details><summary>Answer</summary>
+
+0 if the input is syntactically correct, 1 if there was an error.
+
+</details>
+
 ### In one sentence
 
 Bison turns a grammar and small C actions into a parser that calls the Flex scanner for its words.

@@ -107,6 +107,16 @@ A `String` is like text carved in stone. `s.toUpperCase()` does not change `s`. 
 - Writing `if (a == "yes")`. Write `a.equals("yes")`.
 - Calling `Math.sqrt` on a negative number, which gives `NaN`.
 
+### Check yourself
+
+`==` versus `equals`?
+
+<details><summary>Answer</summary>
+
+`==` compares references. `equals` compares content, if it is overridden.
+
+</details>
+
 ### In one sentence
 
 Override `equals` and `toString`, use `ArrayList` and `HashSet` for groups, and compare strings with `equals`.

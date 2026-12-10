@@ -80,6 +80,16 @@ Later the debt is smaller, so interest is smaller and more of your payment reduc
 
 A new truck loses value every year, like a phone that gets old. Straight-line depreciation says: it loses the same amount every year. After five years its book value is zero. In the first year the truck is only owned for 3 months, so it loses only a quarter of a year's value.
 
+### Check yourself
+
+How do we compute interest in a loan table?
+
+<details><summary>Answer</summary>
+
+Interest = capital remaining due at the beginning (CRDP) times the rate.
+
+</details>
+
 ### In one sentence
 
 Annuity is the same each year, interest shrinks and amortisation grows, and straight-line depreciation removes the same slice of value each year.

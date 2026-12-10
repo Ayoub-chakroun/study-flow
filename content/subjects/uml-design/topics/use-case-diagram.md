@@ -106,6 +106,16 @@ Then list the exceptions, such as "wrong code three times: the card is kept".
 - Drawing too many use cases, so the diagram becomes unreadable.
 - Putting technical steps like "save in database" as use cases.
 
+### Check yourself
+
+What is a use case?
+
+<details><summary>Answer</summary>
+
+A function of the system that is visible from outside, named with a verb.
+
+</details>
+
 ### In one sentence
 
 A use case diagram shows who uses the system and the main goals they can reach, without saying how.

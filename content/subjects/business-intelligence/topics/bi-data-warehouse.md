@@ -115,6 +115,16 @@ Put the numbers (price, quantity) on a central sheet, the **fact table**. Around
 
 Picture a cube of ice with product on one side, month on another, store on the third. Each small square holds a total. Roll-up squeezes months into years. Drill-down splits years into months. Slice cuts one layer. Dice cuts a smaller block.
 
+### Check yourself
+
+What is a dimension?
+
+<details><summary>Answer</summary>
+
+A descriptive context for the facts (time, product, customer, place), with attributes and hierarchies.
+
+</details>
+
 ### In one sentence
 
 BI copies clean historical data from busy systems into a warehouse shaped as facts and dimensions so decision makers can ask big questions fast.

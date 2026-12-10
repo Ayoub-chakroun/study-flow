@@ -100,6 +100,16 @@ Why shout? Because at the start you have no address and do not know who the rece
 
 Your room key works for 8 hours. At 4 hours you ask the receptionist to extend. If she is away you keep trying. If she does not come back, you look for another receptionist before the key stops working.
 
+### Check yourself
+
+TCP versus UDP?
+
+<details><summary>Answer</summary>
+
+TCP is reliable and connected with error and flow control. UDP is unreliable, connectionless and fast.
+
+</details>
+
 ### In one sentence
 
 Ports tell which application gets the data. UDP is fast but unsafe. DHCP uses the four step DORA exchange over UDP, ports 68 and 67, to lease an IP configuration.

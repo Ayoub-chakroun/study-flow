@@ -99,6 +99,16 @@ A cashier serves one person at a time. Others wait in line. In SimPy the cashier
 
 In `PriorityResource` a **smaller number means more important**. Think of a race: first place is number 1, and 1 is better than 5.
 
+### Check yourself
+
+What is the event list?
+
+<details><summary>Answer</summary>
+
+The future events sorted by time. The simulator always processes the earliest one.
+
+</details>
+
 ### In one sentence
 
 Discrete-event simulation jumps from event to event using a sorted event list, and SimPy lets us write each customer as a small Python function.

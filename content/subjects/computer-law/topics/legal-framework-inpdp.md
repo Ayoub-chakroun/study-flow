@@ -46,6 +46,16 @@ Think of rules like layers of a cake. At the bottom, global declarations say "pr
 
 The INPDP is independent, so it can be fair to companies and the state. It checks, it advises, and it talks with referees of other countries.
 
+### Check yourself
+
+Does the 2004 law cover only automated processing?
+
+<details><summary>Answer</summary>
+
+No. It covers automated and non automated processing, in the private and public sectors.
+
+</details>
+
 ### In one sentence
 
 Tunisian data protection stands on the Constitution, the 2004 law, Convention 108 (joined in 2017) and the INPDP, and it is inspired by the GDPR.

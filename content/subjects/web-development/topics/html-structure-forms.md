@@ -105,6 +105,16 @@ A tag opens and closes: `<p>text</p>`. Tags can sit inside each other like boxes
 
 A paper form has boxes for name, tick boxes and a send button. In HTML `<input>` makes a box, `<label>` is the printed text next to it, and `action` is the address the form is posted to.
 
+### Check yourself
+
+Difference between `<b>` and `<strong>`?
+
+<details><summary>Answer</summary>
+
+`<b>` only makes text bold. `<strong>` marks it as important (semantic meaning).
+
+</details>
+
 ### In one sentence
 
 HTML gives meaning and structure to content with tags, and forms collect what the visitor types and send it to a page.

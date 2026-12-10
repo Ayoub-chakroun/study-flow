@@ -132,6 +132,16 @@ If the text is `iffy`, the scanner takes the longest word it can. It does not st
 
 Checking that every `(` has a `)` needs memory of how many are still open. A scanner has no such memory. The parser, with its stack, does it.
 
+### Check yourself
+
+Can the scanner check that parentheses are balanced?
+
+<details><summary>Answer</summary>
+
+No. It needs a stack, so it is a job for the parser.
+
+</details>
+
 ### In one sentence
 
 The scanner is a machine that eats characters and spits out labelled words, always taking the longest word it can.

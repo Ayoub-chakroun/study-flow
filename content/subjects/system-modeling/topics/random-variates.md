@@ -83,6 +83,16 @@ Suppose 10% of balls are red, 30% green, 60% blue. Line them up on a ruler from 
 
 You flip a biased coin with 20% chance of success and count how many flips until the first success. Most of the time you wait a few flips, sometimes many. The formula with `ln` is a shortcut to get this count from a single U without flipping.
 
+### Check yourself
+
+Is the inverse transform method exact or approximate?
+
+<details><summary>Answer</summary>
+
+Exact. It produces the target law without bias.
+
+</details>
+
 ### In one sentence
 
 Inverse transform means: draw U, invert the cumulative function, and read the value.

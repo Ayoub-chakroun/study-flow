@@ -123,6 +123,16 @@ Think of `+` as a magnet: with two numbers it adds, but once a text is around, i
 
 `==` asks "do they look equal?". `===` asks "are they equal and the same type?". Use `===` to avoid surprises.
 
+### Check yourself
+
+Name the four ways to include JavaScript in HTML.
+
+<details><summary>Answer</summary>
+
+In `<head>`, in `<body>`, in an external `.js` file with `<script src>`, and in an event attribute such as `onclick`.
+
+</details>
+
 ### In one sentence
 
 JavaScript runs in the browser, stores values in `let` and `const` variables, takes decisions with `if` and loops, and packages code into functions.

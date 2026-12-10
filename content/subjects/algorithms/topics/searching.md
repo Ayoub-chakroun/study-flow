@@ -78,6 +78,16 @@ Think of a number from 1 to 100. If I guess 50 and you say "higher", I have thro
 
 The trick works only if the list is in order. In a shuffled list, "higher" tells me nothing about where the word is.
 
+### Check yourself
+
+What does binary search require?
+
+<details><summary>Answer</summary>
+
+A sorted list.
+
+</details>
+
 ### In one sentence
 
 Linear search checks everything, binary search halves the problem each time but needs a sorted list.

@@ -79,6 +79,16 @@ Check: 3 + 2 + 1 + 4 = 10, the whole collection.
 
 Precision is 3 out of 5 returned = 0.6. Recall is 3 out of 4 relevant = 0.75.
 
+### Check yourself
+
+Formula of precision?
+
+<details><summary>Answer</summary>
+
+P = ca / (ca + fa), the share of returned documents that are relevant.
+
+</details>
+
 ### In one sentence
 
 Precision is the share of good answers among the returned ones, recall is the share of good answers that were found.

@@ -85,6 +85,16 @@ First you remove the discounts to find the real price (HT). Then you add the VAT
 
 Stock is a bucket of water. Entries pour water in, exits take it out. What you have at the end is what you started with plus what came in minus what went out.
 
+### Check yourself
+
+Give the document chain of a purchase.
+
+<details><summary>Answer</summary>
+
+Quotation, purchase order, delivery note, invoice.
+
+</details>
+
 ### In one sentence
 
 Reductions come before VAT, and stamp duty is added at the end.

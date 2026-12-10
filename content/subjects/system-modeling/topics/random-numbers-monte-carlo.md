@@ -96,6 +96,16 @@ Draw a square and a quarter circle inside it. Throw darts blindly. The fraction 
 
 You roll a die 60 times. You expect about 10 of each face. If you see 10, 9, 11, 10, 12, 8, that looks fine. If you see 25 sixes, something is wrong. The chi-square number adds up how far each count is from 10. A table then tells you if the total is too big to be luck.
 
+### Check yourself
+
+Write the LCG formula.
+
+<details><summary>Answer</summary>
+
+X(n+1) = (a * X(n) + c) mod m.
+
+</details>
+
 ### In one sentence
 
 A generator is a deterministic formula that imitates randomness, and we check it with statistical tests before we trust it.

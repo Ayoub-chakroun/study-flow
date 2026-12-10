@@ -100,6 +100,16 @@ The second is faster, cheaper and safer. But you live in a flat designed by some
 
 ASAP, Activate and OIM are recipes for installing an ERP. ASAP and Activate come from SAP, OIM comes from Odoo. Big Bang is the "everyone switches on the same day" recipe, like moving the whole school to a new building over one weekend.
 
+### Check yourself
+
+List the steps of the SDLC.
+
+<details><summary>Answer</summary>
+
+Planning, requirements analysis, design, development, tests, deployment, maintenance.
+
+</details>
+
 ### In one sentence
 
 An ERP project is a package based project in five phases (study, choice, configuration, deployment, operation), done with a strategy and a method that fit the company.

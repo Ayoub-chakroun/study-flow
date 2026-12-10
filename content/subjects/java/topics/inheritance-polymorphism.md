@@ -117,6 +117,16 @@ An interface is a contract: "I promise to have these methods". A class can sign 
 - Trying `new Shape()` on an abstract class.
 - Writing an override with a different parameter list, which makes an overload instead.
 
+### Check yourself
+
+Can a Java class have two parents?
+
+<details><summary>Answer</summary>
+
+No, only one superclass. It can implement many interfaces.
+
+</details>
+
 ### In one sentence
 
 Inheritance shares code, overriding changes it, and polymorphism picks the right version at run time.

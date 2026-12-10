@@ -106,6 +106,16 @@ Imagine a group writing a report. Without a system, people e-mail files named re
 
 If two people change the same line, the system does not guess. It says "conflict" and you two decide which line to keep.
 
+### Check yourself
+
+What is a branch used for?
+
+<details><summary>Answer</summary>
+
+To fix an old version, to develop ideas in parallel or to keep your own version, then merge later.
+
+</details>
+
 ### In one sentence
 
 A version control system keeps the history of a project, lets many people work in parallel with branches, and warns you when changes collide.

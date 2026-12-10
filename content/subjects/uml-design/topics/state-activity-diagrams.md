@@ -120,6 +120,16 @@ Where a state diagram follows an object through its life, an activity diagram is
 - Forgetting the event on a transition.
 - Confusing a decision (one path taken) with a fork (all paths at once).
 
+### Check yourself
+
+How many classes does one state diagram belong to?
+
+<details><summary>Answer</summary>
+
+Exactly one.
+
+</details>
+
 ### In one sentence
 
 A state diagram follows one object through its life, and an activity diagram shows the steps of a process.

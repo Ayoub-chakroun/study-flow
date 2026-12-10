@@ -91,6 +91,16 @@ You can edit the note in your pocket, so never keep secrets or "is admin" there.
 
 If you build a SQL query by gluing in what the user typed, they can add their own SQL. Prepared statements are like a form with fixed boxes: whatever is written in a box stays text.
 
+### Check yourself
+
+Where is session data stored?
+
+<details><summary>Answer</summary>
+
+On the server. The browser only keeps a session identifier.
+
+</details>
+
 ### In one sentence
 
 Sessions and cookies remember the user between pages, and PDO prepared statements let PHP use a database without SQL injection.

@@ -133,6 +133,16 @@ People trip at the edge of a step, not in the middle. Programmers make "off by o
 
 A traffic light is in a state (red, green, orange) and an event (the timer) changes it. Testing means checking each change, and also checking that something impossible, like red to orange, never happens.
 
+### Check yourself
+
+Why does BVA come after EP?
+
+<details><summary>Answer</summary>
+
+BVA picks the edge values of the ordered partitions that EP found, because defects often sit at boundaries.
+
+</details>
+
 ### In one sentence
 
 Pick test values cleverly: one per group, extra at the edges, one per rule, one per move, and one per scenario.

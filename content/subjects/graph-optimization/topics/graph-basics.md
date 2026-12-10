@@ -103,6 +103,16 @@ A one-way street network can be connected but not strongly connected. You can se
 - Calling a graph connected when it has two separate islands.
 - Counting a path length by vertices instead of by arcs.
 
+### Check yourself
+
+Out-degree and in-degree?
+
+<details><summary>Answer</summary>
+
+$d^+(i)$ counts arcs leaving $i$. $d^-(i)$ counts arcs arriving at $i$.
+
+</details>
+
 ### In one sentence
 
 A graph is dots and links, and the basic questions are who is next to whom, how far apart, and whether everything is connected.

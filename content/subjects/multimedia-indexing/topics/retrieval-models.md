@@ -116,6 +116,16 @@ Draw each document as an arrow from the origin. The more two arrows point in the
 
 Two documents of 5 terms, one shared word. Each own word gets a score of 0.231 and the shared word gets 0, because a word found everywhere cannot tell the documents apart.
 
+### Check yourself
+
+What is a phrase query?
+
+<details><summary>Answer</summary>
+
+A query for an exact sequence of words, written in quotation marks.
+
+</details>
+
 ### In one sentence
 
 Retrieval models score documents against a query: boolean says yes or no, the vector model uses TF-IDF and cosine, and the probabilistic model estimates the chance of relevance.
