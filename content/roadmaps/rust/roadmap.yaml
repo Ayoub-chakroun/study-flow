@@ -1,0 +1,21 @@
+id: rust
+title: Rust path
+kind: stack
+lang: en
+stages:
+  - title: Getting started
+    goal: Install Rust, learn cargo, variables, types and functions. Read The Rust Programming Language (the free Rust book). Lessons for this stage are not in the app yet.
+    project: A number-guessing game in the terminal
+  - title: Ownership
+    goal: The core idea of Rust. Each value has one owner, and borrowing replaces copying. Expect to spend the most time here. Lessons for this stage are not in the app yet.
+    project: Rewrite a function so it borrows instead of taking ownership
+  - title: Structs, enums and errors
+    goal: Model data with structs and enums, handle errors with Result and Option. Lessons for this stage are not in the app yet.
+    project: A command-line to-do list that saves to a file
+  - title: Collections and traits
+    goal: Vec, HashMap and traits (like interfaces in Java). Lessons for this stage are not in the app yet.
+    topics: [inheritance-polymorphism]
+    project: A word-frequency counter
+  - title: A systems project
+    goal: Use Rust where it shines, speed and safety. Lessons for this stage are not in the app yet.
+    project: A small web server or a tool like grep

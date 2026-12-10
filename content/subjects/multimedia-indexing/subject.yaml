@@ -1,0 +1,7 @@
+id: multimedia-indexing
+title: Multimedia Indexing and Retrieval
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Techniques d'indexation et recherche multimedia" (I. Chebbi), chapters 1 to 5, TD1 to TD5 and the DS 2025/2026
+topics: [ir-basics, precision-recall, text-indexing, retrieval-models]

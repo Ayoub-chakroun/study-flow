@@ -1,0 +1,7 @@
+id: computer-law
+title: Computer Law, Data Protection and Ethics
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Droit d'informatique, protection des donnees et ethiques" (W. Allali Ammar), chapters 1 to 4 and the case exercise. The slides are in French and contain a few typos, so article numbers should be checked against your notes.
+topics: [ethics-personal-data, legal-framework-inpdp, data-processing-rights-duties, liability-and-sanctions]

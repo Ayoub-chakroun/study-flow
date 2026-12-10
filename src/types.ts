@@ -1,0 +1,83 @@
+// Shapes of the content bundle that scripts/build-content.ts produces
+// from the Markdown and YAML files in content/.
+//
+// Every item also carries `meta`: all fields from its file header, including ones
+// this code does not know yet, so new features can read new fields without a schema change.
+
+export type Meta = Record<string, unknown>;
+
+export type Card = { front: string; back: string };
+
+export type QuizQuestion = {
+  question: string;
+  options: { text: string; correct: boolean }[];
+  explanation?: string;
+};
+
+export type Topic = {
+  id: string;
+  title: string;
+  lang: string;
+  minutes?: number;
+  tags: string[];
+  prereqs: string[];
+  /** Raw Markdown of every section, keyed by heading (Learn, Key points, or any new one). */
+  sections: Record<string, string>;
+  /** The lesson at each level: "standard" from ## Learn, "beginner" from ## Learn (beginner), ... */
+  levels: Record<string, string>;
+  keyPoints: string[];
+  cards: Card[];
+  quiz: QuizQuestion[];
+  meta: Meta;
+  file: string;
+};
+
+export type Subject = {
+  id: string;
+  title: string;
+  /** course | language | stack, or any new kind listed in src/core/config.ts */
+  kind: string;
+  lang: string;
+  semester?: string;
+  examDate?: string;
+  topics: string[];
+  exams: string[];
+  meta: Meta;
+};
+
+export type Stage = { title: string; topics?: string[]; goal?: string; project?: string };
+
+export type Roadmap = {
+  id: string;
+  title: string;
+  kind: string;
+  lang: string;
+  stages: Stage[];
+  meta: Meta;
+};
+
+export type Exercise = { title: string; topics: string[]; body: string };
+
+export type Exam = {
+  id: string;
+  subject: string;
+  type: 'past-exam' | 'revision-sheet';
+  year?: number;
+  session?: string;
+  durationMin?: number;
+  /** Exams keep their original language (usually French). */
+  lang: string;
+  /** French exam term -> English meaning, from the exam file's "## Terms" section. */
+  terms: { term: string; meaning: string }[];
+  exercises: Exercise[];
+  meta: Meta;
+  file: string;
+};
+
+export type ContentBundle = {
+  builtAt: string;
+  subjects: Subject[];
+  roadmaps: Roadmap[];
+  topics: Record<string, Topic>;
+  exams: Record<string, Exam>;
+};

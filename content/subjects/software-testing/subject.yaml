@@ -1,0 +1,7 @@
+id: software-testing
+title: Software Testing (ISTQB)
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Test des logiciels (certification ISTQB)", chapters 1 to 3, TP1, exam 2022/2023
+topics: [testing-fundamentals, test-levels-types, black-box-techniques, white-box-techniques]

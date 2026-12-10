@@ -1,0 +1,23 @@
+id: devops-engineer
+title: DevOps engineer
+kind: stack
+lang: en
+stages:
+  - title: Linux and the shell
+    goal: Move around, edit files, manage processes and permissions from the terminal. Lessons for this stage are not in the app yet.
+    project: A shell script that backs up a folder every day
+  - title: Git and teamwork
+    goal: Branches, merges and pull requests, plus the Scrum way of working.
+    topics: [git-essentials, agile-scrum, project-tools-jira]
+    project: A repository with a branch, a pull request and a clean history
+  - title: The DevOps idea
+    goal: What DevOps changes, and what CI/CD means.
+    topics: [devops]
+    project: Write a one-page diagram of a pipeline from commit to production
+  - title: Networks
+    goal: IP addresses, subnets, DNS and NAT. You need them for every deployment.
+    topics: [ipv4-subnetting, routing-nat, dns-mail]
+    project: Plan the subnets of a small company network
+  - title: Containers and automation
+    goal: Docker, a CI service such as GitHub Actions, and infrastructure as code. Lessons for this stage are not in the app yet.
+    project: A pipeline that tests and builds your app on every push

@@ -1,0 +1,8 @@
+id: database
+title: Databases (SQL and PL/SQL)
+kind: course            # course | language | stack
+lang: en
+semester: L2 S1
+exam_date: 2027-01-03   # exam week starts (approximate)
+source: ISIMM L2 Info database course (Dr. Achich), TPs and past exams
+topics: [databases-basics, relational-model, create-tables, alter-drop, insert-update-delete, select-queries, joins-subqueries, data-control, plsql-basics, plsql-cursors-exceptions]

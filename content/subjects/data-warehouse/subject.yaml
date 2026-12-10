@@ -1,0 +1,7 @@
+id: data-warehouse
+title: Data Warehouse Design
+kind: course
+lang: en
+semester: L2 S2
+source: ISIMM L2 Info course "Entrepot de Donnees" (N. Haffar), chapters 2 and 3 (architecture, ETL, multidimensional modelling) and their exercises. It goes deeper than the Business Intelligence course.
+topics: [dw-architecture-etl, dimensional-modeling]

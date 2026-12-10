@@ -1,0 +1,22 @@
+id: project-game
+title: Build a complete game
+kind: project
+lang: en
+summary: The goal is one finished game that other people can play. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind for the big build. You need Godot (free) and a few free art and sound packs.
+stages:
+  - title: How it works
+    goal: Every game repeats three steps, read input, update the world, draw it. Pick Godot and do not switch engines.
+    project: Install Godot and finish its official first 2D game tutorial
+  - title: Small project 1, Pong
+    goal: Movement, collision and a score. Lessons for this stage are not in the app yet.
+    project: A two-paddle Pong with a score
+  - title: Small project 2, a dodging game
+    goal: Spawning enemies, a lose condition and a restart. Lessons for this stage are not in the app yet.
+    project: A one-screen game where you dodge falling objects
+  - title: Pick your kind
+    goal: Platformer needs physics and levels. Top-down needs maps and enemies. Puzzle needs rules and states. Card or strategy needs data and an AI opponent. Multiplayer needs networking, so leave it for last.
+    topics: [state-space-search, a-star-search, minimax-alpha-beta]
+    project: Add an enemy that finds you with A*, or an opponent that plays with minimax
+  - title: The big build
+    goal: Plan a game you can finish in two months. Cut features, not deadlines. Then publish it on itch.io. Lessons for this stage are not in the app yet.
+    project: A published game page with a download or web version

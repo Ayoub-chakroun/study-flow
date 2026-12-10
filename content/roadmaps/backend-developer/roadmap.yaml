@@ -1,0 +1,24 @@
+id: backend-developer
+title: Back-end developer
+kind: stack
+lang: en
+stages:
+  - title: One language well
+    goal: Pick one (Python, Java or TypeScript with Node) and get fluent with it before anything else.
+    topics: [java-basics, classes-and-objects]
+    project: A command-line app that stores notes in a file
+  - title: Databases
+    goal: Design tables, write queries, understand joins and transactions.
+    topics: [relational-model, create-tables, select-queries, joins-subqueries]
+    project: A schema for a small shop with products, customers and orders
+  - title: Build an API
+    goal: Learn HTTP, JSON, routes and status codes. Lessons for this stage are not in the app yet.
+    project: A REST API for the shop with create, read, update and delete
+  - title: The network under it
+    goal: Know what happens between the browser and your server.
+    topics: [dns-mail, transport-dhcp, routing-nat]
+    project: Draw the full path of one request from browser to database and back
+  - title: Safe and tested
+    goal: Test your code and protect it from bad input.
+    topics: [testing-fundamentals, black-box-techniques]
+    project: Add tests and input validation to the API
