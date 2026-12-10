@@ -14,6 +14,8 @@ import { SubnetCalc } from './SubnetCalc';
 import { SortSteps } from './SortSteps';
 import { BoundaryTester } from './BoundaryTester';
 import { Ll1Stepper } from './Ll1Stepper';
+import { AStarSteps } from './AStarSteps';
+import { MinimaxTree } from './MinimaxTree';
 import { DfaRunner } from './DfaRunner';
 import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
@@ -38,6 +40,8 @@ export const visuals: Record<string, ComponentType> = {
   'sort-steps': SortSteps,
   'boundary-tester': BoundaryTester,
   'll1-stepper': Ll1Stepper,
+  'astar-steps': AStarSteps,
+  'minimax-tree': MinimaxTree,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
