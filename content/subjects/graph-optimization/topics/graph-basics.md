@@ -47,6 +47,18 @@ $G' = (S', A')$ is a **subgraph** of $G$ if $S' \subseteq S$ and $A'$ contains e
 - A **connected component** is a maximal set of vertices that are pairwise joined by chains.
 - A directed graph is **strongly connected** if there is a **path** from every vertex to every other one.
 
+### Breadth-first search (BFS)
+
+BFS explores a graph level by level, using a **queue**. It is the standard way to find connected components.
+
+1. Put the start vertex in the queue and mark it as discovered.
+2. Take the first vertex from the queue. Add all its undiscovered neighbours to the queue and mark them.
+3. Repeat until the queue is empty.
+
+The edges used to discover new vertices form the **BFS spanning tree**. The vertices reached form the connected component of the start vertex. To find the other components, restart BFS from a vertex that was not reached.
+
+Example: take the edges AB, AC, BC, CD and EF, FG, GE, GH. BFS from A discovers A, B, C, D in that order. The tree has the edges AB, AC and CD. The component $\{A,B,C,D\}$ is complete. Restarting from E gives the second component $\{E,F,G,H\}$.
+
 ### Common mistakes
 
 - Mixing up chain (any direction) and path (arcs followed in their direction).
@@ -130,6 +142,9 @@ A: The largest distance between two vertices.
 
 Q: Connected versus strongly connected?
 A: Connected: a chain between any two vertices. Strongly connected: a path from any vertex to any other.
+
+Q: How does BFS work?
+A: It uses a queue. It takes a vertex, discovers all its undiscovered neighbours, and repeats until the queue is empty.
 
 Q: What is a connected component?
 A: A maximal set of vertices pairwise joined by chains.
