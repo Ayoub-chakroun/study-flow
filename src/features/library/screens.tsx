@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
@@ -40,14 +40,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function LibraryScreen() {
   const progress = useProgress();
+  const [tab, setTab] = useState('all');
+  const readOf = (ids: string[]) => `${ids.filter((t) => progress.opened[t]).length} of ${plural(ids.length, 'lesson')} read`;
   const items = [
     ...content.subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
-      detail: plural(s.topics.length, 'topic'), examDate: examDateOf(progress, s),
+      detail: readOf(s.topics), examDate: examDateOf(progress, s),
     })),
     ...content.roadmaps.map((r) => ({
       key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, semester: undefined as string | undefined, title: r.title,
-      detail: plural(r.stages.length, 'stage'), examDate: undefined as string | undefined,
+      detail: `${plural(r.stages.length, 'stage')}`, examDate: undefined as string | undefined,
     })),
   ];
   return (
@@ -56,7 +58,13 @@ export function LibraryScreen() {
       {items.length === 0 ? (
         <div className="empty"><p>Your library is empty. Add a folder under content/ to start a subject.</p></div>
       ) : (
-        groupItems(items).map((g) => (
+        <>
+        <div className="chips tabs" role="tablist">
+          {[{ id: 'all', label: 'All' }, ...groupItems(items).map((g) => ({ id: g.id, label: g.label.replace('Languages and roadmaps', 'Roadmaps') }))].map((t) => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(t.id)}>{t.label}</button>
+          ))}
+        </div>
+        {groupItems(items).filter((g) => tab === 'all' || tab === g.id).map((g) => (
           <section key={g.id}>
             <h2 className="section-title">{g.label}</h2>
             <p className="group-note">{g.note}</p>
@@ -75,7 +83,8 @@ export function LibraryScreen() {
               ))}
             </ul>
           </section>
-        ))
+        ))}
+        </>
       )}
     </main>
   );
