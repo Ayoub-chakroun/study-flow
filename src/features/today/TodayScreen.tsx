@@ -189,8 +189,8 @@ export function TodayScreen() {
       )}
 
       {groupItems(subjects.map((x) => ({ ...x, kind: x.sub.kind, semester: x.sub.semester }))).map((g) => (
-        <section key={g.id}>
-          <h2 className="section-title">{g.label}</h2>
+        <details key={g.id} className="today-group" open={g.id === 's1'}>
+          <summary className="section-title">{g.label} <span className="count">({g.items.length})</span></summary>
           <p className="group-note">{g.note}</p>
           <ul className="today-subjects">
             {g.items.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
@@ -220,7 +220,7 @@ export function TodayScreen() {
           );
         })}
           </ul>
-        </section>
+        </details>
       ))}
     </main>
   );

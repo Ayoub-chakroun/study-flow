@@ -7,33 +7,43 @@ import { RichText } from '../../core/RichText';
 import { examName } from './names';
 
 export function ExamsScreen() {
+  const [tab, setTab] = useState('s1');
   const withExams = content.subjects.filter((s) => s.exams.length > 0);
   if (withExams.length === 0)
     return <Placeholder title="Exams" note="Add past exams in content/exams/<course>/ and they show up here." />;
   return (
     <main className="page">
       <h1 className="page-title">Exams</h1>
-      <p className="lede">Past papers for each course. Questions stay in French, as on the paper. Solutions are in English.</p>
-      {groupItems(withExams).map((g) => (
+      <p className="lede">Tap a subject to see its papers. Questions stay in French, as on the paper. Solutions are in English.</p>
+      <div className="chips tabs" role="tablist">
+        {groupItems(withExams).map((g) => (
+          <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(g.id)}>{g.label}</button>
+        ))}
+      </div>
+      {groupItems(withExams).filter((g) => g.id === tab || !groupItems(withExams).some((x) => x.id === tab)).map((g) => (
         <div key={g.id}>
-          <h2 className="group-title">{g.label}</h2>
           {g.items.map((s) => (
-        <section key={s.id}>
-          <h2 className="section-title">{s.title}</h2>
-          <ul className="topic-rows">
-            {s.exams.map((id) => {
-              const e = content.exams[id];
-              return (
-                <li key={id}>
-                  <Link to={`/exam/${id}`} className="topic-row">
-                    <span className="topic-row-title">{examName(e)}</span>
-                    {e.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+            <details key={s.id} className="exam-subject">
+              <summary>
+                <span className="exam-subject-title">{s.title}</span>
+                <span className="exam-count">{s.exams.length} {s.exams.length === 1 ? 'paper' : 'papers'}</span>
+              </summary>
+              <ul className="topic-rows">
+                {s.exams.map((id) => {
+                  const e = content.exams[id];
+                  const kind = e.meta?.kind === 'ds' ? 'DS' : e.meta?.kind === 'td' ? 'TD' : 'Exam';
+                  return (
+                    <li key={id}>
+                      <Link to={`/exam/${id}`} className="topic-row">
+                        <span className={`exam-kind exam-kind-${kind.toLowerCase()}`}>{kind}</span>
+                        <span className="topic-row-title">{examName(e)}</span>
+                        {e.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
           ))}
         </div>
       ))}

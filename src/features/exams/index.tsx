@@ -4,7 +4,7 @@ import { ExamScreen, ExamsScreen } from './screens';
 
 export default {
   id: 'exams',
-  tab: { label: 'Exams', path: '/exams', order: 30, icon: icons.exams },
+  tab: { label: 'Exams', path: '/exams', order: 20, icon: icons.exams },
   routes: [
     { path: '/exams', element: <ExamsScreen /> },
     { path: '/exam/:id', element: <ExamScreen /> },
