@@ -119,6 +119,18 @@ A: At most 20 (log2 of a million is about 20).
 Q: Best case of binary search?
 A: O(1): the middle item is the one we look for.
 
+Q: What does binary search need before it can work?
+A: A sorted list.
+
+Q: How does binary search find an item?
+A: It compares with the middle item and throws away the half that cannot contain the target, then repeats.
+
+Q: Complexity of linear search, worst case?
+A: O(n). It may have to look at every item.
+
+Q: About how many steps does binary search need for 1 000 000 sorted items?
+A: About 20, because log2(1 000 000) is about 20.
+
 ## Quiz
 
 ### Binary search on 1 024 sorted items needs at most about...
@@ -132,6 +144,24 @@ A: O(1): the middle item is the one we look for.
 - [x] A sorted list
 - [ ] A list of distinct numbers only
 > Order is what lets us discard half.
+
+### Linear search on n items has worst-case complexity...
+- [ ] O(1)
+- [ ] O(log n)
+- [x] O(n)
+> In the worst case the item is last or missing, so all n items are checked.
+
+### Binary search looks at the middle item and finds it is smaller than the target. What next?
+- [ ] Search the left half
+- [x] Search the right half
+- [ ] Start again from the beginning
+> Everything left of the middle is even smaller, so it cannot contain the target.
+
+### About how many comparisons for 1 000 000 sorted items?
+- [ ] 1 000 000
+- [ ] 1 000
+- [x] About 20
+> log2(1 000 000) is about 20.
 
 ## Practice
 

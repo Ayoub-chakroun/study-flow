@@ -178,6 +178,21 @@ A: O(n²)
 
 merge sort :: O(n log n) in every case
 
+Q: Why do we drop constants, so O(3n + 5) is O(n)?
+A: Big-O describes how the cost grows with n. Constants and smaller terms stop mattering for large n.
+
+Q: Three loops one after another, each over n items. What is the complexity?
+A: O(n). Loops one after another add: n + n + n = 3n, which is O(n).
+
+Q: A loop over n items inside a loop over n items. What is the complexity?
+A: O(n²). Nested loops multiply.
+
+Q: Order from fastest to slowest growth: O(n²), O(log n), O(n), O(1), O(n log n).
+A: O(1), O(log n), O(n), O(n log n), O(n²).
+
+Q: What is the best case of insertion sort, and the worst?
+A: Best O(n) on an already sorted list, worst O(n²) on a reverse sorted list.
+
 ## Quiz
 
 ### What is the complexity of `for i in range(n): print(i)`?
@@ -190,6 +205,24 @@ merge sort :: O(n log n) in every case
 - [x] The input that makes the algorithm slowest
 - [ ] The average running time
 - [ ] The input that makes it fastest
+
+### What is the complexity of two nested loops, each running n times?
+- [ ] O(n)
+- [x] O(n²)
+- [ ] O(2n)
+> The inner loop runs n times for each of the n turns of the outer loop, so n x n.
+
+### What is O(5n + 100) simplified?
+- [ ] O(100)
+- [x] O(n)
+- [ ] O(5n)
+> Drop the constant factor and the constant term.
+
+### Which grows fastest when n becomes large?
+- [ ] O(n log n)
+- [ ] O(n)
+- [x] O(n²)
+> Quadratic growth overtakes the others.
 
 ## Practice
 
