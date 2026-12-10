@@ -13,6 +13,7 @@ import { RowFilter } from './RowFilter';
 import { SubnetCalc } from './SubnetCalc';
 import { SortSteps } from './SortSteps';
 import { BoundaryTester } from './BoundaryTester';
+import { Ll1Stepper } from './Ll1Stepper';
 import { DfaRunner } from './DfaRunner';
 import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
@@ -36,6 +37,7 @@ export const visuals: Record<string, ComponentType> = {
   'dfa-runner': DfaRunner,
   'sort-steps': SortSteps,
   'boundary-tester': BoundaryTester,
+  'll1-stepper': Ll1Stepper,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
