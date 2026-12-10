@@ -22,6 +22,7 @@ import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
 import { MonteCarloPi } from './MonteCarloPi';
 import { GitAreas } from './GitAreas';
+import { PrecisionRecall } from './PrecisionRecall';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -46,6 +47,7 @@ export const visuals: Record<string, ComponentType> = {
   'minimax-tree': MinimaxTree,
   'kmeans-steps': KMeansSteps,
   'git-areas': GitAreas,
+  'precision-recall': PrecisionRecall,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
