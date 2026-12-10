@@ -1,0 +1,20 @@
+id: project-operating-system
+title: Big project, build an operating system
+kind: project
+lang: en
+stages:
+  - title: Learn how a computer boots
+    goal: BIOS or UEFI, the bootloader, and the first instructions of a kernel. The OSDev wiki (wiki.osdev.org) is the main reference. Lessons for this stage are not in the app yet.
+    project: A boot sector that prints "hello" in an emulator such as QEMU
+  - title: C and a little assembly
+    goal: A kernel is mostly C. You need pointers and memory fluency. Lessons for this stage are not in the app yet.
+    project: A tiny kernel that writes text to the screen
+  - title: Interrupts, memory and processes
+    goal: Handle the keyboard and timer, manage memory pages, switch between tasks. Read the free book Operating Systems, Three Easy Pieces (OSTEP). Lessons for this stage are not in the app yet.
+    project: A kernel that runs two tasks in turns
+  - title: Files and a shell
+    goal: A simple file system and a command prompt. Lessons for this stage are not in the app yet.
+    project: A shell with ls, cat and echo
+  - title: Know the computer from the bottom
+    goal: nand2tetris (free) builds a whole computer from logic gates, a good warm-up before or beside this project. Lessons for this stage are not in the app yet.
+    project: Finish the first four weeks of nand2tetris

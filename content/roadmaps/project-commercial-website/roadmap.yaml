@@ -1,0 +1,28 @@
+id: project-commercial-website
+title: Big project, a ready commercial website
+kind: project
+lang: en
+stages:
+  - title: Plan like a business
+    goal: Who is it for, what do they buy, how do they pay. Write it on one page before any code.
+    topics: [agile-scrum, project-tools-jira]
+    project: A one-page brief with the customer, the offer and five must-have features
+  - title: Design and build the pages
+    goal: Home, product list, product page, cart, contact. Keep it simple and fast.
+    topics: [html-structure-forms, css-essentials]
+    project: Static pages for the whole shop
+  - title: Add behaviour
+    goal: A cart that works and a form that checks its input.
+    topics: [javascript-basics, javascript-arrays-objects]
+    project: A cart that adds items and shows the total
+  - title: Server and database
+    goal: Save products, users and orders. Never store passwords in plain text.
+    topics: [php-basics-forms, php-sessions-database, relational-model]
+    project: Login, a products table and an orders table
+  - title: Safety and law
+    goal: Protect customer data, as the Tunisian data protection law requires.
+    topics: [ethics-personal-data, legal-framework-inpdp, data-processing-rights-duties]
+    project: A privacy page and a list of the personal data you store
+  - title: Launch
+    goal: Put it online with a domain, test it on a phone, and get five real people to try it. Lessons for this stage are not in the app yet.
+    project: A live site and a list of fixes from your first five users
