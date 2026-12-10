@@ -463,3 +463,14 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .stage-goal { margin: 0.25rem 0 0.5rem; color: var(--muted); }
 
 .subject-head .lede { margin: 12px 0 14px; }
+
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 8px; flex-wrap: nowrap; }
+.tabs .chip { white-space: nowrap; flex: none; padding: 6px 12px; font-size: 0.9rem; }
+.notebook { min-height: 0; padding: 14px 16px 14px 26px; gap: 6px; }
+.notebook-title { font-size: 1.15rem; }
+.today-group > summary { cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: baseline; }
+.today-group > summary::-webkit-details-marker { display: none; }
+.today-group > summary::before { content: '\25B8'; color: var(--muted); }
+.today-group[open] > summary::before { content: '\25BE'; }
+.count { font-weight: 400; }
+.today-subject-stats { font-size: 0.88rem; }
