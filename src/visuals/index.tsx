@@ -16,6 +16,7 @@ import { BoundaryTester } from './BoundaryTester';
 import { Ll1Stepper } from './Ll1Stepper';
 import { AStarSteps } from './AStarSteps';
 import { MinimaxTree } from './MinimaxTree';
+import { KMeansSteps } from './KMeansSteps';
 import { DfaRunner } from './DfaRunner';
 import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
@@ -42,6 +43,7 @@ export const visuals: Record<string, ComponentType> = {
   'll1-stepper': Ll1Stepper,
   'astar-steps': AStarSteps,
   'minimax-tree': MinimaxTree,
+  'kmeans-steps': KMeansSteps,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
