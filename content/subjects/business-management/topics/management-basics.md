@@ -113,6 +113,18 @@ A: A situation that offers a possible gain or improvement and forces the manager
 - [ ] Role linked to staff
 > It is the information role.
 
+### Comparing the result with the goal and then correcting is which concept?
+- [ ] Planning
+- [ ] Direction
+- [x] Control
+> Control compares and corrects.
+
+### Which is a tool of management?
+- [ ] Advertising
+- [x] Statistics
+- [ ] Recruitment
+> The tools are accounting, computing, financial mathematics and statistics.
+
 ## Practice
 
 1. Give the four concepts of management and one sentence for each.
