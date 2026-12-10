@@ -1,0 +1,24 @@
+id: project-ai-product
+title: Big project, an AI product
+kind: project
+lang: en
+stages:
+  - title: The ideas behind AI
+    goal: Logic, search and games are the classical base before modern models.
+    topics: [ai-foundations, state-space-search, a-star-search, minimax-alpha-beta]
+    project: A program that solves a puzzle with A*
+  - title: Data
+    goal: Clean data matters more than the model. Explore and clean it with pandas.
+    topics: [data-exploration-pandas, classification-clustering]
+    project: Cluster a small dataset with k-means
+  - title: Use a language model
+    goal: Call a model through an API and give it a clear job. See the AI agents roadmap for the full path.
+    topics: [llm-basics]
+    project: A command-line assistant for one narrow task
+  - title: Wrap it in an app
+    goal: A web page or a phone app in front of your model. Lessons for this stage are not in the app yet.
+    project: A simple page where a user pastes text and gets an answer
+  - title: Test it honestly
+    goal: Write down 20 test cases and measure how often the answers are right.
+    topics: [testing-fundamentals]
+    project: A table of test questions, expected answers and results
