@@ -83,7 +83,7 @@ export function TodayScreen() {
           <span className="countdown-number">{daysUntil(next.examDate!)}</span>
           <span className="countdown-text">
             {daysUntil(next.examDate!) === 1 ? 'day' : 'days'} until your next exam
-            <small>{exams.filter((e) => e.examDate === next.examDate).map((e) => e.title).join(', ')}</small>
+            <small>{(() => { const same = exams.filter((e) => e.examDate === next.examDate); return same.length > 3 ? `${same.length} subjects, starting around this date` : same.map((e) => e.title).join(', '); })()}</small>
           </span>
         </section>
       )}
