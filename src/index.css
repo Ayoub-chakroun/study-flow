@@ -402,7 +402,10 @@ code, pre { font-family: var(--font-code); }
 .settings { max-width: 640px; }
 .settings-help { margin: 0 0 12px; color: var(--muted); }
 .setting-rows { list-style: none; margin: 0 0 8px; padding: 0; }
-.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; flex-wrap: wrap; }
+.setting-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.setting-row label { min-width: 0; }
+.settings-fold { margin: 8px 0 16px; }
+.settings-fold summary { cursor: pointer; font-weight: 600; color: var(--blue); padding: 8px 0; }
 .setting-row label { font-weight: 600; }
 .setting-row input {
   font: inherit; padding: 8px 10px; color: var(--ink); background: var(--surface);
@@ -450,9 +453,13 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 
 .group-note { margin: -0.25rem 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
 
-.group-title { margin: 2rem 0 0; font-size: 1.15rem; border-bottom: 2px solid var(--line, #dde); padding-bottom: 0.25rem; }
+.group-title { margin: 2rem 0 0; font-size: 1.15rem; border-bottom: 2px solid var(--rule); padding-bottom: 0.25rem; }
 
-.focus-card { background: var(--card, #fff); border: 2px solid #2a44b8; border-radius: 1rem; padding: 1rem 1.1rem; margin: 1rem 0; }
+.focus-card { background: var(--surface); color: var(--ink); border: 2px solid var(--blue); border-radius: 1rem; padding: 1rem 1.1rem; margin: 1rem 0; }
+.focus-card p { margin: 0 0 0.75rem; color: var(--muted); }
+.focus-steps a { color: var(--blue); font-weight: 600; }
 .focus-title { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .focus-steps { margin: 0 0 0.75rem; padding-left: 1.3rem; line-height: 1.7; }
 .stage-goal { margin: 0.25rem 0 0.5rem; color: var(--muted); }
+
+.subject-head .lede { margin: 12px 0 14px; }

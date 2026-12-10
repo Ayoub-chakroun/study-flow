@@ -38,7 +38,7 @@ export function SettingsScreen() {
       <h2 className="section-title">Exam dates</h2>
       <p className="settings-help">Set the day each exam starts. Today uses these for the countdown and your reading pace.</p>
       <ul className="setting-rows">
-        {content.subjects.map((s) => (
+        {content.subjects.filter((s) => s.examDate || p.settings.examDates[s.id]).map((s) => (
           <li key={s.id} className="setting-row">
             <label htmlFor={`d-${s.id}`}>{s.title}</label>
             <input id={`d-${s.id}`} type="date" value={p.settings.examDates[s.id] ?? s.examDate ?? ''}
@@ -46,6 +46,20 @@ export function SettingsScreen() {
           </li>
         ))}
       </ul>
+      {content.subjects.some((s) => !s.examDate && !p.settings.examDates[s.id]) && (
+        <details className="settings-fold">
+          <summary>Add a date for other subjects</summary>
+          <ul className="setting-rows">
+            {content.subjects.filter((s) => !s.examDate && !p.settings.examDates[s.id]).map((s) => (
+          <li key={s.id} className="setting-row">
+            <label htmlFor={`d-${s.id}`}>{s.title}</label>
+            <input id={`d-${s.id}`} type="date" value={p.settings.examDates[s.id] ?? s.examDate ?? ''}
+              onChange={(e) => setExamDate(s.id, e.target.value)} />
+          </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <h2 className="section-title">Flashcards</h2>
       <div className="setting-row">
