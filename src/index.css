@@ -449,3 +449,5 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .d-2 { background: var(--spine-stack); }
 
 .group-note { margin: -0.25rem 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
+
+.group-title { margin: 2rem 0 0; font-size: 1.15rem; border-bottom: 2px solid var(--line, #dde); padding-bottom: 0.25rem; }
