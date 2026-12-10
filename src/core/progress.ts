@@ -12,11 +12,13 @@ export type Progress = {
   opened: Record<string, string>;
   /** Every answer you gave: card key, grade 1 to 4, time, and whether the card was new. */
   log: { k: string; g: number; t: string; n?: 1 }[];
+  /** Quiz results by topic: best and last score, out of `of`, and when you last took it. */
+  quiz: Record<string, { best: number; last: number; of: number; at: string }>;
 };
 
 const KEY = 'study-flow:progress:v1';
 const MAX_LOG = 20000;
-const empty: Progress = { cards: {}, opened: {}, log: [] };
+const empty: Progress = { cards: {}, opened: {}, log: [], quiz: {} };
 
 function load(): Progress {
   try {
@@ -62,3 +64,12 @@ export function markOpened(topicId: string) {
 /** Today's date in your own time zone, as YYYY-MM-DD. */
 export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Saves the result of a topic's full quiz, keeping your best score. */
+export function saveQuiz(topicId: string, right: number, of: number) {
+  updateProgress((p) => {
+    const old = p.quiz[topicId];
+    const best = old && old.of === of ? Math.max(old.best, right) : right;
+    return { ...p, quiz: { ...p.quiz, [topicId]: { best, last: right, of, at: new Date().toISOString() } } };
+  });
+}

@@ -50,6 +50,8 @@ export function TodayScreen() {
       cards: cards.length,
       todo: d.due.length + d.fresh.length,
       read: sub.topics.length - unread.length,
+      quizzes: sub.topics.filter((t) => content.topics[t]?.quiz.length).length,
+      passed: sub.topics.filter((t) => p.quiz[t] && p.quiz[t].best / p.quiz[t].of >= 0.7).length,
     };
   });
 
@@ -101,7 +103,7 @@ export function TodayScreen() {
 
       <h2 className="section-title">Your subjects</h2>
       <ul className="today-subjects">
-        {subjects.map(({ sub, unread, learned, cards, todo: n, read }) => {
+        {subjects.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
           const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
           const days = sub.examDate ? daysUntil(sub.examDate) : undefined;
           return (
@@ -111,7 +113,8 @@ export function TodayScreen() {
                 <span style={{ width: `${(read / Math.max(1, sub.topics.length)) * 100}%` }} />
               </div>
               <p className="today-subject-stats">
-                {read} of {sub.topics.length} lessons read, {learned} of {cards} cards learned
+                {read} of {plural(sub.topics.length, 'lesson')} read, {learned} of {plural(cards, 'card')} learned
+                {quizzes > 0 && `, ${passed} of ${quizzes} ${quizzes === 1 ? 'quiz' : 'quizzes'} passed`}
               </p>
               {days !== undefined && days >= 0 && <p className="today-subject-pace">{pace(unread.length, days)}</p>}
               <div className="today-subject-actions">

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
-import { markOpened } from '../../core/progress';
+import { markOpened, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { examName } from '../exams/names';
 import { LessonView } from './LessonView';
@@ -64,6 +64,7 @@ export function LibraryScreen() {
 }
 
 function TopicRows({ ids }: { ids: string[] }) {
+  const { quiz } = useProgress();
   return (
     <ul className="topic-rows">
       {ids.map((id) => {
@@ -72,6 +73,11 @@ function TopicRows({ ids }: { ids: string[] }) {
           <li key={id}>
             <Link to={`/topic/${id}`} className="topic-row">
               <span className="topic-row-title">{t?.title ?? id}</span>
+              {quiz[id] && (
+                <span className={quiz[id].best === quiz[id].of ? 'quiz-chip quiz-chip-full' : 'quiz-chip'} title="Best quiz score">
+                  {quiz[id].best}/{quiz[id].of}
+                </span>
+              )}
               {t?.minutes && <span className="topic-row-time">{t.minutes} min</span>}
             </Link>
           </li>
@@ -95,6 +101,12 @@ export function SubjectScreen() {
       </header>
       <h2 className="section-title">Topics</h2>
       <TopicRows ids={s.topics} />
+      {s.topics.some((t) => content.topics[t]?.quiz.length) && (
+        <div className="subject-actions">
+          <Link to={`/quiz?subject=${s.id}`} className="pill-link">Mixed quiz on the whole subject</Link>
+          <Link to={`/review?subject=${s.id}`} className="pill-link">Review this subject's cards</Link>
+        </div>
+      )}
       {s.exams.length > 0 && (
         <>
           <h2 className="section-title">Past exams</h2>
@@ -172,8 +184,11 @@ export function TopicScreen() {
       )}
       {t.cards.length > 0 && (
         <aside className="lesson-cta">
-          <p>Done reading? Test yourself on this lesson's {plural(t.cards.length, 'flashcard')}. They will also show up on Today from now on.</p>
-          <Link to={`/review?topic=${t.id}`} className="big-button">Practise these cards</Link>
+          <p>Done reading? Test yourself. The flashcards will also show up on Today from now on.</p>
+          <div className="cta-buttons">
+            {t.quiz.length > 0 && <Link to={`/quiz?topic=${t.id}`} className="big-button">Take the quiz ({t.quiz.length})</Link>}
+            <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">Practise {plural(t.cards.length, 'card')}</Link>
+          </div>
         </aside>
       )}
     </main>

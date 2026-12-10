@@ -19,6 +19,10 @@ export const config = {
     /** A card you miss comes back in the same session if it is due again within this many minutes. */
     sameSessionMinutes: 30,
   },
+  quiz: {
+    /** How many questions a mixed subject quiz asks. */
+    mixedSize: 10,
+  },
 };
 
 /**
