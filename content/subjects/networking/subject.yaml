@@ -1,0 +1,8 @@
+id: networking
+title: Network Services
+kind: course
+lang: en
+semester: L2 S1
+exam_date: 2027-01-03   # exam week starts (approximate)
+source: ISIMM L2 course "Services des reseaux" (session summaries 1 to 11, LAN to DNS)
+topics: [lan-ethernet, arp, ipv4-subnetting, routing-nat, rip, transport-dhcp, dns-mail]

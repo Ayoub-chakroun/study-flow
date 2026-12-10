@@ -10,6 +10,7 @@ import { DijkstraSteps } from './DijkstraSteps';
 import { PaperRace } from './PaperRace';
 import { PodiumTeam } from './PodiumTeam';
 import { RowFilter } from './RowFilter';
+import { SubnetCalc } from './SubnetCalc';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -23,6 +24,7 @@ export const visuals: Record<string, ComponentType> = {
   'coin-stack': CoinStack,
   'bell-area': BellArea,
   'row-filter': RowFilter,
+  'subnet-calc': SubnetCalc,
   'group-count': GroupCount,
   'join-match': JoinMatch,
   'lp-region': LpRegion,
