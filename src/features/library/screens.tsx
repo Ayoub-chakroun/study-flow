@@ -160,6 +160,7 @@ export function RoadmapScreen() {
       <header className="subject-head">
         <span className="notebook-kind">{kindOf(r.kind).label}</span>
         <h1 className="page-title">{r.title}</h1>
+        {typeof r.meta.summary === 'string' && <p className="lede">{r.meta.summary}</p>}
         <FocusButton id={r.id} />
       </header>
       <ol className="path">

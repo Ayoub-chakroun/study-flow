@@ -2,19 +2,20 @@ id: project-operating-system
 title: Big project, build an operating system
 kind: project
 lang: en
+summary: The goal is a tiny kernel that boots in an emulator, runs two tasks in turns and has a shell. It is the hardest project here, so start with small steps in C and assembly. You need QEMU (an emulator), a C compiler and an assembler. Expect to read a lot and debug with very little output.
 stages:
-  - title: Learn how a computer boots
-    goal: BIOS or UEFI, the bootloader, and the first instructions of a kernel. The OSDev wiki (wiki.osdev.org) is the main reference. Lessons for this stage are not in the app yet.
-    project: A boot sector that prints "hello" in an emulator such as QEMU
-  - title: C and a little assembly
-    goal: A kernel is mostly C. You need pointers and memory fluency. Lessons for this stage are not in the app yet.
-    project: A tiny kernel that writes text to the screen
-  - title: Interrupts, memory and processes
-    goal: Handle the keyboard and timer, manage memory pages, switch between tasks. Read the free book Operating Systems, Three Easy Pieces (OSTEP). Lessons for this stage are not in the app yet.
-    project: A kernel that runs two tasks in turns
-  - title: Files and a shell
-    goal: A simple file system and a command prompt. Lessons for this stage are not in the app yet.
-    project: A shell with ls, cat and echo
-  - title: Know the computer from the bottom
-    goal: nand2tetris (free) builds a whole computer from logic gates, a good warm-up before or beside this project. Lessons for this stage are not in the app yet.
+  - title: How it works
+    goal: What the CPU does at power on, what a bootloader and a kernel are, and what an OS gives programs (processes, memory, files). Read the first chapters of OSTEP, the free book Operating Systems, Three Easy Pieces. Lessons for this stage are not in the app yet.
+    project: Write one page explaining what happens from power on to a running program
+  - title: Small project 1, a computer from gates
+    goal: nand2tetris (free) builds a whole computer from logic gates. It shows what hardware does, so the kernel stops feeling like magic.
     project: Finish the first four weeks of nand2tetris
+  - title: Small project 2, C with pointers
+    goal: A kernel is mostly C, so pointers and memory must be comfortable. Lessons for this stage are not in the app yet.
+    project: A linked list and a small memory allocator in C
+  - title: Small project 3, boot and print
+    goal: Use the OSDev wiki (wiki.osdev.org) for the boot steps. Lessons for this stage are not in the app yet.
+    project: A boot sector that prints hello in QEMU, then a tiny kernel that writes to the screen
+  - title: The big build
+    goal: Handle the keyboard and timer, manage memory pages, switch between tasks, add a simple file system and a shell. Lessons for this stage are not in the app yet.
+    project: A kernel that runs two tasks in turns and has a shell with ls, cat and echo

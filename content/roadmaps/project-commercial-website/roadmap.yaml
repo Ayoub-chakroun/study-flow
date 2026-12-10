@@ -2,27 +2,29 @@ id: project-commercial-website
 title: Big project, a ready commercial website
 kind: project
 lang: en
+summary: The goal is a real online shop that a stranger can use to order something. A site like this is pages, a database, a login and some law, so you build it in layers. You need a text editor, a browser, PHP with a database (XAMPP) and Git.
 stages:
-  - title: Plan like a business
-    goal: Who is it for, what do they buy, how do they pay. Write it on one page before any code.
+  - title: How it works
+    goal: A browser asks a server for a page, the server reads a database and answers. Who is the customer, what do they buy, how do they pay? Write it on one page before any code.
     topics: [agile-scrum, project-tools-jira]
     project: A one-page brief with the customer, the offer and five must-have features
-  - title: Design and build the pages
-    goal: Home, product list, product page, cart, contact. Keep it simple and fast.
+  - title: Small project 1, the pages
+    goal: Home, product list, product page, cart and contact. Keep it simple and fast.
     topics: [html-structure-forms, css-essentials]
     project: Static pages for the whole shop
-  - title: Add behaviour
+  - title: Small project 2, behaviour
     goal: A cart that works and a form that checks its input.
     topics: [javascript-basics, javascript-arrays-objects]
     project: A cart that adds items and shows the total
-  - title: Server and database
+  - title: Small project 3, server and database
     goal: Save products, users and orders. Never store passwords in plain text.
-    topics: [php-basics-forms, php-sessions-database, relational-model]
+    topics: [php-basics-forms, php-sessions-database, relational-model, select-queries]
     project: Login, a products table and an orders table
   - title: Safety and law
     goal: Protect customer data, as the Tunisian data protection law requires.
     topics: [ethics-personal-data, legal-framework-inpdp, data-processing-rights-duties]
     project: A privacy page and a list of the personal data you store
-  - title: Launch
-    goal: Put it online with a domain, test it on a phone, and get five real people to try it. Lessons for this stage are not in the app yet.
-    project: A live site and a list of fixes from your first five users
+  - title: The big build
+    goal: Join everything, put it online with a domain, test on a phone and get five real people to try it. Lessons for this stage are not in the app yet.
+    topics: [git-essentials]
+    project: A live shop and a list of fixes from your first five users
