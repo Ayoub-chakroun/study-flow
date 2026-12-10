@@ -21,6 +21,7 @@ import { DfaRunner } from './DfaRunner';
 import { LoanTable } from './LoanTable';
 import { LcgSteps } from './LcgSteps';
 import { MonteCarloPi } from './MonteCarloPi';
+import { GitAreas } from './GitAreas';
 
 /**
  * Interactive visuals that lessons can embed with a tag like <visual name="paper-race"></visual>.
@@ -44,6 +45,7 @@ export const visuals: Record<string, ComponentType> = {
   'astar-steps': AStarSteps,
   'minimax-tree': MinimaxTree,
   'kmeans-steps': KMeansSteps,
+  'git-areas': GitAreas,
   'monte-carlo-pi': MonteCarloPi,
   'group-count': GroupCount,
   'join-match': JoinMatch,
