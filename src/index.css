@@ -654,3 +654,24 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 /* Keep the Today column the same width on a wide screen */
 .today .focus-card, .today .weak-card, .today .activity { max-width: 560px; }
 .activity-grid { max-width: 560px; }
+
+/* Exams tab: calendar tile, days-left line, rotating chevron */
+.exam-subject-title { display: flex; flex-direction: column; }
+.exam-subject-title small { font-family: var(--font-ui); font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+.exam-subject > summary .date-badge { margin-right: 0; }
+.exam-subject > summary::after { content: '\203A'; font-size: 1.5rem; line-height: 1; transition: transform 0.2s; }
+.exam-subject[open] > summary::after { content: '\203A'; transform: rotate(90deg); }
+.exam-subject[open] { border-color: var(--blue); }
+.exam-count { padding: 2px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes open-down { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .exam-subject { animation: rise 0.3s ease-out both; transition: border-color 0.2s; }
+  .exam-subject:nth-child(2) { animation-delay: 40ms; }
+  .exam-subject:nth-child(3) { animation-delay: 80ms; }
+  .exam-subject:nth-child(4) { animation-delay: 120ms; }
+  .exam-subject:nth-child(n+5) { animation-delay: 160ms; }
+  .exam-subject[open] .topic-rows { animation: open-down 0.25s ease-out both; }
+  .exam-subject > summary:active { opacity: 0.7; }
+  .tabs .chip-on { animation: pop 0.25s ease-out both; }
+}

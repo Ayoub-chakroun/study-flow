@@ -4,10 +4,19 @@ import { groupItems } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { RichText } from '../../core/RichText';
+import { DateBadge } from '../../core/DateBadge';
+import { examDateOf, useProgress } from '../../core/progress';
 import { examName } from './names';
+
+function examWhen(iso?: string) {
+  if (!iso) return 'No date set';
+  const d = Math.round((Date.parse(iso) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5);
+  return d > 1 ? `In ${d} days` : d === 1 ? 'Tomorrow' : d === 0 ? 'Today' : 'Passed';
+}
 
 export function ExamsScreen() {
   const [tab, setTab] = useState('s1');
+  const progress = useProgress();
   const withExams = content.subjects.filter((s) => s.exams.length > 0);
   if (withExams.length === 0)
     return <Placeholder title="Exams" note="Add past exams in content/exams/<course>/ and they show up here." />;
@@ -25,7 +34,11 @@ export function ExamsScreen() {
           {g.items.map((s) => (
             <details key={s.id} className="exam-subject">
               <summary>
-                <span className="exam-subject-title">{s.title}</span>
+                <DateBadge iso={examDateOf(progress, s)} />
+                <span className="exam-subject-title">
+                  {s.title}
+                  <small>{examWhen(examDateOf(progress, s))}</small>
+                </span>
                 <span className="exam-count">{s.exams.length} {s.exams.length === 1 ? 'paper' : 'papers'}</span>
               </summary>
               <ul className="topic-rows">
