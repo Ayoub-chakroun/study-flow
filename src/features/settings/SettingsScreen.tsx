@@ -2,18 +2,9 @@ import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { prefOptions, setPref, usePrefs } from '../../core/prefs';
 import { config } from '../../core/config';
+import { DateBadge } from '../../core/DateBadge';
 import { content } from '../../core/content';
 import { getProgress, importProgress, resetProgress, setExamDate, setNewPerDay, useProgress } from '../../core/progress';
-
-function DateBadge({ iso }: { iso?: string }) {
-  const d = iso ? new Date(iso + 'T00:00:00') : null;
-  return (
-    <span className="date-badge" aria-hidden="true">
-      <b>{d ? d.getDate() : '–'}</b>
-      <small>{d ? d.toLocaleString('en', { month: 'short' }) : 'no date'}</small>
-    </span>
-  );
-}
 
 export function SettingsScreen() {
   const p = useProgress();
