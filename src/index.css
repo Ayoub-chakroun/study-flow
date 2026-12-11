@@ -554,3 +554,20 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 :root[data-theme='mono'] .nav-link.active span { color: var(--ink); }
 :root[data-theme='mono'] .countdown { background: var(--blue); color: #000; }
 :root[data-theme='mono'] .chip-on { color: #000; }
+
+/* Appearance pickers */
+.pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pick { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 2px solid var(--rule); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+.pick-on { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); }
+.pick-name { font-weight: 700; }
+.pick-name em { font-style: normal; font-size: 0.75rem; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--highlight); color: var(--highlight-ink); }
+.mini { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; justify-content: center; height: 64px; padding: 10px; border: 2px solid; border-radius: 10px; }
+.mini i { display: block; height: 6px; width: 80%; border-radius: 3px; opacity: 0.85; position: relative; }
+.mini b { display: block; height: 10px; width: 36%; border-radius: 5px; position: relative; }
+.mini-split { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; }
+.pick-list { display: flex; flex-direction: column; gap: 10px; }
+.pick-row { flex-direction: row; align-items: center; gap: 14px; }
+.font-aa { font-size: 2rem; font-weight: 700; width: 56px; text-align: center; color: var(--ink); }
+.pick-text { display: flex; flex-direction: column; }
+.pick-text small { color: var(--muted); }
+:root[data-theme='mono'] .pick-on { border-color: #5CC8FF; }
