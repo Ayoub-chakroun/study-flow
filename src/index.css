@@ -620,3 +620,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .cell { aspect-ratio: auto; width: 15px; height: 15px; border-radius: 3px; }
 .activity-grid { grid-template-rows: repeat(7, auto); grid-template-columns: repeat(26, 1fr); grid-auto-flow: column; width: 100%; max-width: none; gap: 3px; }
 .cell { width: auto; height: auto; aspect-ratio: 1; border-radius: 2px; }
+
+/* Update banner */
+.update-banner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--ink); color: var(--paper); border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,0.3); font-weight: 600; max-width: calc(100vw - 20px); }
+.update-banner button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 6px 14px; background: var(--highlight); color: var(--highlight-ink); cursor: pointer; }

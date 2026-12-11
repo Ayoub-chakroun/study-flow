@@ -2,12 +2,14 @@ import { HashRouter, NavLink, Route, Routes } from 'react-router';
 import { config } from './core/config';
 import { Placeholder } from './core/Placeholder';
 import { features, tabs } from './core/registry';
+import { UpdateBanner } from './core/UpdateBanner';
 
 /** The app shell: routes and navigation come from the features in src/features/. */
 export default function App() {
   return (
     <HashRouter>
       <div className="shell">
+        <UpdateBanner />
         <nav className="nav" aria-label="Main">
           <span className="wordmark">{config.appName}</span>
           {tabs.map((t) => (
