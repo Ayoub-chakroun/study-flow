@@ -4,6 +4,7 @@ import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
+import { ActivityGrid } from './ActivityGrid';
 import { buildDeck, cardKey } from '../../core/srs';
 
 const daysUntil = (date: string) =>
@@ -142,6 +143,8 @@ export function TodayScreen() {
           </section>
         ) : null;
       })()}
+
+      <ActivityGrid progress={p} />
 
       <section className="today-review">
         {todo > 0 ? (
