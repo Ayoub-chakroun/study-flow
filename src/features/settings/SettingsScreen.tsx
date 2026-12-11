@@ -22,6 +22,7 @@ export function SettingsScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const { section } = useParams();
   const prefs = usePrefs();
+  const offline = typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
 
   const download = () => {
     const blob = new Blob([JSON.stringify(getProgress())], { type: 'application/json' });
@@ -192,6 +193,11 @@ export function SettingsScreen() {
         <li><strong>PC</strong><span>Click the install icon in the address bar of Chrome or Edge.</span></li>
         <li><strong>Offline</strong><span>Once installed, the app works without internet.</span></li>
       </ol>
+      <h2 className="section-title">This version</h2>
+      <p className="settings-help">
+        Built on {__BUILD_DATE__}. {offline ? 'Ready to use offline.' : 'Offline mode is not ready yet. Open the app once with internet and wait a moment.'}
+        {' '}New versions show an "Update now" banner at the top.
+      </p>
         </>
       )}
     </main>
