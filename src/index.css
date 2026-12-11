@@ -629,3 +629,6 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .weak-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 2px solid var(--rule); border-left: 6px solid #E5484D; border-radius: 14px; background: var(--surface); }
 .weak-card div { display: flex; flex-direction: column; }
 .weak-card small { color: var(--muted); }
+
+/* Mono Ice: ice-blue marker under lesson titles instead of the muddy yellow */
+:root[data-theme='mono'] .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(92 200 255 / 0.4) 62%, rgb(92 200 255 / 0.4) 92%, transparent 92%); }
