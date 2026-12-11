@@ -6,7 +6,7 @@ import { RichText } from '../../core/RichText';
 import { answer, buildDeck, grades, previewIntervals, useScheduler, type DeckCard, type GradeValue, type Scope } from '../../core/srs';
 
 function scopeName(scope: Scope) {
-  if (scope.weak) return 'Weak spots';
+  if (scope.weak) return 'Cards you keep forgetting';
   if (scope.topic) return content.topics[scope.topic]?.title ?? 'This topic';
   if (scope.subject) return content.subjects.find((s) => s.id === scope.subject)?.title ?? 'This subject';
   return 'All subjects';
