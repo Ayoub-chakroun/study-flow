@@ -150,8 +150,8 @@ export function TodayScreen() {
         const weak = weakCards(p).length;
         return weak > 0 ? (
           <section className="weak-card">
-            <div><strong>{plural(weak, 'weak spot')}</strong><small>Cards you keep missing</small></div>
-            <Link to="/review?weak=1" className="pill-link">Drill them</Link>
+            <div><strong>{plural(weak, 'card')} you keep forgetting</strong><small>A few minutes now will fix them</small></div>
+            <Link to="/review?weak=1" className="pill-link">Practise</Link>
           </section>
         ) : null;
       })()}
