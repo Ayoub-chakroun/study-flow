@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
+import { FocusTimer } from './FocusTimer';
 import { buildDeck, cardKey } from '../../core/srs';
 
 const daysUntil = (date: string) =>
@@ -125,6 +126,7 @@ export function TodayScreen() {
                   <li key={st.text}>{st.to ? <Link to={st.to}>{st.text}</Link> : st.text}</li>
                 ))}
               </ol>
+              <FocusTimer />
               <button className="pill-link" onClick={() => setFocus(undefined)}>Clear focus</button>
             </section>
           );
