@@ -5,6 +5,16 @@ import { config } from '../../core/config';
 import { content } from '../../core/content';
 import { getProgress, importProgress, resetProgress, setExamDate, setNewPerDay, useProgress } from '../../core/progress';
 
+function DateBadge({ iso }: { iso?: string }) {
+  const d = iso ? new Date(iso + 'T00:00:00') : null;
+  return (
+    <span className="date-badge" aria-hidden="true">
+      <b>{d ? d.getDate() : '–'}</b>
+      <small>{d ? d.toLocaleString('en', { month: 'short' }) : 'no date'}</small>
+    </span>
+  );
+}
+
 export function SettingsScreen() {
   const p = useProgress();
   const file = useRef<HTMLInputElement>(null);
@@ -106,12 +116,13 @@ export function SettingsScreen() {
       )}
       {section === 'study' && (
         <>
-      <div className="setting-row">
-        <label htmlFor="newpd">New cards per day</label>
-        <input id="newpd" type="number" min={0} max={200} value={p.settings.newPerDay ?? config.review.newPerDay}
-          onChange={(e) => setNewPerDay(e.target.value === '' ? undefined : Math.max(0, Number(e.target.value)))} />
+      <h2 className="section-title">New cards per day</h2>
+      <div className="seg">
+        {[5, 10, 20, 30].map((n) => (
+          <button key={n} type="button" className={(p.settings.newPerDay ?? config.review.newPerDay) === n ? 'chip chip-on' : 'chip'} onClick={() => setNewPerDay(n)}>{n}</button>
+        ))}
       </div>
-      <p className="settings-help">A lower number keeps your daily reviews short. Around 10 to 20 works well.</p>
+      <p className="settings-help">Fewer new cards keeps your daily reviews short. 10 to 20 works well for most people.</p>
 
         </>
       )}
@@ -121,7 +132,7 @@ export function SettingsScreen() {
       <ul className="setting-rows">
         {content.subjects.filter((s) => s.examDate || p.settings.examDates[s.id]).map((s) => (
           <li key={s.id} className="setting-row">
-            <label htmlFor={`d-${s.id}`}>{s.title}</label>
+            <label htmlFor={`d-${s.id}`}><DateBadge iso={p.settings.examDates[s.id] ?? s.examDate} />{s.title}</label>
             <input id={`d-${s.id}`} type="date" value={p.settings.examDates[s.id] ?? s.examDate ?? ''}
               onChange={(e) => setExamDate(s.id, e.target.value)} />
           </li>
@@ -133,7 +144,7 @@ export function SettingsScreen() {
           <ul className="setting-rows">
             {content.subjects.filter((s) => !s.examDate && !p.settings.examDates[s.id]).map((s) => (
           <li key={s.id} className="setting-row">
-            <label htmlFor={`d-${s.id}`}>{s.title}</label>
+            <label htmlFor={`d-${s.id}`}><DateBadge iso={p.settings.examDates[s.id] ?? s.examDate} />{s.title}</label>
             <input id={`d-${s.id}`} type="date" value={p.settings.examDates[s.id] ?? s.examDate ?? ''}
               onChange={(e) => setExamDate(s.id, e.target.value)} />
           </li>
@@ -151,9 +162,15 @@ export function SettingsScreen() {
         Your progress ({cardsDone} cards learned, {Object.keys(p.opened).length} lessons opened) is saved on this device only.
         Back it up before clearing your browser, or to move to another device.
       </p>
-      <div className="settings-actions">
-        <button type="button" className="pill-link" onClick={download}>Download backup</button>
-        <button type="button" className="pill-link" onClick={() => file.current?.click()}>Restore from backup</button>
+      <div className="action-cards">
+        <button type="button" className="action-card" onClick={download}>
+          <span className="action-icon" aria-hidden="true">↓</span>
+          <span className="menu-text"><strong>Download backup</strong><small>Save your progress as a file</small></span>
+        </button>
+        <button type="button" className="action-card" onClick={() => file.current?.click()}>
+          <span className="action-icon" aria-hidden="true">↑</span>
+          <span className="menu-text"><strong>Restore from backup</strong><small>Load a file you saved before</small></span>
+        </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
       </div>
       {note && <p className="settings-note" role="status">{note}</p>}
@@ -170,10 +187,11 @@ export function SettingsScreen() {
       )}
 
       <h2 className="section-title">Install</h2>
-      <p className="settings-help">
-        On a PC, use the install icon in the address bar of Chrome or Edge. On Android, open the browser menu and choose
-        "Add to home screen". Once installed it works without internet.
-      </p>
+      <ol className="steps-list">
+        <li><strong>Phone</strong><span>Open the browser menu, then choose "Add to home screen".</span></li>
+        <li><strong>PC</strong><span>Click the install icon in the address bar of Chrome or Edge.</span></li>
+        <li><strong>Offline</strong><span>Once installed, the app works without internet.</span></li>
+      </ol>
         </>
       )}
     </main>
