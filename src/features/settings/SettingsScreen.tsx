@@ -67,15 +67,29 @@ export function SettingsScreen() {
       {section === 'look' && (
         <>
       <h2 className="section-title">Theme</h2>
-      <div className="seg">
+      <div className="pick-grid">
         {prefOptions.theme.map((o) => (
-          <button key={o.id} type="button" className={prefs.theme === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('theme', o.id)}>{o.label}</button>
+          <button key={o.id} type="button" className={prefs.theme === o.id ? 'pick pick-on' : 'pick'} onClick={() => setPref('theme', o.id)} aria-pressed={prefs.theme === o.id}>
+            <span className="mini" style={{ background: o.paper, borderColor: o.accent }}>
+              {'split' in o && <span className="mini-split" style={{ background: o.split }} />}
+              <i style={{ background: o.ink }} />
+              <i style={{ background: o.ink, width: '55%' }} />
+              <b style={{ background: o.accent }} />
+            </span>
+            <span className="pick-name">{o.label}{'special' in o && <em> special</em>}</span>
+          </button>
         ))}
       </div>
       <h2 className="section-title">Font</h2>
-      <div className="seg">
+      <div className="pick-list">
         {prefOptions.font.map((o) => (
-          <button key={o.id} type="button" className={prefs.font === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('font', o.id)}>{o.label}</button>
+          <button key={o.id} type="button" className={prefs.font === o.id ? 'pick pick-row pick-on' : 'pick pick-row'} onClick={() => setPref('font', o.id)} aria-pressed={prefs.font === o.id}>
+            <span className="font-aa" style={{ fontFamily: o.family }}>Aa</span>
+            <span className="pick-text">
+              <span className="pick-name" style={{ fontFamily: o.family }}>{o.label}</span>
+              <small>{o.note}</small>
+            </span>
+          </button>
         ))}
       </div>
       <h2 className="section-title">Text size</h2>
