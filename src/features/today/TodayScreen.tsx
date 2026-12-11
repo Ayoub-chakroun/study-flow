@@ -24,7 +24,7 @@ function streak(p: Progress) {
 
 /** A plain-words pace, like "about 1 lesson every 3 days". */
 function pace(lessons: number, days: number) {
-  if (lessons <= 0) return 'All lessons read. Keep reviewing your cards.';
+  if (lessons <= 0) return 'You have opened every lesson. Keep reviewing your cards.';
   if (days <= 0) return `${plural(lessons, 'lesson')} left to read.`;
   if (lessons >= days) return `${plural(lessons, 'lesson')} left: about ${Math.ceil(lessons / days)} a day.`;
   return `${plural(lessons, 'lesson')} left: about 1 lesson every ${Math.floor(days / lessons)} days.`;
