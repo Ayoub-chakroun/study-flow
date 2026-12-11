@@ -687,3 +687,8 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   .nav-link.active svg { animation: tab-pill 0.28s ease-out both; }
   .nav-link.active { animation: tab-hop 0.3s ease-out; }
 }
+
+/* No grey-blue flash when tapping on a phone. The pressed-state animation takes its place. */
+* { -webkit-tap-highlight-color: transparent; }
+.nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.nav-link:focus:not(:focus-visible) { outline: none; }
