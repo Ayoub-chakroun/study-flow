@@ -597,3 +597,22 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .next-label { grid-column: 1; color: var(--muted); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .next-title { grid-column: 1; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
 .next-lesson .menu-chevron { grid-column: 2; grid-row: 1 / span 2; font-size: 1.6rem; }
+
+/* Activity grid */
+.activity-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.cell { display: block; aspect-ratio: 1; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.cell-future { background: transparent; }
+.cell-1 { background: color-mix(in srgb, var(--blue) 30%, transparent); }
+.cell-2 { background: color-mix(in srgb, var(--blue) 55%, transparent); }
+.cell-3 { background: color-mix(in srgb, var(--blue) 80%, transparent); }
+.cell-4 { background: var(--blue); }
+.activity-note { color: var(--muted); margin: 8px 0 0; }
+.activity { margin: 20px 0; }
+
+/* Mono Ice extras: dotted grid backdrop and a soft glow */
+:root[data-theme='mono'] body { background-image: radial-gradient(#1A2028 1px, transparent 1px); background-size: 22px 22px; }
+:root[data-theme='mono'] .cell-3, :root[data-theme='mono'] .cell-4 { box-shadow: 0 0 8px #5CC8FF; }
+:root[data-theme='mono'] .countdown { box-shadow: 0 0 24px rgba(92, 200, 255, 0.45); }
+:root[data-theme='mono'] .page-title::after { content: '_'; color: #5CC8FF; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-theme='mono'] .page-title::after { animation: none; } }
