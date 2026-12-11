@@ -43,7 +43,7 @@ export function cardKey(topicId: string, card: Card) {
 export type DeckCard = Card & { key: string; topicId: string };
 
 /** Which cards a review session covers: one topic, one subject, or everything. */
-export type Scope = { topic?: string; subject?: string };
+export type Scope = { topic?: string; subject?: string; weak?: boolean };
 
 function topicsIn(scope: Scope) {
   if (scope.topic) return [scope.topic];
@@ -69,6 +69,7 @@ export const newToday = (p: Progress) => {
  * and at most `newPerDay` a day. A single-topic session skips both limits, because you asked for it.
  */
 export function buildDeck(scope: Scope, p: Progress = getProgress(), now = new Date()) {
+  if (scope.weak) return { due: weakCards(p), fresh: [] as DeckCard[], freshWaiting: 0 };
   const due: (DeckCard & { dueAt: number })[] = [];
   const fresh: DeckCard[] = [];
   for (const topicId of new Set(topicsIn(scope))) {
@@ -88,6 +89,23 @@ export function buildDeck(scope: Scope, p: Progress = getProgress(), now = new D
   due.sort((a, b) => a.dueAt - b.dueAt);
   const room = scope.topic ? fresh.length : Math.max(0, (p.settings.newPerDay ?? config.review.newPerDay) - newToday(p));
   return { due, fresh: fresh.slice(0, room), freshWaiting: fresh.length };
+}
+
+/** Cards you keep missing: at least 2 "Again" answers among your last 5 on the card. Due or not. */
+export function weakCards(p: Progress = getProgress()): (DeckCard & { dueAt: number })[] {
+  const recent: Record<string, number[]> = {};
+  for (const l of p.log) (recent[l.k] ??= []).push(l.g);
+  const out: (DeckCard & { dueAt: number })[] = [];
+  for (const topicId of new Set(topicsIn({}))) {
+    const t = content.topics[topicId];
+    if (!t) continue;
+    for (const c of t.cards) {
+      const key = cardKey(topicId, c);
+      const last = (recent[key] ?? []).slice(-5);
+      if (last.filter((g) => g === 1).length >= 2) out.push({ ...c, key, topicId, dueAt: 0 });
+    }
+  }
+  return out;
 }
 
 /** When the card would come back for each answer, as short text like "10 min" or "4 days". */

@@ -7,11 +7,12 @@ export default defineConfig({
   // GitHub Pages serves the site under /<repo>/, so the deploy sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
   build: { chunkSizeWarningLimit: 1500 },
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     react(),
     // Makes the app installable on PC (Chrome/Edge "Install app") and Android, and work offline.
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       // Diagrams (Mermaid) are large; cache them too so lessons work fully offline.
       workbox: { maximumFileSizeToCacheInBytes: 8 * 1024 * 1024, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },

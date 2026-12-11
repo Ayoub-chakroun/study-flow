@@ -41,15 +41,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function LibraryScreen() {
   const progress = useProgress();
   const [tab, setTab] = useState('all');
+  const doneOf = (ids: string[]) => (ids.length ? ids.filter((t) => progress.opened[t]).length / ids.length : undefined);
   const readOf = (ids: string[]) => `${ids.filter((t) => progress.opened[t]).length} of ${plural(ids.length, 'lesson')} read`;
   const items = [
     ...content.subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
-      detail: readOf(s.topics), examDate: examDateOf(progress, s),
+      detail: readOf(s.topics), ratio: doneOf(s.topics), examDate: examDateOf(progress, s),
     })),
     ...content.roadmaps.map((r) => ({
       key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, semester: undefined as string | undefined, title: r.title,
-      detail: `${plural(r.stages.length, 'stage')}`, examDate: undefined as string | undefined,
+      detail: `${plural(r.stages.length, 'stage')}`, ratio: undefined as number | undefined, examDate: undefined as string | undefined,
     })),
   ];
   return (
@@ -74,6 +75,9 @@ export function LibraryScreen() {
                   <Link to={it.to} className="notebook" style={spine(it.kind)}>
                     <span className="notebook-kind">{kindOf(it.kind).label}</span>
                     <span className="notebook-title">{it.title}</span>
+                    {it.ratio !== undefined && (
+                      <span className="bar" aria-hidden="true"><span style={{ width: `${Math.round(it.ratio * 100)}%` }} /></span>
+                    )}
                     <span className="notebook-foot">
                       <span>{it.detail}</span>
                       {it.examDate && <ExamBadge date={it.examDate} />}
@@ -197,6 +201,8 @@ export function TopicScreen() {
   useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
   const owner = content.subjects.find((s) => s.topics.includes(t.id));
+  const nextId = owner?.topics[owner.topics.indexOf(t.id) + 1];
+  const next = nextId ? content.topics[nextId] : undefined;
   return (
     <main className="page reading">
       <Link to={owner ? `/subject/${owner.id}` : '/library'} className="back">
@@ -224,6 +230,13 @@ export function TopicScreen() {
             <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">Practise {plural(t.cards.length, 'card')}</Link>
           </div>
         </aside>
+      )}
+      {next && (
+        <Link to={`/topic/${next.id}`} className="next-lesson">
+          <span className="next-label">Next lesson</span>
+          <span className="next-title">{next.title}</span>
+          <span className="menu-chevron" aria-hidden="true">›</span>
+        </Link>
       )}
     </main>
   );

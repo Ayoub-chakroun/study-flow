@@ -4,7 +4,8 @@ import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
-import { buildDeck, cardKey } from '../../core/srs';
+import { ActivityGrid } from './ActivityGrid';
+import { buildDeck, cardKey, weakCards } from '../../core/srs';
 
 const daysUntil = (date: string) =>
   Math.round((Date.parse(date) - Date.parse(localDay())) / 864e5);
@@ -139,6 +140,18 @@ export function TodayScreen() {
             <h2 className="focus-title">Suggested focus: {pick.sub.title}</h2>
             <p>Working on one subject at a time is faster than jumping between them. This Semester 1 subject is the least studied.</p>
             <button className="pill-link" onClick={() => setFocus(pick.sub.id)}>Make it my focus</button>
+          </section>
+        ) : null;
+      })()}
+
+      <ActivityGrid progress={p} />
+
+      {(() => {
+        const weak = weakCards(p).length;
+        return weak > 0 ? (
+          <section className="weak-card">
+            <div><strong>{plural(weak, 'card')} you keep forgetting</strong><small>A few minutes now will fix them</small></div>
+            <Link to="/review?weak=1" className="pill-link">Practise</Link>
           </section>
         ) : null;
       })()}
