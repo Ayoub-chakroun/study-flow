@@ -1,18 +1,20 @@
 import { useSyncExternalStore } from 'react';
 
 /** Look and feel choices, saved on this device and applied to the whole page. */
-export type Prefs = { theme: 'system' | 'light' | 'dark'; font: 'readable' | 'system' | 'serif'; size: 'small' | 'normal' | 'large' | 'xlarge' };
+export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge' };
 
 export const prefOptions = {
   theme: [
     { id: 'system', label: 'Match my phone' },
     { id: 'light', label: 'Light' },
     { id: 'dark', label: 'Dark' },
+    { id: 'mono', label: 'Mono Ice (special)' },
   ],
   font: [
     { id: 'readable', label: 'Readable (default)' },
     { id: 'system', label: 'Phone font' },
     { id: 'serif', label: 'Book style' },
+    { id: 'space', label: 'Space Grotesk (techy)' },
   ],
   size: [
     { id: 'small', label: 'Small' },
@@ -43,8 +45,8 @@ export function applyPrefs() {
   root.dataset.theme = current.theme;
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
-  const dark = current.theme === 'dark' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#10151F' : '#F3F5F8'));
+  const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : dark ? '#10151F' : '#F3F5F8'));
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {

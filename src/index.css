@@ -530,3 +530,27 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .timer { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
 .timer-time { font-family: var(--font-display); font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .timer-mode { color: var(--muted); font-weight: 600; margin-right: auto; }
+
+/* Settings menu */
+.menu-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.menu-text { display: flex; flex-direction: column; gap: 2px; }
+.menu-text strong { font-size: 1.05rem; }
+.menu-text small { color: var(--muted); font-size: 0.88rem; }
+.menu-chevron { color: var(--muted); font-size: 1.6rem; line-height: 1; }
+@media (hover: hover) { .menu-row:hover { background: color-mix(in srgb, var(--highlight) 18%, transparent); } }
+
+/* Fonts */
+:root[data-font='space'] { --font-ui: 'Space Grotesk Variable', system-ui, sans-serif; --font-display: var(--font-ui); }
+
+/* Mono Ice: black, white and one cold accent, with hard corners */
+:root[data-theme='mono'] {
+  color-scheme: dark;
+  --paper: #000000; --surface: #0B0D12; --ink: #F4F6F8; --muted: #8A93A0; --rule: #232A33;
+  --blue: #5CC8FF; --highlight: #5CC8FF; --highlight-ink: #000000;
+  --spine-course: #F4F6F8; --spine-language: #5CC8FF; --spine-stack: #8A93A0;
+}
+:root[data-theme='mono'] * { border-radius: 0 !important; }
+:root[data-theme='mono'] .nav-link.active span { color: var(--ink); }
+:root[data-theme='mono'] .countdown { background: var(--blue); color: #000; }
+:root[data-theme='mono'] .chip-on { color: #000; }
