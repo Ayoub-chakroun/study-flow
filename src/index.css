@@ -675,3 +675,15 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   .exam-subject > summary:active { opacity: 0.7; }
   .tabs .chip-on { animation: pop 0.25s ease-out both; }
 }
+
+/* Exams: smooth open and close (Chrome and Android browsers that support it; others just snap) */
+@media (prefers-reduced-motion: no-preference) {
+  .exam-subject { interpolate-size: allow-keywords; }
+  .exam-subject::details-content { block-size: 0; overflow: clip; transition: block-size 0.28s ease, content-visibility 0.28s allow-discrete; }
+  .exam-subject[open]::details-content { block-size: auto; }
+  /* Bottom tabs: the icon pill grows in and the icon hops */
+  @keyframes tab-pill { from { background-color: transparent; transform: scale(0.6); } to { transform: none; } }
+  @keyframes tab-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-3px); } 100% { transform: none; } }
+  .nav-link.active svg { animation: tab-pill 0.28s ease-out both; }
+  .nav-link.active { animation: tab-hop 0.3s ease-out; }
+}
