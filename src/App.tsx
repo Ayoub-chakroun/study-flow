@@ -1,14 +1,23 @@
-import { HashRouter, NavLink, Route, Routes } from 'react-router';
+import { useEffect } from 'react';
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router';
 import { config } from './core/config';
 import { Placeholder } from './core/Placeholder';
 import { features, tabs } from './core/registry';
 import { UpdateBanner } from './core/UpdateBanner';
+
+/** Starts every new page at the top, like a normal website. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 /** The app shell: routes and navigation come from the features in src/features/. */
 export default function App() {
   return (
     <HashRouter>
       <div className="shell">
+        <ScrollToTop />
         <UpdateBanner />
         <nav className="nav" aria-label="Main">
           <span className="wordmark">{config.appName}</span>
