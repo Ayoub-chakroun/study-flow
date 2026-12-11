@@ -1,6 +1,6 @@
 import { localDay, type Progress } from '../../core/progress';
 
-const WEEKS = 12;
+const WEEKS = 26;
 
 function buildDays(progress: Progress) {
   const counts: Record<string, number> = {};
@@ -39,8 +39,8 @@ export function ActivityGrid({ progress }: { progress: Progress }) {
   }
   return (
     <section className="activity" aria-label="Study activity">
-      <h2 className="section-title">Your last 12 weeks</h2>
-      <div className="activity-grid" role="img" aria-label={`${active} study days in the last 12 weeks`}>
+      <h2 className="section-title">Your last 6 months</h2>
+      <div className="activity-grid" role="img" aria-label={`${active} study days in the last 6 months`}>
         {days.map((d) => (
           <i key={d.day} className={d.future ? 'cell cell-future' : `cell cell-${level(d.n)}`} title={`${d.day}: ${d.n} ${d.n === 1 ? 'activity' : 'activities'}`} />
         ))}
