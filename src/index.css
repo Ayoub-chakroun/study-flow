@@ -571,3 +571,23 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .pick-text { display: flex; flex-direction: column; }
 .pick-text small { color: var(--muted); }
 :root[data-theme='mono'] .pick-on { border-color: #5CC8FF; }
+
+/* Data and install */
+.action-cards { display: flex; flex-direction: column; gap: 10px; }
+.action-card { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 2px solid var(--rule); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.action-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--highlight); color: var(--highlight-ink); display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; }
+.steps-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
+.steps-list li { counter-increment: s; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px 10px 52px; position: relative; display: flex; flex-direction: column; }
+.steps-list li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--highlight); color: var(--highlight-ink); display: grid; place-items: center; font-weight: 800; }
+.steps-list span { color: var(--muted); }
+/* Exam date badge */
+.date-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 48px; margin-right: 12px; border: 2px solid var(--rule); border-radius: 10px; background: var(--surface); vertical-align: middle; line-height: 1.05; }
+.date-badge b { font-size: 1.15rem; }
+.date-badge small { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); }
+
+/* Progress bar on library cards */
+.bar { display: block; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; margin-top: 4px; }
+.bar span { display: block; height: 100%; background: var(--spine); border-radius: 3px; }
+.setting-row label:has(.date-badge) { display: flex; align-items: center; gap: 12px; }
+.setting-row .date-badge { margin-right: 0; flex: none; }
+.bar { background: color-mix(in srgb, var(--ink) 14%, transparent); }
