@@ -6,6 +6,7 @@ import { RichText } from '../../core/RichText';
 import { answer, buildDeck, grades, previewIntervals, useScheduler, type DeckCard, type GradeValue, type Scope } from '../../core/srs';
 
 function scopeName(scope: Scope) {
+  if (scope.weak) return 'Weak spots';
   if (scope.topic) return content.topics[scope.topic]?.title ?? 'This topic';
   if (scope.subject) return content.subjects.find((s) => s.id === scope.subject)?.title ?? 'This subject';
   return 'All subjects';
@@ -20,7 +21,7 @@ function backTo(scope: Scope) {
 
 export function ReviewScreen() {
   const [params] = useSearchParams();
-  const scope: Scope = { topic: params.get('topic') ?? undefined, subject: params.get('subject') ?? undefined };
+  const scope: Scope = { topic: params.get('topic') ?? undefined, subject: params.get('subject') ?? undefined, weak: params.get('weak') === '1' || undefined };
   // A new address starts a new session.
   return <Session key={params.toString()} scope={scope} />;
 }

@@ -5,7 +5,7 @@ import { content } from '../../core/content';
 import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
 import { ActivityGrid } from './ActivityGrid';
-import { buildDeck, cardKey } from '../../core/srs';
+import { buildDeck, cardKey, weakCards } from '../../core/srs';
 
 const daysUntil = (date: string) =>
   Math.round((Date.parse(date) - Date.parse(localDay())) / 864e5);
@@ -145,6 +145,16 @@ export function TodayScreen() {
       })()}
 
       <ActivityGrid progress={p} />
+
+      {(() => {
+        const weak = weakCards(p).length;
+        return weak > 0 ? (
+          <section className="weak-card">
+            <div><strong>{plural(weak, 'weak spot')}</strong><small>Cards you keep missing</small></div>
+            <Link to="/review?weak=1" className="pill-link">Drill them</Link>
+          </section>
+        ) : null;
+      })()}
 
       <section className="today-review">
         {todo > 0 ? (
