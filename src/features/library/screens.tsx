@@ -201,6 +201,8 @@ export function TopicScreen() {
   useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
   const owner = content.subjects.find((s) => s.topics.includes(t.id));
+  const nextId = owner?.topics[owner.topics.indexOf(t.id) + 1];
+  const next = nextId ? content.topics[nextId] : undefined;
   return (
     <main className="page reading">
       <Link to={owner ? `/subject/${owner.id}` : '/library'} className="back">
@@ -228,6 +230,13 @@ export function TopicScreen() {
             <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">Practise {plural(t.cards.length, 'card')}</Link>
           </div>
         </aside>
+      )}
+      {next && (
+        <Link to={`/topic/${next.id}`} className="next-lesson">
+          <span className="next-label">Next lesson</span>
+          <span className="next-title">{next.title}</span>
+          <span className="menu-chevron" aria-hidden="true">›</span>
+        </Link>
       )}
     </main>
   );
