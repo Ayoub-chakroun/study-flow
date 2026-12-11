@@ -689,6 +689,6 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 }
 
 /* No grey-blue flash when tapping on a phone. The pressed-state animation takes its place. */
-a, button, summary, label, .chip, .nav-link { -webkit-tap-highlight-color: transparent; }
+* { -webkit-tap-highlight-color: transparent; }
 .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .nav-link:focus:not(:focus-visible) { outline: none; }
