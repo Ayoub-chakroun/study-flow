@@ -650,3 +650,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   body { transition: background-color 0.25s, color 0.25s; }
   .update-banner { animation: rise 0.3s ease-out both; }
 }
+
+/* Keep the Today column the same width on a wide screen */
+.today .focus-card, .today .weak-card, .today .activity { max-width: 560px; }
+.activity-grid { max-width: 560px; }
