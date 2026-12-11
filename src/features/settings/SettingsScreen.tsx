@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
 import { prefOptions, setPref, usePrefs } from '../../core/prefs';
 import { config } from '../../core/config';
 import { content } from '../../core/content';
@@ -9,7 +10,7 @@ export function SettingsScreen() {
   const file = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const [tab, setTab] = useState('look');
+  const { section } = useParams();
   const prefs = usePrefs();
 
   const download = () => {
@@ -36,13 +37,34 @@ export function SettingsScreen() {
   const cardsDone = Object.keys(p.cards).length;
   return (
     <main className="page settings">
-      <h1 className="page-title">Settings</h1>
-      <div className="chips tabs" role="tablist">
-        {[['look', 'Appearance'], ['study', 'Study'], ['data', 'Data and install']].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'chip chip-on' : 'chip'} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </div>
-      {tab === 'look' && (
+      {!section ? (
+        <>
+          <h1 className="page-title">Settings</h1>
+          <ul className="menu-list">
+            {[
+              ['look', 'Appearance', 'Theme, font and text size'],
+              ['study', 'Flashcards', 'New cards per day'],
+              ['exams', 'Exam dates', 'Countdown and reading pace'],
+              ['data', 'Data and install', 'Backup, restore and install the app'],
+            ].map(([id, title, sub]) => (
+              <li key={id}>
+                <Link to={`/settings/${id}`} className="menu-row">
+                  <span className="menu-text"><strong>{title}</strong><small>{sub}</small></span>
+                  <span className="menu-chevron" aria-hidden="true">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <Link to="/settings" className="back">Settings</Link>
+          <h1 className="page-title">
+            {{ look: 'Appearance', study: 'Flashcards', exams: 'Exam dates', data: 'Data and install' }[section] ?? 'Settings'}
+          </h1>
+        </>
+      )}
+      {section === 'look' && (
         <>
       <h2 className="section-title">Theme</h2>
       <div className="seg">
@@ -68,9 +90,8 @@ export function SettingsScreen() {
       </div>
         </>
       )}
-      {tab === 'study' && (
+      {section === 'study' && (
         <>
-      <h2 className="section-title">Flashcards</h2>
       <div className="setting-row">
         <label htmlFor="newpd">New cards per day</label>
         <input id="newpd" type="number" min={0} max={200} value={p.settings.newPerDay ?? config.review.newPerDay}
@@ -78,7 +99,10 @@ export function SettingsScreen() {
       </div>
       <p className="settings-help">A lower number keeps your daily reviews short. Around 10 to 20 works well.</p>
 
-      <h2 className="section-title">Exam dates</h2>
+        </>
+      )}
+      {section === 'exams' && (
+        <>
       <p className="settings-help">Set the day each exam starts. Today uses these for the countdown and your reading pace.</p>
       <ul className="setting-rows">
         {content.subjects.filter((s) => s.examDate || p.settings.examDates[s.id]).map((s) => (
@@ -106,7 +130,7 @@ export function SettingsScreen() {
 
         </>
       )}
-      {tab === 'data' && (
+      {section === 'data' && (
         <>
       <h2 className="section-title">Your data</h2>
       <p className="settings-help">
