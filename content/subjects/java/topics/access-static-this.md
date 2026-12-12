@@ -5,6 +5,13 @@ lang: en
 minutes: 25
 tags: [java, chapter-3, encapsulation, static]
 prereqs: [classes-and-objects]
+sources:
+  - title: Chapitre 3, la POO avec Java
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter3.pdf
+  - title: Chapitre 4, paquetages
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter4.pdf
+  - title: TP 4, constructeurs et visibilité
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP04.pdf
 ---
 
 ## Learn

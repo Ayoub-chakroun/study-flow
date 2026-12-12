@@ -4,6 +4,11 @@ title: The object idea and your first program
 lang: en
 minutes: 20
 tags: [java, chapter-1, oop]
+sources:
+  - title: Chapitre 1, introduction
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter1.pdf
+  - title: TP 1, premiers pas en Java
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP01.pdf
 ---
 
 ## Learn

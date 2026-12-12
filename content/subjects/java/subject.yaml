@@ -4,5 +4,8 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "Programmation Java" (6 chapters)
+source: ISIMM L2 Info course "Programmation Java" 2026/2027 (Akil Elkamel), 6 chapters with TP 1 to 8. Slides and TPs are on the course GitHub repository. Chapter 6 (core classes) has no slides yet, so its lesson follows last year's notes.
+sources:
+  - title: Course repository (slides, TPs, examples)
+    url: https://github.com/akilelkamel/POO-Java
 topics: [oop-idea, java-basics, control-and-arrays, classes-and-objects, access-static-this, inheritance-polymorphism, exceptions, core-classes]

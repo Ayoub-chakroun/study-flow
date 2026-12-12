@@ -5,6 +5,9 @@ lang: en
 minutes: 30
 tags: [java, chapter-6, collections, string]
 prereqs: [inheritance-polymorphism]
+sources:
+  - title: Chapitre 3, exemple equals()
+    url: https://github.com/akilelkamel/POO-Java/blob/main/ExemplesDeCours/ch3/TestMethodeEquals.java
 ---
 
 ## Learn

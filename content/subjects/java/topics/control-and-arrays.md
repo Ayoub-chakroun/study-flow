@@ -5,6 +5,11 @@ lang: en
 minutes: 25
 tags: [java, chapter-2, control, arrays]
 prereqs: [java-basics]
+sources:
+  - title: Chapitre 2, les bases du langage
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter2.pdf
+  - title: TP 2, les bases de programmation
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP02.pdf
 ---
 
 ## Learn
