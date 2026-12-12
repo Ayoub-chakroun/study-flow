@@ -1,0 +1,262 @@
+---
+id: graph-traversal
+title: "Parcours de graphes : BFS, DFS, circuits et ordre topologique"
+lang: fr
+---
+
+## Learn
+
+Un **parcours** visite chaque sommet accessible depuis un sommet de départ $s$, exactement une fois. Il y a deux stratégies, et presque tous les algorithmes de graphes des chapitres suivants reposent sur l'une d'elles.
+
+| | BFS (largeur) | DFS (profondeur) |
+| --- | --- | --- |
+| Idée | Niveau par niveau, comme une vague | Aller le plus loin possible, puis remonter |
+| Structure | **File** (FIFO) | **Pile** (LIFO) ou récursivité |
+| Enregistre | $d[x]$ distance, $\pi[x]$ père | dates $dec[x]$, $fin[x]$, $\pi[x]$ |
+| Coût | $O(n + m)$ avec des listes | $O(n + m)$ avec des listes |
+
+Les deux utilisent trois couleurs : **blanc** (non découvert), **gris** (en cours), **noir** (terminé). Les pères $\pi$ forment une **arborescence de parcours** de racine $s$.
+
+### BFS pas à pas
+
+```
+BFS(G, s):
+  pour tout x : couleur blanc, d[x] = ∞, π[x] = nil
+  couleur[s] = gris ; d[s] = 0 ; F = (s)
+  tant que F non vide :
+    x = défiler(F)
+    pour chaque y dans Γ+(x) :
+      si couleur[y] = blanc :
+        couleur[y] = gris ; d[y] = d[x] + 1 ; π[y] = x
+        enfiler(F, y)
+    couleur[x] = noir
+```
+
+Exemple du cours, voisins dans l'ordre alphabétique. Arêtes : $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$.
+
+| Défilé | Découverts | File après |
+| --- | --- | --- |
+| $s$ | $a, b$ ($d = 1$) | $a, b$ |
+| $a$ | $c, d$ ($d = 2$) | $b, c, d$ |
+| $b$ | $e$ ($d = 2$) ; $d$ est déjà gris | $c, d, e$ |
+| $c$ | $f$ ($d = 3$) | $d, e, f$ |
+| $d$ | rien de nouveau | $e, f$ |
+| $e$ | $g$ ($d = 3$) | $f, g$ |
+| $f$, $g$ | rien de nouveau | vide |
+
+Résultat : $d = (s{:}0, a{:}1, b{:}1, c{:}2, d{:}2, e{:}2, f{:}3, g{:}3)$. Pour obtenir un plus court chemin vers $g$, on remonte les pères : $g \to e \to b \to s$, donc $s \to b \to e \to g$, de longueur 3.
+
+**Usages du BFS :** plus courts chemins quand les arcs n'ont pas de coût, composantes connexes (relancer le BFS depuis chaque sommet blanc : nombre de relances = nombre de composantes), tester si un graphe est biparti.
+
+<details><summary>Vérifie-toi : pourquoi d est-il déjà gris quand on défile b ?</summary>
+
+$a$ a été défilé avant $b$ et a découvert $d$ en premier. Un sommet gris est déjà dans la file, donc il est ignoré. C'est ce qui garde $d[d] = 2$ et $\pi[d] = a$.
+
+</details>
+
+### DFS pas à pas
+
+```
+Visiter(x):
+  t = t + 1 ; dec[x] = t ; couleur[x] = gris
+  pour chaque y dans Γ+(x) :
+    si couleur[y] = blanc : π[y] = x ; Visiter(y)
+  t = t + 1 ; fin[x] = t ; couleur[x] = noir
+```
+
+Exemple du cours, départ en $a$, listes triées. Arcs : $a\to b$, $b \to c$, $b \to d$, $c \to a$, $c \to e$, $d \to e$, $e \to f$, $f \to d$.
+
+| Sommet | $a$ | $b$ | $c$ | $d$ | $e$ | $f$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $\pi$ | nil | $a$ | $b$ | $f$ | $c$ | $e$ |
+| $dec$ | 1 | 2 | 3 | 6 | 4 | 5 |
+| $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
+
+La visite va $a \to b \to c \to e \to f \to d$, puis remonte. Les intervalles $[dec, fin]$ sont soit **emboîtés**, soit **disjoints** (propriété des parenthèses). Emboîtés signifie qu'un sommet est descendant de l'autre.
+
+```mermaid
+flowchart LR
+  a((a 1/12)) --> b((b 2/11))
+  b --> c((c 3/10))
+  c --> e((e 4/9))
+  e --> f((f 5/8))
+  f --> d((d 6/7))
+  c -. arc retour .-> a
+  d -. arc retour .-> e
+  b -. arc avant .-> d
+```
+<p class="caption">Les flèches pleines forment l'arborescence du DFS. Les flèches pointillées sont les arcs qui atteignent un sommet déjà découvert.</p>
+
+**Types d'arcs pendant un DFS :** arc d'arborescence (vers un sommet blanc), **arc retour** (vers un sommet **gris**, un ancêtre), arc avant ou transverse (vers un sommet noir, comme $b \to d$).
+
+### Application 1 : détecter un circuit
+
+Un graphe orienté a un circuit $\iff$ un DFS rencontre un **arc retour** : un arc $(x, y)$ avec $y$ gris. Ici $c \to a$ donne le circuit $a \to b \to c \to a$. Pour un graphe non orienté, un cycle existe dès qu'on rencontre un voisin gris qui n'est pas le père $\pi[x]$.
+
+### Application 2 : tri topologique
+
+Un **ordre topologique** numérote les sommets de sorte que chaque arc aille d'un sommet antérieur vers un sommet postérieur. Il existe $\iff$ le graphe n'a **pas de circuit**. Pour l'obtenir, on trie les sommets par **$fin$ décroissant** d'un DFS. C'est la base de l'ordonnancement de projets (chapitre 3).
+
+### Application 3 : composantes fortement connexes (Kosaraju)
+
+1. Faire un DFS sur $G$ et noter les dates $fin$.
+2. Construire le graphe transposé $G^t$ (inverser chaque arc).
+3. Faire un DFS sur $G^t$, en prenant les sommets de départ par **$fin$ décroissant**.
+4. Chaque arborescence de ce second DFS est une CFC.
+
+Exemple du cours : ordre $a, b, c, e, f, d$ (fins 12 à 7). Dans $G^t$, le DFS depuis $a$ atteint $c$ et $b$ : CFC $\{a, b, c\}$. Le prochain sommet blanc est $e$ : CFC $\{d, e, f\}$.
+
+### Erreurs fréquentes
+
+- Utiliser une pile pour le BFS ou une file pour le DFS.
+- Découvrir un sommet deux fois : seuls les sommets **blancs** sont découverts.
+- Oublier d'augmenter $t$ à la fin d'une visite, ce qui décale chaque $fin$.
+- Ordre topologique par $fin$ croissant au lieu de décroissant.
+- Dans Kosaraju, faire le second DFS sur $G$ au lieu de $G^t$.
+
+## Learn (beginner)
+
+### Deux façons d'explorer un labyrinthe
+
+Imagine que tu explores un bâtiment. Tu peux le visiter **étage par étage** : d'abord toutes les pièces à côté de l'entrée, puis toutes les pièces à côté de celles-là, et ainsi de suite. C'est le BFS. Ou tu peux suivre un couloir aussi loin que possible, et seulement quand tu arrives à une impasse, revenir au dernier carrefour et essayer un autre chemin. C'est le DFS.
+
+### BFS : une file à la boulangerie
+
+Le BFS garde une **file** : le premier sommet entré est le premier sorti. Tu prends le sommet en tête, tu regardes ses voisins, et tu mets les nouveaux à la fin. Comme tu termines un niveau entier avant le suivant, le numéro du niveau est exactement la **distance** depuis le départ. C'est pourquoi le BFS trouve les plus courts chemins quand chaque pas coûte pareil.
+
+### DFS : une pile d'assiettes
+
+Le DFS garde une **pile** (ou utilise la récursivité, qui est une pile cachée) : le dernier sommet entré est le premier sorti. Chaque sommet reçoit deux dates : quand tu y entres pour la première fois ($dec$) et quand tu le quittes définitivement ($fin$). Les dates s'emboîtent comme des parenthèses : $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+
+### Les couleurs simplifient tout
+
+- **Blanc** : jamais vu.
+- **Gris** : tu es dedans en ce moment (il est dans la pile, ou dans la file).
+- **Noir** : complètement terminé.
+
+Si le DFS trouve un arc vers un sommet **gris**, tu as tourné en rond : c'est un circuit.
+
+### Pourquoi un ordre topologique compte
+
+Pense aux prérequis des cours : Maths avant Graphes, Algo 1 avant Algo 2. Un ordre topologique est un planning où rien ne vient avant ses prérequis. Le DFS le donne gratuitement : le sommet qui termine **en dernier** n'a rien qui l'attend, donc il passe en premier dans la liste.
+
+### Vérifie-toi
+
+<details><summary>BFS ou DFS pour trouver le plus petit nombre de coups dans un casse-tête ?</summary>
+
+BFS. Il visite les états par ordre de distance, donc la première fois qu'il atteint le but, c'est avec le moins de coups. Le cours l'utilise pour le casse-tête du passeur, du loup, de la chèvre et du chou : 7 traversées.
+
+</details>
+
+<details><summary>Un DFS rencontre un arc vers un sommet noir. Y a-t-il un circuit ?</summary>
+
+Pas à cause de cet arc. Seul un arc vers un sommet **gris** (un arc retour) prouve un circuit.
+
+</details>
+
+### En une phrase
+
+Le BFS utilise une file et donne les distances ; le DFS utilise une pile et donne les dates $dec/fin$, qui détectent les circuits, donnent un ordre topologique et trouvent les composantes fortement connexes.
+
+## Key points
+
+- BFS : file (FIFO), niveau par niveau ; $d[y] = d[x] + 1$ ; les pères donnent les plus courts chemins sans poids.
+- DFS : pile ou récursivité ; $dec[x]$ quand il devient gris, $fin[x]$ quand il devient noir ; intervalles emboîtés ou disjoints.
+- Les deux coûtent $O(n + m)$ avec des listes de successeurs.
+- Couleurs : blanc = non découvert, gris = en cours, noir = terminé.
+- Circuit $\iff$ le DFS trouve un arc retour (vers un sommet gris).
+- Un ordre topologique existe $\iff$ pas de circuit ; trier par $fin$ décroissant.
+- Kosaraju : DFS sur $G$, puis DFS sur $G^t$ par $fin$ décroissant ; chaque arborescence est une CFC.
+
+## Cards
+
+Q: Quelle structure de données utilise le BFS ?
+A: Une file (FIFO).
+
+Q: Quelle structure de données utilise le DFS ?
+A: Une pile (LIFO), ou la récursivité.
+
+Q: Que signifie $d[y]$ après un BFS depuis $s$ ?
+A: La distance (nombre d'arcs) de $s$ à $y$.
+
+Q: Comment reconstruire un plus court chemin après un BFS ?
+A: Remonter les pères $\pi$ depuis la cible jusqu'à $s$.
+
+Q: Complexité du BFS et du DFS avec des listes de successeurs ?
+A: $O(n + m)$.
+
+Q: Que sont $dec[x]$ et $fin[x]$ ?
+A: L'instant où $x$ devient gris (découvert) et l'instant où il devient noir (terminé).
+
+Q: Énonce la propriété des parenthèses.
+A: Pour deux sommets, les intervalles $[dec, fin]$ sont soit disjoints, soit emboîtés ; emboîtés signifie que l'un est descendant de l'autre.
+
+Q: Comment le DFS détecte-t-il un circuit ?
+A: Il rencontre un arc retour : un arc vers un sommet gris.
+
+Q: Quand un ordre topologique existe-t-il, et comment l'obtenir ?
+A: Quand le graphe n'a pas de circuit ; trier les sommets par $fin$ décroissant d'un DFS.
+
+Q: L'algorithme de Kosaraju en bref ?
+A: DFS sur $G$ pour les dates $fin$, puis DFS sur le graphe transposé par $fin$ décroissant ; chaque arborescence est une composante fortement connexe.
+
+Q: Comment compter les composantes connexes avec le BFS ?
+A: Relancer le BFS depuis chaque sommet blanc ; le nombre de relances est le nombre de composantes.
+
+## Quiz
+
+### Le BFS depuis $s$ défile $s$, puis $a$. Que devient un voisin de $a$ déjà gris ?
+- [ ] Il est ajouté à nouveau dans la file
+- [x] Il est ignoré
+- [ ] Sa distance est mise à jour
+> Seuls les sommets blancs sont découverts, ce qui garde chaque sommet une seule fois dans la file.
+
+### Dans le DFS du cours, $dec[e] = 4$ et $fin[e] = 9$. Quel intervalle peut appartenir à un descendant de $e$ ?
+- [x] $[5, 8]$
+- [ ] $[3, 10]$
+- [ ] $[2, 11]$
+> L'intervalle d'un descendant est emboîté dans $[4, 9]$. Les deux autres le contiennent, ce sont donc des ancêtres.
+
+### Le DFS trouve l'arc $c \to a$ alors que $a$ est gris. Que peut-on conclure ?
+- [ ] Le graphe est un arbre
+- [x] Le graphe a un circuit
+- [ ] $a$ est une source
+> Un arc vers un sommet gris est un arc retour : $a \leadsto c \to a$ est un circuit.
+
+### Comment obtenir un ordre topologique à partir d'un DFS ?
+- [ ] Par $dec$ croissant
+- [ ] Par $fin$ croissant
+- [x] Par $fin$ décroissant
+> Le sommet qui termine en dernier n'a pas de successeur non terminé, donc il peut passer en premier.
+
+### Quel parcours trouve le plus court chemin dans un graphe non valué ?
+- [x] BFS
+- [ ] DFS
+- [ ] Les deux, toujours
+> Le BFS explore par distance ; le DFS peut atteindre la cible d'abord par un long détour.
+
+## Practice
+
+1. Fais un BFS depuis 1 sur $\Gamma^+(1) = \{2, 4\}$, $\Gamma^+(2) = \{3, 5\}$, $\Gamma^+(3) = \{6\}$, $\Gamma^+(4) = \{1\}$, $\Gamma^+(5) = \{4\}$, $\Gamma^+(6) = \{5\}$. Donne $d$ et $\pi$.
+   <details><summary>Solution</summary>
+
+   | | 1 | 2 | 3 | 4 | 5 | 6 |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | $d$ | 0 | 1 | 2 | 1 | 2 | 3 |
+   | $\pi$ | – | 1 | 2 | 1 | 2 | 3 |
+
+   </details>
+
+2. Fais un DFS depuis 1 sur le même graphe. Y a-t-il un circuit ? Le graphe est-il fortement connexe ?
+   <details><summary>Solution</summary>
+
+   La visite va $1 \to 2 \to 3 \to 6 \to 5 \to 4$. Dates : $dec = (1, 2, 3, 6, 5, 4)$ et $fin = (12, 11, 10, 7, 8, 9)$ pour les sommets 1 à 6. L'arc $4 \to 1$ atteint un sommet gris : circuit $1 \to 2 \to 3 \to 6 \to 5 \to 4 \to 1$. Ce circuit passe par les six sommets, donc le graphe est fortement connexe (une seule CFC).
+
+   </details>
+
+3. Donne un ordre topologique de : Maths → PL, Maths → Graphes, Algo 1 → Algo 2, Algo 2 → Graphes, PL → Optim, Graphes → Optim.
+   <details><summary>Solution</summary>
+
+   Un ordre valide : Algo 1, Algo 2, Maths, Graphes, PL, Optim. Vérification : chaque flèche va vers la droite. (D'autres ordres conviennent aussi, par exemple Maths, Algo 1, Algo 2, PL, Graphes, Optim.)
+
+   </details>
