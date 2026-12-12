@@ -20,4 +20,12 @@ sources:
     url: https://drive.google.com/file/d/18hph5XfCbSXexNTJhhUjK5qggyHt6dgy/view
   - title: DS UML 2026 (même enseignant)
     url: https://drive.google.com/file/d/1b4iR-c3-RwBaZefxICR2rNPyCIVbtdBW/view
+  - title: TD 1, Conception de SI (autre groupe)
+    url: https://drive.google.com/file/d/1awphGB2KjUSFcOH6lqIYjRUGES3rgfbR/view
+  - title: Correction TD 1 (autre groupe)
+    url: https://drive.google.com/file/d/1SjpJr9IHUmlkziW8aBWqB3Bc7n9d-y6j/view
+  - title: Correction TD 3 (autre groupe)
+    url: https://drive.google.com/file/d/1-Vchve30bOVymvSX45dpAeTXFdvwxcDF/view
+  - title: Correction TD 4 (autre groupe)
+    url: https://drive.google.com/file/d/1QUzLm38E79JxfZA_sa-yyF1oKuvhfq6i/view
 topics: [use-case-diagram, class-diagram, object-diagram, sequence-diagram, state-activity-diagrams]
