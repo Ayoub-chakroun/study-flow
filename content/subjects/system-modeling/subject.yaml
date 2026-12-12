@@ -18,4 +18,5 @@ sources:
     url: https://drive.google.com/file/d/1sIJsq99cqVD9hpsr9I_Cw9VvSKO0_PXN/view
   - title: TP 3, correction
     url: https://drive.google.com/file/d/115EUJS28ld9s-jWWiu9kZHET9Za1ikKQ/view
+background_from: modeling-basics   # topics from here on come from last year's course
 topics: [sim-study-basics, sed-fifo-queue, randomness-seeds, modeling-basics, random-numbers-monte-carlo, random-variates, discrete-event-simulation, simpy-lab]

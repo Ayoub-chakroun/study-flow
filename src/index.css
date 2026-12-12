@@ -143,11 +143,14 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .subject-head .page-title { margin: 0; }
 .topic-rows { list-style: none; margin: 0; padding: 0; }
 .topic-row {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 14px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); font-weight: 600; font-size: 1.05rem;
 }
 @media (hover: hover) { .topic-row:hover { background: color-mix(in srgb, var(--highlight) 22%, transparent); } }
 .topic-row-title { flex: 1; min-width: 0; }
+.topic-row-mark { flex: none; width: 1.4em; height: 1.4em; display: grid; place-items: center; border: 2px solid var(--rule); border-radius: 50%; font-size: 0.8rem; font-weight: 800; color: var(--surface); }
+.topic-row-read .topic-row-mark { background: var(--spine, var(--blue)); border-color: var(--spine, var(--blue)); }
+.topic-row-read .topic-row-title { color: var(--muted); }
 .topic-row-time { color: var(--muted); font-weight: 400; font-size: 0.9rem; white-space: nowrap; }
 
 .path { list-style: none; margin: 32px 0 0; padding: 0; }

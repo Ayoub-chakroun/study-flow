@@ -101,7 +101,7 @@ export function LibraryScreen() {
 }
 
 function TopicRows({ ids }: { ids: string[] }) {
-  const { quiz } = useProgress();
+  const { quiz, opened } = useProgress();
   const tr = useT();
   return (
     <ul className="topic-rows">
@@ -109,7 +109,8 @@ function TopicRows({ ids }: { ids: string[] }) {
         const t = content.topics[id];
         return (
           <li key={id}>
-            <Link to={`/topic/${id}`} className="topic-row">
+            <Link to={`/topic/${id}`} className={opened[id] ? 'topic-row topic-row-read' : 'topic-row'}>
+              <span className="topic-row-mark" aria-label={opened[id] ? tr('Read') : tr('Not read yet')}>{opened[id] ? '✓' : ''}</span>
               <span className="topic-row-title">{t?.title ?? id}</span>
               {quiz[id] && (
                 <span className={quiz[id].best === quiz[id].of ? 'quiz-chip quiz-chip-full' : 'quiz-chip'} title={tr('Best quiz score')}>
@@ -144,8 +145,19 @@ export function SubjectScreen() {
           <Sources meta={s.meta} />
         </div>
       </header>
-      <h2 className="section-title">{tr('Topics')}</h2>
-      <TopicRows ids={s.topics} />
+      {(() => {
+        const cut = typeof s.meta.background_from === 'string' ? s.topics.indexOf(s.meta.background_from) : -1;
+        if (cut <= 0) return (<><h2 className="section-title">{tr('Topics')}</h2><TopicRows ids={s.topics} /></>);
+        return (
+          <>
+            <h2 className="section-title">{tr("This year's course")}</h2>
+            <TopicRows ids={s.topics.slice(0, cut)} />
+            <h2 className="section-title">{tr("From last year's course")}</h2>
+            <p className="group-note">{tr('Another teacher taught these last year. Read them as background and for the past exams.')}</p>
+            <TopicRows ids={s.topics.slice(cut)} />
+          </>
+        );
+      })()}
       {s.topics.some((t) => content.topics[t]?.quiz.length) && (
         <div className="subject-actions">
           <Link to={`/quiz?subject=${s.id}`} className="pill-link">{tr('Mixed quiz on the whole subject')}</Link>

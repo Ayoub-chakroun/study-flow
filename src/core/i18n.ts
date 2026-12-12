@@ -249,6 +249,10 @@ const fr: Record<string, string> = {
   Done: 'Terminé',
   'You covered everything. You really know this one.': 'Tu as tout couvert. Tu maîtrises cette leçon.',
   'You covered {a} of {b}. Re-read the points you left unticked, then try again later.': 'Tu as couvert {a} sur {b}. Relis les points non cochés, puis réessaie plus tard.',
+  'Not read yet': 'Pas encore lue',
+  "This year's course": 'Le cours de cette année',
+  "From last year's course": "Du cours de l'an dernier",
+  'Another teacher taught these last year. Read them as background and for the past exams.': "Un autre enseignant les a faites l'an dernier. Lis-les comme base et pour les anciens examens.",
   // Sources
   Sources: 'Sources',
   'Written from these class files. Open one to check a detail against the original.':
