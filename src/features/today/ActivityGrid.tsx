@@ -1,4 +1,5 @@
 import { localDay, type Progress } from '../../core/progress';
+import { useT } from '../../core/i18n';
 
 const WEEKS = 26;
 
@@ -28,6 +29,7 @@ function buildDays(progress: Progress) {
 
 /** A GitHub-style grid: one square per day, darker means more study that day. */
 export function ActivityGrid({ progress }: { progress: Progress }) {
+  const t = useT();
   const days = buildDays(progress);
   const level = (n: number) => (n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4);
   const active = days.filter((d) => d.n > 0).length;
@@ -38,15 +40,15 @@ export function ActivityGrid({ progress }: { progress: Progress }) {
     else break;
   }
   return (
-    <section className="activity" aria-label="Study activity">
-      <h2 className="section-title">Your last 6 months</h2>
-      <div className="activity-grid" role="img" aria-label={`${active} study days in the last 6 months`}>
+    <section className="activity" aria-label={t('Study activity')}>
+      <h2 className="section-title">{t('Your last 6 months')}</h2>
+      <div className="activity-grid" role="img" aria-label={t('{n} study days in the last 6 months', { n: active })}>
         {days.map((d, i) => (
-          <i key={d.day} style={{ animationDelay: `${Math.floor(i / 7) * 18}ms` }} className={d.future ? 'cell cell-future' : `cell cell-${level(d.n)}`} title={`${d.day}: ${d.n} ${d.n === 1 ? 'activity' : 'activities'}`} />
+          <i key={d.day} style={{ animationDelay: `${Math.floor(i / 7) * 18}ms` }} className={d.future ? 'cell cell-future' : `cell cell-${level(d.n)}`} title={`${d.day}: ${t.n(d.n, 'activity', 'activities')}`} />
         ))}
       </div>
       <p className="activity-note">
-        {active === 0 ? 'Study today and your first square lights up.' : `${active} study ${active === 1 ? 'day' : 'days'}${streak > 1 ? `, ${streak} in a row` : ''}.`}
+        {active === 0 ? t('Study today and your first square lights up.') : t('{days} of study', { days: t.n(active, 'day') }) + (streak > 1 ? t(', {n} in a row', { n: streak }) : '') + '.'}
       </p>
     </section>
   );

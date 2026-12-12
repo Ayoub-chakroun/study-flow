@@ -1,9 +1,11 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useT } from './i18n';
 
 const HOUR = 60 * 60 * 1000;
 
 /** Tells you when a newer version of the app is ready, and lets you switch to it. */
 export function UpdateBanner() {
+  const t = useT();
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
@@ -18,8 +20,8 @@ export function UpdateBanner() {
   if (!needRefresh) return null;
   return (
     <div className="update-banner" role="status">
-      <span>A new version is ready.</span>
-      <button type="button" onClick={() => updateServiceWorker(true)}>Update now</button>
+      <span>{t('A new version is ready.')}</span>
+      <button type="button" onClick={() => updateServiceWorker(true)}>{t('Update now')}</button>
     </div>
   );
 }

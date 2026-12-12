@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../../core/i18n';
 
 const WORK = 25 * 60;
 const BREAK = 5 * 60;
@@ -6,6 +7,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 /** A 25 minute study timer followed by a 5 minute break. It runs only while this page is open. */
 export function FocusTimer() {
+  const t = useT();
   const [mode, setMode] = useState<'work' | 'break'>('work');
   const [endAt, setEndAt] = useState<number>();
   const [left, setLeft] = useState(WORK);
@@ -26,13 +28,13 @@ export function FocusTimer() {
   }, [endAt, mode]);
 
   return (
-    <div className="timer" role="timer" aria-label="Study timer">
+    <div className="timer" role="timer" aria-label={t('Study timer')}>
       <span className="timer-time">{clock(left)}</span>
-      <span className="timer-mode">{mode === 'work' ? 'Study' : 'Break'}</span>
+      <span className="timer-mode">{t(mode === 'work' ? 'Study' : 'Break')}</span>
       {endAt ? (
-        <button type="button" className="pill-link" onClick={() => { setEndAt(undefined); setLeft(mode === 'work' ? WORK : BREAK); }}>Stop</button>
+        <button type="button" className="pill-link" onClick={() => { setEndAt(undefined); setLeft(mode === 'work' ? WORK : BREAK); }}>{t('Stop')}</button>
       ) : (
-        <button type="button" className="pill-link" onClick={() => setEndAt(Date.now() + left * 1000)}>Start {mode === 'work' ? '25 min' : 'break'}</button>
+        <button type="button" className="pill-link" onClick={() => setEndAt(Date.now() + left * 1000)}>{t(mode === 'work' ? 'Start 25 min' : 'Start break')}</button>
       )}
     </div>
   );
