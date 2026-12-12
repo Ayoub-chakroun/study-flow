@@ -9,10 +9,12 @@ import { Sources } from '../../core/Sources';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
+import { useT } from '../../core/i18n';
 
-const NotFound = () => (
-  <Placeholder title="Not in your library" note="This item isn't in your content folder. Check its id, or go back to the Library." />
-);
+const NotFound = () => {
+  const tr = useT();
+  return <Placeholder title={tr('Not in your library')} note={tr("This item isn't in your content folder. Check its id, or go back to the Library.")} />;
+};
 
 const spine = (kind: string) => ({ '--spine': kindOf(kind).color }) as CSSProperties;
 
@@ -22,28 +24,31 @@ function daysUntil(date: string) {
 }
 
 function ExamBadge({ date }: { date: string }) {
+  const tr = useT();
   const d = daysUntil(date);
-  const label = d > 1 ? `Exam in ${d} days` : d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed';
+  const label = d > 1 ? tr('Exam in {n} days', { n: d }) : tr(d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed');
   return <span className={d >= 0 && d <= 14 ? 'badge badge-soon' : 'badge'}>{label}</span>;
 }
 
 function FocusButton({ id }: { id: string }) {
   const { settings } = useProgress();
   const on = settings.focus === id;
+  const tr = useT();
   return (
     <button className={on ? 'pill-link chip-on' : 'pill-link'} onClick={() => setFocus(on ? undefined : id)}>
-      {on ? 'This is your focus (tap to clear)' : 'Make this my focus'}
+      {tr(on ? 'This is your focus (tap to clear)' : 'Make this my focus')}
     </button>
   );
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function LibraryScreen() {
   const progress = useProgress();
   const [tab, setTab] = useState('all');
+  const tr = useT();
+  const plural = (n: number, word: string) => tr.n(n, word);
   const doneOf = (ids: string[]) => (ids.length ? ids.filter((t) => progress.opened[t]).length / ids.length : undefined);
-  const readOf = (ids: string[]) => `${ids.filter((t) => progress.opened[t]).length} of ${plural(ids.length, 'lesson')} read`;
+  const readOf = (ids: string[]) => tr('{read} of {total} lessons read', { read: ids.filter((t) => progress.opened[t]).length, total: ids.length });
   const items = [
     ...content.subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
@@ -56,25 +61,25 @@ export function LibraryScreen() {
   ];
   return (
     <main className="page">
-      <h1 className="page-title">Library</h1>
+      <h1 className="page-title">{tr('Library')}</h1>
       {items.length === 0 ? (
-        <div className="empty"><p>Your library is empty. Add a folder under content/ to start a subject.</p></div>
+        <div className="empty"><p>{tr('Your library is empty. Add a folder under content/ to start a subject.')}</p></div>
       ) : (
         <>
         <div className="chips tabs" role="tablist">
-          {[{ id: 'all', label: 'All' }, ...groupItems(items).map((g) => ({ id: g.id, label: g.label.replace('Languages and roadmaps', 'Roadmaps') }))].map((t) => (
+          {[{ id: 'all', label: tr('All') }, ...groupItems(items).map((g) => ({ id: g.id, label: tr(g.label === 'Languages and roadmaps' ? 'Roadmaps' : g.label) }))].map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(t.id)}>{t.label}</button>
           ))}
         </div>
         {groupItems(items).filter((g) => tab === 'all' || tab === g.id).map((g) => (
           <section key={g.id}>
-            <h2 className="section-title">{g.label}</h2>
-            <p className="group-note">{g.note}</p>
+            <h2 className="section-title">{tr(g.label)}</h2>
+            <p className="group-note">{tr(g.note)}</p>
             <ul className="shelf">
               {g.items.map((it) => (
                 <li key={it.key}>
                   <Link to={it.to} className="notebook" style={spine(it.kind)}>
-                    <span className="notebook-kind">{kindOf(it.kind).label}</span>
+                    <span className="notebook-kind">{tr(kindOf(it.kind).label)}</span>
                     <span className="notebook-title">{it.title}</span>
                     {it.ratio !== undefined && (
                       <span className="bar" aria-hidden="true"><span style={{ width: `${Math.round(it.ratio * 100)}%` }} /></span>
@@ -97,6 +102,7 @@ export function LibraryScreen() {
 
 function TopicRows({ ids }: { ids: string[] }) {
   const { quiz } = useProgress();
+  const tr = useT();
   return (
     <ul className="topic-rows">
       {ids.map((id) => {
@@ -106,7 +112,7 @@ function TopicRows({ ids }: { ids: string[] }) {
             <Link to={`/topic/${id}`} className="topic-row">
               <span className="topic-row-title">{t?.title ?? id}</span>
               {quiz[id] && (
-                <span className={quiz[id].best === quiz[id].of ? 'quiz-chip quiz-chip-full' : 'quiz-chip'} title="Best quiz score">
+                <span className={quiz[id].best === quiz[id].of ? 'quiz-chip quiz-chip-full' : 'quiz-chip'} title={tr('Best quiz score')}>
                   {quiz[id].best}/{quiz[id].of}
                 </span>
               )}
@@ -122,14 +128,15 @@ function TopicRows({ ids }: { ids: string[] }) {
 export function SubjectScreen() {
   const { id } = useParams();
   const progress = useProgress();
+  const tr = useT();
   const s = content.subjects.find((x) => x.id === id);
   if (!s) return <NotFound />;
   const examDate = examDateOf(progress, s);
   return (
     <main className="page" style={spine(s.kind)}>
-      <Link to="/library" className="back">Library</Link>
+      <Link to="/library" className="back">{tr('Library')}</Link>
       <header className="subject-head">
-        <span className="notebook-kind">{kindOf(s.kind).label}{s.semester ? `, ${s.semester}` : ''}</span>
+        <span className="notebook-kind">{tr(kindOf(s.kind).label)}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
         {examDate && <ExamBadge date={examDate} />}
         <div className="head-actions">
@@ -137,17 +144,17 @@ export function SubjectScreen() {
           <Sources meta={s.meta} />
         </div>
       </header>
-      <h2 className="section-title">Topics</h2>
+      <h2 className="section-title">{tr('Topics')}</h2>
       <TopicRows ids={s.topics} />
       {s.topics.some((t) => content.topics[t]?.quiz.length) && (
         <div className="subject-actions">
-          <Link to={`/quiz?subject=${s.id}`} className="pill-link">Mixed quiz on the whole subject</Link>
-          <Link to={`/review?subject=${s.id}`} className="pill-link">Review this subject's cards</Link>
+          <Link to={`/quiz?subject=${s.id}`} className="pill-link">{tr('Mixed quiz on the whole subject')}</Link>
+          <Link to={`/review?subject=${s.id}`} className="pill-link">{tr("Review this subject's cards")}</Link>
         </div>
       )}
       {s.exams.length > 0 && (
         <>
-          <h2 className="section-title">Past exams</h2>
+          <h2 className="section-title">{tr('Past exams')}</h2>
           <ul className="topic-rows">
             {s.exams.map((eid) => {
               const e = content.exams[eid];
@@ -169,13 +176,14 @@ export function SubjectScreen() {
 
 export function RoadmapScreen() {
   const { id } = useParams();
+  const tr = useT();
   const r = content.roadmaps.find((x) => x.id === id);
   if (!r) return <NotFound />;
   return (
     <main className="page" style={spine(r.kind)}>
-      <Link to="/library" className="back">Library</Link>
+      <Link to="/library" className="back">{tr('Library')}</Link>
       <header className="subject-head">
-        <span className="notebook-kind">{kindOf(r.kind).label}</span>
+        <span className="notebook-kind">{tr(kindOf(r.kind).label)}</span>
         <h1 className="page-title">{r.title}</h1>
         {typeof r.meta.summary === 'string' && <p className="lede">{r.meta.summary}</p>}
         <FocusButton id={r.id} />
@@ -189,7 +197,7 @@ export function RoadmapScreen() {
               {st.goal && <p className="stage-goal">{st.goal}</p>}
               <TopicRows ids={st.topics ?? []} />
               {st.project && (
-                <p className="project"><strong>Build it:</strong> {st.project}</p>
+                <p className="project"><strong>{tr('Build it:')}</strong> {st.project}</p>
               )}
             </div>
           </li>
@@ -201,6 +209,8 @@ export function RoadmapScreen() {
 
 export function TopicScreen() {
   const { id } = useParams();
+  const tr = useT();
+  const plural = (n: number, word: string) => tr.n(n, word);
   const t = id ? content.topics[id] : undefined;
   useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
@@ -210,11 +220,11 @@ export function TopicScreen() {
   return (
     <main className="page reading">
       <Link to={owner ? `/subject/${owner.id}` : '/library'} className="back">
-        {owner?.title ?? 'Library'}
+        {owner?.title ?? tr('Library')}
       </Link>
       <h1 className="topic-title"><mark>{t.title}</mark></h1>
       <ul className="facts">
-        {t.minutes && <li>{t.minutes} min read</li>}
+        {t.minutes && <li>{tr('{n} min read', { n: t.minutes })}</li>}
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
@@ -222,23 +232,23 @@ export function TopicScreen() {
       <LessonView topic={t} />
       {t.keyPoints.length > 0 && (
         <aside className="key-points">
-          <h2 className="section-title">Key points</h2>
+          <h2 className="section-title">{tr('Key points')}</h2>
           <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
         </aside>
       )}
       <ExplainBack key={t.id} topic={t} />
       {t.cards.length > 0 && (
         <aside className="lesson-cta">
-          <p>Done reading? Test yourself. The flashcards will also show up on Today from now on.</p>
+          <p>{tr('Done reading? Test yourself. The flashcards will also show up on Today from now on.')}</p>
           <div className="cta-buttons">
-            {t.quiz.length > 0 && <Link to={`/quiz?topic=${t.id}`} className="big-button">Take the quiz ({t.quiz.length})</Link>}
-            <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">Practise {plural(t.cards.length, 'card')}</Link>
+            {t.quiz.length > 0 && <Link to={`/quiz?topic=${t.id}`} className="big-button">{tr('Take the quiz ({n})', { n: t.quiz.length })}</Link>}
+            <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">{tr('Practise {cards}', { cards: plural(t.cards.length, 'card') })}</Link>
           </div>
         </aside>
       )}
       {next && (
         <Link to={`/topic/${next.id}`} className="next-lesson">
-          <span className="next-label">Next lesson</span>
+          <span className="next-label">{tr('Next lesson')}</span>
           <span className="next-title">{next.title}</span>
           <span className="menu-chevron" aria-hidden="true">›</span>
         </Link>
