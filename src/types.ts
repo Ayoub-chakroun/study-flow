@@ -48,7 +48,19 @@ export type Subject = {
   meta: Meta;
 };
 
-export type Stage = { title: string; topics?: string[]; goal?: string; project?: string };
+export type Stage = {
+  title: string;
+  topics?: string[];
+  goal?: string;
+  /** What to add to the roadmap's main project in this stage. */
+  project?: string;
+  /** "You're done when" list: skills you can tick off once you can really do them. */
+  checks?: string[];
+  /** Rough hours of focused work for this stage. */
+  hours?: number;
+  /** Free books, docs or courses for this stage, as "Name: https://..." lines. */
+  resources?: string[];
+};
 
 export type Roadmap = {
   id: string;

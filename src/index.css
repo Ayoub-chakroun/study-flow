@@ -499,6 +499,19 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .focus-title { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .focus-steps { margin: 0 0 0.75rem; padding-left: 1.3rem; line-height: 1.7; }
 .stage-goal { margin: 0.25rem 0 0.5rem; color: var(--muted); }
+.roadmap-outcome { margin: 0 0 12px; }
+.roadmap-capstone { margin: 0 0 12px; }
+.roadmap-stats { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+.checks { margin: 12px 0 0; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; }
+.checks-head { margin: 0 0 6px; }
+.checks-count { color: var(--muted); font-size: 0.9rem; }
+.checks ul { list-style: none; margin: 0; padding: 0; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; line-height: 1.45; }
+.check input { flex: none; width: 1.1em; height: 1.1em; margin-top: 0.2em; accent-color: var(--spine, var(--blue)); }
+.check-done span { color: var(--muted); text-decoration: line-through; }
+.resources { margin: 10px 0 0; font-size: 0.95rem; }
+.resources ul { margin: 4px 0 0; padding-left: 1.2rem; }
+.resources a { color: var(--blue); }
 
 .subject-head .lede { margin: 12px 0 14px; }
 

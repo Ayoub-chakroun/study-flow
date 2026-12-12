@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
-import { examDateOf, markOpened, setFocus, useProgress } from '../../core/progress';
+import { checkKey, examDateOf, markOpened, setFocus, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { Sources } from '../../core/Sources';
 import { examName } from '../exams/names';
@@ -191,18 +191,65 @@ export function SubjectScreen() {
   );
 }
 
+/** "Name: https://..." becomes a link; anything else stays plain text. */
+function Resource({ line }: { line: string }) {
+  const m = /^(.*?):\s*(https:\/\/\S+)$/.exec(line);
+  return <li>{m ? <a href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a> : line}</li>;
+}
+
+function StageChecks({ roadmapId, items }: { roadmapId: string; items: string[] }) {
+  const { checks } = useProgress();
+  const tr = useT();
+  const done = items.filter((c) => checks[checkKey(roadmapId, c)]).length;
+  return (
+    <div className="checks">
+      <p className="checks-head">
+        <strong>{tr("You're done when you can:")}</strong>{' '}
+        <span className="checks-count">{tr('{done} of {total}', { done, total: items.length })}</span>
+      </p>
+      <ul>
+        {items.map((c) => {
+          const key = checkKey(roadmapId, c);
+          return (
+            <li key={c}>
+              <label className={checks[key] ? 'check check-done' : 'check'}>
+                <input type="checkbox" checked={!!checks[key]} onChange={() => toggleCheck(key)} />
+                <span>{c}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function RoadmapScreen() {
   const { id } = useParams();
   const tr = useT();
+  const { checks } = useProgress();
   const r = content.roadmaps.find((x) => x.id === id);
   if (!r) return <NotFound />;
+  const all = r.stages.flatMap((st) => st.checks ?? []);
+  const ticked = all.filter((c) => checks[checkKey(r.id, c)]).length;
+  const hours = r.stages.reduce((n, st) => n + (st.hours ?? 0), 0);
+  const text = (key: string) => (typeof r.meta[key] === 'string' ? (r.meta[key] as string) : undefined);
   return (
     <main className="page" style={spine(r.kind)}>
       <Link to="/library" className="back">{tr('Library')}</Link>
       <header className="subject-head">
         <span className="notebook-kind">{tr(kindOf(r.kind).label)}</span>
         <h1 className="page-title">{r.title}</h1>
-        {typeof r.meta.summary === 'string' && <p className="lede">{r.meta.summary}</p>}
+        {text('summary') && <p className="lede">{text('summary')}</p>}
+        {text('outcome') && <p className="roadmap-outcome"><strong>{tr('At the end you can:')}</strong> {text('outcome')}</p>}
+        {text('capstone') && <p className="project roadmap-capstone"><strong>{tr('Your project:')}</strong> {text('capstone')}</p>}
+        {(all.length > 0 || hours > 0) && (
+          <p className="roadmap-stats">
+            {all.length > 0 && tr('{done} of {total} skills ticked', { done: ticked, total: all.length })}
+            {all.length > 0 && hours > 0 && ' · '}
+            {hours > 0 && tr('about {n} hours of work', { n: hours })}
+          </p>
+        )}
         <FocusButton id={r.id} />
       </header>
       <ol className="path">
@@ -211,10 +258,18 @@ export function RoadmapScreen() {
             <span className="stage-marker" aria-hidden="true">{i + 1}</span>
             <div>
               <h2 className="stage-title">{st.title}</h2>
+              {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
               {st.goal && <p className="stage-goal">{st.goal}</p>}
               <TopicRows ids={st.topics ?? []} />
+              {st.checks && st.checks.length > 0 && <StageChecks roadmapId={r.id} items={st.checks} />}
               {st.project && (
-                <p className="project"><strong>{tr('Build it:')}</strong> {st.project}</p>
+                <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
+              )}
+              {st.resources && st.resources.length > 0 && (
+                <div className="resources">
+                  <strong>{tr('Read or watch:')}</strong>
+                  <ul>{st.resources.map((line) => <Resource key={line} line={line} />)}</ul>
+                </div>
               )}
             </div>
           </li>
