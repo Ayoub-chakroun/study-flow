@@ -51,7 +51,7 @@
   --spine-stack: #E07ACB;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme='light']):not([data-theme='cahier']) {
     --paper: #10151F;
     --surface: #171E2B;
     --ink: #E4E8F0;
@@ -91,7 +91,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .nav-link.active { color: var(--ink); }
 .nav-link.active svg { color: var(--blue); }
 .nav-link.active span { background: linear-gradient(transparent 55%, var(--highlight) 55%); color: var(--highlight-ink); padding: 0 3px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']):not([data-theme='cahier']) .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
 
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 232px 1fr; }
@@ -167,7 +167,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   color: var(--highlight-ink); background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']):not([data-theme='cahier']) .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
 .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0 0 28px; color: var(--muted); font-size: 0.95rem; }
 .lesson { font-size: 1.125rem; line-height: 1.75; max-width: 62ch; text-wrap: pretty; }
 .lesson p { margin: 0 0 1.15em; }
@@ -536,7 +536,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   .nav-link { gap: 3px; padding: 4px 0 6px; font-size: 0.72rem; }
   .nav-link svg { box-sizing: content-box; padding: 5px 18px; border-radius: 999px; transition: background-color 0.15s; }
   .nav-link.active svg { background: color-mix(in srgb, var(--blue) 18%, transparent); }
-  .nav-link.active span, :root:not([data-theme='light']) .nav-link.active span, :root[data-theme='dark'] .nav-link.active span {
+  .nav-link.active span, :root:not([data-theme='light']):not([data-theme='cahier']) .nav-link.active span, :root[data-theme='dark'] .nav-link.active span {
     background: none; padding: 0; color: var(--ink); font-weight: 800;
   }
   .page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
@@ -730,3 +730,64 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .sources-panel li { display: flex; flex-direction: column; }
 .sources-panel a { font-weight: 600; overflow-wrap: anywhere; }
 .sources-panel small { color: var(--muted); font-size: 0.82rem; }
+
+/* Cahier: a French Seyès notebook. Blue ruling, a red margin, titles written by hand
+   and underlined in red with a ruler, and a pink highlighter. */
+:root[data-theme='cahier'] {
+  color-scheme: light;
+  --paper: #FCFCFF; --surface: #FFFFFF; --ink: #1A2350; --muted: #555E87; --rule: #CAD3F2;
+  --blue: #1D4AAE; --highlight: #FF9DD0; --highlight-ink: #1A2350;
+  --spine-course: #D93A3F; --spine-language: #18845A; --spine-stack: #7449C2;
+  --seyes-fine: #E8ECFA; --seyes-main: #C3CEF1; --seyes-vert: #DCE2F7; --margin: #E5484D; --pen-green: #18845A;
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
+}
+:root[data-theme='cahier'] body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--seyes-main) 1px, transparent 1px),
+    linear-gradient(90deg, var(--seyes-vert) 1px, transparent 1px),
+    linear-gradient(var(--seyes-fine) 1px, transparent 1px);
+  background-size: 100% 32px, 32px 100%, 100% 8px;
+}
+:root[data-theme='cahier'] .page { position: relative; min-height: 100dvh; }
+:root[data-theme='cahier'] .page::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 2px;
+  background: var(--margin); opacity: 0.75; pointer-events: none;
+}
+@media (min-width: 900px) { :root[data-theme='cahier'] .page::before { left: 24px; } }
+:root[data-theme='cahier'] .page-title,
+:root[data-theme='cahier'] .topic-title {
+  font-family: var(--font-hand); font-weight: 650; letter-spacing: 0; line-height: 1.05;
+  color: var(--blue); text-decoration: underline; text-decoration-color: var(--margin);
+  text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-skip-ink: none;
+}
+:root[data-theme='cahier'] .page-title { font-size: clamp(2.6rem, 8vw, 3.4rem); }
+:root[data-theme='cahier'] .topic-title { font-size: clamp(2.6rem, 8vw, 3.6rem); }
+:root[data-theme='cahier'] .topic-title mark { background: none; color: inherit; padding: 0; }
+:root[data-theme='cahier'] .lesson h3 {
+  font-family: var(--font-hand); font-size: 1.75rem; font-weight: 650; color: var(--blue);
+  text-decoration: underline; text-decoration-color: var(--pen-green); text-decoration-thickness: 2px; text-underline-offset: 0.15em;
+}
+:root[data-theme='cahier'] .lesson strong { background: linear-gradient(transparent 60%, rgb(255 157 208 / 0.55) 60%); }
+:root[data-theme='cahier'] * { box-shadow: none !important; }
+:root[data-theme='cahier'] .countdown {
+  background: #FFF07A; color: var(--ink); border-radius: 2px; transform: rotate(-1deg);
+  box-shadow: 0 6px 10px -6px rgb(26 35 80 / 0.35) !important;
+}
+:root[data-theme='cahier'] .countdown-number { font-family: var(--font-hand); font-size: 3.4rem; color: var(--margin); }
+:root[data-theme='cahier'] .nav { background: var(--paper); }
+:root[data-theme='cahier'] .wordmark { font-family: var(--font-hand); font-size: 2rem; color: var(--blue); }
+:root[data-theme='cahier'] .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 55%, rgb(255 157 208 / 0.7) 55%); }
+:root[data-theme='cahier'] .big-button { background: var(--blue); }
+:root[data-theme='cahier'] .chip-on { background: var(--highlight); color: var(--ink); }
+:root[data-theme='cahier'] .pick-on { border-color: var(--margin); box-shadow: 0 0 0 2px var(--margin) !important; }
+:root[data-theme='cahier'] .cell-1 { background: rgb(255 157 208 / 0.45); }
+:root[data-theme='cahier'] .cell-2 { background: rgb(255 120 190 / 0.65); }
+:root[data-theme='cahier'] .cell-3 { background: #F26AAE; }
+:root[data-theme='cahier'] .cell-4 { background: var(--margin); }
+:root[data-theme='cahier'] .flashcard {
+  border-radius: 3px; border-top: 3px solid var(--margin);
+  background: var(--surface) linear-gradient(transparent calc(100% - 1px), #CFD8F4 calc(100% - 1px)) 0 12px / 100% 32px;
+}
+.mini-margin { position: absolute; top: 0; bottom: 0; left: 8px; width: 2px; }
+.mini-lines { position: absolute; inset: 0; background: linear-gradient(#B7C4EE 1px, transparent 1px) 0 0 / 100% 10px; }
