@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Look and feel choices, saved on this device and applied to the whole page. */
-export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr' };
+export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono' | 'cahier'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr' };
 
 export const prefOptions = {
   theme: [
@@ -9,6 +9,7 @@ export const prefOptions = {
     { id: 'light', label: 'Light', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8' },
     { id: 'dark', label: 'Dark', paper: '#0E1116', ink: '#EEF1F6', accent: '#7F9BFF' },
     { id: 'mono', label: 'Mono Ice', paper: '#000000', ink: '#F4F6F8', accent: '#5CC8FF', special: true },
+    { id: 'cahier', label: 'Cahier', paper: '#FCFCFF', ink: '#1D4AAE', accent: '#E5484D', special: true, notebook: true },
   ],
   font: [
     { id: 'readable', label: 'Atkinson Hyperlegible', note: 'Default, easy to read', family: "'Atkinson Hyperlegible Next Variable', sans-serif" },
@@ -51,7 +52,7 @@ export function applyPrefs() {
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
   const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : dark ? '#10151F' : '#F3F5F8'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : current.theme === 'cahier' ? '#FCFCFF' : dark ? '#10151F' : '#F3F5F8'));
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {

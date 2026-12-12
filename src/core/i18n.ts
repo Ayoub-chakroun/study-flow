@@ -86,6 +86,7 @@ const fr: Record<string, string> = {
   Light: 'Clair',
   Dark: 'Sombre',
   'Mono Ice': 'Mono Ice',
+  Cahier: 'Cahier',
   special: 'spécial',
   Font: 'Police',
   'Default, easy to read': 'Par défaut, facile à lire',

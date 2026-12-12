@@ -83,6 +83,7 @@ export function SettingsScreen() {
           <button key={o.id} type="button" className={prefs.theme === o.id ? 'pick pick-on' : 'pick'} onClick={() => setPref('theme', o.id)} aria-pressed={prefs.theme === o.id}>
             <span className="mini" style={{ background: o.paper, borderColor: o.accent }}>
               {'split' in o && <span className="mini-split" style={{ background: o.split }} />}
+              {'notebook' in o && <><span className="mini-lines" /><span className="mini-margin" style={{ background: o.accent }} /></>}
               <i style={{ background: o.ink }} />
               <i style={{ background: o.ink, width: '55%' }} />
               <b style={{ background: o.accent }} />
