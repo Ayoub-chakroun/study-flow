@@ -1,0 +1,255 @@
+---
+id: mutual-exclusion
+title: Critical sections and busy waiting (chapter 2, part 1)
+lang: en
+minutes: 30
+tags: [os, synchronization, critical-section, peterson]
+prereqs: [system-calls-processes]
+sources:
+  - title: Chapitre 2, communication inter-processus
+    url: https://drive.google.com/file/d/1OHSJzgfggjGIXvZIMeS-1zdOeZ8BXmJR/view
+---
+
+## Learn
+
+### The problem: two processes, one balance
+
+An account holds 100. Process A withdraws 20 and process B withdraws 50. Each one reads the balance, subtracts, then writes the result back.
+
+| Step | A | B | Balance in memory |
+|---|---|---|---|
+| 1 | reads 100 | | 100 |
+| 2 | | reads 100 | 100 |
+| 3 | writes 100 − 20 = 80 | | 80 |
+| 4 | | writes 100 − 50 = 50 | 50 |
+
+The final balance is 50 instead of 30: A's withdrawal is lost. The cause is that the read-modify-write cycle was interrupted in the middle.
+
+The OS shares resources (above all the processor) between concurrent processes. This raises two kinds of problems:
+
+- **Competition** for resources: the OS settles conflicts, transparently for the processes.
+- **Cooperation** on a common task: planned in each process's code, using **synchronization primitives**.
+
+### Exclusive resources and the critical section
+
+Some resources allow only one user at a time: this is **mutual exclusion** (exclusion mutuelle). Examples: a printer, shared data updated by read-modify-write cycles (a record in a file), and OS data that both the main code and interrupt handlers modify.
+
+The part of a program that accesses shared data is its **critical section** (section critique, SC). If one process is in its critical section, all others must stay out of theirs. They keep running elsewhere.
+
+Every process follows the same protocol:
+
+1. `entrer_SC`: ask for access. If someone is inside, wait.
+2. `Section_Critique`: do the work alone.
+3. `Quitter_SC`: declare the section free for the others.
+
+### The four conditions
+
+For parallel processes to cooperate correctly on a shared object:
+
+1. Two processes are never in their critical sections at the same time.
+2. No assumption is made about the speed of the processes.
+3. A process suspended outside its critical section must not block the others.
+4. No process waits too long before entering its critical section.
+
+Being in a critical section is a special status: the others are blocked meanwhile. So a critical section must be **short**.
+
+### Two ways to wait
+
+- **Busy waiting** (attente active): the process loops, checking a variable again and again. Like knocking on an office door every 5 seconds asking "Is it free?". It wastes CPU time.
+- **Sleep and wakeup** (attente non active): the process is put to sleep (blocked) and taken off the processor. The process leaving the critical section wakes it up. Much more efficient: the CPU does other work meanwhile.
+
+This lesson covers the busy-waiting solutions. The next one covers semaphores and monitors.
+
+### Solution 1: disabling interrupts
+
+An interrupt can stop a program in the middle of its critical section. So the idea is to mask interrupts before entering and unmask them when leaving.
+
+```c
+while (1) {
+    /* section restante */
+    masquer_interruptions();     /* CPU ignores hardware interrupts */
+    /* section critique */
+    demasquer_interruptions();
+}
+```
+
+Limits:
+
+- **Permanent blocking risk**: if a bug or crash happens inside the critical section, interrupts stay masked and the processor no longer answers any event.
+- **Back to single-programming**: the scheduler is driven by the clock interrupt, so no context switch can happen. Multitasking is lost meanwhile.
+- **Too much privilege**: masking interrupts is a privileged instruction. A user process that could use it could take over the processor.
+
+It is fine for very short critical sections inside the kernel, but not as a general solution.
+
+### Solution 2: a lock variable
+
+A **lock** (verrou) is a shared variable with two operations: `lock` takes it (or waits if it is taken), `unlock` frees it. The first idea is a shared boolean `v`, false when the section is free.
+
+```text
+Var v : SHARED BOOLEEN (:= false)
+P1 : Test1 : if v then goto Test1      // wait
+             else v := true            // lock
+                  Section critique
+                  v := false           // unlock
+P2 : same code with Test2
+```
+
+This solution **does not ensure mutual exclusion**. P1 and P2 can test `v` at the same moment. Both see false, both set `v := true`, and both enter the critical section. Testing and setting are two separate steps, and a switch can fall between them. It also uses busy waiting.
+
+### Solution 3: strict alternation
+
+A shared variable `passage` (1 or 2) gives the number of the process allowed to enter. Each process politely hands the turn to its partner when it leaves.
+
+```text
+Var passage : SHARED INTEGER (:= 1)
+P1 : Test1 : if passage <> 1 then goto Test1
+             else Section critique
+                  passage := 2
+P2 : Test2 : if passage <> 2 then goto Test2
+             else Section critique
+                  passage := 1
+```
+
+This one **does ensure mutual exclusion**: only the process whose number is in `passage` can enter, and `passage` changes only after the critical section.
+
+But it imposes a strict alternation P1, P2, P1, P2… Suppose P1 leaves its critical section and ends. Its last line (`passage := 2`) lets P2 enter once. Then P2 sets `passage := 1`, and P2 can never enter again. A process outside its critical section blocks the other: **condition 3 is violated**. It also uses busy waiting.
+
+### Solution 4: Peterson's algorithm
+
+Peterson's solution synchronizes two processes with busy waiting, with no special hardware. It uses two shared variables:
+
+```c
+boolean flag[2];   /* flag[i] = true if Pi wants to enter */
+int turn;          /* whose turn it is */
+```
+
+Each process says "I want to enter" and then "I give you priority":
+
+```c
+/* code of Pi, where j is the other process */
+flag[i] = true;
+turn = j;
+while (flag[j] && turn == j)
+    ;                     /* wait */
+/* section critique */
+flag[i] = false;
+```
+
+**Example: both want to enter at the same time.**
+
+1. P0 runs `flag[0] = true; turn = 1;`
+2. P1 runs `flag[1] = true; turn = 0;`
+
+Now `turn` is 0, the last value written (by P1).
+
+- P0 tests `flag[1] && turn == 1`: flag[1] is true but turn == 1 is false. The condition is false, so **P0 enters**.
+- P1 tests `flag[0] && turn == 0`: both are true, so **P1 waits**.
+
+Only one enters, even when they try simultaneously. The process that wrote `turn` last is the one that waits. When P0 leaves, it sets `flag[0] = false`, and P1's condition becomes false: P1 enters.
+
+### Conclusion: what is still missing
+
+All these solutions use busy waiting, which hurts performance. A good mechanism should:
+
+- ensure mutual exclusion;
+- never let a process blocked outside its critical section stop the others;
+- avoid busy waiting.
+
+Peterson meets the first two. Semaphores and monitors meet all three.
+
+| Solution | Mutual exclusion? | Main problem |
+|---|---|---|
+| Disabling interrupts | yes (one CPU) | dangerous, kills multitasking, privileged |
+| Lock variable | **no** | test and set can interleave |
+| Strict alternation | yes | a process outside its SC can block the other |
+| Peterson | yes | busy waiting |
+
+## Key points
+
+- A critical section is code that accesses shared data; only one process may be inside.
+- Four conditions: exclusion, no speed assumption, no blocking from outside the SC, no endless wait.
+- Busy waiting loops and wastes CPU; sleep/wakeup blocks the process instead.
+- Masking interrupts: risky, removes multitasking, privileged.
+- The simple lock variable fails: both processes can see false and enter.
+- Strict alternation ensures exclusion but breaks condition 3.
+- Peterson: flag[i] = true, turn = j, wait while flag[j] && turn == j. The last to write turn waits.
+
+## Cards
+
+Q: What is a critical section?
+A: The part of a program that accesses shared data. Only one process may be in its critical section at a time.
+
+Q: The four conditions for correct cooperation?
+A: No two processes in their SC together; no speed assumption; a process outside its SC never blocks others; no process waits too long.
+
+Q: Busy waiting versus sleep/wakeup?
+A: Busy waiting loops on a test and wastes CPU. Sleep/wakeup blocks the process until the leaving process wakes it.
+
+Q: Three limits of disabling interrupts?
+A: A crash in the SC blocks the system; no context switch so no multitasking; it is a privileged instruction a user process should not have.
+
+Q: Why does the simple boolean lock fail?
+A: Both processes can test v = false at the same moment, then both set it to true and both enter.
+
+Q: What is wrong with strict alternation?
+A: It forces P1, P2, P1… If one process stops outside its SC, the other can no longer enter (condition 3).
+
+Q: Peterson's two shared variables?
+A: flag[2] (who wants to enter) and turn (who has priority).
+
+Q: Peterson's entry code for Pi?
+A: flag[i] = true; turn = j; while (flag[j] && turn == j) wait;
+
+Q: In Peterson, both set turn. Who enters?
+A: The one who did not write turn last. The last writer gives priority away and waits.
+
+Q: What do all busy-waiting solutions lack?
+A: Efficiency: waiting processes burn CPU time. Semaphores and monitors avoid this.
+
+## Quiz
+
+### Which solution does NOT ensure mutual exclusion?
+- [ ] Strict alternation
+- [x] A simple shared boolean lock
+- [ ] Peterson's algorithm
+> Testing v and setting it are separate steps; both processes can pass the test.
+
+### Strict alternation violates which condition?
+- [ ] Two processes never in the SC together
+- [x] A process outside its SC must not block the others
+- [ ] No assumption on speeds
+> If P1 ends, P2 enters once and is then blocked forever.
+
+### P0 runs flag[0]=true; turn=1; then P1 runs flag[1]=true; turn=0. Who enters first?
+- [x] P0
+- [ ] P1
+- [ ] Both
+- [ ] Neither
+> turn = 0, so P0's condition (turn == 1) is false and P0 enters. P1's condition is true, so it waits.
+
+### Why is masking interrupts unsuitable for user processes?
+- [ ] It is too slow
+- [x] It is privileged and lets a process monopolize the CPU
+- [ ] It does not ensure mutual exclusion on one CPU
+> It also stops the clock-driven scheduler.
+
+### Which way of waiting does Peterson's algorithm use?
+- [x] Busy waiting
+- [ ] Sleep and wakeup
+> The process loops on the while condition.
+
+## Practice
+
+1. Two processes increment a shared counter `x = 5` with `x = x + 1`, done as read, add, write. Show an interleaving that ends with 6 instead of 7.
+   <details><summary>Solution</summary>
+
+   P1 reads 5. P2 reads 5. P1 writes 6. P2 writes 6. Final value 6: one increment is lost. The increment is a critical section and must be protected.
+
+   </details>
+
+2. With Peterson's algorithm, P1 runs `flag[1]=true; turn=0;` first, then P0 runs `flag[0]=true; turn=1;`. Who enters? What happens when it leaves?
+   <details><summary>Solution</summary>
+
+   The last value of turn is 1 (written by P0). P1 tests `flag[0] && turn == 0`: turn == 0 is false, so P1 enters. P0 tests `flag[1] && turn == 1`: both are true, so P0 waits. When P1 leaves, it sets `flag[1] = false`. P0's condition becomes false and P0 enters.
+
+   </details>
