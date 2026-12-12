@@ -15,6 +15,8 @@ const fr: Record<string, string> = {
   'Page not found': 'Page introuvable',
   "This page doesn't exist. Pick a tab to keep studying.": "Cette page n'existe pas. Choisis un onglet pour continuer.",
   // Groups
+  'First year (L1)': 'Première année (L1)',
+  "Last year's ISIMM courses, kept for revision. No exams this year.": "Les cours ISIMM de l'an dernier, gardés pour réviser. Pas d'examen cette année.",
   'Semester 1': 'Semestre 1',
   'Semester 2': 'Semestre 2',
   Goals: 'Objectifs',

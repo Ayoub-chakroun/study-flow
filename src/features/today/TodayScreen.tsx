@@ -136,7 +136,7 @@ export function TodayScreen() {
           );
         }
         const pick = subjects
-          .filter((x) => x.sub.semester?.includes('S1') && x.unread.length > 0)
+          .filter((x) => x.sub.semester?.includes('S1') && !x.sub.semester.startsWith('L1') && x.unread.length > 0)
           .sort((a, b) => a.read / Math.max(1, a.sub.topics.length) - b.read / Math.max(1, b.sub.topics.length))[0];
         return pick ? (
           <section className="focus-card">
