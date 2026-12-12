@@ -5,6 +5,11 @@ lang: en
 minutes: 35
 tags: [uml, class-diagram, association, inheritance]
 prereqs: [use-case-diagram]
+sources:
+  - title: Conception Orientée Objet, chapitre 3 (diagramme de classes)
+    url: https://drive.google.com/file/d/1nK_hvRkeM3KYW-YhVsHAuH8ND2P_eE01/view
+  - title: TD 2 Diagramme de classes, correction
+    url: https://drive.google.com/file/d/1fOxuWBtNLDUNN327FUNVwxMHOABkwn-M/view
 ---
 
 ## Learn
@@ -77,6 +82,14 @@ classDiagram
 
 - An **abstract class** has at least one abstract operation (name only). Subclasses must implement it. The name is in italics.
 - An **interface** (`<<interface>>`) lists operations. A class **realises** it (dotted arrow with a triangle) and must implement them all.
+
+### Dependency, n-ary association and notes
+
+- **Dependency** (dotted arrow): a "uses" relation, often because a class appears as a method argument. It shows which classes may be affected by a change.
+- **N-ary association**: one association linking three classes or more (Étudiant, Enseignant, Module), drawn with a diamond in the middle. Rarely used, because multiplicities get tricky.
+- **Note**: a dog-eared box with a comment (constraints, technical choices), linked by a dotted line.
+- Full attribute syntax: `visibility [/] name : type [multiplicity] {constraint} = default`, for example `+ couleur : int [3] {list}`.
+- Full method syntax: `visibility name(direction param : type = default) : returnType {properties}`, for example `+ deplacer(in distance : int = 2) : void {abstract}`.
 
 ### Packages
 

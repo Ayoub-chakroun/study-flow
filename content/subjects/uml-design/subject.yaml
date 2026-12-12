@@ -4,5 +4,20 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 GLSI course "Conception des systemes d'information" (use cases, sequence, class, state and activity diagrams)
-topics: [use-case-diagram, sequence-diagram, class-diagram, state-activity-diagrams]
+source: ISIMM L2 Info course "Conception des Systèmes d'Information" 2026/2027 (Dr. Raik Aissaoui). Use case, class and object diagrams checked against this year's chapters; sequence follows TD 3; state and activity diagrams come from last year's notes.
+sources:
+  - title: Chapitre 1, introduction
+    url: https://drive.google.com/file/d/1-zT_ETy13nqBIhvOoqVYWH3-TTGmOlU-/view
+  - title: Chapitre 2, diagramme des cas d'utilisation
+    url: https://drive.google.com/file/d/1O435kxq7leqrsIfmgHX6t3FMqZozCoEb/view
+  - title: Chapitre 3, diagramme de classes et d'objets
+    url: https://drive.google.com/file/d/1nK_hvRkeM3KYW-YhVsHAuH8ND2P_eE01/view
+  - title: TD 1 Use case, correction
+    url: https://drive.google.com/file/d/1QsznQkvAjS1tfeUbg1qnXiq1ffsY1SIU/view
+  - title: TD 2 Diagramme de classes, correction
+    url: https://drive.google.com/file/d/1fOxuWBtNLDUNN327FUNVwxMHOABkwn-M/view
+  - title: TD 3 Diagramme de séquence
+    url: https://drive.google.com/file/d/18hph5XfCbSXexNTJhhUjK5qggyHt6dgy/view
+  - title: DS UML 2026 (même enseignant)
+    url: https://drive.google.com/file/d/1b4iR-c3-RwBaZefxICR2rNPyCIVbtdBW/view
+topics: [use-case-diagram, class-diagram, object-diagram, sequence-diagram, state-activity-diagrams]

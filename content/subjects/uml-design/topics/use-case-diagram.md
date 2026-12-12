@@ -4,6 +4,11 @@ title: Use case diagrams
 lang: en
 minutes: 25
 tags: [uml, use-case, analysis]
+sources:
+  - title: Conception des SI, chapitre 2 (diagramme des cas d'utilisation)
+    url: https://drive.google.com/file/d/1O435kxq7leqrsIfmgHX6t3FMqZozCoEb/view
+  - title: TD 1 Use case, correction
+    url: https://drive.google.com/file/d/1QsznQkvAjS1tfeUbg1qnXiq1ffsY1SIU/view
 ---
 
 ## Learn
@@ -46,15 +51,23 @@ flowchart LR
 
 <p class="caption">Mermaid has no real UML use case shape, so ellipses are drawn as rounded boxes. Authentication is included by both cases. Printing a receipt is an optional extension.</p>
 
+### Multiplicities and direction (chapter 2)
+
+- A multiplicity **on the use case end** (for example `1..n` near "Transférer des fonds") means one actor takes part in several such use cases: in parallel, one at a time, or at different moments.
+- A multiplicity **on the actor end** (for example `2..n` near Joueur for "Jouer aux cartes") means several actors of that kind are needed for one use case.
+- An arrow on the actor–use case line shows who starts the interaction. No arrow means both directions.
+- Never link two use cases with a plain line or draw a time order between them. Plain lines are only for actor–use case interactions.
+
 ### Textual description
 
 The diagram is short on purpose. Details go in a text description of each use case:
 
 - title and summary;
 - actors;
-- preconditions and postconditions;
-- main (nominal) scenario, as numbered steps;
-- variants and error cases.
+- preconditions (checked before it starts);
+- nominal sequence, as numbered steps;
+- alternative sequences ("a. If ... then ...");
+- postconditions (true after it ends).
 
 ### Advice
 
