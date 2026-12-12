@@ -50,6 +50,15 @@ for row in read_rows("expenses.csv"):
     ...
 ```
 
+```mermaid
+flowchart LR
+  F[expenses.csv, 5 GB] --> G["read_rows yields one row"]
+  G --> L["the for loop handles it"]
+  L -->|asks for the next| G
+```
+
+<p class="caption">A generator holds one row in memory at a time, so the file size does not matter.</p>
+
 ### Dataclasses for plain data
 
 ```python
@@ -99,6 +108,12 @@ Catch the specific error you expect. A bare `except:` hides real bugs, including
 | `pathlib.Path` | Files and folders: `Path("data") / "a.csv"` |
 | `f"{x:.2f}"` | Formatting numbers in strings |
 | `sorted(items, key=lambda e: e.amount)` | Sorting by a field |
+
+<details><summary>Check yourself: what does {e.category for e in expenses} build, and how is it different from a list comprehension?</summary>
+
+A set of the distinct categories. Duplicates disappear and the order is not kept, while a list comprehension keeps every item in order.
+
+</details>
 
 ### Common mistakes
 

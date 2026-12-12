@@ -77,6 +77,16 @@ fn read_config(path: &str) -> Result<String, io::Error> {
 
 `?` means: if this is an error, return it now; otherwise give me the value. It replaces many lines of checks.
 
+```mermaid
+flowchart TD
+  A["read_config with ?"] --> B{Ok or Err?}
+  B -- Ok --> C[Keep going with the text]
+  B -- Err --> D[Return the error from this function now]
+  D --> E[The caller decides: retry, message or exit]
+```
+
+<p class="caption">The ? operator either unwraps the value or sends the error one level up.</p>
+
 ### Your own error type
 
 ```rust
@@ -96,6 +106,12 @@ With `From`, `?` converts an `io::Error` into an `AppError` for you. Add `impl s
 ### When to panic
 
 `panic!`, `unwrap()` and `expect()` stop the program. Use them only for bugs that should never happen, or in tests and quick experiments. For anything a user can cause, like a missing file or a bad argument, return a `Result` and show a clear message.
+
+<details><summary>Check yourself: main calls read_config("app.toml")? and does not compile. What does main need?</summary>
+
+`?` only works in a function that returns `Result` (or `Option`). Write `fn main() -> Result<(), AppError>`, or handle the error with `match`.
+
+</details>
 
 ### Common mistakes
 

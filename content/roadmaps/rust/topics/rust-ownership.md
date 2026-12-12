@@ -4,7 +4,7 @@ title: Ownership and borrowing in Rust
 lang: en
 minutes: 30
 tags: [rust, ownership, borrowing, lifetimes]
-prereqs: []
+prereqs: [rust-cargo-basics]
 ---
 
 ## Learn
@@ -54,6 +54,16 @@ list.push(4);          // fine: first is no longer used
 
 Why? `push` may move the vector's memory to a bigger block, which would leave `first` pointing at freed memory. In C that is a use-after-free bug. In Rust it is a compile error.
 
+```mermaid
+flowchart LR
+  O["notes: String, the owner"] --> H["heap: rust is fun"]
+  R1["&notes, shared"] -.->|reads| O
+  R2["&notes, shared"] -.->|reads| O
+  W["&mut notes"] -.->|only when no shared borrow is in use| O
+```
+
+<p class="caption">Many readers or one writer, never both at the same time.</p>
+
 ### Lifetimes
 
 A reference must never outlive the value it points to. The compiler usually works this out. Sometimes you name the relationship:
@@ -81,6 +91,12 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
 ### Reading compiler errors
 
 The borrow checker's messages point to the borrow, the conflicting use and where the borrow ends. Read the whole message. Common fixes are to end a borrow earlier, borrow instead of move, or `.clone()` when a copy is truly fine.
+
+<details><summary>Check yourself: after calling shout(name), where shout takes a String, you can no longer use name. Why, and what do you change?</summary>
+
+Passing a `String` moves ownership into the function. Make it take `s: &str` and call `shout(&name)`, so it only borrows.
+
+</details>
 
 ### Common mistakes
 

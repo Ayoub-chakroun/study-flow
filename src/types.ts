@@ -60,6 +60,8 @@ export type Stage = {
   hours?: number;
   /** Free books, docs or courses for this stage, written as "Name: https://..." lines. */
   resources?: string[];
+  /** Questions to answer out loud in your own words, the way an interviewer would ask them. */
+  questions?: string[];
 };
 
 export type Roadmap = {

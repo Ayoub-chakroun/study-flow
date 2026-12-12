@@ -59,6 +59,15 @@ function show(r: Result) {
 
 The shared field `ok` is called a **discriminant**. This pattern replaces a lot of null checks.
 
+```mermaid
+flowchart TD
+  R["r: Result"] --> Q{"r.ok?"}
+  Q -- true --> A["r.data exists"]
+  Q -- false --> B["r.error exists"]
+```
+
+<p class="caption">Checking the shared field narrows the union, so each branch knows which fields exist.</p>
+
 ### Generics: types with a parameter
 
 ```ts
@@ -94,6 +103,12 @@ const expenses = z.array(ExpenseSchema).parse(data);   // throws if the shape is
 ### Turn on strict mode
 
 In `tsconfig.json`, `"strict": true` turns on null checks and other rules. Without it, TypeScript misses many real bugs.
+
+<details><summary>Check yourself: what type does Omit<Expense, 'id' | 'createdAt'> describe, and when would you use it?</summary>
+
+An Expense without `id` and `createdAt`. It is the input for creating an expense, since the server sets those two fields.
+
+</details>
 
 ### Common mistakes
 

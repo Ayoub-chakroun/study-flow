@@ -20,6 +20,10 @@ stages:
     project: Start the shop repository. Add a Maven or Gradle project with Product, Customer and Order classes, and JUnit tests for the price and total logic.
     resources:
       - Dev.java learning path: https://dev.java/learn/
+    questions:
+      - "When do you pick a List, a Set or a Map? Give one example of each."
+      - "What is wrong with catching an exception and doing nothing?"
+      - "How do you read a stack trace to find the line that failed?"
   - title: Git like a team
     hours: 10
     goal: At work every change goes through a branch, a pull request and a review. Practise it on your own project from now on.
@@ -32,6 +36,9 @@ stages:
     project: Protect the main branch of the shop repository and make every change through a pull request from now on.
     resources:
       - Pro Git book: https://git-scm.com/book/en/v2
+    questions:
+      - "Walk me through your workflow from a new task to merged code."
+      - "When should you not rebase?"
   - title: Databases in practice
     hours: 35
     goal: Your course taught SQL. Now learn what matters when an app uses the database all day, indexes, transactions, migrations and query cost.
@@ -47,6 +54,10 @@ stages:
     resources:
       - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
       - Use The Index, Luke: https://use-the-index-luke.com/
+    questions:
+      - "Why can an index make writes slower?"
+      - "Two users buy the last item at the same time. How do you stop overselling?"
+      - "What is the N+1 problem and how do you fix it?"
   - title: HTTP and REST APIs
     hours: 35
     goal: An API is a contract between your server and its users. Learn HTTP well, then build endpoints with Spring Boot that are predictable and documented.
@@ -62,6 +73,10 @@ stages:
     resources:
       - Spring guide, building a REST service: https://spring.io/guides/gs/rest-service/
       - MDN HTTP guide: https://developer.mozilla.org/en-US/docs/Web/HTTP
+    questions:
+      - "What happens between typing a URL and seeing the page?"
+      - "What is the difference between 401 and 403?"
+      - "Which HTTP methods are idempotent, and why does that matter?"
   - title: Logins and security
     hours: 30
     goal: Every public API is attacked. Learn how logins work and the attacks that hit most apps, then defend against them.
@@ -76,6 +91,10 @@ stages:
     project: Add sign up, login and two roles (customer and admin). Customers only see their own orders. Only admins change products.
     resources:
       - OWASP Top 10: https://owasp.org/www-project-top-ten/
+    questions:
+      - "How should passwords be stored, and why is SHA-256 alone not enough?"
+      - "Sessions or tokens for a website? Explain your choice."
+      - "Show how SQL injection works and how to prevent it."
   - title: Tests you can trust
     hours: 30
     goal: Tests let you change code without fear. Learn which tests to write at each level, and run them against a real database.
@@ -87,6 +106,12 @@ stages:
       - Use boundary values and equivalence classes to pick test cases
       - Explain when a mock helps and when it hides bugs
     project: Cover the order flow with unit and integration tests, including an order for an item that is out of stock.
+    resources:
+      - Testcontainers: https://testcontainers.com/
+    questions:
+      - "What do you unit test, and what needs an integration test?"
+      - "When does a mock hide a real bug?"
+      - "Which values would you test for a rule like free shipping from 50?"
   - title: Ship it with Docker and CI/CD
     hours: 30
     goal: Code that only runs on your laptop is not done. Package the app in a container and let a pipeline test and deploy every change.
@@ -101,6 +126,10 @@ stages:
     resources:
       - Docker get started: https://docs.docker.com/get-started/
       - GitHub Actions docs: https://docs.github.com/en/actions
+    questions:
+      - "What is the difference between an image and a container?"
+      - "What runs in your CI pipeline, and in what order?"
+      - "A release is broken. How do you roll back?"
   - title: Caching and background work
     hours: 25
     goal: Some work is too slow or too risky to do inside a request. Learn to cache results and move work to background jobs safely.
@@ -114,6 +143,9 @@ stages:
     project: Cache the product list, send the order email from a background job, and take payments in test mode with a webhook that is safe to receive twice.
     resources:
       - Stripe testing guide: https://docs.stripe.com/testing
+    questions:
+      - "What can go wrong when you cache data, and how do you handle it?"
+      - "Why must a background job be safe to run twice?"
   - title: Running in production
     hours: 20
     goal: Once real people use the app, you need to see what it is doing. Logs, metrics and alerts tell you before your users do.
@@ -125,6 +157,12 @@ stages:
       - Set an alert that fires when errors rise
       - Find the cause of a bug from logs alone
     project: Add structured logs, a health check and a dashboard with requests, errors and slow endpoints, plus one alert.
+    resources:
+      - Prometheus overview: https://prometheus.io/docs/introduction/overview/
+    questions:
+      - "What are logs, metrics and traces each good for?"
+      - "Why watch p95 latency rather than the average?"
+      - "What makes a good alert?"
   - title: Design for growth
     hours: 25
     goal: System design is choosing parts and trade-offs for a load you expect. Learn the common building blocks and test your own app's limits.
@@ -138,3 +176,7 @@ stages:
     project: Load test the shop with k6, fix the slowest endpoint, and write a one-page design for 100 times more users.
     resources:
       - k6 docs: https://grafana.com/docs/k6/latest/
+    questions:
+      - "Traffic grows ten times. Walk through how you would find and fix the bottleneck."
+      - "Why are stateless servers easier to scale out?"
+      - "Name one trade-off of adding a cache, a queue and a read replica."

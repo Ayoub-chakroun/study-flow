@@ -19,9 +19,10 @@ Every call sends three things: a **system prompt** (the rules), the **messages**
 import anthropic
 
 client = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY from the environment
+MODEL = "model-id-here"          # copy a current id from the provider's model list
 
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model=MODEL,
     max_tokens=2000,
     system="You are a tutor. Answer in at most three sentences.",
     messages=[{"role": "user", "content": "What is a foreign key?"}],
@@ -32,6 +33,18 @@ for block in response.content:
 ```
 
 Never put the API key in your code or in Git. Keep it in an environment variable.
+
+```mermaid
+sequenceDiagram
+  participant P as Your program
+  participant A as Model API
+  P->>A: system prompt, messages, max_tokens
+  A-->>P: content, stop_reason, usage
+  P->>A: same history, the reply, a new question
+  A-->>P: next reply
+```
+
+<p class="caption">The API keeps nothing between calls, so each request carries the whole conversation.</p>
 
 ### Keeping a conversation
 
@@ -70,7 +83,7 @@ class Deck(BaseModel):
     cards: list[Flashcard]
 
 response = client.messages.parse(
-    model="claude-opus-5-5",
+    model=MODEL,
     max_tokens=4000,
     messages=[{"role": "user", "content": f"Make 5 flashcards from these notes:\n{notes}"}],
     output_format=Deck,
@@ -95,6 +108,12 @@ except anthropic.APIConnectionError:
 ```
 
 Also check `response.stop_reason`. `"max_tokens"` means the answer was cut off, so raise the limit.
+
+<details><summary>Check yourself: some replies crash your program with "unexpected end of JSON". What two things do you check?</summary>
+
+First `stop_reason`: `"max_tokens"` means the answer was cut off, so raise the limit. Then switch from parsing JSON out of free text to structured output, so every reply matches your schema.
+
+</details>
 
 ### Common mistakes
 

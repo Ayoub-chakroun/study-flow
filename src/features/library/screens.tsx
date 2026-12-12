@@ -265,6 +265,13 @@ export function RoadmapScreen() {
               {st.project && (
                 <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
               )}
+              {st.questions && st.questions.length > 0 && (
+                <details className="questions">
+                  <summary>{tr('Say it out loud ({n} questions)', { n: st.questions.length })}</summary>
+                  <p className="questions-hint">{tr('Answer each one in your own words, as if an interviewer asked. If you get stuck, reread the lesson.')}</p>
+                  <ol>{st.questions.map((q) => <li key={q}>{q}</li>)}</ol>
+                </details>
+              )}
               {st.resources && st.resources.length > 0 && (
                 <div className="resources">
                   <strong>{tr('Read or watch:')}</strong>

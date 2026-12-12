@@ -48,6 +48,20 @@ a = NULL;
 
 Never return the address of a local variable. It dies when the function returns.
 
+```mermaid
+flowchart LR
+  subgraph Stack
+    a["a: holds address 0x5000"]
+    x["x: 42"]
+  end
+  subgraph Heap
+    h["0x5000: 100 ints"]
+  end
+  a --> h
+```
+
+<p class="caption">The pointer lives on the stack and disappears with its function. The heap block it points to stays until you call free.</p>
+
 ### Arrays and pointer arithmetic
 
 An array name turns into a pointer to its first element. `a[i]` means `*(a + i)`, and `a + 1` moves by one element, not one byte. C does **not** check bounds: `a[100]` on a 100-element array reads whatever lies next in memory.
@@ -93,6 +107,20 @@ AddressSanitizer stops the program at the exact line of an overflow or use after
 ### A rule that prevents most bugs
 
 For every malloc, decide right away who owns the memory and where it is freed. This is the idea of **ownership**, which Rust checks for you and C++ automates with RAII.
+
+
+<details><summary>Check yourself: what is wrong with int *f(void) { int n = 5; return &n; }?</summary>
+
+`n` lives on the stack and is gone when `f` returns, so the caller gets a dangling pointer. Return the value itself, or allocate with `malloc` and let the caller `free` it.
+
+</details>
+
+### Common mistakes
+
+- Returning the address of a local variable.
+- Forgetting room for the `'\0'` at the end of a string.
+- Using memory after `free`, or freeing it twice.
+- Not checking whether `malloc` returned NULL.
 
 In one sentence: a pointer is an address, the heap is yours to free, C never checks bounds, and sanitizers catch what you miss.
 

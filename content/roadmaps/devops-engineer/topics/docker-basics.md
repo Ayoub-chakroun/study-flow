@@ -18,6 +18,16 @@ prereqs: []
 
 Unlike a virtual machine, a container shares the host's kernel, so it starts in a second and uses little memory.
 
+```mermaid
+flowchart LR
+  D[Dockerfile] -->|docker build| I[Image shop:1.0]
+  I -->|docker run| C1[Container 1]
+  I -->|docker run| C2[Container 2]
+  C2 --- V[(Volume for data)]
+```
+
+<p class="caption">One image can start many containers. Data that must survive goes in a volume, not in the container.</p>
+
 ### A Dockerfile, line by line
 
 ```dockerfile
@@ -79,6 +89,12 @@ volumes:
 2. The app reaches the database at the name `db`. Compose gives each service a name on a shared network.
 3. The **volume** `dbdata` keeps the data when the container is removed. Without it, data dies with the container.
 4. `docker compose down` stops everything. The volume stays.
+
+<details><summary>Check yourself: you changed one line of Java code, and the build downloads every dependency again. Why?</summary>
+
+A layer is rebuilt when anything it copies changes, and so is every layer after it. If the whole project is copied before the dependency step, any code change reruns it. Copy `pom.xml` first, download dependencies, then copy `src`.
+
+</details>
 
 ### Common mistakes
 

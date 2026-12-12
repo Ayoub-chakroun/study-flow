@@ -39,7 +39,9 @@ class Var:      name: str
 @dataclass
 class Binary:   op: str; left: object; right: object
 @dataclass
-class Assign:   name: str; value: object
+class VarDecl:  name: str; value: object     # var x = ...;
+@dataclass
+class Assign:   name: str; value: object     # x = ...;
 @dataclass
 class If:       cond: object; then: list; other: list
 @dataclass
@@ -78,8 +80,10 @@ def execute(stmt, env):
     match stmt:
         case Print(expr):
             print(evaluate(expr, env))
+        case VarDecl(name, value):
+            env.define(name, evaluate(value, env))
         case Assign(name, value):
-            env.set(name, evaluate(value, env))
+            env.assign(name, evaluate(value, env))
         case If(cond, then, other):
             for s in (then if evaluate(cond, env) else other):
                 execute(s, env)
@@ -101,9 +105,15 @@ class Env:
         if name in self.values: return self.values[name]
         if self.parent: return self.parent.get(name)
         raise RuntimeError(f"undefined variable {name}")
-    def set(self, name, value):
+    def define(self, name, value):      # a new variable in this scope
         self.values[name] = value
+    def assign(self, name, value):      # change the nearest existing variable
+        if name in self.values: self.values[name] = value
+        elif self.parent: self.parent.assign(name, value)
+        else: raise RuntimeError(f"undefined variable {name}")
 ```
+
+`define` and `assign` must stay separate. If `x = 2` inside a block created a new local `x`, a loop could never change a counter declared outside it.
 
 This chain is what makes closures possible in the next milestone: a function keeps a pointer to the environment where it was defined.
 
@@ -114,6 +124,19 @@ Report runtime errors with the line number. Store the line on each node when you
 ### Why it is slow, and what comes next
 
 Walking the tree revisits objects and follows pointers for every operation. A bytecode virtual machine first compiles the tree into a flat list of simple instructions, which runs much faster. That is milestone 5.
+
+
+<details><summary>Check yourself: evaluating 1 + 2 * x multiplies first, though the interpreter has no precedence rules. Why?</summary>
+
+The parser already put `*` lower in the tree. The interpreter evaluates children before their parent, so the multiplication happens first.
+
+</details>
+
+### Common mistakes
+
+- Using one method for both declaring and changing a variable.
+- Runtime errors without a line number.
+- Putting precedence logic in the interpreter. The parser's tree already encodes it.
 
 In one sentence: evaluate each node from its children, run statements for their effects, and keep variables in a chain of environments.
 
@@ -161,4 +184,4 @@ A: It runs a flat list of simple instructions instead of following tree pointers
 ## Practice
 
 1. Add a `For` statement node and make the interpreter run `for i = 1 to 5 { print i }` in its own scope.
-   <details><summary>Solution</summary>`@dataclass class For: name: str; start: object; end: object; body: list`. In execute, create `inner = Env(env)`, set the loop variable from `start`, and while it is at most `end`, execute each body statement in `inner` and add 1.</details>
+   <details><summary>Solution</summary>`@dataclass class For: name: str; start: object; end: object; body: list`. In execute, create `inner = Env(env)`, define the loop variable from `start`, and while it is at most `end`, execute each body statement in `inner` and add 1.</details>

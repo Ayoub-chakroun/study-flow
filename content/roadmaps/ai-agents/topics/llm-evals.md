@@ -22,6 +22,18 @@ Start with 30 to 50 real questions, the kind your users actually ask. For each, 
 
 Include hard cases: questions the notes cannot answer, tricky wording and very short questions. Add every real bug you find as a new case.
 
+```mermaid
+flowchart LR
+  A[Fixed test set] --> B[Run the current version]
+  B --> C[Score every case]
+  C --> D{Better than the baseline, nothing important worse?}
+  D -- yes --> E[Keep it as the new baseline]
+  D -- no --> F[Read the failures, change one thing]
+  F --> B
+```
+
+<p class="caption">The same cases run every time, so two scores can be compared.</p>
+
 ### Ways to score
 
 | Method | Use when | Example |
@@ -61,6 +73,12 @@ Save each run's score, the date and what you changed. Track cost and time per an
 5. Read the cases that changed from pass to fail.
 
 Model answers vary between runs. For small differences, run each version two or three times before deciding.
+
+<details><summary>Check yourself: version B scores 82% and version A 80% on 50 cases, each run once. Is B better?</summary>
+
+Not yet. Two points is a single case, and answers vary between runs. Run each version two or three times and read the cases that changed before you decide.
+
+</details>
 
 ### Common mistakes
 

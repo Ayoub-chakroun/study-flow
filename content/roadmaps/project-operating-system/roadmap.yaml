@@ -18,6 +18,10 @@ stages:
     project: Write a small shell in C (on Linux) that runs programs, handles pipes and redirects output.
     resources:
       - OSTEP book: https://pages.cs.wisc.edu/~remzi/OSTEP/
+    questions:
+      - "What happens between pressing the power button and seeing a shell?"
+      - "Explain fork, exec and wait with a small example."
+      - "Why does each process see its own addresses?"
   - title: Small project 1, a computer from gates
     hours: 30
     goal: nand2tetris builds a computer from logic gates. It shows what hardware does, so the kernel stops feeling like magic.
@@ -27,6 +31,9 @@ stages:
     project: Finish the first five projects of nand2tetris.
     resources:
       - nand2tetris: https://www.nand2tetris.org/
+    questions:
+      - "How does a CPU fetch and run one instruction?"
+      - "How is an adder built from logic gates?"
   - title: Small project 2, C with pointers
     hours: 25
     goal: A kernel is mostly C, so pointers, structs and memory must be comfortable.
@@ -37,6 +44,11 @@ stages:
       - Write a small memory allocator with malloc and free
       - Debug a crash with gdb
     project: A linked list and a free-list memory allocator in C, tested under Valgrind or AddressSanitizer.
+    resources:
+      - Beej's Guide to C: https://beej.us/guide/bgc/html/
+    questions:
+      - "How does your allocator find a free block, and what happens on free?"
+      - "How do you free a whole linked list without leaking or using freed memory?"
   - title: Small project 3, change a real kernel (xv6)
     hours: 60
     goal: MIT's 6.1810 labs have you add features to xv6, a small Unix kernel. Each lab teaches one piece for real.
@@ -49,6 +61,9 @@ stages:
     project: Finish the util, syscall, page table, traps and copy-on-write labs.
     resources:
       - MIT 6.1810 (xv6 labs): https://pdos.csail.mit.edu/6.1810/
+    questions:
+      - "Trace a system call from user code into the kernel and back."
+      - "How does copy-on-write fork save memory, and what happens on the first write?"
   - title: Small project 4, boot and print
     hours: 20
     goal: Start your own kernel. Use the OSDev wiki for the boot steps.
@@ -59,6 +74,9 @@ stages:
     project: A kernel that boots in QEMU and prints hello on the screen and the serial port.
     resources:
       - OSDev wiki: https://wiki.osdev.org/
+    questions:
+      - "What does the bootloader do before your kernel runs?"
+      - "Why does a kernel need an interrupt table?"
   - title: The big build
     hours: 80
     goal: Add interrupts, memory pages, tasks, a file system and a shell, one at a time, testing each before the next.
@@ -68,3 +86,8 @@ stages:
       - Switch between two tasks on each timer tick
       - Read files from a simple file system
     project: A kernel that runs two tasks in turns and has a shell with ls, cat and echo.
+    resources:
+      - OSDev wiki: https://wiki.osdev.org/
+    questions:
+      - "How does a timer interrupt let you switch between two tasks?"
+      - "What does a page table entry contain?"

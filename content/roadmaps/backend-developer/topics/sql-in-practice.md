@@ -55,6 +55,19 @@ The fix is to let the database decide in one step. `UPDATE products SET stock = 
 
 **Isolation levels** control how much transactions see of each other. Postgres uses Read Committed by default. Serializable is the strictest and may make you retry.
 
+```mermaid
+sequenceDiagram
+  participant A as Ana's request
+  participant DB as Database
+  participant S as Sami's request
+  A->>DB: UPDATE stock = stock - 1 WHERE id = 12 AND stock >= 1
+  DB-->>A: 1 row changed, sold
+  S->>DB: the same UPDATE
+  DB-->>S: 0 rows changed, out of stock
+```
+
+<p class="caption">The database checks and changes the stock in one step, so only one request can take the last item.</p>
+
 ### Migrations: the schema lives in Git
 
 Never change a production table by hand. Write numbered migration files and let a tool (Flyway, Liquibase, Alembic) run them in order.
@@ -75,6 +88,12 @@ for (Order o : orders) print(o.getCustomer().getName()); // 1 query per order
 ```
 
 With 500 orders that is 501 queries. Load them together with a JOIN, or ask the ORM to fetch customers in the same query (`JOIN FETCH` in JPA).
+
+<details><summary>Check yourself: EXPLAIN ANALYZE shows a Seq Scan on orders for WHERE customer_id = 42, and the table has 2 million rows. What do you do?</summary>
+
+Add an index on `orders (customer_id)`, run `EXPLAIN ANALYZE` again and check that it now shows an Index Scan and a much lower time.
+
+</details>
 
 ### Common mistakes
 

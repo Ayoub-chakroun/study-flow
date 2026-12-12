@@ -15,6 +15,9 @@ stages:
       - List what could go wrong and what a wrong answer would cost
       - Collect 20 real example questions before writing code
     project: One page about the narrow job your product will do, with 20 real example questions.
+    questions:
+      - "What does a good answer look like for your users, and how will you check it?"
+      - "What is the cost of a wrong answer in your product?"
   - title: Small project 1, a puzzle solver
     hours: 10
     goal: Search and A* solve problems with clear rules, no model needed. Not every problem needs an LLM.
@@ -23,6 +26,11 @@ stages:
       - Solve a puzzle with A* and explain the heuristic
       - Say when a simple algorithm beats a model
     project: A program that solves a puzzle with A*.
+    resources:
+      - Red Blob Games, introduction to A*: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+    questions:
+      - "What makes a heuristic admissible, and why does it matter for A*?"
+      - "When is a simple algorithm better than a language model?"
   - title: Small project 2, learn from data
     hours: 15
     goal: Clean data matters more than the model. Explore it with pandas, then group or classify it.
@@ -32,6 +40,11 @@ stages:
       - Split data into training and test sets
       - Report accuracy, precision and recall
     project: A k-NN classifier or k-means grouping on a small dataset, with a test score.
+    resources:
+      - pandas, getting started: https://pandas.pydata.org/docs/getting_started/index.html
+    questions:
+      - "Why must the test set stay separate from training?"
+      - "When does high accuracy hide a bad model?"
   - title: Small project 3, use a language model
     hours: 20
     goal: Call a model through an API, give it a clear job and get structured answers back.
@@ -41,6 +54,9 @@ stages:
       - Get structured JSON output and validate it
       - Let the model call one tool
     project: A command-line assistant for your narrow job.
+    questions:
+      - "How do you make the model's output safe for your code to use?"
+      - "What does your system prompt say, and why?"
   - title: Small project 4, your documents
     hours: 25
     goal: Ground answers in real documents with retrieval, and show the sources.
@@ -48,8 +64,11 @@ stages:
     checks:
       - Index your documents into chunks with embeddings
       - Answer with sources quoted
-      - Say "I don't know" when retrieval finds nothing good
+      - Say "I don't know" when no retrieved chunk scores above a threshold you picked from tests
     project: The assistant answers from your documents with sources.
+    questions:
+      - "How does your app decide to say \"I don't know\"?"
+      - "How do you know whether a bad answer came from retrieval or from the prompt?"
   - title: The big build
     hours: 40
     goal: Put a web page in front of it, test it on real cases and watch it run.
@@ -60,3 +79,6 @@ stages:
       - Track cost and response time per request
       - Get five people to use it and add their failures to the eval set
     project: A live page where a user asks a question and gets a sourced answer, plus the eval results before and after your improvements.
+    questions:
+      - "How do you know a change made the product better?"
+      - "What did real users ask that your test set had missed?"

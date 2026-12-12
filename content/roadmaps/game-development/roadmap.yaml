@@ -9,6 +9,7 @@ stages:
   - title: Pick one engine
     hours: 15
     goal: Godot is the best start, free and light with a Python-like language (GDScript). Unity uses C#. Do not try both at once.
+    topics: [godot-basics]
     checks:
       - Finish the official first 2D game tutorial
       - Explain nodes, scenes and signals
@@ -16,6 +17,9 @@ stages:
     project: Install Godot and finish its first 2D game tutorial.
     resources:
       - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+    questions:
+      - "Explain nodes, scenes and signals in Godot."
+      - "How did you find your last bug in the engine?"
   - title: The game loop
     hours: 15
     goal: Every game repeats read input, update the world, draw it. Understand it and delta time before any engine feature.
@@ -27,6 +31,9 @@ stages:
     project: A square you move with the keyboard, with speed in pixels per second.
     resources:
       - Game Programming Patterns, game loop: https://gameprogrammingpatterns.com/game-loop.html
+    questions:
+      - "What is delta time, and what breaks without it?"
+      - "Why does physics run on a fixed time step?"
   - title: One small complete game
     hours: 20
     goal: Finish something tiny with a start, a goal, a lose condition and a restart.
@@ -35,6 +42,11 @@ stages:
       - Keep and show a score
       - Restart the game without restarting the program
     project: Pong or a one-screen dodging game, finished.
+    resources:
+      - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+    questions:
+      - "How does your game detect and react to a collision?"
+      - "How do you restart a round without restarting the program?"
   - title: Structure and game feel
     hours: 25
     goal: Bigger games need clean structure. Use state machines and reusable scenes, and make movement feel good.
@@ -45,6 +57,11 @@ stages:
       - Add game feel, screen shake, small pauses on hits and particles
       - Load levels from scenes or data files
     project: Start your main game with a player state machine and two levels.
+    resources:
+      - Game Programming Patterns, state: https://gameprogrammingpatterns.com/state.html
+    questions:
+      - "Why write the player as a state machine?"
+      - "Name three small tricks that make a hit feel strong."
   - title: Enemies with AI
     hours: 25
     goal: Search and game AI from your course drive enemies and opponents.
@@ -54,6 +71,11 @@ stages:
       - Give enemies simple states (patrol, chase, attack)
       - Use minimax for a turn-based opponent
     project: Add two enemy types with different behaviour to your game.
+    resources:
+      - Red Blob Games, introduction to A*: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+    questions:
+      - "How does A* decide which tile to look at next?"
+      - "Draw the states of your enemy and what moves it between them."
   - title: Polish
     hours: 25
     goal: Menus, saving, sound and settings turn a prototype into a game.
@@ -63,6 +85,11 @@ stages:
       - Add music and sound effects with volume controls
       - Get three people to play and write down what confused them
     project: Add menus, saving, sound and the fixes from your first playtest.
+    resources:
+      - Godot docs, exporting: https://docs.godotengine.org/en/stable/tutorials/export/index.html
+    questions:
+      - "What did your playtesters get stuck on, and what did you change?"
+      - "How do you save progress so an old save still loads after an update?"
   - title: Share it
     hours: 10
     goal: Export the game for the web and Windows and put it on itch.io.
@@ -71,3 +98,8 @@ stages:
       - Make a game page with screenshots and controls
       - Fix the top three problems players report
     project: Publish your game on itch.io and post one update after feedback.
+    resources:
+      - Godot docs, exporting: https://docs.godotengine.org/en/stable/tutorials/export/index.html
+    questions:
+      - "What goes on a game's page so people try it?"
+      - "How did you choose which reported problems to fix first?"

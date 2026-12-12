@@ -82,6 +82,12 @@ The "say you could not find it" rule cuts made-up answers.
 
 If the right chunk never reaches the prompt, no prompt will fix the answer. Check **recall at k**: for a set of test questions, how often is a correct chunk among the top k results? Fix retrieval first, then the prompt.
 
+<details><summary>Check yourself: users ask about error code E1042 and the assistant never finds the right page, though it is in the notes. Why?</summary>
+
+Embeddings match meaning, not exact strings, so a code like E1042 is easy to miss. Add keyword search (BM25), merge the two result lists, and measure recall at k on questions like this one.
+
+</details>
+
 ### Common mistakes
 
 - Chunks with no source information, so answers cannot be cited.

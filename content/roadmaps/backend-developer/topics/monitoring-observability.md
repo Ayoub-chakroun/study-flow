@@ -17,6 +17,17 @@ On your laptop you see errors in the terminal. In production, the app runs on a 
 | Metrics | How is the whole system doing? | 2% of requests failed in the last 5 minutes |
 | Traces | Where did this slow request spend its time? | 40 ms in the API, 900 ms in the payment call |
 
+```mermaid
+flowchart LR
+  App[Your app] -->|log lines| L[Logs: one request]
+  App -->|numbers over time| M[Metrics: the whole system]
+  App -->|timed steps| T[Traces: one slow request]
+  M --> H{Are users hurt?}
+  H -- yes --> P[Alert a person]
+```
+
+<p class="caption">Metrics decide when to alert. Logs and traces then explain what went wrong.</p>
+
 ### Structured logs
 
 Write logs as key and value pairs (often JSON), not free sentences. Then you can search them.
@@ -56,6 +67,20 @@ Add a **health check** endpoint (`GET /health`) that returns 200 when the app an
 ### After an incident
 
 Write a short report: what happened, how users were affected, the cause, and what you will change. Blame the system, not a person, so people stay honest.
+
+
+<details><summary>Check yourself: average latency is 150 ms, yet some users say checkout is slow. Which number do you look at?</summary>
+
+The p95 or p99 latency for checkout. The average hides the slow tail, where 1 user in 20 (or 1 in 100) may wait seconds.
+
+</details>
+
+### Common mistakes
+
+- Logging free sentences, so you cannot search or count them.
+- Alerting on CPU or memory instead of what users feel, like errors and slow requests.
+- Watching only the average latency.
+- Logging passwords, tokens or personal data.
 
 In one sentence: logs tell you about one request, metrics about the whole system, and alerts should fire only when users are hurt.
 

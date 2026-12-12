@@ -9,13 +9,16 @@ stages:
   - title: How it works
     hours: 15
     goal: Every game repeats three steps, read input, update the world, draw it. Pick Godot and do not switch engines.
-    topics: [game-loop]
+    topics: [game-loop, godot-basics]
     checks:
       - Finish the official Godot first 2D game tutorial
       - Explain the game loop and delta time in your own words
     project: Install Godot and finish its first 2D game tutorial.
     resources:
       - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+    questions:
+      - "Explain the game loop and delta time in your own words."
+      - "What did the official tutorial teach you about scenes?"
   - title: Small project 1, Pong
     hours: 12
     goal: Movement, collision and a score.
@@ -24,6 +27,11 @@ stages:
       - Bounce the ball with the right angle
       - Show the score and restart the round
     project: A two-paddle Pong with a score.
+    resources:
+      - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+    questions:
+      - "How do you change the ball's angle depending on where it hits the paddle?"
+      - "How do you keep the ball's speed the same on every computer?"
   - title: Small project 2, a dodging game
     hours: 15
     goal: Spawning enemies, a lose condition, difficulty that rises and a restart.
@@ -32,6 +40,11 @@ stages:
       - Raise the difficulty over time
       - Save the high score to a file
     project: A one-screen game where you dodge falling objects.
+    resources:
+      - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+    questions:
+      - "How does the difficulty rise over time?"
+      - "Where is the high score saved, and what happens if the file is missing?"
   - title: Pick your kind and plan it
     hours: 10
     goal: Platformer needs physics and levels. Top-down needs maps and enemies. Puzzle needs rules and states. Card or strategy needs data and an AI opponent. Multiplayer needs networking, so leave it for last. Plan a game you can finish in two months.
@@ -40,15 +53,23 @@ stages:
       - Cut the feature list to what fits in two months
       - Split the build into three milestones with dates
     project: The design doc and milestone plan for your game.
+    questions:
+      - "What is your core loop in one sentence?"
+      - "Which features did you cut, and why?"
   - title: Milestone 1, the core loop
     hours: 30
     goal: Make the one thing the player does over and over feel good, with grey boxes instead of art.
     topics: [state-activity-diagrams]
     checks:
       - Build the player as a state machine
-      - Get the core loop fun with placeholder shapes
+      - Play the core loop with placeholder shapes, and have a tester ask for another round
       - Have one friend play it and watch without helping
     project: A playable grey-box version of your core loop.
+    resources:
+      - Game Programming Patterns, state: https://gameprogrammingpatterns.com/state.html
+    questions:
+      - "What did you learn from watching a friend play without helping?"
+      - "Draw your player's state machine."
   - title: Milestone 2, content and AI
     hours: 40
     goal: Levels, enemies, items and an AI that challenges the player.
@@ -56,8 +77,13 @@ stages:
     checks:
       - Build at least three levels or rounds
       - Add an enemy that finds you with A* or an opponent that plays with minimax
-      - Balance difficulty from real playtests
+      - Change difficulty after at least three playtests, and write down what you changed
     project: A full playthrough from start to end.
+    resources:
+      - Red Blob Games, introduction to A*: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+    questions:
+      - "How does your enemy find the player?"
+      - "What did playtests change about difficulty?"
   - title: Milestone 3, polish and publish
     hours: 35
     goal: Menus, saving, sound, settings, bug fixing and a release page. Cut features, not deadlines.
@@ -67,3 +93,8 @@ stages:
       - Publish on itch.io with screenshots and controls
       - Collect feedback and ship one update
     project: A published game page with a web or download version, and one update after feedback.
+    resources:
+      - Godot docs, exporting: https://docs.godotengine.org/en/stable/tutorials/export/index.html
+    questions:
+      - "What was the hardest bug before publishing, and how did you find it?"
+      - "What did your first update fix, and why that?"

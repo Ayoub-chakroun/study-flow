@@ -32,6 +32,16 @@ echo "Backup written to $DEST"
 | `set -o pipefail` | A pipe fails if any part fails, not only the last |
 | `"$VAR"` in quotes | Paths with spaces stay one word |
 
+```mermaid
+flowchart TD
+  A[Run the next command] --> B{Exit code 0?}
+  B -- yes --> A
+  B -- no --> C[set -e stops the script with that code]
+  C --> D[cron or CI sees the failure]
+```
+
+<p class="caption">With set -euo pipefail, a failed step stops the script instead of carrying on silently.</p>
+
 ### Conditions, loops and functions
 
 ```bash
@@ -72,6 +82,12 @@ The cron fields are minute, hour, day of month, month and day of week.
 ### When to switch to Python
 
 Move to Python when the script needs real data structures, parses JSON, or grows past about 100 lines. Bash is for gluing commands, not for logic.
+
+<details><summary>Check yourself: pg_dump piped into gzip saved an empty backup last night, and the script still printed "done". What was missing?</summary>
+
+`set -o pipefail`. Without it a pipe returns the exit code of its last command, gzip, which succeeded, so the failed `pg_dump` went unnoticed.
+
+</details>
 
 ### Common mistakes
 

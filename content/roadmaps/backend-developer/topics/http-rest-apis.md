@@ -91,6 +91,12 @@ Resources are nouns. The method is the verb.
 
 Never return a whole table. Use `?page=2&size=20`, or a cursor like `?after=150`. Cursors stay correct when rows are added while someone pages.
 
+<details><summary>Check yourself: a client sends POST /orders, the network drops, and it retries. What can go wrong, and why is GET safe?</summary>
+
+POST is not idempotent, so the retry can create a second order. GET only reads, so repeating it changes nothing. A common fix is an idempotency key that the server remembers for each order request.
+
+</details>
+
 ### Common mistakes
 
 - Returning 200 with `{"error": ...}` inside. Clients and monitoring then think it worked.

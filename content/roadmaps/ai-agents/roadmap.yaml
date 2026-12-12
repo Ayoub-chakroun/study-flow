@@ -17,6 +17,10 @@ stages:
       - Count tokens and estimate the cost of a request
       - Handle rate limits and errors with retries
     project: A command-line chat over one of your course files that answers in a fixed JSON format.
+    questions:
+      - "The model forgot what the user said two messages ago. Why, and how do you fix it?"
+      - "Why is asking for JSON in the prompt not enough for a program, and what do you use instead?"
+      - "A reply ends mid-sentence. What do you check first?"
   - title: Python for AI work
     hours: 15
     goal: Most AI code is Python. You need clean projects, typed code and tests, not only notebooks.
@@ -27,6 +31,12 @@ stages:
       - Write tests with pytest for your helper functions
       - Load and clean a dataset with pandas
     project: Turn the chat into a proper Python package with tests and settings from the environment.
+    resources:
+      - The Python tutorial: https://docs.python.org/3/tutorial/
+      - pytest docs: https://docs.pytest.org/
+    questions:
+      - "Where do you keep an API key, and what do you do if it was pushed to GitHub?"
+      - "Why does each project get its own virtual environment and a lock file?"
   - title: Tools and agents
     hours: 25
     goal: Tool calling lets the model ask your code to do things. An agent is a loop of think, call a tool, read the result, repeat.
@@ -38,6 +48,10 @@ stages:
       - Ask the user before any tool that changes or sends something
       - Log every step so you can replay what the agent did
     project: Give the assistant a make_quiz tool and a schedule_revision tool, with a step limit and a log of each run.
+    questions:
+      - "Walk through one round of the tool loop, from the question to the final answer."
+      - "Which tools may an agent run alone, and which need a person to agree first?"
+      - "When would you write a fixed workflow instead of an agent?"
   - title: Retrieval (RAG)
     hours: 30
     goal: Retrieval-augmented generation finds the right pieces of your documents and puts them in the prompt, so answers come from your sources.
@@ -49,6 +63,10 @@ stages:
       - Combine keyword search and vector search
       - Show the sources used for every answer
     project: Index all your course notes and answer questions with page sources shown under each answer.
+    questions:
+      - "Explain RAG to someone who has never heard of it, in four steps."
+      - "How does chunk size change the answers you get?"
+      - "Why add keyword search when you already have embeddings?"
   - title: Measure it (evals)
     hours: 25
     goal: Without tests you cannot tell if a change helped. Build a test set and score your app on it every time.
@@ -60,6 +78,9 @@ stages:
       - Compare two versions side by side and keep the better one
       - Track cost and response time next to quality
     project: Build an eval set for the assistant, record a baseline score, then improve chunking or prompts and prove the gain with numbers.
+    questions:
+      - "How would you prove that a prompt change made the assistant better?"
+      - "When is a model judge a good idea, and how do you know it can be trusted?"
   - title: Serve it
     hours: 20
     goal: Put the agent behind an API so a web page or app can use it, and watch it run.
@@ -72,3 +93,7 @@ stages:
     project: Serve the study assistant with FastAPI in Docker and a simple web page, with a trace for every request.
     resources:
       - FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/
+    questions:
+      - "How do you stop one user from running up a huge bill on your API?"
+      - "Why stream the answer instead of waiting for the whole reply?"
+      - "What would you log for each request, and what must never be logged?"

@@ -76,6 +76,12 @@ SHIPPING_LIMIT = 60
 
 When you review, look for bugs, missing tests and unclear names, and ask questions instead of giving orders. When you are reviewed, keep PRs small. A 50-line PR gets a careful review, a 2,000-line PR gets "looks good".
 
+<details><summary>Check yourself: your branch is shared with a teammate and is behind main. Should you rebase it and force-push?</summary>
+
+No. Rebasing rewrites commits your teammate already has. Merge main into the branch instead, or agree with them first and push with `--force-with-lease`.
+
+</details>
+
 ### Common mistakes
 
 - Working on main directly.

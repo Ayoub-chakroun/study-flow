@@ -85,6 +85,12 @@ setExpenses(expenses.map((e) => e.id === id ? { ...e, amount } : e)); // edit
 
 `useEffect` runs code after a render, to sync with something outside React: a timer, a subscription, the page title. It is not for computing values. Many effects in beginner code are derived values in disguise.
 
+<details><summary>Check yourself: expenses.push(newExpense) followed by setExpenses(expenses) does not update the screen. Why?</summary>
+
+The same array was changed in place, so React sees the same reference and skips the redraw. Pass a new array: `setExpenses([...expenses, newExpense])`.
+
+</details>
+
 ### Common mistakes
 
 - Changing state in place with `push` or `obj.x = 1`.

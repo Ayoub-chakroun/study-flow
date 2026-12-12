@@ -34,6 +34,13 @@ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -5
 
 `>` writes output to a file, `>>` adds to the end, `2>` sends errors somewhere else.
 
+```mermaid
+flowchart LR
+  A[access.log] --> B["cut -d' ' -f1"] --> C[sort] --> D["uniq -c"] --> E["sort -rn"] --> F["head -5"]
+```
+
+<p class="caption">Each tool does one small job and passes its output to the next.</p>
+
 ### Permissions
 
 ```text
@@ -68,6 +75,12 @@ df -h; free -h          # disk and memory left
 ### SSH
 
 Log in to servers with a key, not a password. `ssh-keygen -t ed25519` makes a key pair. Put the public key on the server, keep the private key on your computer, then turn off password logins.
+
+<details><summary>Check yourself: what does chmod 640 config.yml allow?</summary>
+
+The owner can read and write (6 = 4 + 2), the group can read (4), and others get nothing (0).
+
+</details>
 
 ### Common mistakes
 

@@ -18,6 +18,9 @@ stages:
     project: A script that reads a JSON file of notes and prints statistics.
     resources:
       - javascript.info: https://javascript.info/
+    questions:
+      - "What is a closure? Give an example."
+      - "What happens to an error thrown inside an async function that nobody awaits?"
   - title: Types
     hours: 25
     goal: Learn the type system well enough that the compiler catches your mistakes.
@@ -31,6 +34,10 @@ stages:
     project: Add types to the notes script with strict mode on and fix every error.
     resources:
       - TypeScript handbook: https://www.typescriptlang.org/docs/handbook/intro.html
+    questions:
+      - "What is the difference between any and unknown?"
+      - "Why does as not make data safe?"
+      - "Write a generic function out loud and explain the T."
   - title: Tooling
     hours: 15
     goal: Real projects need a package manager, a bundler, a linter, a formatter and a test runner, all set up once.
@@ -41,6 +48,11 @@ stages:
       - Run a linter and a formatter on every save
       - Start a Vite project and build it for production
     project: Set up the notes repository as a workspace with three packages, shared types, api and web.
+    resources:
+      - Vite guide: https://vite.dev/guide/
+    questions:
+      - "What does the lock file do, and why use npm ci in CI?"
+      - "What does strict mode turn on?"
   - title: Tests
     hours: 15
     goal: Test logic with Vitest, and test types too.
@@ -50,6 +62,11 @@ stages:
       - Mock a network call in a test
       - Run tests in watch mode while you code
     project: Add tests for the notes logic in the shared package.
+    resources:
+      - Vitest guide: https://vitest.dev/guide/
+    questions:
+      - "How do you test code that calls the network without calling it?"
+      - "What makes a test slow or flaky, and how do you avoid it?"
   - title: A Node back end
     hours: 30
     goal: Build a typed API on Node with Express or Fastify, and validate input at the edge.
@@ -60,6 +77,11 @@ stages:
       - Talk to a database with a typed query builder or ORM
       - Return clear errors with the right status codes
     project: The notes API with Postgres, using the shared types.
+    resources:
+      - Full Stack Open: https://fullstackopen.com/en/
+    questions:
+      - "Why validate request bodies with a schema even with TypeScript types?"
+      - "Which status code for invalid input, a missing item and a duplicate email?"
   - title: A React front end
     hours: 30
     goal: Use the same types in a React app, so the front end and back end cannot disagree.
@@ -69,3 +91,8 @@ stages:
       - Fetch from the API with typed results and loading states
       - Build a typed form with validation
     project: The notes web app on top of the API, deployed with CI.
+    resources:
+      - React docs, learn: https://react.dev/learn
+    questions:
+      - "How do you type a component's props?"
+      - "What three states must every data-loading screen handle?"

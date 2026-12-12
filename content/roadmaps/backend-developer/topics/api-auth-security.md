@@ -18,6 +18,17 @@ Any API on the internet gets attacked within days, mostly by bots trying known t
 
 Most real breaches are authorisation bugs. The user is logged in, but the code forgets to check that order 812 belongs to them.
 
+```mermaid
+flowchart LR
+  R[Request] --> A{Who are you? Valid session or token}
+  A -- no --> U[401 Unauthorized]
+  A -- yes --> B{May you do this? Owner or admin}
+  B -- no --> F[403 Forbidden]
+  B -- yes --> OK[Run the action]
+```
+
+<p class="caption">Every request passes both checks. Most real breaches skip the second one.</p>
+
 ### Storing passwords
 
 Never store a password, and never encrypt it either. Store a **slow, salted hash**.
@@ -82,6 +93,12 @@ Order get(@PathVariable long id, @AuthenticationPrincipal User me) {
 ```
 
 Without the `if`, any logged-in user can read any order by changing the number in the URL.
+
+<details><summary>Check yourself: a logged-in user changes /orders/812 to /orders/813 and sees someone else's order. Which kind of bug is it?</summary>
+
+An authorisation bug. The user really is who they say, but the code never checks that order 813 belongs to them. Check ownership (or the admin role) on every request and refuse otherwise.
+
+</details>
 
 ### Common mistakes
 

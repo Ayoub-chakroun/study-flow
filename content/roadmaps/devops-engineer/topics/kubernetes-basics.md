@@ -84,6 +84,12 @@ kubectl rollout undo deploy/shop    # back to the previous version
 3. Then it stops one old pod, and repeats until all three are new.
 4. Users see no downtime. If new pods never become ready, the rollout stops and `kubectl rollout undo` brings the old version back.
 
+<details><summary>Check yourself: a new version returns errors for its first 20 seconds while it warms up. Which probe should stop traffic reaching it?</summary>
+
+The readiness probe. It should fail until the app can really serve, so the Service sends that pod no traffic until then.
+
+</details>
+
 ### Common mistakes
 
 - No probes, so traffic reaches pods that are still starting.

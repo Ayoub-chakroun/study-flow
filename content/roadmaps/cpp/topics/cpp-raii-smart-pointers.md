@@ -59,6 +59,15 @@ shapes.push_back(std::make_unique<Circle>(2.0));
 auto s = std::move(shapes[0]);   // shapes[0] is now empty
 ```
 
+```mermaid
+flowchart LR
+  A["shapes 0: unique_ptr"] -->|"std::move"| B["s: unique_ptr"]
+  B --> C["Circle on the heap"]
+  A -.->|"after the move"| N["empty"]
+```
+
+<p class="caption">Moving hands ownership over. There is still exactly one owner, so the Circle is freed exactly once.</p>
+
 ### Move semantics
 
 Moving steals the insides of an object instead of copying them. A `std::vector` of a million items moves in constant time. After a move, the old object is valid but empty, so do not use its value.
@@ -66,6 +75,12 @@ Moving steals the insides of an object instead of copying them. A `std::vector` 
 ### The rule of zero
 
 If your class only holds standard types and smart pointers, write **no** destructor, copy or move functions. The defaults do the right thing. Write them only for a class that manages a raw resource, like the File above, and then think about all five.
+
+<details><summary>Check yourself: two objects hold shared_ptrs to each other, and memory use keeps growing. Why?</summary>
+
+Each one keeps the other's count above zero, so neither is ever freed. Make one of the two links a `weak_ptr`.
+
+</details>
 
 ### Common mistakes
 

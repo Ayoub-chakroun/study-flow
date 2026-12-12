@@ -75,6 +75,12 @@ Workers crash and queues retry, so the same job can run twice. A job must be **i
 
 Payment webhooks work the same way. The provider may send "payment succeeded" twice. Store the event id and skip ids you have already handled.
 
+<details><summary>Check yourself: a worker crashes after sending an email but before marking the job done, and the queue retries. How do you avoid a second email?</summary>
+
+Make the job idempotent. Before sending, check a field such as `confirmation_sent_at` for that order and stop if it is set. Set it as soon as the email is sent.
+
+</details>
+
 ### Common mistakes
 
 - Caching per-user data under one shared key, so users see each other's data.

@@ -55,6 +55,18 @@ terraform destroy   # remove everything in this config
 
 Terraform keeps a **state** file that records what it created. Store it remotely (for example in an S3 bucket with locking) so a team shares one truth, and never edit it by hand.
 
+```mermaid
+flowchart LR
+  C[Edit .tf files in a branch] --> P[terraform plan in CI]
+  P --> R{Review the plan}
+  R -- looks right --> M[Merge]
+  M --> A[terraform apply]
+  A --> S[(Remote state updated)]
+  R -- destroys something --> C
+```
+
+<p class="caption">Nobody changes production by hand. Every change is a reviewed plan, then an apply.</p>
+
 ### Worked example: a safe change
 
 1. You change `instance_type` from `t3.micro` to `t3.small` in a branch.
@@ -65,6 +77,12 @@ Terraform keeps a **state** file that records what it created. Store it remotely
 ### Do not lose money
 
 Cloud bills come from things you forgot. Set a budget alert on day one, use the free tier, and run `terraform destroy` on practice setups when you finish.
+
+<details><summary>Check yourself: you renamed a resource in your Terraform code, and the plan says it will destroy and recreate your database. What do you do?</summary>
+
+Stop and do not apply, because destroying the database loses its data. To Terraform a new name looks like a new resource, so add a `moved` block that maps the old name to the new one, then plan again.
+
+</details>
 
 ### Common mistakes
 

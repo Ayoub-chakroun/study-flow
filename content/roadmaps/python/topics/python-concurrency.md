@@ -37,6 +37,17 @@ In the standard Python build, the **Global Interpreter Lock** lets only one thre
 
 Newer Python versions offer an optional build without the GIL, but most code and libraries still assume it.
 
+```mermaid
+flowchart TD
+  A[Program too slow] --> B[Profile it]
+  B --> C{Where does the time go?}
+  C -- one bad loop or query --> D[Fix the algorithm or data structure]
+  C -- waiting on network or disk --> E[Threads or asyncio]
+  C -- CPU calculations --> F[Process pool]
+```
+
+<p class="caption">The profile decides the tool. Threads help with waiting, not with heavy calculation.</p>
+
 ### Processes for CPU work
 
 ```python
@@ -68,6 +79,12 @@ results = asyncio.run(main(urls))
 `await` pauses this task and lets others run while it waits for the network. Fifty requests take about as long as the slowest one, not the sum of all.
 
 Never call blocking code such as `time.sleep` or `requests.get` inside an async function. It freezes every task.
+
+<details><summary>Check yourself: you use 8 threads to compute a slow pure-Python score for 1,000 files, and it is no faster. Why?</summary>
+
+The GIL lets only one thread run Python code at a time, so CPU work does not speed up. Use a `ProcessPoolExecutor`, or move the heavy part into a library written in C.
+
+</details>
 
 ### Common mistakes
 

@@ -35,6 +35,16 @@ pub fn search<'a>(query: &str, text: &'a str) -> Vec<&'a str> {
 
 Everything is private by default. `pub` makes it visible outside its module.
 
+```mermaid
+flowchart LR
+  M["main.rs: arguments and output"] --> L["lib.rs: the logic"]
+  L --> C["config.rs"]
+  U["unit tests inside lib.rs"] --> L
+  I["tests/cli.rs"] -->|public API only| L
+```
+
+<p class="caption">The logic lives in the library, so both kinds of tests reach it without running the program.</p>
+
 ### Crates from crates.io
 
 ```bash
@@ -89,6 +99,20 @@ cargo test
 ```
 
 Run all three before every commit, or in CI.
+
+
+<details><summary>Check yourself: an integration test in tests/ cannot call a private helper in lib.rs, but a unit test can. Why?</summary>
+
+Integration tests use the crate from outside, so they see only `pub` items. Unit tests are a child module in the same file, so `use super::*` gives them private items too.
+
+</details>
+
+### Common mistakes
+
+- Putting all the logic in `main.rs`, where tests cannot reach it easily.
+- Making everything `pub` just to test it.
+- Ignoring clippy's warnings.
+- Not committing `Cargo.lock` for an application.
 
 In one sentence: logic in a library, a thin main, tests beside the code and in tests/, and fmt plus clippy before you commit.
 

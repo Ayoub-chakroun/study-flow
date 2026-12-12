@@ -35,6 +35,17 @@ tracker/
   tests/test_core.py
 ```
 
+```mermaid
+flowchart LR
+  E[Edit code] --> R[ruff check and format]
+  R --> M[mypy]
+  M --> T[pytest]
+  T --> C[Commit]
+  T -->|a test fails| E
+```
+
+<p class="caption">The fast checks run first, so most mistakes show up within seconds.</p>
+
 ### Type hints
 
 ```python
@@ -96,6 +107,12 @@ def main() -> None:
     args = parser.parse_args()
     print(total(load(args.file), args.category))
 ```
+
+<details><summary>Check yourself: a colleague clones your project and gets different library versions. What did you forget?</summary>
+
+To commit the lock file, `uv.lock`. With it in Git, `uv sync` installs exactly the pinned versions.
+
+</details>
 
 ### Common mistakes
 

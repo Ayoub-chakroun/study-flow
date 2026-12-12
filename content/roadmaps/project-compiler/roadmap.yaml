@@ -17,6 +17,9 @@ stages:
     project: Write one page describing your language, its types, a sample program and what makes it different.
     resources:
       - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "Name the phases of a compiler and what each one produces."
+      - "What is the difference between an interpreter and a compiler?"
   - title: Milestone 1, the scanner
     hours: 15
     goal: Regular expressions describe tokens and a scanner applies them. Book chapter 4.
@@ -26,6 +29,11 @@ stages:
       - Handle numbers, strings, identifiers, keywords and comments
       - Report an error for an unknown character and keep scanning
     project: A scanner for your language with tests for every token type.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "How does the scanner tell a keyword from an identifier?"
+      - "Why keep scanning after an error?"
   - title: Milestone 2, the parser
     hours: 25
     goal: A grammar says which token sequences are valid. Recursive descent turns them into a syntax tree with the right precedence. Book chapters 5 and 6.
@@ -36,6 +44,11 @@ stages:
       - Print the tree to check it
       - Recover from a syntax error and report several errors in one run
     project: A parser that prints the tree for any expression in your language.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "How does the grammar make * bind tighter than +?"
+      - "How does your parser recover from a syntax error?"
   - title: Milestone 3, run the tree
     hours: 35
     goal: Walk the tree and compute results. Add statements, variables, scopes, if and while. Book chapters 7 to 9.
@@ -46,6 +59,11 @@ stages:
       - Add if, while and for with short-circuit and and or
       - Run a program that prints the first 20 Fibonacci numbers
     project: An interpreter that runs scripts with variables, conditions and loops.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "How does an environment chain find a variable?"
+      - "Why must declaring and assigning a variable be different operations?"
   - title: Milestone 4, functions and closures
     hours: 30
     goal: Functions, return, closures and a resolver pass that fixes variable binding. Book chapters 10 and 11. Classes (chapters 12 and 13) are optional.
@@ -56,6 +74,11 @@ stages:
       - Add a resolver pass and explain the bug it fixes
       - Report using a variable in its own initialiser as an error
     project: Write a recursive function and a counter closure in your language, and add your own feature.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "How does a closure keep a variable alive after its function returns?"
+      - "What bug does the resolver fix?"
   - title: Milestone 5, a bytecode virtual machine
     hours: 60
     goal: Tree walking is slow. Compile to bytecode and run it on a stack machine written in C. Book chapters 14 to 25.
@@ -67,11 +90,22 @@ stages:
       - Add local variables, jumps and function calls
       - Compare the speed of the VM and the tree-walker on the same program
     project: A bytecode version of your language that runs the Fibonacci program at least five times faster than the tree-walker.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "Why is a bytecode VM faster than walking the tree?"
+      - "How does a Pratt parser handle precedence?"
   - title: The big build, memory and finishing
     hours: 30
     goal: Add a garbage collector, then finish the language. Book chapter 26 and your own features.
+    topics: [gc-mark-sweep]
     checks:
       - Explain mark and sweep garbage collection
       - Stress test the collector so it runs on every allocation
       - Write a syntax guide for your language
     project: Name your language, write its syntax guide, and solve three small problems with it (FizzBuzz, a sort and a text adventure).
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+    questions:
+      - "Explain mark and sweep in three steps."
+      - "Why stress test the collector by running it on every allocation?"

@@ -79,6 +79,12 @@ A **mock** replaces something real, like a payment API, with a fake you control.
 
 Tests only protect you if they run. Run them on every pull request, and do not merge when they fail.
 
+<details><summary>Check yourself: a function gives 10% off for 3 or more items. Which item counts would you test?</summary>
+
+2 and 3 at the boundary, one value well inside each class such as 1 and 10, and an invalid value such as -1.
+
+</details>
+
 ### Common mistakes
 
 - Testing private details, so every refactor breaks tests.

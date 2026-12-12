@@ -59,6 +59,8 @@ stages:
     project: What to add to your project in this stage.
     resources:                      # free books, docs or courses
       - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
+    questions:                      # answer out loud, as an interviewer would ask
+      - When does an index make a query slower overall?
 ```
 
 Ticks are saved by the text of the check, so each check must be unique within a roadmap (`npm run content` reports duplicates). Changing a check's wording clears its tick.

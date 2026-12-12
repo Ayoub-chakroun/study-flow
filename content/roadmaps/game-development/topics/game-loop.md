@@ -75,6 +75,12 @@ current.draw()
 | Unity | `Update()` with `Time.deltaTime` | `FixedUpdate()` |
 | pygame | Your own loop | Your own accumulator |
 
+<details><summary>Check yourself: the player moves faster on a 144 Hz monitor than on a 60 Hz one. What is the fix?</summary>
+
+Movement is counted per frame. Multiply speed by delta time, so speed is in pixels per second and the same at any frame rate.
+
+</details>
+
 ### Common mistakes
 
 - Moving things per frame without delta time.

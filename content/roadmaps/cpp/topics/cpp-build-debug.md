@@ -34,6 +34,16 @@ cmake --build build
 
 Build in a separate `build/` folder and never commit it. `Debug` builds keep the information the debugger needs. `Release` builds are optimised.
 
+```mermaid
+flowchart LR
+  S[CMakeLists.txt] -->|"cmake -S . -B build"| B[build folder]
+  B -->|"cmake --build build"| E[imagetool and tests]
+  E -->|ctest| T[Test results]
+  E -->|gdb| G[Step through a crash]
+```
+
+<p class="caption">CMake writes the build files once. After that you rebuild, test and debug from the build folder.</p>
+
 ### Warnings and sanitizers
 
 ```cmake
@@ -81,6 +91,20 @@ gtest_discover_tests(tests)
 ```
 
 Run with `ctest --test-dir build`. GoogleTest can be found with `find_package(GTest REQUIRED)` when installed, or downloaded with CMake's `FetchContent`.
+
+
+<details><summary>Check yourself: the program crashes with "Segmentation fault" and nothing else. What are your first two steps?</summary>
+
+Rebuild in Debug with `-fsanitize=address,undefined`, which usually names the exact line. Or run it in gdb and type `bt` after the crash to see the calls that led there.
+
+</details>
+
+### Common mistakes
+
+- Committing the `build/` folder.
+- Debugging a Release build, where variables are optimised away.
+- Ignoring warnings until there are hundreds.
+- Fixing a crash without adding a test that would catch it again.
 
 In one sentence: CMake builds, warnings and sanitizers catch bugs early, gdb explains crashes, and tests keep fixes fixed.
 

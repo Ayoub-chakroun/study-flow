@@ -15,6 +15,11 @@ stages:
       - Split the work into small tasks on a board
       - Sketch the database tables and the pages
     project: A one-page brief, a task board and a sketch of the pages and tables.
+    resources:
+      - MDN HTTP guide: https://developer.mozilla.org/en-US/docs/Web/HTTP
+    questions:
+      - "Who is the customer, and what are the five must-have features?"
+      - "How did you split the work into tasks?"
   - title: Small project 1, the pages
     hours: 25
     goal: Home, product list, product page, cart and contact. Simple, fast and usable on a phone.
@@ -24,6 +29,11 @@ stages:
       - Get a Lighthouse score of 90 or more for performance and accessibility
       - Compress images and give each one alt text
     project: Static pages for the whole shop.
+    resources:
+      - MDN learn web development: https://developer.mozilla.org/en-US/docs/Learn_web_development
+    questions:
+      - "How did you make the pages fast on a phone?"
+      - "What makes an image accessible?"
   - title: Small project 2, behaviour
     hours: 20
     goal: A cart that works and forms that check their input.
@@ -33,6 +43,11 @@ stages:
       - Check form input in the browser and show clear messages
       - Keep the cart when the page reloads
     project: A working cart and checkout form.
+    resources:
+      - javascript.info: https://javascript.info/
+    questions:
+      - "How does the cart survive a page reload?"
+      - "Why is checking the form in the browser not enough?"
   - title: Small project 3, server and database
     hours: 35
     goal: Save products, users and orders. Never store passwords in plain text, and never trust input from the browser.
@@ -44,6 +59,12 @@ stages:
       - Recompute prices on the server, never trust the browser's total
       - Save an order and its lines in one transaction
     project: Accounts, a products table and orders saved from the checkout.
+    resources:
+      - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
+      - OWASP Top 10: https://owasp.org/www-project-top-ten/
+    questions:
+      - "Why recompute the total on the server?"
+      - "What happens if the app crashes halfway through saving an order?"
   - title: Payments, emails and admin
     hours: 30
     goal: A shop is not real until it takes money and tells people what happened. Use a payment provider in test mode, never handle card numbers yourself.
@@ -56,6 +77,9 @@ stages:
     project: Checkout with test payments, order emails and an admin panel.
     resources:
       - Stripe testing guide: https://docs.stripe.com/testing
+    questions:
+      - "Why mark an order paid from the webhook and not from the success page?"
+      - "How do you avoid handling the same webhook twice?"
   - title: Safety and law
     hours: 12
     goal: Protect customer data, as the Tunisian data protection law requires, and defend the site against common attacks.
@@ -67,6 +91,9 @@ stages:
     project: A privacy page, a data list and fixes for any security problem you find.
     resources:
       - OWASP Top 10: https://owasp.org/www-project-top-ten/
+    questions:
+      - "Which personal data do you store, and why do you need each piece?"
+      - "Pick two items from the OWASP Top 10 and show how your site blocks them."
   - title: The big build, launch and run it
     hours: 25
     goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running.
@@ -77,3 +104,9 @@ stages:
       - Run an end-to-end test of a full order before each release
       - Watch errors and fix them within a day
     project: A live shop, a tested backup, and a list of fixes from your first five users.
+    resources:
+      - GitHub Actions docs: https://docs.github.com/en/actions
+      - Playwright docs: https://playwright.dev/docs/intro
+    questions:
+      - "How do you know your backups work?"
+      - "What happens, step by step, when you release a new version?"

@@ -24,6 +24,15 @@ A modern JavaScript project is more than code. A few tools install libraries, bu
 | Prettier | Formats code the same way for everyone |
 | Vitest | Runs tests |
 
+```mermaid
+flowchart LR
+  S[Save a file] --> V[Vite reloads the page]
+  S --> L[Linter and tsc flag mistakes]
+  P[Push] --> CI["CI: npm ci, lint, test, build"]
+```
+
+<p class="caption">The same checks run on every save and again in CI, with the versions from the lock file.</p>
+
 ### package.json
 
 ```json
@@ -34,12 +43,12 @@ A modern JavaScript project is more than code. A few tools install libraries, bu
     "lint": "eslint .",
     "test": "vitest"
   },
-  "dependencies": { "react": "^19.0.0" },
-  "devDependencies": { "typescript": "^5.9.0", "vite": "^7.0.0" }
+  "dependencies": { "react": "^19.3.0" },
+  "devDependencies": { "typescript": "~7.0.0", "vite": "^8.4.0" }
 }
 ```
 
-`dependencies` ship with the app. `devDependencies` are only for building and testing. `^19.0.0` means "19.x.x, any version without breaking changes".
+`dependencies` ship with the app. `devDependencies` are only for building and testing. `^19.3.0` allows 19.3.0 or any later 19.x version, which should have no breaking changes. `~7.0.0` is stricter and allows only 7.0.x fixes.
 
 `npm install` adds packages and updates the lock file. `npm ci` installs exactly what the lock file says, which is what CI should use.
 
@@ -51,6 +60,12 @@ A modern JavaScript project is more than code. A few tools install libraries, bu
 4. In `tsconfig.json`, check that `"strict": true` is on.
 5. Add a lint step and run `npm run lint` before each commit.
 6. Commit `package-lock.json`. Never commit `node_modules`.
+
+<details><summary>Check yourself: CI installs a different version of a library than your laptop. What should CI run, and what must be in Git?</summary>
+
+`npm ci`, which installs exactly what `package-lock.json` says. That file must be committed.
+
+</details>
 
 ### Common mistakes
 
@@ -80,8 +95,8 @@ A: It pins the exact version of every package so all machines install the same.
 Q: dependencies versus devDependencies?
 A: dependencies ship with the app; devDependencies are only for building and testing.
 
-Q: What does ^19.0.0 allow?
-A: Any 19.x.x version, but not 20.
+Q: What does ^19.3.0 allow?
+A: 19.3.0 or any later 19.x version, but not 20.
 
 Q: Which command should CI use to install?
 A: npm ci

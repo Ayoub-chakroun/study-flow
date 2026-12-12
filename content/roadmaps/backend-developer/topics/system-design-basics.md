@@ -61,6 +61,12 @@ flowchart LR
 
 They tell you where time goes before you measure.
 
+<details><summary>Check yourself: you add a second app server behind a load balancer, and users get logged out at random. Why?</summary>
+
+Each server keeps sessions in its own memory, so a request that lands on the other server has no session. Make the servers stateless by keeping sessions in a shared store such as Redis.
+
+</details>
+
 ### Common mistakes
 
 - Starting with microservices. One well-built app is easier to run until a team or load forces a split.

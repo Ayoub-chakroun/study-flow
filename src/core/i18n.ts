@@ -219,6 +219,8 @@ const fr: Record<string, string> = {
   'about {n} hours of work': 'environ {n} heures de travail',
   'about {n} h': 'environ {n} h',
   'Read or watch:': 'À lire ou regarder :',
+  'Say it out loud ({n} questions)': 'À dire à voix haute ({n} questions)',
+  'Answer each one in your own words, as if an interviewer asked. If you get stuck, reread the lesson.': "Réponds à chacune avec tes mots, comme si un recruteur te la posait. Si tu bloques, relis la leçon.",
   '{n} min read': '{n} min de lecture',
   'Key points': 'Points clés',
   'Done reading? Test yourself. The flashcards will also show up on Today from now on.': "Fini de lire ? Teste-toi. Les cartes apparaîtront aussi dans Aujourd'hui à partir de maintenant.",

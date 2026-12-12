@@ -74,6 +74,12 @@ jobs:
 3. Merging to main runs `deploy`, which builds an image tagged with the commit id and starts it.
 4. If the release is bad, redeploy the previous tag. One command, no panic.
 
+<details><summary>Check yourself: tests pass on a pull request, but nothing deploys after the merge. In the workflow above, what decides whether deploy runs?</summary>
+
+`needs: test` makes it wait for the test job, and `if: github.ref == 'refs/heads/main'` limits it to runs on main. Check that the merge started a run on main and that its test job passed.
+
+</details>
+
 ### Common mistakes
 
 - Printing secrets in logs with `echo`. GitHub hides known secrets, but not ones you transform.

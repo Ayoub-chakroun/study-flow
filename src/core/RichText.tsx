@@ -24,11 +24,18 @@ const components: Components = {
   } as Components),
 };
 
+// A one-line <details><summary>Solution</summary>text</details> is read as raw HTML, so `code` would show its
+// backticks and Vec<T> would become a tag. Putting the text on its own lines lets Markdown format it.
+const ONE_LINE_DETAILS = /^([ \t]*)<details><summary>(.*?)<\/summary>(.+?)<\/details>[ \t]*$/gm;
+const openDetails = (md: string) =>
+  md.replace(ONE_LINE_DETAILS, (_m, pad: string, summary: string, body: string) =>
+    `${pad}<details><summary>${summary}</summary>\n\n${pad}${body.trim()}\n\n${pad}</details>`);
+
 /** Renders content Markdown everywhere in the app: tables, $maths$, diagrams, visuals and <details> blocks. */
 export function RichText({ children }: { children: string }) {
   return (
     <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeRaw, rehypeKatex]} components={components}>
-      {children}
+      {openDetails(children)}
     </Markdown>
   );
 }

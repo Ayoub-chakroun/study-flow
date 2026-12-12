@@ -19,6 +19,17 @@ A real app talks to a server. It shows a spinner while loading, shows an error w
 | Error | A message and a way to retry |
 | Success | The data, or an "empty" message if there is none |
 
+```mermaid
+stateDiagram-v2
+  [*] --> Loading
+  Loading --> Success: data arrived
+  Loading --> Error: request failed
+  Error --> Loading: retry
+  Success --> [*]
+```
+
+<p class="caption">Every request ends in success or error, and the screen needs something to show in each state.</p>
+
 ### Fetching by hand
 
 ```tsx
@@ -101,6 +112,12 @@ const add = useMutation({
   onSuccess: () => qc.invalidateQueries({ queryKey: ['expenses'] }),
 });
 ```
+
+<details><summary>Check yourself: the server answers 500, but your screen shows "No expenses yet." What went wrong?</summary>
+
+`fetch` does not throw on a 500, so the error body was treated as data. Check `r.ok` and throw when it is false, so the error state shows.
+
+</details>
 
 ### Common mistakes
 

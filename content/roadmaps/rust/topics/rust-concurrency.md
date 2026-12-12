@@ -48,6 +48,16 @@ for (path, count) in rx {
 
 Sending a value moves it to the receiving thread, so two threads never own it at the same time.
 
+```mermaid
+flowchart LR
+  T1[Thread 1] -->|send| CH[[Channel]]
+  T2[Thread 2] -->|send| CH
+  T3[Thread 3] -->|send| CH
+  CH -->|receive| M[Main thread]
+```
+
+<p class="caption">Each value moves through the channel to one receiver, so no two threads own it at once.</p>
+
 ### Shared state: Arc and Mutex
 
 ```rust
@@ -85,6 +95,20 @@ let total: usize = files.par_iter().map(|f| count_matches(f)).sum();
 ### Measure
 
 More threads do not always help. Small tasks cost more to coordinate than to run, and disk speed may be the real limit. Time the old and new versions on real data, for example with `std::time::Instant` or the `criterion` crate.
+
+
+<details><summary>Check yourself: why does the loop over rx never end if you forget drop(tx)?</summary>
+
+The receiver stops only when every sender is gone. The original `tx` is still alive in main, so `rx` keeps waiting for more messages.
+
+</details>
+
+### Common mistakes
+
+- Forgetting `move`, so the thread tries to borrow data that may not live long enough.
+- Holding a Mutex lock during slow work, so every other thread waits.
+- Spawning one thread per tiny task.
+- Adding threads without timing the result.
 
 In one sentence: move data into threads, pass messages through channels, share with Arc and Mutex when you must, and measure the gain.
 

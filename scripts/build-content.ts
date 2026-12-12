@@ -250,13 +250,14 @@ for (const s of subjects)
 for (const r of roadmaps)
   for (const st of r.stages)
     for (const id of st.topics ?? []) if (!known(id)) errors.push(`roadmap "${r.id}": unknown topic "${id}"`);
-// Roadmap stage fields: checks and resources are lists of text, hours is a number.
+// Roadmap stage fields: checks, resources and questions are lists of text, hours is a number.
 const isTextList = (x: unknown) => Array.isArray(x) && x.every((y) => typeof y === 'string');
 for (const r of roadmaps)
   for (const st of r.stages) {
     const where = `roadmap "${r.id}", stage "${st.title}"`;
     if (st.checks !== undefined && !isTextList(st.checks)) errors.push(`${where}: "checks" must be a list of text lines`);
     if (st.resources !== undefined && !isTextList(st.resources)) errors.push(`${where}: "resources" must be a list of text lines`);
+    if (st.questions !== undefined && !isTextList(st.questions)) errors.push(`${where}: "questions" must be a list of text lines`);
     if (st.hours !== undefined && typeof st.hours !== 'number') errors.push(`${where}: "hours" must be a number`);
   }
 for (const r of roadmaps) {

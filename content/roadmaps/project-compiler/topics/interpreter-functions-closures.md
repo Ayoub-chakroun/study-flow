@@ -31,7 +31,7 @@ def call(fn, args):
         raise RuntimeError(f"expected {len(fn.params)} arguments, got {len(args)}")
     env = Env(fn.closure)                 # parent is the closure, not the caller
     for name, value in zip(fn.params, args):
-        env.set(name, value)
+        env.define(name, value)
     try:
         for stmt in fn.body:
             execute(stmt, env)
@@ -64,6 +64,19 @@ c();   // 2
 
 `count` keeps `makeCounter`'s environment alive, so `i` survives.
 
+```mermaid
+flowchart BT
+  G["global: makeCounter, c"]
+  M["makeCounter call: i, count"]
+  C1["count call 1"]
+  C2["count call 2"]
+  M --> G
+  C1 --> M
+  C2 --> M
+```
+
+<p class="caption">Each call of count gets a fresh environment whose parent is the one makeCounter made, so both calls change the same i.</p>
+
 ### The bug a resolver fixes
 
 With plain environment lookups, this prints two different values:
@@ -87,6 +100,20 @@ The same pass can report errors early, such as `var a = a;` (using a variable in
 ### Native functions
 
 Built-ins like `clock()` are just Python functions wrapped in the same call interface, so the interpreter treats them like user functions.
+
+
+<details><summary>Check yourself: in call, why is the new environment's parent fn.closure and not the caller's environment?</summary>
+
+That gives lexical scope: a function sees the variables where it was written. With the caller's environment, it would see the caller's locals instead, and the counter closure would lose its `i`.
+
+</details>
+
+### Common mistakes
+
+- Making the call's environment a child of the caller's, which gives dynamic scope.
+- Declaring parameters with `assign` instead of `define`.
+- Not checking the number of arguments.
+- Skipping the resolver, so a later declaration changes what an earlier function sees.
 
 In short: a function keeps the scope it was defined in, and each call gets a fresh child of it. Return unwinds with a signal, and a resolver ties each variable to its declaration.
 
