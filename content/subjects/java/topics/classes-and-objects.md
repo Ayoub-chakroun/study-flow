@@ -5,6 +5,11 @@ lang: en
 minutes: 30
 tags: [java, chapter-3, classes]
 prereqs: [oop-idea, control-and-arrays]
+sources:
+  - title: Chapitre 3, la POO avec Java
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter3.pdf
+  - title: TP 3, classes, méthodes, instanciation
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP03.pdf
 ---
 
 ## Learn

@@ -5,6 +5,11 @@ lang: en
 minutes: 25
 tags: [java, chapter-5, exceptions]
 prereqs: [inheritance-polymorphism]
+sources:
+  - title: Chapitre 5, les exceptions
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter5.pdf
+  - title: TP 8, les exceptions
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP08.pdf
 ---
 
 ## Learn

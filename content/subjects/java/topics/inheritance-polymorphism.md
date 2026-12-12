@@ -5,6 +5,15 @@ lang: en
 minutes: 35
 tags: [java, chapter-4, inheritance, polymorphism]
 prereqs: [access-static-this]
+sources:
+  - title: Chapitre 4, concepts avancés de la POO
+    url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter4.pdf
+  - title: TP 5, introduction à l’héritage
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP05.pdf
+  - title: TP 6, héritage et polymorphisme
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP06.pdf
+  - title: TP 7, classes abstraites et interfaces
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP07.pdf
 ---
 
 ## Learn
@@ -76,6 +85,45 @@ class Circle2 implements Drawable { public void draw() { ... } }
 ```
 
 Interface methods are public. This is how Java gets something like multiple inheritance.
+
+### More rules from chapter 4
+
+**Constructors.** A subclass constructor calls the parent's no-argument constructor by default. To call another one, write `super(...)` as the **first** statement. If the subclass has no constructor at all, its default constructor calls the parent's no-argument one.
+
+```java
+class A { public A(int n) { } }   // only A(int)
+class B extends A { }              // compile error
+```
+
+`B`'s default constructor looks for `A()`, which does not exist. If `A` had no constructor at all, there would be no problem: Java would give it a default one.
+
+**`final`.** A `final` method cannot be overridden. A `final` class cannot have subclasses, so it cannot also be `abstract`. An `abstract` method, on the other hand, **must** be overridden by any concrete subclass.
+
+**`super` and hidden fields.** A subclass can declare a field with the same name as a parent field; the parent's one is hidden. `super.x` reaches the parent's field and `super.m()` the parent's method. `super.super.x` is a syntax error. Casting `((A)this).x` reaches a hidden field higher up, but `((B)this).m()` still runs the object's own `m()`: fields follow the declared type, methods follow the real type.
+
+**Access when overriding.** An override keeps the same signature and cannot reduce the access level: a `public` method cannot become `private`. Private parent fields stay private; use public getters, or `protected` to open them to subclasses.
+
+**`instanceof` and casting.** `instanceof` tells if an object is an instance of a class, including its parents. With `final class Circle extends Ellipse`:
+
+```java
+Ellipse e = new Ellipse(2.0, 4.0);
+Circle c = new Circle(2.0);
+e instanceof Circle;   // false
+c instanceof Ellipse;  // true: a circle is an ellipse
+e = c;                 // OK: upcast
+e instanceof Circle;   // now true: the real object is a Circle
+e.getRadius();         // compile error: Ellipse has no getRadius()
+c = e;                 // compile error: needs a cast, c = (Circle) e;
+```
+
+**Multiple interfaces.** Java forbids extending two classes: which code would run if both had a method with the same name? Instead, a class extends **one** class and implements **several** interfaces, and an interface can extend several interfaces. Since interfaces only declare methods (their fields are constants, `final`), there is no conflict of definitions. Since Java 8, interfaces may also contain default and static methods.
+
+```java
+interface Personne { }
+interface Chercheur extends Personne { }
+class Enseignant implements Personne { }
+class EnseignantChercheur extends Enseignant implements Chercheur { }
+```
 
 ### Common mistakes
 
@@ -170,7 +218,29 @@ A: No class can inherit from it.
 Q: Keyword for a class that uses an interface?
 A: `implements`.
 
+Q: A has only the constructor A(int). B extends A and declares no constructor. What happens?
+A: Compile error: B's default constructor tries to call A(), which does not exist.
+
+Q: What does final mean on a method and on a class?
+A: A final method cannot be overridden; a final class cannot be extended.
+
+Q: Can an override make a public method private?
+A: No. An override cannot reduce the access level.
+
+Q: Is super.super.m() allowed?
+A: No, it is a syntax error. super only reaches the direct parent.
+
+Q: How many classes and interfaces can a Java class extend or implement?
+A: One class, any number of interfaces.
+
 ## Quiz
+
+### `Ellipse e = new Circle(2.0);` then `e.getRadius();` where only Circle has getRadius(). Result?
+- [ ] Runs Circle's getRadius()
+- [x] Compile error
+- [ ] Runtime exception
+> The compiler checks the declared type, Ellipse, which has no getRadius(). A cast is needed: ((Circle) e).getRadius().
+
 
 ### `Person p = new Student(...)`; `p.display()` runs which version?
 - [ ] `Person.display`
