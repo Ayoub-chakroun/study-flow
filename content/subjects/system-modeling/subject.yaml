@@ -4,7 +4,7 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "System Modeling and Simulation" 2026/2027 (Dr. Jihed Jabnoun), chapters 1 to 3 with the corrected exercises and TP 3. The first three topics follow this year's files. The last five come from last year's course by N. Haj Messaoud and go with its past exams; keep them as background.
+source: ISIMM L2 Info course "System Modeling and Simulation" 2026/2027 (Dr. Jihed Jabnoun), chapters 1 to 3 with the corrected exercises and TP 3. The first three topics follow this year's files. The last five come from Dr. Nada Haj Messaoud's course, who also gives this year's TPs (TP1 queue simulation in Python), and go with the past exams.
 sources:
   - title: Chapitre 1
     url: https://drive.google.com/file/d/1oKXUWKIq-_XUs0Cut6837J4OW_9NbAFN/view
@@ -14,6 +14,8 @@ sources:
     url: https://drive.google.com/file/d/1HLCNeRzLD28wpT1JJnlSxWI1Gmsy2uo8/view
   - title: Chapitre 3, hasard et reproductibilité
     url: https://drive.google.com/file/d/1d6CJun1dNHHPIOk4QKXhNKMkh9JynZNq/view
+  - title: TP 1, simulation d’une file d’attente (Dr. Haj Messaoud)
+    url: https://drive.google.com/file/d/1sIJsq99cqVD9hpsr9I_Cw9VvSKO0_PXN/view
   - title: TP 3, correction
     url: https://drive.google.com/file/d/115EUJS28ld9s-jWWiu9kZHET9Za1ikKQ/view
 topics: [sim-study-basics, sed-fifo-queue, randomness-seeds, modeling-basics, random-numbers-monte-carlo, random-variates, discrete-event-simulation, simpy-lab]
