@@ -2,25 +2,61 @@ id: project-ai-product
 title: Build an AI product
 kind: project
 lang: en
-summary: The goal is a small app that uses AI to do one narrow job well, and a test that proves how well. The model is the easy part. Clean data, a clear task and honest testing are the real work. You need Python, a notebook or editor, and an API key for a language model.
+summary: The goal is a small app that uses AI to do one narrow job well, and numbers that prove how well. The model is the easy part. Clean data, a clear task, good retrieval and honest testing are the real work. You need Python and an API key for a language model.
+outcome: ship an AI feature that real people use, with a measured quality score, a cost per request and a plan for its mistakes.
+capstone: An app that does one narrow job, for example answering questions about your university's rules from its documents. It has a web page, retrieval over real documents, an eval set of at least 50 cases, and a dashboard of quality, cost and speed.
 stages:
   - title: How it works
-    goal: What AI can and cannot do, and the classical ideas under it (logic, search, games).
-    topics: [ai-foundations, state-space-search]
-    project: Write one page about the narrow job your product will do
+    hours: 10
+    goal: What AI can and cannot do, and the classical ideas under it (logic, search, games). Then pick one narrow job.
+    topics: [ai-foundations, state-space-search, llm-basics]
+    checks:
+      - Describe the job, the user and what a good answer looks like
+      - List what could go wrong and what a wrong answer would cost
+      - Collect 20 real example questions before writing code
+    project: One page about the narrow job your product will do, with 20 real example questions.
   - title: Small project 1, a puzzle solver
-    goal: Search and A* solve problems with clear rules.
+    hours: 10
+    goal: Search and A* solve problems with clear rules, no model needed. Not every problem needs an LLM.
     topics: [a-star-search, minimax-alpha-beta]
-    project: A program that solves a puzzle with A*
+    checks:
+      - Solve a puzzle with A* and explain the heuristic
+      - Say when a simple algorithm beats a model
+    project: A program that solves a puzzle with A*.
   - title: Small project 2, learn from data
-    goal: Clean data matters more than the model. Explore it with pandas, then group it.
+    hours: 15
+    goal: Clean data matters more than the model. Explore it with pandas, then group or classify it.
     topics: [data-exploration-pandas, classification-clustering]
-    project: Cluster a small dataset with k-means
+    checks:
+      - Clean a real dataset and explain each fix
+      - Split data into training and test sets
+      - Report accuracy, precision and recall
+    project: A k-NN classifier or k-means grouping on a small dataset, with a test score.
   - title: Small project 3, use a language model
-    goal: Call a model through an API and give it a clear job. The AI agents roadmap goes further.
-    topics: [llm-basics]
-    project: A command-line assistant for one narrow task
+    hours: 20
+    goal: Call a model through an API, give it a clear job and get structured answers back.
+    topics: [llm-apis-structured-output, tool-calling-agents]
+    checks:
+      - Write a system prompt that defines the job and the limits
+      - Get structured JSON output and validate it
+      - Let the model call one tool
+    project: A command-line assistant for your narrow job.
+  - title: Small project 4, your documents
+    hours: 25
+    goal: Ground answers in real documents with retrieval, and show the sources.
+    topics: [rag-embeddings, ir-basics, precision-recall]
+    checks:
+      - Index your documents into chunks with embeddings
+      - Answer with sources quoted
+      - Say "I don't know" when retrieval finds nothing good
+    project: The assistant answers from your documents with sources.
   - title: The big build
-    goal: Put a web page or app in front of your model and test it on 20 real cases. Lessons for this stage are not in the app yet.
-    topics: [testing-fundamentals]
-    project: A simple page where a user pastes text and gets an answer, plus a table of test cases and results
+    hours: 40
+    goal: Put a web page in front of it, test it on real cases and watch it run.
+    topics: [llm-evals, testing-fundamentals, http-rest-apis]
+    checks:
+      - Build an eval set of at least 50 cases and score every change
+      - Serve the app with an API and a simple web page
+      - Track cost and response time per request
+      - Get five people to use it and add their failures to the eval set
+    project: A live page where a user asks a question and gets a sourced answer, plus the eval results before and after your improvements.

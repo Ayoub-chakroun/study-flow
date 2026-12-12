@@ -2,23 +2,93 @@ id: full-stack-web
 title: Full stack web developer
 kind: stack
 lang: en
+summary: A full stack developer builds both halves of a web app, the pages people use and the server behind them. This path goes HTML and CSS, then JavaScript, TypeScript and React for the front end, then a typed API and database, then tests and deployment.
+outcome: build a complete web app on your own, from a design to a live, tested site with accounts and a database.
+capstone: A shared budget app. People sign up, add expenses, split them with friends and see charts by month. It starts as one HTML page and grows into a React and TypeScript app with its own API, database, tests and a live link.
 stages:
   - title: The page itself
-    goal: Learn HTML and CSS until you can rebuild any simple page from a screenshot.
+    hours: 30
+    goal: Write HTML that means something and CSS that adapts to any screen. Accessible pages work for screen readers and keyboards, and they are also easier to test.
     topics: [html-structure-forms, css-essentials]
-    project: A one-page personal profile with a contact form
-  - title: Make it react
-    goal: JavaScript in the browser. Then move to TypeScript, which adds types and catches mistakes early.
+    checks:
+      - Rebuild a simple page from a screenshot with Flexbox and Grid
+      - Make a layout that works from phone to desktop
+      - Use semantic tags (header, nav, main, button) instead of div for everything
+      - Label every form field and reach every control with the keyboard
+      - Check a page with the browser's accessibility and Lighthouse tools
+    project: Build the budget app's static pages, a sign up form, an expense list and a month summary, responsive and accessible.
+    resources:
+      - MDN learn web development: https://developer.mozilla.org/en-US/docs/Learn_web_development
+  - title: JavaScript in the browser
+    hours: 40
+    goal: JavaScript makes the page react. Learn the DOM, events, and how to talk to a server with fetch and async code.
     topics: [javascript-basics, javascript-arrays-objects]
-    project: A to-do list that adds and removes items in the browser
-  - title: A front-end framework
-    goal: Learn React (components, state, props). Official tutorial at react.dev. Lessons for this stage are not in the app yet.
-    project: Rebuild the to-do list in React with TypeScript
-  - title: The back end
-    goal: Server code, sessions and a database. You can use PHP as in your course, or Node.js or Python later.
-    topics: [php-basics-forms, php-sessions-database, relational-model, select-queries]
-    project: A login page that saves users in a database
+    checks:
+      - Change the page from JavaScript when the user clicks or types
+      - Use map, filter and reduce instead of manual loops where it reads better
+      - Fetch JSON from an API with async and await, and handle errors
+      - Explain the event loop and why the page freezes on long work
+      - Store data in localStorage and load it back
+    project: Make the expense list work in plain JavaScript, add, delete and total expenses, saved in localStorage.
+    resources:
+      - javascript.info: https://javascript.info/
+  - title: TypeScript
+    hours: 25
+    goal: TypeScript adds types to JavaScript, so mistakes show up in the editor instead of in front of users.
+    topics: [typescript-types, js-tooling]
+    checks:
+      - Type function parameters, return values and objects with interfaces
+      - Model choices with union types and narrow them safely
+      - Write a small generic function
+      - Set up a Vite project with strict TypeScript and a linter
+    project: Move the budget app to a Vite and TypeScript project with strict mode on and no type errors.
+    resources:
+      - TypeScript handbook: https://www.typescriptlang.org/docs/handbook/intro.html
+  - title: React
+    hours: 45
+    goal: React builds pages from small components that redraw when their data changes. Most front-end jobs use it.
+    topics: [react-components-state, react-data-forms]
+    checks:
+      - Split a page into components with typed props
+      - Keep state in the right component and pass it down
+      - Render lists with stable keys
+      - Load data from an API with loading and error states
+      - Build a controlled form with validation messages
+      - Explain when useEffect is needed and when it is not
+    project: Rebuild the budget app in React with routing, a form to add expenses and a chart page.
+    resources:
+      - React docs, learn: https://react.dev/learn
+  - title: Your own API and database
+    hours: 45
+    goal: Now build the server. Use Node with Express or Fastify in TypeScript, or the PHP from your course, with a real database and logins.
+    topics: [http-rest-apis, api-auth-security, sql-in-practice, php-sessions-database]
+    checks:
+      - Design REST endpoints for users, expenses and groups
+      - Store data in Postgres or MySQL with migrations
+      - Hash passwords and keep users logged in safely
+      - Make sure a user can never read another user's expenses
+      - Share types between front end and back end
+    project: Give the budget app its own API and database with accounts, and switch the React app from localStorage to the API.
+  - title: Tests
+    hours: 25
+    goal: Tests stop old features from breaking when you add new ones.
+    topics: [testing-fundamentals, testing-in-practice]
+    checks:
+      - Unit test helper functions with Vitest
+      - Test a React component the way a user uses it (React Testing Library)
+      - Test API endpoints against a test database
+      - Write one end-to-end test of sign up and add expense (Playwright)
+    project: Add unit, component, API and one end-to-end test to the budget app.
+    resources:
+      - Vitest guide: https://vitest.dev/guide/
+      - Playwright docs: https://playwright.dev/docs/intro
   - title: Ship it
-    goal: Version control, then put the site online with a free host.
-    topics: [git-essentials]
-    project: Deploy the full project and share the link
+    hours: 20
+    goal: Put the app online with a pipeline, so every merged change is tested and deployed.
+    topics: [git-team-workflow, ci-cd-github-actions, docker-basics]
+    checks:
+      - Work through branches and pull requests on your own repository
+      - Run lint, type check and tests in CI on every pull request
+      - Deploy the front end and the API, each with its own settings
+      - Keep secrets in the host's settings, never in the code
+    project: Deploy the budget app with HTTPS and a CI pipeline, then invite two friends to use it and fix what they report.

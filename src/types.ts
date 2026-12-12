@@ -58,7 +58,7 @@ export type Stage = {
   checks?: string[];
   /** Rough hours of focused work for this stage. */
   hours?: number;
-  /** Free books, docs or courses for this stage, as "Name: https://..." lines. */
+  /** Free books, docs or courses for this stage, written as "Name: https://..." lines. */
   resources?: string[];
 };
 

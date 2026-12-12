@@ -215,7 +215,13 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
       title: String(data.title ?? data.id),
       kind: String(data.kind ?? 'stack'),
       lang: String(data.lang ?? 'en'),
-      stages: (data.stages as Roadmap['stages']) ?? [],
+      stages: ((data.stages as Roadmap['stages']) ?? []).map((st) => ({
+        ...st,
+        // YAML reads "Name: https://..." as a one-key map, so turn it back into a line.
+        resources: st.resources?.map((x: unknown) =>
+          x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k}: ${v}`).join(' ') : x,
+        ) as string[] | undefined,
+      })),
       meta: data,
     });
   } else {

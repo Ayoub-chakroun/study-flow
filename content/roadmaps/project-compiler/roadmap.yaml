@@ -2,23 +2,76 @@ id: project-compiler
 title: Build a compiler and your own language
 kind: project
 lang: en
-summary: The goal is a small programming language of your own, with a program that reads it and runs it. A compiler is a pipeline, so you build it one piece at a time. Each stage ends with a small working program. You need a text editor, Node or Python (or C for Bison), and patience for bugs.
+summary: The goal is a small programming language of your own, first run by a tree-walking interpreter, then compiled to bytecode for a fast virtual machine. This follows the free book Crafting Interpreters, which builds the language Lox twice (jlox in Java, clox in C). Your Java course is enough for the first half. You need Java, a C compiler for the second half, and patience for bugs.
+outcome: explain and build every stage of a language implementation, scanner, parser, resolver, interpreter, bytecode compiler, virtual machine and garbage collector.
+capstone: Your own language. Start with Lox as the book builds it, then change the syntax and add one feature of your own (for example lists, a for-in loop or string interpolation). Finish with a syntax guide and three programs written in it.
 stages:
   - title: How it works
-    goal: A compiler turns text into tokens, tokens into a tree, then checks and runs the tree. Learn the words before you build.
+    hours: 10
+    goal: A language implementation turns text into tokens, tokens into a tree, then checks and runs the tree or compiles it. Learn the words before you build. Book chapters 1 to 3.
     topics: [compilation-phases, words-and-languages]
-    project: Draw the pipeline for "a = 3 + 4" with the tokens and the tree
-  - title: Small project 1, a scanner
-    goal: Regular expressions describe tokens. A scanner applies them in order.
+    checks:
+      - Name the phases of a compiler and what each one outputs
+      - Explain the difference between an interpreter and a compiler
+      - Draw the tokens and the tree for "a = 3 + 4 * 2"
+    project: Write one page describing your language, its types, a sample program and what makes it different.
+    resources:
+      - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
+  - title: Milestone 1, the scanner
+    hours: 15
+    goal: Regular expressions describe tokens and a scanner applies them. Book chapter 4.
     topics: [finite-automata, regular-expressions, lexical-analysis]
-    project: A scanner that turns "a = 3 + 4" into tokens
-  - title: Small project 2, a parser
-    goal: A grammar says which token sequences are valid. LL(1) parsing reads them without backtracking.
+    checks:
+      - Turn source text into tokens with their line numbers
+      - Handle numbers, strings, identifiers, keywords and comments
+      - Report an error for an unknown character and keep scanning
+    project: A scanner for your language with tests for every token type.
+  - title: Milestone 2, the parser
+    hours: 25
+    goal: A grammar says which token sequences are valid. Recursive descent turns them into a syntax tree with the right precedence. Book chapters 5 and 6.
     topics: [grammars, ll1-parsing, bison-parsing]
-    project: A parser for arithmetic with brackets that prints the tree
-  - title: Small project 3, run the tree
-    goal: Walk the tree and compute the result. This is an interpreter. The free book Crafting Interpreters is the best guide. Lessons for this stage are not in the app yet.
-    project: A calculator with variables and print
-  - title: The big build
-    goal: Add functions, loops and types to the calculator until it is a real language. Lessons for this stage are not in the app yet.
-    project: Name your language, write its syntax guide, and solve three small problems with it
+    checks:
+      - Write a grammar with precedence for + - * / and comparison
+      - Build an abstract syntax tree with recursive descent
+      - Print the tree to check it
+      - Recover from a syntax error and report several errors in one run
+    project: A parser that prints the tree for any expression in your language.
+  - title: Milestone 3, run the tree
+    hours: 35
+    goal: Walk the tree and compute results. Add statements, variables, scopes, if and while. Book chapters 7 to 9.
+    topics: [tree-walk-interpreter]
+    checks:
+      - Evaluate expressions with runtime type errors
+      - Add variables, blocks and nested scopes with environments
+      - Add if, while and for with short-circuit and and or
+      - Run a program that prints the first 20 Fibonacci numbers
+    project: An interpreter that runs scripts with variables, conditions and loops.
+  - title: Milestone 4, functions and closures
+    hours: 30
+    goal: Functions, return, closures and a resolver pass that fixes variable binding. Book chapters 10 and 11. Classes (chapters 12 and 13) are optional.
+    topics: [interpreter-functions-closures]
+    checks:
+      - Call functions with arguments and return values
+      - Make closures capture variables correctly
+      - Add a resolver pass and explain the bug it fixes
+      - Report using a variable in its own initialiser as an error
+    project: Write a recursive function and a counter closure in your language, and add your own feature.
+  - title: Milestone 5, a bytecode virtual machine
+    hours: 60
+    goal: Tree walking is slow. Compile to bytecode and run it on a stack machine written in C. Book chapters 14 to 25.
+    topics: [c-pointers-memory]
+    checks:
+      - Store bytecode in chunks with a constant table
+      - Run instructions on a value stack in a loop
+      - Compile expressions with a Pratt parser in one pass
+      - Add local variables, jumps and function calls
+      - Compare the speed of the VM and the tree-walker on the same program
+    project: A bytecode version of your language that runs the Fibonacci program at least five times faster than the tree-walker.
+  - title: The big build, memory and finishing
+    hours: 30
+    goal: Add a garbage collector, then finish the language. Book chapter 26 and your own features.
+    checks:
+      - Explain mark and sweep garbage collection
+      - Stress test the collector so it runs on every allocation
+      - Write a syntax guide for your language
+    project: Name your language, write its syntax guide, and solve three small problems with it (FizzBuzz, a sort and a text adventure).

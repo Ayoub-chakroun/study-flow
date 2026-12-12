@@ -2,29 +2,78 @@ id: project-commercial-website
 title: Build a commercial website
 kind: project
 lang: en
-summary: The goal is a real online shop that a stranger can use to order something. A site like this is pages, a database, a login and some law, so you build it in layers. You need a text editor, a browser, PHP with a database (XAMPP) and Git.
+summary: The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
+outcome: plan, build, secure, launch and run a working online shop on your own.
+capstone: An online shop for a real or pretend small business. Product pages, a cart, accounts, checkout with payments in test mode, order emails, an admin panel, a privacy page, and a live site with HTTPS and backups.
 stages:
   - title: How it works
+    hours: 8
     goal: A browser asks a server for a page, the server reads a database and answers. Who is the customer, what do they buy, how do they pay? Write it on one page before any code.
-    topics: [agile-scrum, project-tools-jira]
-    project: A one-page brief with the customer, the offer and five must-have features
+    topics: [agile-scrum, project-tools-jira, http-rest-apis]
+    checks:
+      - Write the customer, the offer and five must-have features on one page
+      - Split the work into small tasks on a board
+      - Sketch the database tables and the pages
+    project: A one-page brief, a task board and a sketch of the pages and tables.
   - title: Small project 1, the pages
-    goal: Home, product list, product page, cart and contact. Keep it simple and fast.
+    hours: 25
+    goal: Home, product list, product page, cart and contact. Simple, fast and usable on a phone.
     topics: [html-structure-forms, css-essentials]
-    project: Static pages for the whole shop
+    checks:
+      - Build every page so it works on a phone
+      - Get a Lighthouse score of 90 or more for performance and accessibility
+      - Compress images and give each one alt text
+    project: Static pages for the whole shop.
   - title: Small project 2, behaviour
-    goal: A cart that works and a form that checks its input.
+    hours: 20
+    goal: A cart that works and forms that check their input.
     topics: [javascript-basics, javascript-arrays-objects]
-    project: A cart that adds items and shows the total
+    checks:
+      - Add, remove and change quantities in a cart and show the total
+      - Check form input in the browser and show clear messages
+      - Keep the cart when the page reloads
+    project: A working cart and checkout form.
   - title: Small project 3, server and database
-    goal: Save products, users and orders. Never store passwords in plain text.
-    topics: [php-basics-forms, php-sessions-database, relational-model, select-queries]
-    project: Login, a products table and an orders table
+    hours: 35
+    goal: Save products, users and orders. Never store passwords in plain text, and never trust input from the browser.
+    topics: [php-basics-forms, php-sessions-database, relational-model, select-queries, sql-in-practice, api-auth-security]
+    checks:
+      - Store products, users, carts and orders with foreign keys
+      - Hash passwords and keep users logged in with secure cookies
+      - Use prepared statements for every query
+      - Recompute prices on the server, never trust the browser's total
+      - Save an order and its lines in one transaction
+    project: Accounts, a products table and orders saved from the checkout.
+  - title: Payments, emails and admin
+    hours: 30
+    goal: A shop is not real until it takes money and tells people what happened. Use a payment provider in test mode, never handle card numbers yourself.
+    topics: [caching-background-jobs]
+    checks:
+      - Take a payment with Stripe Checkout in test mode
+      - Mark the order paid only from the provider's webhook
+      - Send an order confirmation email
+      - Build an admin page to add products and see orders
+    project: Checkout with test payments, order emails and an admin panel.
+    resources:
+      - Stripe testing guide: https://docs.stripe.com/testing
   - title: Safety and law
-    goal: Protect customer data, as the Tunisian data protection law requires.
+    hours: 12
+    goal: Protect customer data, as the Tunisian data protection law requires, and defend the site against common attacks.
     topics: [ethics-personal-data, legal-framework-inpdp, data-processing-rights-duties]
-    project: A privacy page and a list of the personal data you store
-  - title: The big build
-    goal: Join everything, put it online with a domain, test on a phone and get five real people to try it. Lessons for this stage are not in the app yet.
-    topics: [git-essentials]
-    project: A live shop and a list of fixes from your first five users
+    checks:
+      - List every piece of personal data you store and why
+      - Write a privacy page and a terms page
+      - Check the site against the OWASP Top 10 list
+    project: A privacy page, a data list and fixes for any security problem you find.
+    resources:
+      - OWASP Top 10: https://owasp.org/www-project-top-ten/
+  - title: The big build, launch and run it
+    hours: 25
+    goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running.
+    topics: [git-essentials, testing-in-practice, ci-cd-github-actions]
+    checks:
+      - Deploy with HTTPS on your own domain
+      - Back up the database every day and restore one backup to test it
+      - Run an end-to-end test of a full order before each release
+      - Watch errors and fix them within a day
+    project: A live shop, a tested backup, and a list of fixes from your first five users.

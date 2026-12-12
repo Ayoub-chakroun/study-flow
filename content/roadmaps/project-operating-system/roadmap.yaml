@@ -2,20 +2,69 @@ id: project-operating-system
 title: Build an operating system
 kind: project
 lang: en
-summary: The goal is a tiny kernel that boots in an emulator, runs two tasks in turns and has a shell. It is the hardest project here, so start with small steps in C and assembly. You need QEMU (an emulator), a C compiler and an assembler. Expect to read a lot and debug with very little output.
+summary: The goal is a small kernel that boots in an emulator, runs several tasks in turns, protects memory and has a shell. It is the hardest project here, so you first change a real teaching OS (xv6, from MIT's course 6.1810) before writing your own. You need Linux or WSL, QEMU, a C compiler and patience with very little output.
+outcome: explain how processes, system calls, memory pages, interrupts and file systems work, because you have built each one.
+capstone: Your own kernel. It boots in QEMU, handles the keyboard and timer, has paged memory, switches between tasks, and runs a shell with ls, cat and echo on a simple file system.
 stages:
   - title: How it works
-    goal: What the CPU does at power on, what a bootloader and a kernel are, and what an OS gives programs (processes, memory, files). Read the first chapters of OSTEP, the free book Operating Systems, Three Easy Pieces. Lessons for this stage are not in the app yet.
-    project: Write one page explaining what happens from power on to a running program
+    hours: 25
+    goal: What the CPU does at power on, what a kernel gives programs (processes, memory, files), and why concurrency is hard. Read the first parts of OSTEP, the free book Operating Systems, Three Easy Pieces.
+    topics: [system-calls-processes, mutual-exclusion, semaphores-monitors-pipes]
+    checks:
+      - Explain what happens from power on to a running program
+      - Explain fork, exec, wait and pipes with a small C program
+      - Explain virtual memory and why each process sees its own addresses
+      - Explain a race condition and fix one with a lock
+    project: Write a small shell in C (on Linux) that runs programs, handles pipes and redirects output.
+    resources:
+      - OSTEP book: https://pages.cs.wisc.edu/~remzi/OSTEP/
   - title: Small project 1, a computer from gates
-    goal: nand2tetris (free) builds a whole computer from logic gates. It shows what hardware does, so the kernel stops feeling like magic.
-    project: Finish the first four weeks of nand2tetris
+    hours: 30
+    goal: nand2tetris builds a computer from logic gates. It shows what hardware does, so the kernel stops feeling like magic.
+    checks:
+      - Build an ALU and memory from gates in the simulator
+      - Explain how the CPU fetches and runs an instruction
+    project: Finish the first five projects of nand2tetris.
+    resources:
+      - nand2tetris: https://www.nand2tetris.org/
   - title: Small project 2, C with pointers
-    goal: A kernel is mostly C, so pointers and memory must be comfortable. Lessons for this stage are not in the app yet.
-    project: A linked list and a small memory allocator in C
-  - title: Small project 3, boot and print
-    goal: Use the OSDev wiki (wiki.osdev.org) for the boot steps. Lessons for this stage are not in the app yet.
-    project: A boot sector that prints hello in QEMU, then a tiny kernel that writes to the screen
+    hours: 25
+    goal: A kernel is mostly C, so pointers, structs and memory must be comfortable.
+    topics: [c-pointers-memory]
+    checks:
+      - Use pointers, pointer arithmetic and structs without bugs
+      - Write a linked list and free all of it
+      - Write a small memory allocator with malloc and free
+      - Debug a crash with gdb
+    project: A linked list and a free-list memory allocator in C, tested under Valgrind or AddressSanitizer.
+  - title: Small project 3, change a real kernel (xv6)
+    hours: 60
+    goal: MIT's 6.1810 labs have you add features to xv6, a small Unix kernel. Each lab teaches one piece for real.
+    checks:
+      - Build xv6 and boot it in QEMU
+      - Add a new system call and trace its path from user space to the kernel
+      - Change page tables and explain each level
+      - Handle a trap and explain what the hardware saves
+      - Implement copy-on-write fork
+    project: Finish the util, syscall, page table, traps and copy-on-write labs.
+    resources:
+      - MIT 6.1810 (xv6 labs): https://pdos.csail.mit.edu/6.1810/
+  - title: Small project 4, boot and print
+    hours: 20
+    goal: Start your own kernel. Use the OSDev wiki for the boot steps.
+    checks:
+      - Boot a kernel with a bootloader (GRUB or Limine) in QEMU
+      - Write text to the screen or the serial port
+      - Set up a GDT and interrupt table
+    project: A kernel that boots in QEMU and prints hello on the screen and the serial port.
+    resources:
+      - OSDev wiki: https://wiki.osdev.org/
   - title: The big build
-    goal: Handle the keyboard and timer, manage memory pages, switch between tasks, add a simple file system and a shell. Lessons for this stage are not in the app yet.
-    project: A kernel that runs two tasks in turns and has a shell with ls, cat and echo
+    hours: 80
+    goal: Add interrupts, memory pages, tasks, a file system and a shell, one at a time, testing each before the next.
+    checks:
+      - Handle keyboard and timer interrupts
+      - Manage physical pages and set up paging
+      - Switch between two tasks on each timer tick
+      - Read files from a simple file system
+    project: A kernel that runs two tasks in turns and has a shell with ls, cat and echo.

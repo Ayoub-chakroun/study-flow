@@ -2,23 +2,139 @@ id: backend-developer
 title: Back-end developer
 kind: stack
 lang: en
+summary: Back-end work is building the server side of an app, the part that stores data, checks who you are and answers requests. This path uses Java with Spring Boot, because you already know Java from your course. Python with FastAPI or TypeScript with Node work the same way if you prefer them.
+outcome: build, test, secure, deploy and run a real web API with a database, the way a team does it at work.
+capstone: A shop back end. Products, customers, carts and orders in Postgres, a REST API with logins and roles, payments in test mode, order emails, tests that run on every push, and a live deployment you can watch. Each stage adds one layer to the same project.
 stages:
   - title: One language well
-    goal: Pick one (Python, Java or TypeScript with Node) and get fluent with it before anything else.
-    topics: [java-basics, classes-and-objects]
-    project: A command-line app that stores notes in a file
-  - title: Databases
-    goal: Design tables, write queries, understand joins and transactions.
-    topics: [relational-model, create-tables, select-queries, joins-subqueries]
-    project: A schema for a small shop with products, customers and orders
-  - title: Build an API
-    goal: Learn HTTP, JSON, routes and status codes. Lessons for this stage are not in the app yet.
-    project: A REST API for the shop with create, read, update and delete
-  - title: The network under it
-    goal: Know what happens between the browser and your server.
-    topics: [dns-mail, transport-dhcp, routing-nat]
-    project: Draw the full path of one request from browser to database and back
-  - title: Safe and tested
-    goal: Test your code and protect it from bad input.
-    topics: [testing-fundamentals, black-box-techniques]
-    project: Add tests and input validation to the API
+    hours: 40
+    goal: Get fluent in Java beyond the course, enough to write code without looking up the basics. Focus on collections, generics, exceptions and the build tool.
+    topics: [java-basics, classes-and-objects, core-classes, exceptions, inheritance-polymorphism]
+    checks:
+      - Choose between List, Set and Map for a job and say why
+      - Write a generic method or class, like Box<T>
+      - Throw, catch and create your own exceptions without hiding errors
+      - Build and run a project with Maven or Gradle from the terminal
+      - Write a JUnit test and make it fail, then pass
+      - Use the debugger to step through code and read a stack trace
+    project: Start the shop repository. Add a Maven or Gradle project with Product, Customer and Order classes, and JUnit tests for the price and total logic.
+    resources:
+      - Dev.java learning path: https://dev.java/learn/
+  - title: Git like a team
+    hours: 10
+    goal: At work every change goes through a branch, a pull request and a review. Practise it on your own project from now on.
+    topics: [git-essentials, git-team-workflow]
+    checks:
+      - Create a branch, commit in small steps and open a pull request
+      - Resolve a merge conflict by hand
+      - Rebase a branch on main and explain when not to
+      - Write commit messages that say why, not only what
+    project: Protect the main branch of the shop repository and make every change through a pull request from now on.
+    resources:
+      - Pro Git book: https://git-scm.com/book/en/v2
+  - title: Databases in practice
+    hours: 35
+    goal: Your course taught SQL. Now learn what matters when an app uses the database all day, indexes, transactions, migrations and query cost.
+    topics: [relational-model, create-tables, select-queries, joins-subqueries, sql-in-practice]
+    checks:
+      - Design a normalised schema with primary keys, foreign keys and constraints
+      - Add an index and show with EXPLAIN that a query uses it
+      - Wrap a multi-step change in a transaction and roll it back on error
+      - Explain what an isolation level protects against
+      - Change the schema with a migration file, never by hand
+      - Spot and fix an N+1 query problem
+    project: Create the Postgres schema for products, customers, carts and orders with migrations (Flyway) and seed data. Placing an order runs in one transaction.
+    resources:
+      - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
+      - Use The Index, Luke: https://use-the-index-luke.com/
+  - title: HTTP and REST APIs
+    hours: 35
+    goal: An API is a contract between your server and its users. Learn HTTP well, then build endpoints with Spring Boot that are predictable and documented.
+    topics: [http-rest-apis, dns-mail, transport-dhcp]
+    checks:
+      - Trace one request from browser to server and back, with DNS, TCP and TLS
+      - Design resource URLs and pick the right HTTP method for each action
+      - Return 200, 201, 204, 400, 401, 403, 404 and 409 in the right places
+      - Validate input and send clear error messages as JSON
+      - Paginate and filter a list endpoint
+      - Document the API with OpenAPI (Swagger)
+    project: Build the product and order endpoints in Spring Boot, with validation, pagination and a Swagger page.
+    resources:
+      - Spring guide, building a REST service: https://spring.io/guides/gs/rest-service/
+      - MDN HTTP guide: https://developer.mozilla.org/en-US/docs/Web/HTTP
+  - title: Logins and security
+    hours: 30
+    goal: Every public API is attacked. Learn how logins work and the attacks that hit most apps, then defend against them.
+    topics: [api-auth-security]
+    checks:
+      - Store passwords with a slow hash such as bcrypt or Argon2
+      - Explain the difference between sessions and tokens, and pick one
+      - Separate authentication (who you are) from authorisation (what you may do)
+      - Prevent SQL injection with parameterised queries
+      - Explain XSS and CSRF and how your app blocks them
+      - Keep secrets out of the code and the Git history
+    project: Add sign up, login and two roles (customer and admin). Customers only see their own orders. Only admins change products.
+    resources:
+      - OWASP Top 10: https://owasp.org/www-project-top-ten/
+  - title: Tests you can trust
+    hours: 30
+    goal: Tests let you change code without fear. Learn which tests to write at each level, and run them against a real database.
+    topics: [testing-fundamentals, test-levels-types, black-box-techniques, testing-in-practice]
+    checks:
+      - Write unit tests for business rules with no database
+      - Write integration tests that hit a real Postgres (for example with Testcontainers)
+      - Test an endpoint end to end, including its error cases
+      - Use boundary values and equivalence classes to pick test cases
+      - Explain when a mock helps and when it hides bugs
+    project: Cover the order flow with unit and integration tests, including an order for an item that is out of stock.
+  - title: Ship it with Docker and CI/CD
+    hours: 30
+    goal: Code that only runs on your laptop is not done. Package the app in a container and let a pipeline test and deploy every change.
+    topics: [docker-basics, ci-cd-github-actions, devops]
+    checks:
+      - Write a Dockerfile with a small final image
+      - Start the app and its database together with Docker Compose
+      - Pass settings through environment variables, not code
+      - Write a GitHub Actions workflow that builds and tests every push
+      - Deploy automatically when main changes, and roll back a bad release
+    project: Containerise the shop, run tests in GitHub Actions on every pull request, and deploy main to a free host.
+    resources:
+      - Docker get started: https://docs.docker.com/get-started/
+      - GitHub Actions docs: https://docs.github.com/en/actions
+  - title: Caching and background work
+    hours: 25
+    goal: Some work is too slow or too risky to do inside a request. Learn to cache results and move work to background jobs safely.
+    topics: [caching-background-jobs]
+    checks:
+      - Cache a slow read with Redis and set a time to live
+      - Explain when cached data goes stale and how you clear it
+      - Move slow work, like sending an email, to a queue and a worker
+      - Make a job safe to run twice (idempotent)
+      - Handle a payment provider's webhook without charging twice
+    project: Cache the product list, send the order email from a background job, and take payments in test mode with a webhook that is safe to receive twice.
+    resources:
+      - Stripe testing guide: https://docs.stripe.com/testing
+  - title: Running in production
+    hours: 20
+    goal: Once real people use the app, you need to see what it is doing. Logs, metrics and alerts tell you before your users do.
+    topics: [monitoring-observability]
+    checks:
+      - Write structured logs with a request id in every line
+      - Add a health check endpoint
+      - Track request count, error rate and response time
+      - Set an alert that fires when errors rise
+      - Find the cause of a bug from logs alone
+    project: Add structured logs, a health check and a dashboard with requests, errors and slow endpoints, plus one alert.
+  - title: Design for growth
+    hours: 25
+    goal: System design is choosing parts and trade-offs for a load you expect. Learn the common building blocks and test your own app's limits.
+    topics: [system-design-basics]
+    checks:
+      - Explain why stateless servers are easy to scale out
+      - Place a load balancer, cache, queue and database replica in a design
+      - Name the trade-off of each choice in one sentence
+      - Load test an endpoint and report requests per second and p95 time
+      - Find the slowest part with numbers, then make it faster
+    project: Load test the shop with k6, fix the slowest endpoint, and write a one-page design for 100 times more users.
+    resources:
+      - k6 docs: https://grafana.com/docs/k6/latest/

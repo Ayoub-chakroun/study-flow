@@ -2,20 +2,72 @@ id: game-development
 title: Game development
 kind: stack
 lang: en
+summary: Making games means programming, maths, design and finishing. This path uses Godot, which is free and light. Each stage adds to one game, so you end with something people can play.
+outcome: build, polish and publish a complete 2D game in Godot, with clean code you can keep growing.
+capstone: One 2D game of your choice (a platformer or a top-down action game works best). It starts as a moving square and grows into a game with levels, enemies with AI, menus, saving, sound and a public page.
 stages:
   - title: Pick one engine
-    goal: Godot (free, light, a Python-like language) is the best start. Unity uses C#. Do not try both at once.
-    project: Install Godot and finish its official first 2D game tutorial
+    hours: 15
+    goal: Godot is the best start, free and light with a Python-like language (GDScript). Unity uses C#. Do not try both at once.
+    checks:
+      - Finish the official first 2D game tutorial
+      - Explain nodes, scenes and signals
+      - Use the debugger and print to find a bug
+    project: Install Godot and finish its first 2D game tutorial.
+    resources:
+      - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
   - title: The game loop
-    goal: Every game repeats input, update and draw. Understand it before any engine feature. Lessons for this stage are not in the app yet.
-    project: A moving square you control with the keyboard
+    hours: 15
+    goal: Every game repeats read input, update the world, draw it. Understand it and delta time before any engine feature.
+    topics: [game-loop]
+    checks:
+      - Explain the game loop and delta time
+      - Move a character at the same speed on fast and slow computers
+      - Explain the difference between _process and _physics_process
+    project: A square you move with the keyboard, with speed in pixels per second.
+    resources:
+      - Game Programming Patterns, game loop: https://gameprogrammingpatterns.com/game-loop.html
   - title: One small complete game
-    goal: Finish something tiny with a start, a goal, a lose condition and a restart. Lessons for this stage are not in the app yet.
-    project: Pong or a one-screen dodging game
-  - title: Game types and what they need
-    goal: Platformer (physics and levels), top-down (maps and enemies), puzzle (rules and states), card or strategy (data and AI), multiplayer (networking). Choose one type for your next game.
+    hours: 20
+    goal: Finish something tiny with a start, a goal, a lose condition and a restart.
+    checks:
+      - Detect collisions and react to them
+      - Keep and show a score
+      - Restart the game without restarting the program
+    project: Pong or a one-screen dodging game, finished.
+  - title: Structure and game feel
+    hours: 25
+    goal: Bigger games need clean structure. Use state machines and reusable scenes, and make movement feel good.
+    topics: [state-activity-diagrams]
+    checks:
+      - Write the player as a state machine (idle, run, jump, hurt)
+      - Make reusable scenes for enemies and pickups
+      - Add game feel, screen shake, small pauses on hits and particles
+      - Load levels from scenes or data files
+    project: Start your main game with a player state machine and two levels.
+  - title: Enemies with AI
+    hours: 25
+    goal: Search and game AI from your course drive enemies and opponents.
     topics: [state-space-search, a-star-search, minimax-alpha-beta]
-    project: Add an enemy that finds the player with A* or plays a board game with minimax
+    checks:
+      - Make an enemy that chases the player with A* or a navigation mesh
+      - Give enemies simple states (patrol, chase, attack)
+      - Use minimax for a turn-based opponent
+    project: Add two enemy types with different behaviour to your game.
+  - title: Polish
+    hours: 25
+    goal: Menus, saving, sound and settings turn a prototype into a game.
+    checks:
+      - Add a main menu, pause menu and settings
+      - Save and load progress to a file
+      - Add music and sound effects with volume controls
+      - Get three people to play and write down what confused them
+    project: Add menus, saving, sound and the fixes from your first playtest.
   - title: Share it
-    goal: Export the game, put it on itch.io and ask friends for feedback. Lessons for this stage are not in the app yet.
-    project: Publish your game page
+    hours: 10
+    goal: Export the game for the web and Windows and put it on itch.io.
+    checks:
+      - Export for the web and for Windows
+      - Make a game page with screenshots and controls
+      - Fix the top three problems players report
+    project: Publish your game on itch.io and post one update after feedback.

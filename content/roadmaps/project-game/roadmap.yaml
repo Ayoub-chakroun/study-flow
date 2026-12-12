@@ -2,21 +2,68 @@ id: project-game
 title: Build a complete game
 kind: project
 lang: en
-summary: The goal is one finished game that other people can play. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind for the big build. You need Godot (free) and a few free art and sound packs.
+summary: The goal is one finished game that other people can play and enjoy. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind and plan a game you can really finish. You need Godot (free) and a few free art and sound packs.
+outcome: take a game from idea to a published, polished release that strangers play.
+capstone: One finished 2D game, planned in a short design document, built in milestones, tested by real players and published on itch.io.
 stages:
   - title: How it works
+    hours: 15
     goal: Every game repeats three steps, read input, update the world, draw it. Pick Godot and do not switch engines.
-    project: Install Godot and finish its official first 2D game tutorial
+    topics: [game-loop]
+    checks:
+      - Finish the official Godot first 2D game tutorial
+      - Explain the game loop and delta time in your own words
+    project: Install Godot and finish its first 2D game tutorial.
+    resources:
+      - Godot, your first 2D game: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
   - title: Small project 1, Pong
-    goal: Movement, collision and a score. Lessons for this stage are not in the app yet.
-    project: A two-paddle Pong with a score
+    hours: 12
+    goal: Movement, collision and a score.
+    checks:
+      - Move paddles and a ball at a steady speed
+      - Bounce the ball with the right angle
+      - Show the score and restart the round
+    project: A two-paddle Pong with a score.
   - title: Small project 2, a dodging game
-    goal: Spawning enemies, a lose condition and a restart. Lessons for this stage are not in the app yet.
-    project: A one-screen game where you dodge falling objects
-  - title: Pick your kind
-    goal: Platformer needs physics and levels. Top-down needs maps and enemies. Puzzle needs rules and states. Card or strategy needs data and an AI opponent. Multiplayer needs networking, so leave it for last.
+    hours: 15
+    goal: Spawning enemies, a lose condition, difficulty that rises and a restart.
+    checks:
+      - Spawn enemies on a timer
+      - Raise the difficulty over time
+      - Save the high score to a file
+    project: A one-screen game where you dodge falling objects.
+  - title: Pick your kind and plan it
+    hours: 10
+    goal: Platformer needs physics and levels. Top-down needs maps and enemies. Puzzle needs rules and states. Card or strategy needs data and an AI opponent. Multiplayer needs networking, so leave it for last. Plan a game you can finish in two months.
+    checks:
+      - Write a one-page design doc, the core loop, controls, win and lose
+      - Cut the feature list to what fits in two months
+      - Split the build into three milestones with dates
+    project: The design doc and milestone plan for your game.
+  - title: Milestone 1, the core loop
+    hours: 30
+    goal: Make the one thing the player does over and over feel good, with grey boxes instead of art.
+    topics: [state-activity-diagrams]
+    checks:
+      - Build the player as a state machine
+      - Get the core loop fun with placeholder shapes
+      - Have one friend play it and watch without helping
+    project: A playable grey-box version of your core loop.
+  - title: Milestone 2, content and AI
+    hours: 40
+    goal: Levels, enemies, items and an AI that challenges the player.
     topics: [state-space-search, a-star-search, minimax-alpha-beta]
-    project: Add an enemy that finds you with A*, or an opponent that plays with minimax
-  - title: The big build
-    goal: Plan a game you can finish in two months. Cut features, not deadlines. Then publish it on itch.io. Lessons for this stage are not in the app yet.
-    project: A published game page with a download or web version
+    checks:
+      - Build at least three levels or rounds
+      - Add an enemy that finds you with A* or an opponent that plays with minimax
+      - Balance difficulty from real playtests
+    project: A full playthrough from start to end.
+  - title: Milestone 3, polish and publish
+    hours: 35
+    goal: Menus, saving, sound, settings, bug fixing and a release page. Cut features, not deadlines.
+    checks:
+      - Add menus, saving, sound and settings
+      - Fix every bug that stops a playthrough
+      - Publish on itch.io with screenshots and controls
+      - Collect feedback and ship one update
+    project: A published game page with a web or download version, and one update after feedback.
