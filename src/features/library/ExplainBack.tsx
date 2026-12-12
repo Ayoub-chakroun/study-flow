@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { RichText } from '../../core/RichText';
 import { saveExplained, useProgress } from '../../core/progress';
 import type { Topic } from '../../types';
+import { useT } from '../../core/i18n';
 
 /**
  * "Explain it back": say the lesson out loud in your own words, then tick the key points you covered.
@@ -10,6 +11,7 @@ import type { Topic } from '../../types';
 export function ExplainBack({ topic }: { topic: Topic }) {
   const saved = useProgress().explained[topic.id];
   const [open, setOpen] = useState(false);
+  const tr = useT();
   const [ticked, setTicked] = useState<Set<number>>(new Set());
   const [done, setDone] = useState(false);
   if (topic.keyPoints.length === 0) return null;
@@ -21,18 +23,18 @@ export function ExplainBack({ topic }: { topic: Topic }) {
     return (
       <aside className="lesson-cta">
         <p>
-          <strong>Explain it back.</strong> Close your eyes and explain this lesson out loud, as if teaching a friend.
-          {saved && ` Last time you covered ${saved.covered} of ${saved.of} key points.`}
+          <strong>{tr('Explain it back.')}</strong> {tr('Close your eyes and explain this lesson out loud, as if teaching a friend.')}
+          {saved && ' ' + tr('Last time you covered {a} of {b} key points.', { a: saved.covered, b: saved.of })}
         </p>
-        <button type="button" className="big-button big-button-light" onClick={() => setOpen(true)}>Check myself</button>
+        <button type="button" className="big-button big-button-light" onClick={() => setOpen(true)}>{tr('Check myself')}</button>
       </aside>
     );
 
   return (
     <aside className="lesson-cta explain">
-      <h2 className="section-title">Explain it back</h2>
+      <h2 className="section-title">{tr('Explain it back')}</h2>
       {prompt && <RichText>{prompt}</RichText>}
-      <p>Explain the lesson out loud first. Then tick every point you mentioned without looking.</p>
+      <p>{tr('Explain the lesson out loud first. Then tick every point you mentioned without looking.')}</p>
       <ul className="explain-list">
         {topic.keyPoints.map((k, i) => (
           <li key={i}>
@@ -45,12 +47,12 @@ export function ExplainBack({ topic }: { topic: Topic }) {
         ))}
       </ul>
       {!done ? (
-        <button type="button" className="big-button" onClick={finish}>Done</button>
+        <button type="button" className="big-button" onClick={finish}>{tr('Done')}</button>
       ) : (
         <p className="explain-result">
           {ticked.size === topic.keyPoints.length
-            ? 'You covered everything. You really know this one.'
-            : `You covered ${ticked.size} of ${topic.keyPoints.length}. Re-read the points you left unticked, then try again later.`}
+            ? tr('You covered everything. You really know this one.')
+            : tr('You covered {a} of {b}. Re-read the points you left unticked, then try again later.', { a: ticked.size, b: topic.keyPoints.length })}
         </p>
       )}
     </aside>

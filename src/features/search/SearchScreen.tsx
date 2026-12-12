@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { RichText } from '../../core/RichText';
 import { fold, search } from './searchIndex';
+import { useT } from '../../core/i18n';
 
 /** Shows the text with every searched word marked in yellow. Folding keeps lengths for Latin text, so indices line up. */
 function Marked({ text, words }: { text: string; words: string[] }) {
@@ -18,6 +19,7 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 }
 
 export function SearchScreen() {
+  const t = useT();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const query = useDeferredValue(q);
@@ -28,16 +30,16 @@ export function SearchScreen() {
 
   return (
     <main className="page search">
-      <h1 className="page-title">Search</h1>
-      <input ref={input} className="search-box" type="search" value={q} placeholder="Search lessons, cards, exams…"
-        aria-label="Search" onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
+      <h1 className="page-title">{t('Search')}</h1>
+      <input ref={input} className="search-box" type="search" value={q} placeholder={t('Search lessons, cards, exams…')}
+        aria-label={t('Search')} onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
       {!query.trim() ? (
-        <p className="search-hint">Try "subnet", "Scrum", "inheritance" or a French exam word like "espérance".</p>
+        <p className="search-hint">{t('Try "subnet", "Scrum", "inheritance" or a French exam word like "espérance".')}</p>
       ) : results.length === 0 ? (
         <p className="search-hint">Nothing found for "{query}". Try a shorter word.</p>
       ) : (
         <>
-          <p className="search-hint">{results.length === 40 ? 'Top 40 results' : `${results.length} result${results.length === 1 ? '' : 's'}`}</p>
+          <p className="search-hint">{results.length === 40 ? t('Top 40 results') : t.n(results.length, 'result')}</p>
           <ul className="results">
             {results.map((r, n) => (
               <li key={n}>

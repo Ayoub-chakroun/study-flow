@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
@@ -100,7 +100,8 @@ export function TodayScreen() {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
-  const date = new Date().toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const [now] = useState(() => new Date());
+  const date = now.toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <main className="page today">
