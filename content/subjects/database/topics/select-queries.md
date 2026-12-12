@@ -5,6 +5,13 @@ lang: en
 minutes: 35
 tags: [database, chapter-3, dml, select]
 prereqs: [insert-update-delete]
+sources:
+  - title: TP 3, LMD et requêtes (EMP, DEPT)
+    url: https://drive.google.com/file/d/1x0RwWkLzzabPpurlJdS8XTgiAd9TywXE/view
+  - title: TP 4, énoncé
+    url: https://drive.google.com/file/d/1fbWrWgqZdTasq8gXnuCEz1hLhxIXnOqx/view
+  - title: TP 4, correction
+    url: https://drive.google.com/file/d/1g2Ufv9xwHy6uT0FZFuP1KcBLyai8W6Mw/view
 ---
 
 ## Learn
@@ -89,6 +96,26 @@ flowchart LR
 HAVING. The count exists only after grouping, and WHERE runs before grouping.
 
 </details>
+
+### NULL in calculations and sorting
+
+Any arithmetic with NULL gives NULL. For a salesman with no commission, `sal + comm` is NULL, not `sal`. `NVL(x, v)` replaces a NULL by v:
+
+```sql
+SELECT ename, sal, comm, sal + NVL(comm, 0) AS total
+FROM EMP
+WHERE job = 'SALESMAN';
+```
+
+In Oracle, NULLs come first in a descending sort. `NULLS LAST` moves them to the end:
+
+```sql
+SELECT ename, comm, sal, comm / sal AS ratio
+FROM EMP
+ORDER BY ratio DESC NULLS LAST;
+```
+
+`COUNT(*)` counts rows. `COUNT(comm)` counts only rows where comm is not NULL. `COUNT(DISTINCT job)` counts the different jobs.
 
 ### Common mistakes
 
@@ -240,6 +267,16 @@ SELECT picks columns, FROM names the table, WHERE filters rows, GROUP BY with HA
 - `GROUP BY` makes groups. `HAVING` filters groups. `WHERE` filters rows before grouping.
 
 ## Cards
+
+Q: What is `sal + comm` when comm is NULL?
+A: NULL. Use `sal + NVL(comm, 0)`.
+
+Q: How do you put NULLs at the end of a descending sort in Oracle?
+A: `ORDER BY col DESC NULLS LAST`
+
+Q: `COUNT(*)` versus `COUNT(comm)`?
+A: `COUNT(*)` counts all rows. `COUNT(comm)` skips rows where comm is NULL.
+
 
 Q: Basic SELECT syntax?
 A: `SELECT columns FROM table WHERE condition;`

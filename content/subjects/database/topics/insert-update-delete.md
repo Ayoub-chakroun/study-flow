@@ -5,6 +5,9 @@ lang: en
 minutes: 25
 tags: [database, chapter-3, dml]
 prereqs: [create-tables]
+sources:
+  - title: TP 3, LMD et requêtes (EMP, DEPT)
+    url: https://drive.google.com/file/d/1x0RwWkLzzabPpurlJdS8XTgiAd9TywXE/view
 ---
 
 ## Learn
