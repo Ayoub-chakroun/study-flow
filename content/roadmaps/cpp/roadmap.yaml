@@ -2,21 +2,96 @@ id: cpp
 title: C++ path
 kind: stack
 lang: en
+summary: C++ is used where speed matters, games, engines, browsers, finance and embedded systems. Modern C++ (C++17 and later) avoids most old memory bugs with smart pointers and the standard library. learncpp.com is the main free guide.
+outcome: write modern, safe and fast C++, build it with CMake, debug it with real tools, and measure its speed.
+capstone: An image tool. It loads PPM images, applies filters (greyscale, blur, edges), resizes, and runs filters in parallel, with tests and timing numbers.
 stages:
   - title: C basics inside C++
-    goal: Types, loops, functions, pointers and compiling with g++. learncpp.com is a free, thorough course. Lessons for this stage are not in the app yet.
-    project: A calculator in the terminal
+    hours: 25
+    goal: Types, loops, functions, pointers and compiling with g++ or clang.
+    topics: [c-pointers-memory]
+    checks:
+      - Compile with warnings on (-Wall -Wextra) and fix every warning
+      - Explain the difference between a pointer and a reference
+      - Pass by value, by reference and by const reference on purpose
+      - Use std::string and std::vector instead of raw arrays
+    project: A program that reads a PPM image file and prints its size and average colour.
+    resources:
+      - learncpp.com: https://www.learncpp.com/
+    questions:
+      - "What is the difference between a pointer and a reference?"
+      - "When do you pass by value, by reference or by const reference?"
   - title: Objects
-    goal: Classes, constructors, inheritance and polymorphism. The ideas are the same as in your Java course.
+    hours: 20
+    goal: Classes, constructors, inheritance and polymorphism. The ideas are the same as in your Java course, the details are not.
     topics: [oop-idea, classes-and-objects, inheritance-polymorphism]
-    project: A bank account class with a savings account subclass
-  - title: Memory
-    goal: Stack and heap, pointers, references and RAII (smart pointers). Lessons for this stage are not in the app yet.
-    project: A linked list using smart pointers
-  - title: The standard library
-    goal: vector, map, string and algorithms, plus templates. Lessons for this stage are not in the app yet.
-    topics: [sorting, searching]
-    project: Implement three sorts and compare their speed
-  - title: A performance project
-    goal: Use C++ where speed matters. Lessons for this stage are not in the app yet.
-    project: A small game loop or a file compressor
+    checks:
+      - Write a class with constructors and const member functions
+      - Use virtual functions and explain why destructors must be virtual
+      - Overload an operator where it reads naturally
+    project: An Image class and a Filter base class with Greyscale and Invert filters.
+    resources:
+      - learncpp.com: https://www.learncpp.com/
+    questions:
+      - "Why must a base class with virtual functions have a virtual destructor?"
+      - "What does a const member function promise?"
+  - title: Memory and RAII
+    hours: 25
+    goal: Stack and heap, object lifetime, and RAII, where an object frees its resource when it goes out of scope.
+    topics: [cpp-raii-smart-pointers]
+    checks:
+      - Explain stack and heap and when each is used
+      - Use unique_ptr and shared_ptr instead of new and delete
+      - Explain the rule of zero, three and five
+      - Use move semantics to avoid copying large objects
+      - Find a memory bug with AddressSanitizer
+    project: Hold image pixels and filters with RAII and smart pointers, and run the tool under AddressSanitizer with no errors.
+    resources:
+      - learncpp.com: https://www.learncpp.com/
+    questions:
+      - "Explain RAII with one example from the standard library."
+      - "When do you use unique_ptr and when shared_ptr?"
+      - "What is the rule of zero?"
+  - title: The standard library and templates
+    hours: 25
+    goal: Containers, algorithms, lambdas and templates. Knowing the library well saves writing your own.
+    topics: [sorting, searching, big-o]
+    checks:
+      - Pick a container (vector, map, unordered_map, set) for a job
+      - Use std::sort, std::find_if and std::transform with lambdas
+      - Write a function template
+      - Explain the Big-O of the containers you use
+    project: Add blur and edge filters with std algorithms, and a template for pixel types.
+    resources:
+      - learncpp.com: https://www.learncpp.com/
+    questions:
+      - "vector or list for a million items you mostly loop over? Why?"
+      - "map or unordered_map, and what does each cost per lookup?"
+  - title: Build and debug tools
+    hours: 15
+    goal: Real projects use CMake, a debugger, sanitizers and tests.
+    topics: [cpp-build-debug]
+    checks:
+      - Build a multi-file project with CMake
+      - Debug a crash with gdb or lldb
+      - Write tests with GoogleTest or Catch2
+    project: Move the image tool to CMake with tests for every filter.
+    resources:
+      - CMake tutorial: https://cmake.org/cmake/help/latest/guide/tutorial/
+    questions:
+      - "The program segfaults. What are your first three steps?"
+      - "What does AddressSanitizer catch that the compiler does not?"
+  - title: Performance
+    hours: 20
+    goal: Measure first, then optimise. Learn how caches and threads change speed.
+    topics: [cpp-performance]
+    checks:
+      - Time code with std::chrono and a profiler
+      - Explain why memory layout and cache misses matter
+      - Run work on several threads with std::thread or a thread pool
+    project: Make the blur filter at least twice as fast and record the before and after times.
+    resources:
+      - Game Programming Patterns, data locality: https://gameprogrammingpatterns.com/data-locality.html
+    questions:
+      - "Why can a loop over a vector beat a loop over a linked list with the same Big-O?"
+      - "How do you prove an optimisation helped?"

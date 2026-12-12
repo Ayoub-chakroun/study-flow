@@ -16,13 +16,15 @@ export type Progress = {
   quiz: Record<string, { best: number; last: number; of: number; at: string }>;
   /** Topics where you tried the "explain it back" check: how many key points you covered. */
   explained: Record<string, { covered: number; of: number; at: string }>;
+  /** Roadmap "you're done when" items you ticked, by key (see checkKey), with when you ticked them. */
+  checks: Record<string, string>;
   /** Your own choices. They override the defaults in config.ts and the dates in subject files. */
   settings: { examDates: Record<string, string>; newPerDay?: number; focus?: string };
 };
 
 const KEY = 'study-flow:progress:v1';
 const MAX_LOG = 20000;
-const empty: Progress = { cards: {}, opened: {}, log: [], quiz: {}, explained: {}, settings: { examDates: {} } };
+const empty: Progress = { cards: {}, opened: {}, log: [], quiz: {}, explained: {}, checks: {}, settings: { examDates: {} } };
 
 /** Fills in anything missing, so progress saved by an older version still loads. */
 export function normalize(raw: Partial<Progress>): Progress {
@@ -85,6 +87,17 @@ export function saveQuiz(topicId: string, right: number, of: number) {
 
 export function saveExplained(topicId: string, covered: number, of: number) {
   updateProgress((p) => ({ ...p, explained: { ...p.explained, [topicId]: { covered, of, at: new Date().toISOString() } } }));
+}
+
+/** One roadmap check item. Keyed by its text, so reordering stages keeps your ticks. */
+export const checkKey = (roadmapId: string, text: string) => `${roadmapId}::${text}`;
+
+export function toggleCheck(key: string) {
+  updateProgress((p) => {
+    const checks = { ...p.checks };
+    if (checks[key]) delete checks[key]; else checks[key] = new Date().toISOString();
+    return { ...p, checks };
+  });
 }
 
 export function setExamDate(subjectId: string, date: string) {

@@ -2,17 +2,97 @@ id: typescript
 title: TypeScript path
 kind: stack
 lang: en
+summary: TypeScript is JavaScript with types. It runs in the browser and on servers, so one language covers a whole app. This path takes you from the JavaScript base to a typed full stack project with tests.
+outcome: write strict, well-typed TypeScript for both the front end and a Node back end, with tooling and tests set up the way teams do.
+capstone: A typed notes app. A shared package of types, a Node API and a React front end that both use those types, so changing a field shows every place to fix.
 stages:
   - title: JavaScript first
-    goal: TypeScript is JavaScript plus types, so learn the base first.
+    hours: 30
+    goal: TypeScript is JavaScript plus types, so learn the base first, including async code.
     topics: [javascript-basics, javascript-arrays-objects]
-    project: A small script that reads a list and prints statistics
+    checks:
+      - Use const and let, arrow functions and destructuring
+      - Explain how this, closures and modules work
+      - Write async code with promises and async and await
+      - Handle errors in async code without losing them
+    project: A script that reads a JSON file of notes and prints statistics.
+    resources:
+      - javascript.info: https://javascript.info/
+    questions:
+      - "What is a closure? Give an example."
+      - "What happens to an error thrown inside an async function that nobody awaits?"
   - title: Types
-    goal: Annotations, interfaces, unions and generics. The TypeScript Handbook on typescriptlang.org is the best source. Lessons for this stage are not in the app yet.
-    project: Add types to your script and fix every error the compiler shows
+    hours: 25
+    goal: Learn the type system well enough that the compiler catches your mistakes.
+    topics: [typescript-types]
+    checks:
+      - Type objects with interfaces and type aliases
+      - Use union types and narrow them with checks
+      - Write generic functions and types
+      - Use utility types such as Partial, Pick and Record
+      - Avoid any, and use unknown when you really do not know
+    project: Add types to the notes script with strict mode on and fix every error.
+    resources:
+      - TypeScript handbook: https://www.typescriptlang.org/docs/handbook/intro.html
+    questions:
+      - "What is the difference between any and unknown?"
+      - "Why does as not make data safe?"
+      - "Write a generic function out loud and explain the T."
   - title: Tooling
-    goal: npm, a bundler such as Vite and a linter. Lessons for this stage are not in the app yet.
-    project: Start a Vite project in TypeScript
-  - title: A real project
-    goal: Build something with a front end and a back end in the same language. Lessons for this stage are not in the app yet.
-    project: A notes app with a small Node API
+    hours: 15
+    goal: Real projects need a package manager, a bundler, a linter, a formatter and a test runner, all set up once.
+    topics: [js-tooling]
+    checks:
+      - Explain package.json, dependencies and the lock file
+      - Set up tsconfig with strict options
+      - Run a linter and a formatter on every save
+      - Start a Vite project and build it for production
+    project: Set up the notes repository as a workspace with three packages, shared types, api and web.
+    resources:
+      - Vite guide: https://vite.dev/guide/
+    questions:
+      - "What does the lock file do, and why use npm ci in CI?"
+      - "What does strict mode turn on?"
+  - title: Tests
+    hours: 15
+    goal: Test logic with Vitest, and test types too.
+    topics: [testing-in-practice]
+    checks:
+      - Write unit tests with Vitest
+      - Mock a network call in a test
+      - Run tests in watch mode while you code
+    project: Add tests for the notes logic in the shared package.
+    resources:
+      - Vitest guide: https://vitest.dev/guide/
+    questions:
+      - "How do you test code that calls the network without calling it?"
+      - "What makes a test slow or flaky, and how do you avoid it?"
+  - title: A Node back end
+    hours: 30
+    goal: Build a typed API on Node with Express or Fastify, and validate input at the edge.
+    topics: [http-rest-apis, sql-in-practice]
+    checks:
+      - Build REST endpoints with typed request and response bodies
+      - Validate input with a schema library such as Zod
+      - Talk to a database with a typed query builder or ORM
+      - Return clear errors with the right status codes
+    project: The notes API with Postgres, using the shared types.
+    resources:
+      - Full Stack Open: https://fullstackopen.com/en/
+    questions:
+      - "Why validate request bodies with a schema even with TypeScript types?"
+      - "Which status code for invalid input, a missing item and a duplicate email?"
+  - title: A React front end
+    hours: 30
+    goal: Use the same types in a React app, so the front end and back end cannot disagree.
+    topics: [react-components-state, react-data-forms]
+    checks:
+      - Type component props and state
+      - Fetch from the API with typed results and loading states
+      - Build a typed form with validation
+    project: The notes web app on top of the API, deployed with CI.
+    resources:
+      - React docs, learn: https://react.dev/learn
+    questions:
+      - "How do you type a component's props?"
+      - "What three states must every data-loading screen handle?"

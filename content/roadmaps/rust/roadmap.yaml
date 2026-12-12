@@ -2,20 +2,112 @@ id: rust
 title: Rust path
 kind: stack
 lang: en
+summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
+outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished tool.
+capstone: A fast file search tool, like a small ripgrep. It starts as the Rust book's minigrep and grows into a tool that searches folders in parallel, skips ignored files, colours matches and ships as a release binary.
 stages:
   - title: Getting started
-    goal: Install Rust, learn cargo, variables, types and functions. Read The Rust Programming Language (the free Rust book). Lessons for this stage are not in the app yet.
-    project: A number-guessing game in the terminal
-  - title: Ownership
-    goal: The core idea of Rust. Each value has one owner, and borrowing replaces copying. Expect to spend the most time here. Lessons for this stage are not in the app yet.
-    project: Rewrite a function so it borrows instead of taking ownership
+    hours: 15
+    goal: Install Rust with rustup, use cargo, and learn variables, types, functions and control flow. Rust book chapters 1 to 3.
+    topics: [rust-cargo-basics]
+    checks:
+      - Create, build, run and test a project with cargo
+      - Explain mut and shadowing
+      - Use match and if let
+    project: The number-guessing game from chapter 2.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "What is the difference between mut and shadowing?"
+      - "When do you use if let instead of match?"
+  - title: Ownership and borrowing
+    hours: 25
+    goal: The core idea of Rust. Each value has one owner, and borrowing lends it without copying. Expect to spend the most time here. Rust book chapter 4.
+    topics: [rust-ownership, c-pointers-memory]
+    checks:
+      - Say who owns a value at each line of a function
+      - Explain move, copy and clone
+      - Borrow with & and &mut and follow the borrowing rules
+      - Fix a borrow checker error without cloning everything
+      - Explain why String and &str are different
+    project: Rewrite three functions so they borrow instead of taking ownership, and explain each compiler error you hit.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "Explain the three ownership rules."
+      - "Why can you not have a mutable borrow while shared borrows are in use?"
+      - "When is .clone() the right fix, and when is it a smell?"
   - title: Structs, enums and errors
-    goal: Model data with structs and enums, handle errors with Result and Option. Lessons for this stage are not in the app yet.
-    project: A command-line to-do list that saves to a file
-  - title: Collections and traits
-    goal: Vec, HashMap and traits (like interfaces in Java). Lessons for this stage are not in the app yet.
+    hours: 20
+    goal: Model data with structs and enums, and handle failure with Result and Option. Rust book chapters 5, 6 and 9.
+    topics: [rust-enums-errors]
+    checks:
+      - Model states with an enum and match every case
+      - Return Result and use the ? operator
+      - Write your own error type
+      - Explain when panicking is acceptable
+    project: Build minigrep from chapter 12 with proper errors for a missing file or bad arguments.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "How does Rust handle a missing value without null?"
+      - "What does the ? operator do?"
+      - "When is panicking acceptable?"
+  - title: Collections, traits and generics
+    hours: 25
+    goal: Vec, HashMap, traits (like interfaces in Java) and generics. Rust book chapters 8 and 10.
     topics: [inheritance-polymorphism]
-    project: A word-frequency counter
-  - title: A systems project
-    goal: Use Rust where it shines, speed and safety. Lessons for this stage are not in the app yet.
-    project: A small web server or a tool like grep
+    checks:
+      - Use Vec and HashMap with iterators instead of index loops
+      - Define a trait and implement it for two types
+      - Write a generic function with trait bounds
+      - Explain lifetimes on a function that returns a reference
+    project: Add options to the search tool, case-insensitive search, whole-word matching and a count mode, each behind a trait.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "What is a trait, and how is it like an interface?"
+      - "What does a trait bound on a generic function say?"
+  - title: Tests, modules and crates
+    hours: 15
+    goal: Organise code in modules, use crates from crates.io and test properly. Rust book chapters 7, 11 and 14.
+    topics: [rust-modules-testing]
+    checks:
+      - Split code into modules and a library crate
+      - Write unit tests and integration tests
+      - Add a crate such as clap for arguments and read its docs
+      - Run clippy and rustfmt with no warnings
+    project: Split the tool into a library and a binary, use clap for arguments, and test it.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "Why put the logic in lib.rs and keep main.rs small?"
+      - "What is the difference between unit and integration tests in Rust?"
+  - title: Concurrency
+    hours: 20
+    goal: Rust stops data races at compile time. Use threads, channels and shared state safely. Rust book chapter 16.
+    topics: [rust-concurrency]
+    checks:
+      - Spawn threads and join them
+      - Send work through a channel
+      - Share data with Arc and Mutex
+      - Measure the speed-up with a benchmark
+    project: Search folders in parallel and measure the gain on a large folder.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "How does Rust stop data races at compile time?"
+      - "When do you use a channel, and when Arc with Mutex?"
+  - title: Finish and release
+    hours: 15
+    goal: A finished tool has docs, a release build and installs with one command.
+    checks:
+      - Build an optimised release binary
+      - Write a README with install and usage
+      - Set up CI that tests on Linux and Windows
+    project: Release version 1.0 of your search tool on GitHub with binaries for Linux and Windows.
+    resources:
+      - The Rust Programming Language: https://doc.rust-lang.org/book/
+    questions:
+      - "What changes between a debug and a release build?"
+      - "What does your CI check on every push?"

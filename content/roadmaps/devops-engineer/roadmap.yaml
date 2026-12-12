@@ -2,22 +2,149 @@ id: devops-engineer
 title: DevOps engineer
 kind: stack
 lang: en
+summary: DevOps is making software easy and safe to build, ship and run. The daily tools are Linux, scripts, containers, pipelines, the cloud and monitoring. You learn them by taking one real app from your laptop to an automated, watched deployment.
+outcome: set up and run the whole path from a commit to a monitored app in the cloud, with everything written as code.
+capstone: Your platform for one app (use your back-end or full stack project). A Linux server set up by script, containers, a CI/CD pipeline, cloud resources made with Terraform, a small Kubernetes deployment, and dashboards with alerts.
 stages:
   - title: Linux and the shell
-    goal: Move around, edit files, manage processes and permissions from the terminal. Lessons for this stage are not in the app yet.
-    project: A shell script that backs up a folder every day
+    hours: 30
+    goal: Servers run Linux and you manage them from a terminal. Get fast at moving around, reading logs and fixing permissions.
+    topics: [linux-shell]
+    checks:
+      - Move around, find files and read logs with cd, ls, find, grep, less and tail -f
+      - Read and change permissions and owners with chmod and chown
+      - Find a process and stop it with ps, top and kill
+      - Chain commands with pipes and redirect output to files
+      - Connect to a server with SSH keys, not passwords
+    project: Rent or make a small Linux VM, log in with an SSH key and set up a user, a firewall and automatic updates.
+    resources:
+      - The Missing Semester (MIT): https://missing.csail.mit.edu/
+    questions:
+      - "The site is down. Which commands do you run first, and why?"
+      - "Read the permissions rwxr-x--- out loud and say what chmod number they are."
+  - title: Scripting
+    hours: 25
+    goal: Anything you do twice should be a script. Bash for gluing commands, Python when logic grows.
+    topics: [bash-scripting, python-basics]
+    checks:
+      - Write a Bash script with arguments, ifs and loops
+      - Make scripts stop on errors with set -euo pipefail
+      - Use exit codes to report success or failure
+      - Schedule a script with cron or a systemd timer
+      - Rewrite a growing script in Python when Bash gets hard to read
+    project: Write the server setup as a script you can run again, plus a nightly backup script with a log.
+    resources:
+      - The Missing Semester (MIT): https://missing.csail.mit.edu/
+    questions:
+      - "What does set -euo pipefail do, line by line?"
+      - "When do you stop writing Bash and switch to Python?"
+  - title: Networks for operations
+    hours: 20
+    goal: Most outages are network or DNS problems. Know how traffic reaches your app and how to debug it.
+    topics: [ipv4-subnetting, routing-nat, dns-mail, http-rest-apis]
+    checks:
+      - Read a CIDR block and split it into subnets
+      - Debug a name with dig and a connection with curl -v
+      - Explain ports, firewalls and NAT for a web server
+      - Set up a domain with HTTPS through a reverse proxy (Nginx or Caddy)
+    project: Put your app behind Nginx or Caddy on your VM with a domain and HTTPS.
+    resources:
+      - MDN HTTP guide: https://developer.mozilla.org/en-US/docs/Web/HTTP
+    questions:
+      - "A domain does not load. How do you tell a DNS problem from a server problem?"
+      - "What does a reverse proxy do in front of an app?"
   - title: Git and teamwork
-    goal: Branches, merges and pull requests, plus the Scrum way of working.
-    topics: [git-essentials, agile-scrum, project-tools-jira]
-    project: A repository with a branch, a pull request and a clean history
-  - title: The DevOps idea
-    goal: What DevOps changes, and what CI/CD means.
-    topics: [devops]
-    project: Write a one-page diagram of a pipeline from commit to production
-  - title: Networks
-    goal: IP addresses, subnets, DNS and NAT. You need them for every deployment.
-    topics: [ipv4-subnetting, routing-nat, dns-mail]
-    project: Plan the subnets of a small company network
-  - title: Containers and automation
-    goal: Docker, a CI service such as GitHub Actions, and infrastructure as code. Lessons for this stage are not in the app yet.
-    project: A pipeline that tests and builds your app on every push
+    hours: 10
+    goal: Everything in DevOps lives in Git, the app and the infrastructure. Work the way a team does.
+    topics: [git-essentials, git-team-workflow, agile-scrum]
+    checks:
+      - Keep infrastructure files in the same review flow as code
+      - Use branches, pull requests and reviews for every change
+      - Tag a release and write release notes
+    project: Move all your scripts and configs into the project repository and change them only through pull requests.
+    resources:
+      - Pro Git book: https://git-scm.com/book/en/v2
+    questions:
+      - "Why should infrastructure changes go through pull requests like code?"
+      - "How do you tag a release, and what goes in the release notes?"
+  - title: Containers
+    hours: 30
+    goal: A container packs an app with everything it needs, so it runs the same everywhere.
+    topics: [docker-basics]
+    checks:
+      - Write a Dockerfile that builds in stages and runs as a non-root user
+      - Explain image layers and keep builds fast with the cache
+      - Run a multi-container app with Docker Compose
+      - Keep data in volumes so it survives a restart
+      - Read container logs and open a shell inside a running container
+    project: Containerise the app and its database and run them with Compose on your VM.
+    resources:
+      - Docker get started: https://docs.docker.com/get-started/
+    questions:
+      - "Why does the order of lines in a Dockerfile change build speed?"
+      - "Where does a container's data go when you delete it, and how do you keep it?"
+      - "Why run a container as a non-root user?"
+  - title: CI/CD pipelines
+    hours: 25
+    goal: A pipeline tests, builds and deploys every change by itself, so releases become boring.
+    topics: [devops, ci-cd-github-actions]
+    checks:
+      - Write a workflow that lints, tests and builds on every pull request
+      - Build and push a container image to a registry
+      - Deploy automatically from main and keep secrets in the CI settings
+      - Roll back to the previous version in one step
+    project: Make a GitHub Actions pipeline that tests, builds an image and deploys it to your VM on every merge.
+    resources:
+      - GitHub Actions docs: https://docs.github.com/en/actions
+    questions:
+      - "What is the difference between continuous delivery and continuous deployment?"
+      - "How do you keep secrets safe in a pipeline?"
+  - title: Cloud and infrastructure as code
+    hours: 35
+    goal: Companies rent servers, storage and networks from a cloud. Create them from code with Terraform, so you can rebuild everything.
+    topics: [cloud-and-iac]
+    checks:
+      - Explain regions, virtual machines, object storage and managed databases
+      - Give each service only the permissions it needs (IAM)
+      - Create, change and destroy resources with terraform plan and apply
+      - Keep Terraform state safe and shared
+      - Set a budget alert so a mistake does not cost money
+    project: Recreate your setup in a cloud free tier with Terraform, a VM or container service, a managed database and a storage bucket for backups.
+    resources:
+      - Terraform tutorials: https://developer.hashicorp.com/terraform/tutorials
+    questions:
+      - "What does least privilege mean? Give an example."
+      - "Why read terraform plan before apply, and what would make you stop?"
+      - "Where does Terraform state live in a team, and why?"
+  - title: Kubernetes basics
+    hours: 30
+    goal: Kubernetes runs many containers across many machines and restarts them when they fail. Learn the core objects on a local cluster.
+    topics: [kubernetes-basics]
+    checks:
+      - Explain pods, deployments and services
+      - Deploy an app with a manifest and scale it to three copies
+      - Pass settings with ConfigMaps and Secrets
+      - Roll out a new version and roll it back
+      - Add readiness and liveness probes
+    project: Run your app on a local cluster (kind or minikube) with three replicas, probes and a rolling update.
+    resources:
+      - Kubernetes basics tutorial: https://kubernetes.io/docs/tutorials/kubernetes-basics/
+    questions:
+      - "Explain pod, deployment and service in one sentence each."
+      - "What is the difference between a readiness and a liveness probe?"
+      - "Walk through a rolling update and how to undo it."
+  - title: Monitoring and incidents
+    hours: 20
+    goal: You cannot fix what you cannot see. Collect logs and metrics, alert on what matters, and learn from failures.
+    topics: [monitoring-observability]
+    checks:
+      - Collect metrics with Prometheus and show them in Grafana
+      - Alert on error rate and response time, not on every small thing
+      - Find one request across logs with a request id
+      - Write a short incident report with cause and fixes
+    project: Add a dashboard and two alerts for your app, break something on purpose, and write the incident report.
+    resources:
+      - Prometheus overview: https://prometheus.io/docs/introduction/overview/
+    questions:
+      - "What are the four golden signals?"
+      - "What goes in an incident report, and why keep it blameless?"

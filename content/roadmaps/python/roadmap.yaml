@@ -1,0 +1,98 @@
+id: python
+title: Python path
+kind: stack
+lang: en
+summary: Python is used for scripts, data work, AI and web back ends. This path goes past the beginner lessons to idiomatic code, tooling, tests, types and a real web service.
+outcome: write clean, typed, tested Python, package it, and build a small web service with a database.
+capstone: A personal finance tracker. It starts as a script that reads your bank's CSV export, becomes a tested command-line tool, and ends as a FastAPI service with a database and charts.
+stages:
+  - title: Basics
+    hours: 20
+    goal: Types, conditions, loops, lists, dictionaries and functions.
+    topics: [l1-py-types-operators, l1-py-conditions, l1-py-loops, l1-py-collections, python-basics, python-collections-functions]
+    checks:
+      - Write functions with default and keyword arguments
+      - Choose a list, tuple, set or dictionary for a job
+      - Read and write text and CSV files with with open
+      - Avoid the shared default list trap
+    project: A script that reads a CSV of expenses and prints totals per category.
+    resources:
+      - The Python tutorial: https://docs.python.org/3/tutorial/
+    questions:
+      - "When do you choose a tuple, a set or a dictionary over a list?"
+      - "Why is def add(item, items=[]) a bug?"
+  - title: Idiomatic Python
+    hours: 20
+    goal: Write Python the way experienced developers do, short, clear and safe.
+    topics: [python-idioms]
+    checks:
+      - Use comprehensions and generators where they read better than loops
+      - Use dataclasses for plain data
+      - Use context managers and explain what with guarantees
+      - Raise and catch specific exceptions
+      - Use enumerate, zip and the collections module
+    project: Refactor the expense script with dataclasses, a generator that reads rows, and clear errors for bad lines.
+    resources:
+      - The Python tutorial: https://docs.python.org/3/tutorial/
+    questions:
+      - "When does a generator save memory compared to a list?"
+      - "What does with guarantee, even when an error happens?"
+  - title: Tooling, types and tests
+    hours: 20
+    goal: Professional Python has a virtual environment, a lock file, type hints, a linter and tests.
+    topics: [python-tooling-testing]
+    checks:
+      - Create a project with uv or venv and pin dependencies
+      - Add type hints and pass mypy or pyright
+      - Lint and format with ruff
+      - Write pytest tests with fixtures and parametrize
+      - Turn the script into a command-line tool with arguments
+    project: Make the tracker an installable command-line tool with tests, type checks and ruff in CI.
+    resources:
+      - pytest docs: https://docs.pytest.org/
+    questions:
+      - "What do type hints catch if Python ignores them at run time?"
+      - "What are pytest fixtures and parametrize for?"
+  - title: Data
+    hours: 20
+    goal: pandas makes tables easy. Use it to clean and summarise real data.
+    topics: [data-exploration-pandas]
+    checks:
+      - Load, filter, group and join tables with pandas
+      - Clean missing and badly typed values
+      - Plot a monthly chart
+    project: Add monthly reports and a chart to the tracker.
+    resources:
+      - pandas, getting started: https://pandas.pydata.org/docs/getting_started/index.html
+    questions:
+      - "How do you find and handle missing values in a pandas table?"
+      - "How do you total spending per month and per category?"
+  - title: A web service
+    hours: 30
+    goal: Serve your code as an API with FastAPI and a real database.
+    topics: [http-rest-apis, sql-in-practice, api-auth-security]
+    checks:
+      - Build typed endpoints with FastAPI and Pydantic models
+      - Store data with SQLAlchemy and migrations (Alembic)
+      - Protect endpoints with a login
+      - Test the API with FastAPI's test client
+    project: The finance tracker as a FastAPI service with a database, a login and tests.
+    resources:
+      - FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/
+    questions:
+      - "What does a Pydantic model do for a FastAPI endpoint?"
+      - "Why change the database through migrations?"
+  - title: Speed and concurrency
+    hours: 15
+    goal: Learn when Python is slow, how to measure it, and when async or processes help.
+    topics: [python-concurrency]
+    checks:
+      - Profile code with cProfile and find the slow part
+      - Explain the GIL and when to use threads, processes or asyncio
+      - Write an async function that fetches several URLs at once
+    project: Profile the import of a large CSV and make it at least twice as fast.
+    resources:
+      - asyncio docs: https://docs.python.org/3/library/asyncio.html
+    questions:
+      - "What is the GIL, and when does it matter?"
+      - "Threads, processes or asyncio: which for 500 web requests, and which for heavy maths?"

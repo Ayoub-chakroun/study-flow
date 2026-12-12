@@ -43,6 +43,28 @@ A topic file has a YAML header and these sections (only `## Learn` is required):
 
 Language rule: courses, languages and roadmaps are written in English only. French lives only in `content/exams/`: exam questions stay in French as on the paper, solutions are explained in English, and each exam file lists its French terms under `## Terms` (`pire cas :: worst case`), which become the exam glossary.
 
+A roadmap stage in `roadmap.yaml` can have these fields (only `title` is required):
+
+```yaml
+summary: What the path is and why it matters.          # top of the roadmap
+outcome: what you can do at the end.                    # shown as "At the end you can:"
+capstone: One project that grows through every stage.   # shown as "Your project:"
+stages:
+  - title: Data and SQL
+    hours: 20                       # rough hours of focused work
+    goal: Why this stage matters.
+    topics: [sql-in-practice]       # lesson ids, from any folder
+    checks:                         # "You're done when you can:" boxes you can tick
+      - Write a join across three tables
+    project: What to add to your project in this stage.
+    resources:                      # free books, docs or courses
+      - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
+    questions:                      # answer out loud, as an interviewer would ask
+      - When does an index make a query slower overall?
+```
+
+Ticks are saved by the text of the check, so each check must be unique within a roadmap (`npm run content` reports duplicates). Changing a check's wording clears its tick.
+
 How to write lessons that are easy to read: see [content/WRITING.md](content/WRITING.md). `npm run content` prints readability tips for paragraphs or sentences that run too long.
 
 `npm run content` checks every file (unique ids, a correct answer in each quiz question, topic references that exist) and prints the file and problem if something is wrong. See `content/subjects/algorithms/topics/big-o.md` for a full example.
