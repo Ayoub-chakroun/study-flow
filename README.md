@@ -2,7 +2,7 @@
 
 Study Flow is a study app for university courses. Each course is a folder of Markdown files: short lessons that become flashcards and quizzes, past exam papers with solutions, and an exam date. Every morning the app shows what's left before the next exam and what to do today.
 
-It started with my own CS courses at ISIMM, and those are the courses in the repo right now. The app doesn't depend on them, though. Put your own courses in `content/` and it works the same way (see [Using it for your own courses](#using-it-for-your-own-courses)).
+It started with my own CS courses at ISIMM, and those are the courses in the repo right now. The plan is for it to hold courses from most universities in Tunisia, shared by the students who take them. The app itself isn't tied to one school: put your own courses in `content/` and it works the same way (see [Using it for your own courses](#using-it-for-your-own-courses)).
 
 It also has longer paths for things a degree usually doesn't cover, like back-end work, Rust or writing a compiler.
 
@@ -134,6 +134,7 @@ New sections and header fields in lesson files need no code. Every section ends 
 
 ## Not done yet
 
+- A community tab where students can share courses and download the ones for their own university and year.
 - Native builds with Tauri (an .exe and an .apk). They need a Windows or Android toolchain, so they get built on my own machine.
 - More courses. The graphs course stops before colouring and planarity because they aren't in the source files I have.
 
