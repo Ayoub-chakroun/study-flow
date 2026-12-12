@@ -7,7 +7,7 @@ year: 2026
 session: TD 2
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, TD 2 "Conception des systèmes d'information" 2025/2026, M. Gzara (questions from the printed sheet; exercise 1 follows the teacher's correction, diagrams of exercises 2 to 4 redrawn for this app)
+source: ISIMM L2 Info, TD 2 "Conception des systèmes d'information" 2025/2026 (questions from the printed sheet; exercise 1 follows the teacher's correction, diagrams of exercises 2 to 4 redrawn for this app)
 ---
 
 ## Terms

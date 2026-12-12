@@ -7,7 +7,7 @@ year: 2026
 session: BM25 question (photographed sheet)
 duration_min: 15
 lang: fr
-source: ISIMM L2 Info, Techniques d'indexation et recherche multimedia, photographed question about BM25 (I. Chebbi). The answer was written for this app from general IR knowledge, because the course slides do not cover BM25.
+source: ISIMM L2 Info, Techniques d'indexation et recherche multimedia, photographed question about BM25. The answer was written for this app from general IR knowledge, because the course slides do not cover BM25.
 ---
 
 ## Terms

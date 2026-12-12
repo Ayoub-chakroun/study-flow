@@ -7,7 +7,7 @@ year: 2026
 session: TD 1
 duration_min: 90
 lang: fr
-source: ISIMM, Fondements de l'IA, Série d'exercices n° 1 (logique des propositions et des prédicats) 2025/2026, Dr N. Haffar (selected exercises; the course gives no correction, answers written for this app)
+source: ISIMM, Fondements de l'IA, Série d'exercices n° 1 (logique des propositions et des prédicats) 2025/2026 (selected exercises; the course gives no correction, answers written for this app)
 ---
 
 ## Terms

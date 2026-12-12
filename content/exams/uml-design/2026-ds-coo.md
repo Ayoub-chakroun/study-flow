@@ -1,5 +1,5 @@
 ---
-id: uml-2026-ds-raik
+id: uml-2026-ds-coo
 subject: uml-design
 type: past-exam
 kind: ds
@@ -7,7 +7,7 @@ year: 2026
 session: March (2ème CPI, same teacher)
 duration_min: 60
 lang: fr
-source: ISIMM, DS Conception Orientée Objet of 11/03/2026, Dr. Raik Aissaoui. Given to the 2nd year CPI class, but it is your teacher's style. Questions from the file, solutions written for this app.
+source: ISIMM, DS Conception Orientée Objet of 11/03/2026. Given to the 2nd year CPI class, but it is your teacher's style. Questions from the file, solutions written for this app.
 sources:
   - title: DS UML 2026 (énoncé)
     url: https://drive.google.com/file/d/1b4iR-c3-RwBaZefxICR2rNPyCIVbtdBW/view

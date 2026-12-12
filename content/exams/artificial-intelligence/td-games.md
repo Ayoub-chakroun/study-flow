@@ -7,7 +7,7 @@ year: 2026
 session: TD Games
 duration_min: 45
 lang: fr
-source: ISIMM, Fondements de l'IA, série "Application des algorithmes aux jeux", exercice 1 (tree read from the sheet), 2025/2026, Dr N. Haffar
+source: ISIMM, Fondements de l'IA, série "Application des algorithmes aux jeux", exercice 1 (tree read from the sheet), 2025/2026
 ---
 
 ## Terms

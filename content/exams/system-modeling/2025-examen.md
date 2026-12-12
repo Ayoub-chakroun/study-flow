@@ -7,7 +7,7 @@ year: 2025
 session: January
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, exam of 18 January 2025, N. Haj Messaoud (read from a scan, solutions written for this app)
+source: ISIMM L2 Info, exam of 18 January 2025 (read from a scan, solutions written for this app)
 ---
 
 ## Terms

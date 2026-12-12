@@ -7,7 +7,7 @@ year: 2026
 session: January
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, exam of 07/01/2026, Mme Gzara (read from a scan, solutions written for this app)
+source: ISIMM L2 Info, exam of 07/01/2026 (read from a scan, solutions written for this app)
 ---
 
 ## Terms

@@ -7,7 +7,7 @@ year: 2026
 session: principale (January)
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, exam of 07/01/2026, A. Elkamel (the scan has only 4 of 8 pages, so only the first questions are here; solutions written for this app)
+source: ISIMM L2 Info, exam of 07/01/2026 (the scan has only 4 of 8 pages, so only the first questions are here; solutions written for this app)
 ---
 
 ## Terms

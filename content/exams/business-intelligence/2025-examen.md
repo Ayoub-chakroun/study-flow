@@ -7,7 +7,7 @@ year: 2025
 session: Examen S2 2024/2025
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, Business Intelligence, examen du 20/05/2025, R. Jourou (scanned paper; solutions written for this app, check with your teacher. Exercise 3 (a) is my reading of "chaîne logistique")
+source: ISIMM L2 Info, Business Intelligence, examen du 20/05/2025 (scanned paper; solutions written for this app, check with your teacher. Exercise 3 (a) is my reading of "chaîne logistique")
 ---
 
 ## Terms

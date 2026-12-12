@@ -7,7 +7,7 @@ year: 2026
 session: January
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, exam of 9 January 2026, N. Haj Messaoud (read from a scan, solutions written for this app)
+source: ISIMM L2 Info, exam of 9 January 2026 (read from a scan, solutions written for this app)
 ---
 
 ## Terms

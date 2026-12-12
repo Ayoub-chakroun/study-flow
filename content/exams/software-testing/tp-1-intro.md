@@ -7,7 +7,7 @@ year: 2026
 session: TP 1
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, TP 1 "Introduction au test des logiciels" 2025/2026, Dr. Sarra Mejri (the code listing of activity 1.1 is an image that could not be read, so the solution uses the user story only; answers written for this app)
+source: ISIMM L2 Info, TP 1 "Introduction au test des logiciels" 2025/2026 (the code listing of activity 1.1 is an image that could not be read, so the solution uses the user story only; answers written for this app)
 ---
 
 ## Terms

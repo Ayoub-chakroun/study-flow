@@ -7,7 +7,7 @@ year: 2026
 session: TD A*
 duration_min: 45
 lang: fr
-source: ISIMM, Fondements de l'IA, exercice sur les méthodes heuristiques (algorithme A*) 2025/2026, Dr N. Haffar (graph read from the sheet, solution table follows the printed correction)
+source: ISIMM, Fondements de l'IA, exercice sur les méthodes heuristiques (algorithme A*) 2025/2026 (graph read from the sheet, solution table follows the printed correction)
 ---
 
 ## Terms

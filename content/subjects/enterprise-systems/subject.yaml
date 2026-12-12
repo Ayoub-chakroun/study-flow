@@ -5,7 +5,7 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "Systèmes d'entreprise / ERP" 2026/2027, chapters 1 to 4 (project management, enterprise and IS, ERP and Odoo, implementation and ASAP) with the Q&A summary and the Odoo TPs. The first four topics follow this year's files. The last four come from last year's course by Dr. Hamdi and go with its past exams; keep them as background.
+source: ISIMM L2 Info course "Systèmes d'entreprise / ERP" 2026/2027, chapters 1 to 4 (project management, enterprise and IS, ERP and Odoo, implementation and ASAP) with the Q&A summary and the Odoo TPs. The first four topics follow this year's files. The last four come from last year's course and go with its past exams; keep them as background.
 sources:
   - title: Chapitre 1, gestion de projet
     url: https://drive.google.com/file/d/1PZsXe-hI8-ZTWYh4ict1airHNBPly2Yu/view
