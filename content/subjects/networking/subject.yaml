@@ -1,8 +1,27 @@
 id: networking
-title: Network Services
+title: Switched Networks & Network Services
 kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 course "Services des reseaux" (session summaries 1 to 11, LAN to DNS)
-topics: [lan-ethernet, arp, ipv4-subnetting, routing-nat, rip, transport-dhcp, dns-mail]
+source: ISIMM L2 Info course "Réseaux commutés / Services des réseaux" 2026/2027 (Dr. Raik Aissaoui), chapters 0 to 2, TDs and Cisco TPs. The first five topics follow this year's files. The last seven (LAN to DNS) come from last year's course by S. Azzaz and go with its past exams; keep them as background.
+sources:
+  - title: Chapitre 0, rappel sur les réseaux
+    url: https://drive.google.com/file/d/1poNd7iQ0Gc5A6sIRs3vE48BnOllpKvfx/view
+  - title: Chapitre 1, initiation aux réseaux commutés
+    url: https://drive.google.com/file/d/1PKIg5JFTFPe2kzGAHFLGGhO0gueEYfTZ/view
+  - title: Chapitre 2, protocole STP
+    url: https://drive.google.com/file/d/1HqPSAxi6NncMeAzyr7hvL8kUTDJ_rewA/view
+  - title: TD 1, correction
+    url: https://drive.google.com/file/d/12DYmTjY1CoU0xp3v_GDVJ_AKek5HwRfW/view
+  - title: TD 2 STP, solution
+    url: https://drive.google.com/file/d/1TF36WPC-6LK1x2XHbr0RIFoyixbKCddX/view
+  - title: TP VLAN et trunking
+    url: https://drive.google.com/file/d/1BfY04-OKOMEPE2RDivh71H_3fnIKFXXX/view
+  - title: TP router-on-a-stick
+    url: https://drive.google.com/file/d/1J8rhjCqxVGayzT52N2ySjpWZdfN7GgwO/view
+  - title: TP DHCPv4
+    url: https://drive.google.com/file/d/11UxSzl6PnG0uWXKbXOTnYj8WwKfNDwsS/view
+  - title: TP DHCPv6
+    url: https://drive.google.com/file/d/1OpQjtZYv02oYZgVyZ5GsyzEWuslFyddl/view
+topics: [network-recap, switched-networks, stp, vlan-trunking, dhcp-config, lan-ethernet, arp, ipv4-subnetting, routing-nat, rip, transport-dhcp, dns-mail]
