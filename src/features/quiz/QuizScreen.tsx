@@ -4,6 +4,7 @@ import { config } from '../../core/config';
 import { content } from '../../core/content';
 import { saveQuiz } from '../../core/progress';
 import { RichText } from '../../core/RichText';
+import { useT } from '../../core/i18n';
 import type { QuizQuestion } from '../../types';
 
 type Asked = QuizQuestion & { topicId: string };
@@ -36,6 +37,7 @@ export function QuizScreen() {
 }
 
 function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; restart: () => void }) {
+  const t = useT();
   const [questions] = useState(() => questionsFor(topic, subject));
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -60,9 +62,9 @@ function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; r
   if (questions.length === 0) {
     return (
       <main className="page quiz">
-        <Link to={back} className="back">{title ?? 'Back'}</Link>
-        <h1 className="page-title">No quiz yet</h1>
-        <div className="empty"><p>This lesson has no quiz questions yet. Add some under a "## Quiz" heading in its file.</p></div>
+        <Link to={back} className="back">{title ?? t('Back')}</Link>
+        <h1 className="page-title">{t('No quiz yet')}</h1>
+        <div className="empty"><p>{t('This lesson has no quiz questions yet.')}</p></div>
       </main>
     );
   }
@@ -74,18 +76,18 @@ function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; r
     return (
       <main className="page quiz">
         <Link to={back} className="back">{title}</Link>
-        <h1 className="page-title">{right} out of {questions.length}</h1>
+        <h1 className="page-title">{t('{a} out of {b}', { a: right, b: questions.length })}</h1>
         <div className="score-dots" aria-hidden="true">
           {questions.map((x, n) => <span key={n} className={wrong.includes(x) ? 'dot dot-wrong' : 'dot dot-right'} />)}
         </div>
         <p className="quiz-verdict">
-          {right === questions.length ? 'All correct. You know this lesson well.'
+          {t(right === questions.length ? 'All correct. You know this lesson well.'
             : right / questions.length >= 0.7 ? 'Good work. Look again at the ones you missed.'
-            : 'Worth another read. Then try the quiz again.'}
+            : 'Worth another read. Then try the quiz again.')}
         </p>
         {reread.length > 0 && (
           <>
-            <h2 className="section-title">Read again</h2>
+            <h2 className="section-title">{t('Read again')}</h2>
             <ul className="topic-rows">
               {reread.map((w) => (
                 <li key={w.topicId}>
@@ -98,7 +100,7 @@ function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; r
           </>
         )}
         <div className="quiz-actions">
-          <button type="button" className="big-button" onClick={restart}>{topic ? 'Try again' : 'New mixed quiz'}</button>
+          <button type="button" className="big-button" onClick={restart}>{t(topic ? 'Try again' : 'New mixed quiz')}</button>
         </div>
       </main>
     );
@@ -108,8 +110,8 @@ function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; r
     <main className="page quiz">
       <Link to={back} className="back">{title}</Link>
       <div className="review-top">
-        <span className="review-scope">{topic ? 'Quiz' : 'Mixed quiz'}</span>
-        <span className="review-count">Question {i + 1} of {questions.length}</span>
+        <span className="review-scope">{t(topic ? 'Quiz' : 'Mixed quiz')}</span>
+        <span className="review-count">{t('Question {a} of {b}', { a: i + 1, b: questions.length })}</span>
       </div>
       <div className="review-bar" aria-hidden="true"><span style={{ width: `${(i / questions.length) * 100}%` }} /></div>
 
@@ -132,10 +134,10 @@ function Quiz({ topic, subject, restart }: { topic?: string; subject?: string; r
 
       {picked !== null && (
         <div className={q.options[picked].correct ? 'feedback feedback-right' : 'feedback feedback-wrong'} aria-live="polite">
-          <strong>{q.options[picked].correct ? 'Correct.' : 'Not quite.'}</strong>
+          <strong>{t(q.options[picked].correct ? 'Correct.' : 'Not quite.')}</strong>
           {q.explanation && <RichText>{q.explanation}</RichText>}
           <button type="button" className="big-button" onClick={next} autoFocus>
-            {i + 1 === questions.length ? 'See my score' : 'Next question'}
+            {t(i + 1 === questions.length ? 'See my score' : 'Next question')}
           </button>
         </div>
       )}

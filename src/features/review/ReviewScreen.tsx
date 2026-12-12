@@ -3,20 +3,21 @@ import { Link, useSearchParams } from 'react-router';
 import { config } from '../../core/config';
 import { content } from '../../core/content';
 import { RichText } from '../../core/RichText';
+import { useT, type T } from '../../core/i18n';
 import { answer, buildDeck, grades, previewIntervals, useScheduler, type DeckCard, type GradeValue, type Scope } from '../../core/srs';
 
-function scopeName(scope: Scope) {
-  if (scope.weak) return 'Cards you keep forgetting';
-  if (scope.topic) return content.topics[scope.topic]?.title ?? 'This topic';
-  if (scope.subject) return content.subjects.find((s) => s.id === scope.subject)?.title ?? 'This subject';
-  return 'All subjects';
+function scopeName(t: T, scope: Scope) {
+  if (scope.weak) return t('Cards you keep forgetting');
+  if (scope.topic) return content.topics[scope.topic]?.title ?? t('This topic');
+  if (scope.subject) return content.subjects.find((s) => s.id === scope.subject)?.title ?? t('This subject');
+  return t('All subjects');
 }
 
 /** Where the Back link goes: the page the session was started from. */
-function backTo(scope: Scope) {
-  if (scope.topic) return { to: `/topic/${scope.topic}`, label: content.topics[scope.topic]?.title ?? 'Topic' };
-  if (scope.subject) return { to: `/subject/${scope.subject}`, label: scopeName(scope) };
-  return { to: '/', label: 'Today' };
+function backTo(t: T, scope: Scope) {
+  if (scope.topic) return { to: `/topic/${scope.topic}`, label: content.topics[scope.topic]?.title ?? t('Topic') };
+  if (scope.subject) return { to: `/subject/${scope.subject}`, label: scopeName(t, scope) };
+  return { to: '/', label: t('Today') };
 }
 
 export function ReviewScreen() {
@@ -27,6 +28,7 @@ export function ReviewScreen() {
 }
 
 function Session({ scope }: { scope: Scope }) {
+  const t = useT();
   const scheduler = useScheduler();
 
   // The queue is fixed when the session starts; missed cards are added back to its end.
@@ -64,20 +66,20 @@ function Session({ scope }: { scope: Scope }) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const back = backTo(scope);
+  const back = backTo(t, scope);
 
   if (!card) {
     return (
       <main className="page review">
         <Link to={back.to} className="back">{back.label}</Link>
-        <h1 className="page-title">{total ? 'All done' : 'Nothing to review'}</h1>
+        <h1 className="page-title">{t(total ? 'All done' : 'Nothing to review')}</h1>
         <div className="empty review-done">
           {total ? (
-            <p>You finished {total} card{total === 1 ? '' : 's'}.{missed ? ' The ones you found hard came back in this session, so they stick.' : ''} Each card will come back just before you would forget it.</p>
+            <p>{t('You finished {cards}.', { cards: t.n(total, 'card') })}{missed ? ' ' + t('The ones you found hard came back in this session, so they stick.') : ''} {t('Each card will come back just before you would forget it.')}</p>
           ) : (
-            <p>No cards are due here right now. Open a lesson to unlock its flashcards, or come back later.</p>
+            <p>{t('No cards are due here right now. Open a lesson to unlock its flashcards, or come back later.')}</p>
           )}
-          <p><Link to="/">Back to Today</Link></p>
+          <p><Link to="/">{t('Back to Today')}</Link></p>
         </div>
       </main>
     );
@@ -89,8 +91,8 @@ function Session({ scope }: { scope: Scope }) {
     <main className="page review">
       <Link to={back.to} className="back">{back.label}</Link>
       <div className="review-top">
-        <span className="review-scope">{scopeName(scope)}</span>
-        <span className="review-count">{left} left</span>
+        <span className="review-scope">{scopeName(t, scope)}</span>
+        <span className="review-count">{t('{n} left', { n: left })}</span>
       </div>
       <div className="review-bar" aria-hidden="true">
         <span style={{ width: `${total ? (done / (done + left)) * 100 : 0}%` }} />
@@ -109,20 +111,20 @@ function Session({ scope }: { scope: Scope }) {
 
       {!shown ? (
         <button type="button" className="big-button" onClick={() => setShown(true)}>
-          Show answer
+          {t('Show answer')}
         </button>
       ) : (
         <>
-          <p className="grade-ask">How well did you know it?</p>
+          <p className="grade-ask">{t('How well did you know it?')}</p>
           <div className="grades">
             {grades.map((g) => (
               <button key={g.grade} type="button" className={`grade grade-${g.grade}`} onClick={() => grade(g.grade)}>
-                <span className="grade-label">{g.label}</span>
+                <span className="grade-label">{t(g.label)}</span>
                 <span className="grade-wait">{waits?.[g.grade] ?? ''}</span>
               </button>
             ))}
           </div>
-          <p className="grade-help">Be honest: picking Forgot brings the card back soon, so you learn it today.</p>
+          <p className="grade-help">{t('Be honest: picking Forgot brings the card back soon, so you learn it today.')}</p>
         </>
       )}
     </main>
