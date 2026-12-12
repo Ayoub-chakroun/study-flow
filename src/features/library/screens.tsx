@@ -75,8 +75,11 @@ export function LibraryScreen() {
           <section key={g.id}>
             <h2 className="section-title">{tr(g.label)}</h2>
             <p className="group-note">{tr(g.note)}</p>
+            {g.sections.map((sec) => (
+            <div key={sec.id}>
+            {sec.label && <h3 className="subsection-title">{tr(sec.label)}</h3>}
             <ul className="shelf">
-              {g.items.map((it) => (
+              {sec.items.map((it) => (
                 <li key={it.key}>
                   <Link to={it.to} className="notebook" style={spine(it.kind)}>
                     <span className="notebook-kind">{tr(kindOf(it.kind).label)}</span>
@@ -92,6 +95,8 @@ export function LibraryScreen() {
                 </li>
               ))}
             </ul>
+            </div>
+            ))}
           </section>
         ))}
         </>

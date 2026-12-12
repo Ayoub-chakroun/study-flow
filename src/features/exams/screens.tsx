@@ -17,22 +17,27 @@ function examWhen(t: T, iso?: string) {
 }
 
 export function ExamsScreen() {
-  const [tab, setTab] = useState('s1');
+  const [tab, setTab] = useState('l2-s1');
   const t = useT();
   const progress = useProgress();
   const withExams = content.subjects.filter((s) => s.exams.length > 0);
   if (withExams.length === 0)
     return <Placeholder title={t('Exams')} note={t('Add past exams in content/exams/<course>/ and they show up here.')} />;
+  // One tab per semester of a year (Semester 1, Semester 2), or per group when it has no semesters.
+  const years = groupItems(withExams);
+  const tabs = years.flatMap((y) =>
+    y.sections.map((sec) => ({ id: sec.id, label: sec.label && y.id === 'l2' ? t(sec.label) : sec.label ? `${t(y.label)}, ${t(sec.label)}` : t(y.label), items: sec.items })),
+  );
   return (
     <main className="page">
       <h1 className="page-title">{t('Exams')}</h1>
       <p className="lede">{t('Tap a subject to see its papers. Questions stay in French, as on the paper. Solutions are in English.')}</p>
       <div className="chips tabs" role="tablist">
-        {groupItems(withExams).map((g) => (
-          <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(g.id)}>{t(g.label)}</button>
+        {tabs.map((g) => (
+          <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(g.id)}>{g.label}</button>
         ))}
       </div>
-      {groupItems(withExams).filter((g) => g.id === tab || !groupItems(withExams).some((x) => x.id === tab)).map((g) => (
+      {tabs.filter((g) => g.id === tab || !tabs.some((x) => x.id === tab)).map((g) => (
         <div key={g.id}>
           {g.items.map((s) => (
             <details key={s.id} className="exam-subject">

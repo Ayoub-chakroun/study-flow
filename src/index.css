@@ -798,3 +798,4 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 /* Practice exercises under a lesson */
 .practice { margin: 28px 0 8px; }
 .practice .lesson > ol > li { margin-bottom: 14px; }
+.subsection-title { font-size: 0.95rem; font-weight: 600; margin: 18px 0 6px; color: var(--ink); }
