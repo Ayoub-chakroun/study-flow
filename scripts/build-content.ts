@@ -170,13 +170,37 @@ const exams: Record<string, Exam> = {};
 const subjects: Subject[] = [];
 const roadmaps: Roadmap[] = [];
 
-for (const file of files.filter((f) => f.endsWith('.md') && /[\\/](topics|exams)[\\/]/.test(f))) {
+// "<id>.fr.md" next to a topic is its French version. It is attached to the topic, not listed on its own.
+const french: Record<string, Topic> = {};
+for (const file of files.filter((f) => f.endsWith('.fr.md') && /[\\/]topics[\\/]/.test(f))) {
+  const item = parseTopic(file);
+  if (item) french[item.id] = item;
+}
+
+for (const file of files.filter((f) => f.endsWith('.md') && !f.endsWith('.fr.md') && /[\\/](topics|exams)[\\/]/.test(f))) {
   const isExam = file.split(path.sep).includes('exams');
   const item = isExam ? parseExam(file) : parseTopic(file);
   if (!item) continue;
   const table: Record<string, Topic | Exam> = isExam ? exams : topics;
   if (table[item.id]) fail(file, `id "${item.id}" is already used by ${table[item.id].file}`);
   table[item.id] = item;
+}
+
+for (const [id, fr] of Object.entries(french)) {
+  const en = topics[id];
+  if (!en) { fail(fr.file, `no English topic "${id}" for this French version`); continue; }
+  if (fr.cards.length !== en.cards.length)
+    fail(fr.file, `has ${fr.cards.length} cards but the English topic has ${en.cards.length}; keep the same cards in the same order`);
+  en.fr = {
+    title: fr.title,
+    sections: fr.sections,
+    levels: fr.levels,
+    keyPoints: fr.keyPoints,
+    // Each French card keeps the English front as its key, so progress is shared between languages.
+    cards: fr.cards.map((c, i) => ({ ...c, keyFront: en.cards[i]?.front })),
+    quiz: fr.quiz,
+    file: fr.file,
+  };
 }
 
 for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {

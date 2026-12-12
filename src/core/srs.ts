@@ -36,7 +36,7 @@ export type GradeValue = (typeof grades)[number]['grade'];
 /** A short, stable id for a card: its topic plus a hash of its question, so reordering cards keeps your progress. */
 export function cardKey(topicId: string, card: Card) {
   let h = 0x811c9dc5;
-  for (const ch of card.front) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+  for (const ch of card.keyFront ?? card.front) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
   return `${topicId}:${(h >>> 0).toString(36)}`;
 }
 

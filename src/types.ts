@@ -6,7 +6,8 @@
 
 export type Meta = Record<string, unknown>;
 
-export type Card = { front: string; back: string };
+/** keyFront: the text the card's progress is saved under (the English front for a French card). */
+export type Card = { front: string; back: string; keyFront?: string };
 
 export type QuizQuestion = {
   question: string;
@@ -30,6 +31,8 @@ export type Topic = {
   quiz: QuizQuestion[];
   meta: Meta;
   file: string;
+  /** French version from "<id>.fr.md", used when the app language is French. */
+  fr?: Pick<Topic, 'title' | 'sections' | 'levels' | 'keyPoints' | 'cards' | 'quiz' | 'file'>;
 };
 
 export type Subject = {

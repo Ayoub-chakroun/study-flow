@@ -248,6 +248,12 @@ export function TopicScreen() {
           <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
         </aside>
       )}
+      {t.sections['Practice'] && (
+        <section className="practice">
+          <h2 className="section-title">{tr('Practice')}</h2>
+          <div className="lesson"><RichText>{t.sections['Practice']}</RichText></div>
+        </section>
+      )}
       <ExplainBack key={t.id} topic={t} />
       {t.cards.length > 0 && (
         <aside className="lesson-cta">
