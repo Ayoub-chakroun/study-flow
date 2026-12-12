@@ -5,6 +5,11 @@ lang: en
 minutes: 15
 tags: [database, chapter-4, dcl]
 prereqs: [databases-basics]
+sources:
+  - title: TP 5 LCD, correction (Ons Slimene)
+    url: https://drive.google.com/file/d/1QHy9slptocn-Eh9VhTT6cmpXdLPTID3c/view
+  - title: TP 5 LCD, énoncé
+    url: https://drive.google.com/file/d/1ok8VnXf9QSZrPII7I4OXz9RGGc3b8eaD/view
 ---
 
 ## Learn
@@ -65,6 +70,43 @@ GRANT UPDATE (note) ON Registration TO profA;
 ```
 
 </details>
+
+### Users and roles in Oracle (TP 5)
+
+Rights are given to **users**. A new user cannot even log in until it gets `CREATE SESSION`.
+
+```sql
+CREATE USER user1 IDENTIFIED BY password1;
+GRANT CREATE SESSION TO user1;
+GRANT ALL ON SYSTEM.avion TO user1;
+GRANT SELECT ON SYSTEM.pilote TO user1;
+CONNECT user1/password1
+SELECT * FROM SYSTEM.avion;
+```
+
+The table belongs to the schema `SYSTEM`, so other users write `SYSTEM.avion`.
+
+A **role** is a named bundle of privileges. You fill the role once, then give it to many users.
+
+```sql
+CREATE ROLE voir_base IDENTIFIED BY pass1;
+GRANT SELECT ON SYSTEM.pilote TO voir_base;
+GRANT SELECT ON SYSTEM.avion TO voir_base;
+CREATE USER user3 IDENTIFIED BY password3;
+GRANT CREATE SESSION TO user3;
+GRANT voir_base TO user3;
+-- connected as user3:
+SET ROLE voir_base IDENTIFIED BY pass1;
+```
+
+A role protected by a password must be switched on with `SET ROLE`.
+
+Two Oracle errors to recognise:
+
+| Error | Meaning | Example |
+| --- | --- | --- |
+| **ORA-01031** insufficient privileges | The user sees the table but lacks this right | user1 inserts after `REVOKE INSERT` |
+| **ORA-00942** table or view does not exist | The user has no right at all, so the table is invisible | user2 selects from `SYSTEM.pilote` |
 
 ### Common mistakes
 
@@ -162,6 +204,19 @@ GRANT gives rights on a table to a user, REVOKE takes them back, and neither cha
 - `WITH GRANT OPTION` lets the user pass the right on.
 
 ## Cards
+
+Q: Which privilege does a new Oracle user need before anything else?
+A: `CREATE SESSION`, to be able to connect.
+
+Q: What is a role?
+A: A named set of privileges, created with `CREATE ROLE`, filled with GRANT, then granted to users.
+
+Q: How does a user switch on a role protected by a password?
+A: `SET ROLE role_name IDENTIFIED BY password;`
+
+Q: ORA-01031 versus ORA-00942?
+A: ORA-01031: insufficient privileges on a table you can see. ORA-00942: no right at all, so the table looks like it does not exist.
+
 
 Q: Give a user the right to read a table?
 A: `GRANT SELECT ON table TO user;`

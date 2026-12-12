@@ -1,202 +1,262 @@
 ---
 id: graph-basics
-title: Graphs - vocabulary and basics
+title: Graphs - vocabulary, degrees and representations
 lang: en
-minutes: 30
-tags: [graphs, vocabulary, connectivity]
+minutes: 35
+tags: [graphs, vocabulary, connectivity, euler]
+sources:
+  - title: Graphes et optimisation, Partie II chapitre 1 (vocabulaire et notions de base)
+    url: https://drive.google.com/file/d/1dEAR9ZM6ZeJwDL1sR_yvuNuT1CirhOeT/view
 ---
 
 ## Learn
 
-A graph is a drawing of points joined by lines. It is a powerful data structure for networks, maps, circuits and many other problems. Graph theory started in 1736, when Euler solved the seven bridges of Konigsberg problem.
+A **graph** keeps only the structure of a problem: who is linked to whom, maybe with a cost. Cities and roads, people and friendships, tasks and "must come before" links all become graphs. One algorithm then solves problems from very different fields.
 
-### Definitions
+### Directed and undirected graphs
 
-- A **directed graph** is $G = (S, A)$ with $S$ the set of vertices ($n = |S|$) and $A \subseteq S \times S$ the set of arcs ($m = |A|$).
-- An **undirected graph** has edges instead of arcs.
-- A **weighted graph** $G = (S, A, c)$ has a cost $c(i,j)$ on each arc.
-- For an arc $(i,j)$, $i$ is the initial end and $j$ is the final end.
-- An arc $(i,i)$ is a **loop**.
-- A graph is **symmetric** if $(i,j) \in A$ implies $(j,i) \in A$.
-- A graph is **complete** if every two vertices are joined in at least one direction.
+- A **directed graph** is $G = (S, A)$: $S$ is a finite set of **vertices** (sommets), $n = |S|$ is the **order**, and $A \subseteq S \times S$ is the set of **arcs**, $m = |A|$.
+- In the arc $(i, j)$, $i$ is the **origin** and $j$ the **destination**.
+- An **undirected graph** has **edges** (arêtes) $\{i, j\}$, with no direction.
+- A **loop** is an arc $(i, i)$. A **simple graph** has no loops and no multiple arcs. Otherwise it is a **multigraph**.
+- A **weighted graph** $G = (S, A, c)$ gives each arc a cost $c_{ij}$.
 
-Example: $S = \{1,2,3,4,5\}$ and $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$.
+### Successors, predecessors, degrees
 
-### Neighbours and degrees
+- Successors: $\Gamma^+(i) = \{ j \mid (i, j) \in A \}$. Predecessors: $\Gamma^-(i) = \{ j \mid (j, i) \in A \}$.
+- Out-degree $d^+(i) = |\Gamma^+(i)|$, in-degree $d^-(i) = |\Gamma^-(i)|$, degree $d(i) = d^+(i) + d^-(i)$.
+- A vertex with $d^- = 0$ is a **source**. In an undirected graph, $d(i)$ is the number of edges at $i$.
 
-- $j$ is a **successor** of $i$ if $(i,j) \in A$. The set is $\Gamma^+(i)$.
-- $j$ is a **predecessor** of $i$ if $(j,i) \in A$. The set is $\Gamma^-(i)$.
-- Out-degree $d^+(i) = |\Gamma^+(i)|$. In-degree $d^-(i) = |\Gamma^-(i)|$.
-- Degree $d(i) = d^+(i) + d^-(i)$.
+**Handshake lemma.** In a directed graph, $\sum d^+(i) = \sum d^-(i) = m$. In an undirected graph, $\sum d(i) = 2m$, because each edge is counted at both ends.
 
-### Paths and cycles
+So the number of vertices with an **odd** degree is always **even**.
 
-- A **chain** (undirected) or **path** (directed) is a sequence of distinct vertices where each is joined to the next.
-- Its **length** is the number of arcs or edges.
-- A closed path is a **circuit**. A closed chain is a **cycle**.
-- The **distance** between two vertices is the length of the shortest chain between them. It is $\infty$ if none exists.
-- The **order** of a graph is its number of vertices. The **diameter** is the largest distance between two vertices.
+<details><summary>Check yourself: can 7 people each shake hands with exactly 3 others?</summary>
 
-### Subgraphs
+No. The degrees would add up to $7 \times 3 = 21$, which is odd. But $\sum d(i) = 2m$ is always even.
 
-$G' = (S', A')$ is a **subgraph** of $G$ if $S' \subseteq S$ and $A'$ contains edges of $A$ between vertices of $S'$. A subgraph with no edges is **stable**.
+</details>
+
+### Special graphs
+
+| Graph | Definition |
+| --- | --- |
+| Complete $K_n$ | Every pair of vertices is linked: $m = n(n-1)/2$ |
+| Bipartite $K_{p,q}$ | $S = X \cup Y$, edges only between $X$ and $Y$ |
+| Cycle $C_n$ | 2-regular: every degree is 2 |
+| Tree | Connected and without a cycle |
+| Symmetric (directed) | $(i, j) \in A \Rightarrow (j, i) \in A$ |
+| Complete (directed) | Any two vertices are linked in at least one direction |
+
+### Subgraph, partial graph
+
+- **Induced subgraph** by $S' \subseteq S$: keep the vertices $S'$ and **all** the arcs between them.
+- **Partial graph**: keep **all** vertices and only part $A' \subseteq A$ of the arcs.
+- **Clique**: a complete subgraph. **Stable**: vertices that are pairwise not adjacent.
+
+### Chains, paths, cycles, circuits
+
+| | Direction ignored | Direction followed |
+| --- | --- | --- |
+| Open | **Chain** (chaîne) | **Path** (chemin) |
+| Closed | **Cycle** | **Circuit** |
+
+- **Length**: the number of arcs. In a weighted graph, the **cost** is the sum of the $c_{ij}$.
+- **Elementary**: all vertices distinct. **Simple**: all arcs distinct.
+- A cycle is a **simple** chain that closes. Going 1–2–1 on the same edge is not a cycle.
+- **Distance** $\text{dist}(x, y)$: length of the shortest chain, $+\infty$ if none. **Eccentricity** $e(x) = \max_y \text{dist}(x, y)$. **Diameter** $= \max_x e(x)$.
+
+### Euler's theorem
+
+Let $G$ be undirected and **connected**.
+
+- $G$ has an **Eulerian cycle** (every edge once, back to the start) $\iff$ every degree is even.
+- $G$ has an **Eulerian chain** $\iff$ it has **0 or 2** odd vertices. The two odd vertices are the ends.
+
+Königsberg has four land zones with degrees 3, 5, 3, 3: four odd vertices, so the walk is impossible. The "house" drawing has degrees 2, 3, 3, 4, 4: two odd vertices, so you can draw it without lifting the pen, starting at a degree-3 vertex.
 
 ### Connectivity
 
-- A graph is **connected** if there is a chain between every two vertices. A directed graph is connected if its underlying undirected graph is.
-- A **connected component** is a maximal set of vertices that are pairwise joined by chains.
-- A directed graph is **strongly connected** if there is a **path** from every vertex to every other one.
+- **Connected**: a chain between every two vertices. A directed graph is connected if its undirected version is.
+- **Connected component**: a maximal set of vertices linked by chains. The components form a **partition** of $S$.
+- **Strongly connected** (directed): a **path** from $i$ to $j$ **and** from $j$ to $i$, for every pair.
+- **Strongly connected component** (CFC): a maximal set of mutually reachable vertices.
+- Strongly connected $\Rightarrow$ connected, not the other way round. The **reduced graph** (one vertex per CFC) never has a circuit.
 
-### Breadth-first search (BFS)
+### Storing a graph in memory
 
-BFS explores a graph level by level, using a **queue**. It is the standard way to find connected components.
+| | Adjacency matrix | Incidence matrix | Successor lists |
+| --- | --- | --- | --- |
+| Definition | $m_{ij} = 1$ if $(i,j) \in A$ | $b_{ik} = +1$ origin, $-1$ destination | Array of $n$ lists $\Gamma^+(i)$ |
+| Memory | $\Theta(n^2)$ | $\Theta(nm)$ | $\Theta(n + m)$ |
+| Is $(i,j)$ an arc? | $O(1)$ | $O(m)$ | $O(d^+(i))$ |
+| Visit the whole graph | $O(n^2)$ | $O(nm)$ | $O(n + m)$ |
 
-1. Put the start vertex in the queue and mark it as discovered.
-2. Take the first vertex from the queue. Add all its undiscovered neighbours to the queue and mark them.
-3. Repeat until the queue is empty.
-
-The edges used to discover new vertices form the **BFS spanning tree**. The vertices reached form the connected component of the start vertex. To find the other components, restart BFS from a vertex that was not reached.
-
-Example: take the edges AB, AC, BC, CD and EF, FG, GE, GH. BFS from A discovers A, B, C, D in that order. The tree has the edges AB, AC and CD. The component $\{A,B,C,D\}$ is complete. Restarting from E gives the second component $\{E,F,G,H\}$.
+- In the adjacency matrix, row $i$ adds up to $d^+(i)$ and column $j$ to $d^-(j)$. It is symmetric for an undirected graph.
+- Each column of the incidence matrix has exactly one $+1$ and one $-1$. It's used in linear programming (flow constraints).
+- Real graphs are usually sparse ($m \ll n^2$), so successor lists are the default. In Python: `G = {1: [(2,5), (3,2)], 2: [(3,1)]}`.
 
 ### Common mistakes
 
-- Mixing up chain (any direction) and path (arcs followed in their direction).
-- Forgetting that a loop counts in the degree.
+- Calling a chain a path: a path must follow the arcs in their direction.
+- Thinking "connected" means "strongly connected" for a directed graph.
+- Forgetting that Euler's theorem needs a **connected** graph.
+- Mixing up induced subgraph (fewer vertices, all their arcs) and partial graph (all vertices, fewer arcs).
 
 ## Learn (beginner)
 
-### A graph is a map
+### A graph is a map of links
 
-Think of a metro map. Stations are the **vertices**. The lines between them are the **edges** (or **arcs** if they have a direction, like one-way streets).
+Draw dots for things and lines for links between them. Cities and roads, friends on a social network, or tasks in a project with "do A before B". That drawing is a graph. The dots are **vertices**, the lines are **edges**. If a line has an arrow (a one-way street), it's an **arc** and the graph is **directed**.
 
-### Directed or not
+### Counting links: degrees
 
-- A friendship is mutual, so it is an undirected edge.
-- Following someone on a social network is one way, so it is a directed arc.
+The **degree** of a vertex is how many lines touch it. With arrows, you split it: arrows leaving ($d^+$, out-degree) and arrows arriving ($d^-$, in-degree).
 
-### Counting neighbours
+Here's a fun fact you can use in exams: add all the degrees and you get **twice the number of edges**. Each edge has two ends, so it is counted twice. That's why the total is always even.
 
-- **Out-degree**: how many arrows leave a vertex.
-- **In-degree**: how many arrows arrive at it.
-- **Degree**: both added together.
+### Walking in a graph
 
-Take $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$. Vertex 3 has arrows arriving from 1 and 2, so $d^-(3) = 2$. It has one arrow leaving, to 2. So $d^+(3) = 1$ and $d(3) = 3$.
+- A **chain** is a walk that ignores the arrows. A **path** follows them, like driving with one-way streets.
+- If the walk comes back to its start, a chain becomes a **cycle** and a path becomes a **circuit**.
+- The **distance** between two vertices is the smallest number of steps between them.
 
-### Paths, cycles and distance
+### Euler and the bridges
 
-A path is a walk along the arrows without visiting a vertex twice. Count the arrows to get its length.
+In 1736, the town of Königsberg had seven bridges. People asked: can you walk across each bridge exactly once? Euler turned land zones into vertices and bridges into edges. Each time you pass through a zone, you use two bridges, one to arrive and one to leave. So only the start and the end can have an odd number of bridges. Königsberg had four odd zones, so the walk was impossible.
 
-When the walk comes back to where it started, it is a cycle (or a circuit if arrows are followed in their direction).
+The rule: **0 odd vertices** means you can do a loop; **2 odd vertices** means you can do a walk from one odd vertex to the other; more means impossible.
 
-The distance is the length of the shortest walk. If you cannot get from one place to another, the distance is infinite.
+### All in one piece?
 
-### Connected or strongly connected?
+A graph is **connected** if you can get from any vertex to any other (ignoring arrows). With arrows, **strongly connected** is stricter: you must be able to go and come back following the arrows. A one-way road from A to B makes the graph connected, but not strongly connected.
 
-- **Connected**: if you ignore the arrow directions, you can reach any vertex from any other.
-- **Strongly connected**: you can reach any vertex by following the arrow directions.
+### How a computer stores it
 
-A one-way street network can be connected but not strongly connected. You can see the other town, but you cannot drive back.
-
-### Mistakes students make
-
-- Calling a graph connected when it has two separate islands.
-- Counting a path length by vertices instead of by arcs.
+- **Adjacency matrix**: a grid of $n \times n$ boxes, with a 1 where there's an arc. Fast to check one arc, but it wastes space on big sparse graphs.
+- **Successor lists**: for each vertex, the list of where its arrows go. Small and fast to walk through. That's what most programs use.
 
 ### Check yourself
 
-Out-degree and in-degree?
+<details><summary>Is there a simple graph with 5 vertices of degrees 3, 3, 3, 3, 3?</summary>
 
-<details><summary>Answer</summary>
+No. The sum is 15, which is odd, but the sum of degrees must be $2m$.
 
-$d^+(i)$ counts arcs leaving $i$. $d^-(i)$ counts arcs arriving at $i$.
+</details>
+
+<details><summary>A connected graph has degrees 2, 2, 4, 3, 3. Can you draw it without lifting the pen?</summary>
+
+Yes, as an Eulerian chain: there are exactly 2 odd vertices. Start at one degree-3 vertex and finish at the other.
 
 </details>
 
 ### In one sentence
 
-A graph is dots and links, and the basic questions are who is next to whom, how far apart, and whether everything is connected.
+A graph is vertices plus links; degrees add up to $2m$, Euler needs 0 or 2 odd vertices, and successor lists are the usual way to store it.
 
 ## Key points
 
-- $G = (S, A)$: vertices and arcs (directed) or edges (undirected).
-- $d(i) = d^+(i) + d^-(i)$.
-- A chain follows edges in any direction. A path follows arcs in their direction.
-- Path length is the number of arcs.
-- Distance is the shortest length, or $\infty$.
-- Connected: a chain between any two vertices. Strongly connected: a path both ways.
-- Diameter: the largest distance in the graph.
+- $G = (S, A)$, $n$ vertices (order), $m$ arcs; arcs are directed, edges are not.
+- $\Gamma^+, \Gamma^-$, $d^+, d^-$, $d = d^+ + d^-$.
+- Handshake lemma: $\sum d(i) = 2m$; the number of odd vertices is even.
+- Chain / cycle ignore direction; path / circuit follow it. Elementary = distinct vertices, simple = distinct arcs.
+- Euler (connected graph): Eulerian cycle iff all degrees even; Eulerian chain iff 0 or 2 odd vertices.
+- Induced subgraph keeps all arcs among chosen vertices; partial graph keeps all vertices.
+- Strongly connected implies connected; components and CFCs partition $S$.
+- Memory: matrix $\Theta(n^2)$, incidence $\Theta(nm)$, successor lists $\Theta(n+m)$.
 
 ## Cards
 
-Q: What is a graph $G = (S, A)$?
-A: A set of vertices $S$ and a set of arcs (or edges) $A$.
+Q: What is the order of a graph?
+A: Its number of vertices, $n = |S|$.
 
-Q: Out-degree and in-degree?
-A: $d^+(i)$ counts arcs leaving $i$. $d^-(i)$ counts arcs arriving at $i$.
+Q: Define $\Gamma^+(i)$ and $d^+(i)$.
+A: $\Gamma^+(i)$ is the set of successors of $i$; $d^+(i) = |\Gamma^+(i)|$ is its out-degree.
 
-Q: What is a loop?
-A: An arc $(i,i)$ from a vertex to itself.
+Q: State the handshake lemma for an undirected graph.
+A: $\sum_i d(i) = 2m$.
 
-Q: Chain versus path?
-A: A chain ignores directions. A path follows the arcs in their direction.
+Q: Why is the number of odd-degree vertices always even?
+A: Because the sum of all degrees, $2m$, is even.
 
-Q: Cycle versus circuit?
-A: A cycle is a closed chain. A circuit is a closed path.
+Q: Chain vs path?
+A: A chain ignores arc directions; a path follows them.
 
-Q: Distance between two vertices?
-A: The length of the shortest chain or path joining them, or $\infty$ if none exists.
+Q: Cycle vs circuit?
+A: A cycle is a closed simple chain (direction ignored); a circuit is a closed path (direction followed).
 
-Q: What is the diameter?
-A: The largest distance between two vertices.
+Q: Elementary vs simple chain?
+A: Elementary: all vertices distinct. Simple: all arcs distinct.
 
-Q: Connected versus strongly connected?
-A: Connected: a chain between any two vertices. Strongly connected: a path from any vertex to any other.
+Q: Euler's condition for an Eulerian cycle?
+A: The graph is connected and every vertex has an even degree.
 
-Q: How does BFS work?
-A: It uses a queue. It takes a vertex, discovers all its undiscovered neighbours, and repeats until the queue is empty.
+Q: Euler's condition for an Eulerian chain?
+A: The graph is connected and has 0 or 2 odd vertices (the ends).
 
-Q: What is a connected component?
-A: A maximal set of vertices pairwise joined by chains.
+Q: Induced subgraph vs partial graph?
+A: Induced subgraph: some vertices with all arcs between them. Partial graph: all vertices with some arcs.
+
+Q: Strongly connected?
+A: For every pair $i, j$ there is a path from $i$ to $j$ and one from $j$ to $i$.
+
+Q: Memory of an adjacency matrix and of successor lists?
+A: $\Theta(n^2)$ and $\Theta(n + m)$.
+
+Q: Edges in the complete graph $K_n$?
+A: $n(n-1)/2$.
 
 ## Quiz
 
 ### In $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$, what is $d^+(1)$?
 - [ ] 1
 - [x] 2
-- [ ] 0
-> Two arcs leave vertex 1: to 2 and to 3.
+- [ ] 3
+> Vertex 1 has two outgoing arcs: $(1,2)$ and $(1,3)$.
 
-### What is the successor set of 3 in the same graph?
-- [ ] $\{1, 2\}$
-- [x] $\{2\}$
-- [ ] $\{1, 3\}$
-> Only the arc $(3,2)$ leaves vertex 3.
+### An undirected graph has degrees 3, 2, 2, 1. How many edges does it have?
+- [ ] 8
+- [x] 4
+- [ ] 2
+> $\sum d = 8 = 2m$, so $m = 4$.
 
-### What is $(4,4)$?
-- [ ] A cycle
-- [x] A loop
-- [ ] A path of length 2
-> An arc from a vertex to itself is a loop.
-
-### A graph has two separate islands. Is it connected?
+### A connected graph has 4 vertices of odd degree. Does it have an Eulerian chain?
 - [ ] Yes
 - [x] No
-- [ ] Only if directed
-> It has two connected components.
+- [ ] Only if it is complete
+> An Eulerian chain needs 0 or 2 odd vertices. This is the Königsberg case.
+
+### There is a road from $a$ to $d$ but no way back. The graph is:
+- [x] Connected but not strongly connected
+- [ ] Strongly connected
+- [ ] Not connected
+> Ignoring directions, everything is linked; following them, you can't return.
+
+### A road network with 10 000 cities and 25 000 roads. Best representation?
+- [ ] Adjacency matrix
+- [x] Successor lists
+- [ ] Incidence matrix
+> The graph is sparse: lists take $\Theta(n + m)$, the matrix $10^8$ cells.
 
 ## Practice
 
-1. For $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$ give $d^-(2)$ and $d(2)$.
+1. Does a simple graph with degrees 4, 4, 3, 2, 1 exist?
    <details><summary>Solution</summary>
 
-   Arcs arrive at 2 from 1 and from 3, so $d^-(2) = 2$. One arc leaves 2, to 3, so $d^+(2) = 1$. Then $d(2) = 3$.
+   The sum is 14, even, so the lemma doesn't rule it out. But with 5 vertices, a degree-4 vertex is linked to all four others. Two such vertices give every vertex a degree of at least 2, which contradicts the degree 1. So it does not exist.
 
    </details>
 
-2. How many connected components does that graph have?
+2. A directed graph has $\Gamma^+(1) = \{2, 4\}$, $\Gamma^+(2) = \{3, 5\}$, $\Gamma^+(3) = \{6\}$, $\Gamma^+(4) = \{1\}$, $\Gamma^+(5) = \{4\}$, $\Gamma^+(6) = \{5\}$. Write the adjacency matrix row of vertex 2 and give $d^-(4)$.
    <details><summary>Solution</summary>
 
-   Two: $\{1,2,3\}$ and $\{4,5\}$. No arc joins the two groups.
+   Row 2: $(0, 0, 1, 0, 1, 0)$. Vertex 4 is a successor of 1 and of 5, so $d^-(4) = 2$.
+
+   </details>
+
+3. How many edges does $K_6$ have, and does it have an Eulerian cycle?
+   <details><summary>Solution</summary>
+
+   $6 \times 5 / 2 = 15$ edges. Every vertex has degree 5, which is odd, so there is no Eulerian cycle (and no Eulerian chain either, since 6 vertices are odd).
 
    </details>

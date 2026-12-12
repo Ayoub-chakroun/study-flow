@@ -5,6 +5,9 @@ lang: en
 minutes: 25
 tags: [uml, sequence, interaction]
 prereqs: [use-case-diagram]
+sources:
+  - title: TD 3 Diagramme de séquence
+    url: https://drive.google.com/file/d/18hph5XfCbSXexNTJhhUjK5qggyHt6dgy/view
 ---
 
 ## Learn

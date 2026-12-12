@@ -1,3 +1,14 @@
+/* Atkinson's zero has a slash, which makes rows of numbers look noisy.
+   This face borrows only the digits 0-9 from Bricolage, so "0 of 5" and tables read cleanly. */
+@font-face {
+  font-family: 'Study Digits';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0030-0039;
+}
+
 /* Study Flow: exam-paper blue ink and a highlighter, easy on the eyes for long reading. */
 :root {
   color-scheme: light dark;
@@ -13,7 +24,7 @@
   --spine-language: #0E8A6A;
   --spine-stack: #B0399A;
 
-  --font-ui: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-ui: 'Study Digits', 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', var(--font-ui);
   --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
 
@@ -40,7 +51,7 @@
   --spine-stack: #E07ACB;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme='light']):not([data-theme='cahier']) {
     --paper: #10151F;
     --surface: #171E2B;
     --ink: #E4E8F0;
@@ -80,7 +91,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .nav-link.active { color: var(--ink); }
 .nav-link.active svg { color: var(--blue); }
 .nav-link.active span { background: linear-gradient(transparent 55%, var(--highlight) 55%); color: var(--highlight-ink); padding: 0 3px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']):not([data-theme='cahier']) .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.35) 62%); } }
 
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 232px 1fr; }
@@ -132,11 +143,14 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .subject-head .page-title { margin: 0; }
 .topic-rows { list-style: none; margin: 0; padding: 0; }
 .topic-row {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 14px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); font-weight: 600; font-size: 1.05rem;
 }
 @media (hover: hover) { .topic-row:hover { background: color-mix(in srgb, var(--highlight) 22%, transparent); } }
 .topic-row-title { flex: 1; min-width: 0; }
+.topic-row-mark { flex: none; width: 1.4em; height: 1.4em; display: grid; place-items: center; border: 2px solid var(--rule); border-radius: 50%; font-size: 0.8rem; font-weight: 800; color: var(--surface); }
+.topic-row-read .topic-row-mark { background: var(--spine, var(--blue)); border-color: var(--spine, var(--blue)); }
+.topic-row-read .topic-row-title { color: var(--muted); }
 .topic-row-time { color: var(--muted); font-weight: 400; font-size: 0.9rem; white-space: nowrap; }
 
 .path { list-style: none; margin: 32px 0 0; padding: 0; }
@@ -156,7 +170,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   color: var(--highlight-ink); background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']):not([data-theme='cahier']) .topic-title mark { color: var(--ink); background: linear-gradient(transparent 62%, rgb(233 210 90 / 0.3) 62%, rgb(233 210 90 / 0.3) 92%, transparent 92%); } }
 .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0 0 28px; color: var(--muted); font-size: 0.95rem; }
 .lesson { font-size: 1.125rem; line-height: 1.75; max-width: 62ch; text-wrap: pretty; }
 .lesson p { margin: 0 0 1.15em; }
@@ -168,7 +182,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .lesson blockquote p:last-child { margin: 0; }
 .lesson pre { margin: 1.2em 0; padding: 16px 18px; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; font-size: 0.9rem; line-height: 1.6; }
 .lesson :not(pre) > code { font-size: 0.9em; padding: 1px 5px; background: var(--surface); border: 1px solid var(--rule); border-radius: 5px; }
-.lesson table { border-collapse: collapse; margin: 1em 0; }
+.lesson table { border-collapse: collapse; margin: 1em 0; display: block; max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums; }
 .lesson th, .lesson td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left; }
 .key-points { margin-top: 36px; padding: 4px 22px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
 .key-points .section-title { margin-top: 18px; color: var(--ink); }
@@ -321,17 +335,21 @@ code, pre { font-family: var(--font-code); }
 .today-review-title { margin: 0 0 4px; font-size: 1.4rem; }
 .today-review-detail { margin: 0 0 16px; color: var(--muted); }
 .streak { margin: 14px 0 0; font-weight: 700; color: var(--spine-language); }
-.today-subjects { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 560px; }
-.today-subject {
-  padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule);
+.today-subjects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 560px; }
+.today-subject { min-width: 0;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--rule);
   border-left: 5px solid var(--spine); border-radius: 12px;
 }
-.today-subject-title { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+.today-subject-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.today-subject-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+.today-subject-count { flex: none; color: var(--muted); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.today-subject .meter { height: 6px; margin: 8px 0 6px; }
+.today-subject-next { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 0.92rem; color: var(--blue); padding: 6px 0; }
 .meter { height: 8px; margin: 10px 0 8px; background: var(--paper); border-radius: 99px; overflow: hidden; }
 .meter span, .review-bar span { display: block; height: 100%; background: var(--spine, var(--blue)); border-radius: 99px; transition: width 0.3s; }
 .today-subject-stats { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .today-subject-pace { margin: 4px 0 0; font-size: 0.92rem; font-weight: 600; }
-.today-subject-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.today-subject-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 
 /* Review session */
 .review { max-width: 640px; }
@@ -521,7 +539,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   .nav-link { gap: 3px; padding: 4px 0 6px; font-size: 0.72rem; }
   .nav-link svg { box-sizing: content-box; padding: 5px 18px; border-radius: 999px; transition: background-color 0.15s; }
   .nav-link.active svg { background: color-mix(in srgb, var(--blue) 18%, transparent); }
-  .nav-link.active span, :root:not([data-theme='light']) .nav-link.active span, :root[data-theme='dark'] .nav-link.active span {
+  .nav-link.active span, :root:not([data-theme='light']):not([data-theme='cahier']) .nav-link.active span, :root[data-theme='dark'] .nav-link.active span {
     background: none; padding: 0; color: var(--ink); font-weight: 800;
   }
   .page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
@@ -692,3 +710,91 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 * { -webkit-tap-highlight-color: transparent; }
 .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .nav-link:focus:not(:focus-visible) { outline: none; }
+
+/* Sources button: the class files a page was written from */
+.head-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.sources { margin: -12px 0 24px; }
+.head-actions .sources { margin: 0; }
+.sources-button {
+  display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer;
+  padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+  color: var(--ink); font-weight: 600; font-size: 0.9rem;
+}
+.sources-button::-webkit-details-marker { display: none; }
+.sources-button:hover { border-color: var(--blue); color: var(--blue); }
+.sources[open] .sources-button { border-color: var(--blue); color: var(--blue); }
+.sources-count { font-size: 0.78rem; background: var(--paper); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
+.sources-panel {
+  margin-top: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+  max-width: 520px;
+}
+.sources-note { margin: 0 0 8px; color: var(--muted); font-size: 0.88rem; }
+.sources-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sources-panel li { display: flex; flex-direction: column; }
+.sources-panel a { font-weight: 600; overflow-wrap: anywhere; }
+.sources-panel small { color: var(--muted); font-size: 0.82rem; }
+
+/* Cahier: a French Seyès notebook. Blue ruling, a red margin, titles written by hand
+   and underlined in red with a ruler, and a pink highlighter. */
+:root[data-theme='cahier'] {
+  color-scheme: light;
+  --paper: #FCFCFF; --surface: #FFFFFF; --ink: #1A2350; --muted: #555E87; --rule: #CAD3F2;
+  --blue: #1D4AAE; --highlight: #FF9DD0; --highlight-ink: #1A2350;
+  --spine-course: #D93A3F; --spine-language: #18845A; --spine-stack: #7449C2;
+  --seyes-fine: #E8ECFA; --seyes-main: #C3CEF1; --seyes-vert: #DCE2F7; --margin: #E5484D; --pen-green: #18845A;
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
+}
+:root[data-theme='cahier'] body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--seyes-main) 1px, transparent 1px),
+    linear-gradient(90deg, var(--seyes-vert) 1px, transparent 1px),
+    linear-gradient(var(--seyes-fine) 1px, transparent 1px);
+  background-size: 100% 32px, 32px 100%, 100% 8px;
+}
+:root[data-theme='cahier'] .page { position: relative; min-height: 100dvh; }
+:root[data-theme='cahier'] .page::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 2px;
+  background: var(--margin); opacity: 0.75; pointer-events: none;
+}
+@media (min-width: 900px) { :root[data-theme='cahier'] .page::before { left: 24px; } }
+:root[data-theme='cahier'] .page-title,
+:root[data-theme='cahier'] .topic-title {
+  font-family: var(--font-hand); font-weight: 650; letter-spacing: 0; line-height: 1.05;
+  color: var(--blue); text-decoration: underline; text-decoration-color: var(--margin);
+  text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-skip-ink: none;
+}
+:root[data-theme='cahier'] .page-title { font-size: clamp(2.6rem, 8vw, 3.4rem); }
+:root[data-theme='cahier'] .topic-title { font-size: clamp(2.6rem, 8vw, 3.6rem); }
+:root[data-theme='cahier'] .topic-title mark { background: none; color: inherit; padding: 0; }
+:root[data-theme='cahier'] .lesson h3 {
+  font-family: var(--font-hand); font-size: 1.75rem; font-weight: 650; color: var(--blue);
+  text-decoration: underline; text-decoration-color: var(--pen-green); text-decoration-thickness: 2px; text-underline-offset: 0.15em;
+}
+:root[data-theme='cahier'] .lesson strong { background: linear-gradient(transparent 60%, rgb(255 157 208 / 0.55) 60%); }
+:root[data-theme='cahier'] * { box-shadow: none !important; }
+:root[data-theme='cahier'] .countdown {
+  background: #FFF07A; color: var(--ink); border-radius: 2px; transform: rotate(-1deg);
+  box-shadow: 0 6px 10px -6px rgb(26 35 80 / 0.35) !important;
+}
+:root[data-theme='cahier'] .countdown-number { font-family: var(--font-hand); font-size: 3.4rem; color: var(--margin); }
+:root[data-theme='cahier'] .nav { background: var(--paper); }
+:root[data-theme='cahier'] .wordmark { font-family: var(--font-hand); font-size: 2rem; color: var(--blue); }
+:root[data-theme='cahier'] .nav-link.active span { color: var(--ink); background: linear-gradient(transparent 55%, rgb(255 157 208 / 0.7) 55%); }
+:root[data-theme='cahier'] .big-button { background: var(--blue); }
+:root[data-theme='cahier'] .chip-on { background: var(--highlight); color: var(--ink); }
+:root[data-theme='cahier'] .pick-on { border-color: var(--margin); box-shadow: 0 0 0 2px var(--margin) !important; }
+:root[data-theme='cahier'] .cell-1 { background: rgb(255 157 208 / 0.45); }
+:root[data-theme='cahier'] .cell-2 { background: rgb(255 120 190 / 0.65); }
+:root[data-theme='cahier'] .cell-3 { background: #F26AAE; }
+:root[data-theme='cahier'] .cell-4 { background: var(--margin); }
+:root[data-theme='cahier'] .flashcard {
+  border-radius: 3px; border-top: 3px solid var(--margin);
+  background: var(--surface) linear-gradient(transparent calc(100% - 1px), #CFD8F4 calc(100% - 1px)) 0 12px / 100% 32px;
+}
+.mini-margin { position: absolute; top: 0; bottom: 0; left: 8px; width: 2px; }
+.mini-lines { position: absolute; inset: 0; background: linear-gradient(#B7C4EE 1px, transparent 1px) 0 0 / 100% 10px; }
+
+/* Practice exercises under a lesson */
+.practice { margin: 28px 0 8px; }
+.practice .lesson > ol > li { margin-bottom: 14px; }

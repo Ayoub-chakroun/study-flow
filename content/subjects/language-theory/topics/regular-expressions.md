@@ -1,288 +1,258 @@
 ---
 id: regular-expressions
-title: Regular languages and regular expressions
+title: Regular languages, regular expressions and the pumping lemma
 lang: en
 minutes: 35
-tags: [language-theory, chapter-1, regex]
-prereqs: [finite-automata, grammars]
+tags: [language-theory, regular-expressions, pumping-lemma, chapter-2]
+prereqs: [words-and-languages]
+sources:
+  - title: THL chapitre 2, langages réguliers
+    url: https://drive.google.com/file/d/1t7UQ_384WQn22qa2NjrQu4E2Sjlokqug/view
 ---
 
 ## Learn
 
-A language is **regular** if it can be built from the basic languages $\emptyset$, $\{\varepsilon\}$ and $\{a\}$ (for $a \in X$). You may only use union, product and Kleene star, a finite number of times. A **regular expression** (RE) is a short way to write such a language.
+A **regular** (or rational) language is a pattern you can recognise with a finite memory. Chapter 2 defines these languages, writes them compactly as **regular expressions** (ER), and gives a tool to prove that a language is **not** regular: the pumping lemma. Your course writes union as $+$, so this lesson does too.
 
-### Writing regular expressions
+### Regular languages: the recursive definition
 
-| Expression $E$ | Language $L(E)$ |
+1. $\emptyset$ and $\{\varepsilon\}$ are regular.
+2. For every letter $a$, $\{a\}$ is regular.
+3. If $L_1$ and $L_2$ are regular, so are $L_1 + L_2$ and $L_1 . L_2$.
+4. If $L$ is regular, so is $L^*$.
+
+Consequences: every **finite** language is regular (for example the C keywords $\{if, else, while, for\}$). Regular languages are also closed under **intersection**, **complement** and **mirror**, and the prefixes or suffixes of a regular language form a regular language.
+
+| Regular | Not regular |
 | --- | --- |
-| $\emptyset$ | no word |
-| $\varepsilon$ | $\{\varepsilon\}$ |
-| $a$ | $\{a\}$ |
-| $E_1 \mid E_2$ | $L(E_1) \cup L(E_2)$ |
-| $E_1 . E_2$ or $E_1E_2$ | $L(E_1) . L(E_2)$ |
-| $E^*$ | $L(E)^*$, zero or more times |
-| $E^+$ | one or more times |
+| C keywords | Well-bracketed expressions |
+| Words over $\{a,b,c\}$ starting with $a$ | Words with as many $a$ as $b$ |
+| $\{a^n b^m \mid n, m \in \mathbb{N}\} = L(a^*b^*)$ | $\{a^n b^n \mid n \in \mathbb{N}\}$ |
+| $L(a(a^2 + b)^*)$, $L((a^3b)^*)$ | Palindromes over $\{a, b, c\}$ |
 
-Priority, highest first: star, then concatenation, then $\mid$. Brackets override it.
+### Regular expressions
+
+The same recursive definition, as formulas: $\emptyset$, $\varepsilon$ and each letter $a$ are ER; if $u$ and $v$ are ER, so are $u + v$, $u.v$ and $u^*$.
+
+**Priority:** star first, then concatenation, then $+$. Brackets override it.
 
 | Expression | Language |
 | --- | --- |
-| $a^*$ | $\varepsilon, a, aa, \dots$ |
-| $(a \mid b)^*$ | all words over $\{a,b\}$ |
-| $(a \mid b)^* ab (a \mid b)^*$ | words containing $ab$ |
-| $a^* bb c^*$ | $\{a^n bb c^m\}$ |
-| $(ab)^*$ | $\{(ab)^n \mid n \ge 0\}$ |
+| $a + bc$ | $\{a, bc\}$ |
+| $(ab)^*$ | $\{\varepsilon, ab, abab, \dots\}$ |
+| $ab + c^*$ | $\{ab, \varepsilon, c, cc, \dots\}$ |
+| $(a+b)^*$ | every word over $\{a, b\}$ |
+| $a^*b^*$ | some $a$, then some $b$ |
 
-**Key theorem (Kleene).** Finite automata, regular grammars and regular expressions describe exactly the same languages: the regular languages. Regular languages are closed under union, intersection, concatenation, star and mirror.
+An ER is a **formula**; $L(e)$ is the set of words it describes. Two different ER can denote the same language: $(a^* + b^*)^* = (a+b)^*$.
 
-```mermaid
-flowchart LR
-  A["Finite automaton"] <--> B["Regular expression"]
-  B <--> C["Regular grammar"]
-  A <--> C
-```
+### Building an expression
 
-<p class="caption">Three descriptions of the same languages. You can convert between any two.</p>
-
-### From an automaton to an expression
-
-**Method 1: paths.** Each accepted word follows a path from the initial to a final state. Write the expression for each path (loops become stars) and join the paths with $\mid$.
-
-**Method 2: Arden's lemma.** Let $L_i$ be the language accepted if the automaton started in state $q_i$.
-
-1. If $\delta(q_i, a) = q_j$, write $L_i = a L_j$. Several transitions are joined with $\mid$.
-2. If $q_i$ is final, add $\varepsilon$ to $L_i$.
-3. Solve by substitution, using **Arden's rule**: the solution of $L = aL \mid b$ is $L = a^* b$.
-
-**Worked example.** DFA with states 0 (initial, final) and 1. $\delta(0,a)=0$, $\delta(0,b)=1$, $\delta(1,a)=1$, $\delta(1,b)=0$.
-
-1. $L_0 = aL_0 \mid bL_1 \mid \varepsilon$ and $L_1 = aL_1 \mid bL_0$.
-2. Arden on $L_1$: $L_1 = a^* b L_0$.
-3. Substitute: $L_0 = aL_0 \mid b a^* b L_0 \mid \varepsilon = (a \mid ba^*b) L_0 \mid \varepsilon$.
-4. Arden again: $L_0 = (a \mid ba^*b)^*$.
-
-This is the language of words with an even number of $b$.
-
-### Regular grammar to automaton
-
-For a right-regular grammar, make each non-terminal a state. A rule $A \to aB$ becomes a transition $A \xrightarrow{a} B$. A rule $A \to a$ becomes a transition from $A$ to a new final state. The start state is the axiom.
-
-### Other notations
-
-| Notation | Meaning |
+| Language | Expression |
 | --- | --- |
-| `*` in shell, `ls a*b?` | Any text, then one character (wildcards) |
-| `[abc]`, `[^abc]`, `[a-e]` | One of, none of, a range |
-| `a?`, `a+`, `a{2,5}` | Zero or one, one or more, 2 to 5 times |
-| `.` | Any character |
+| Starts with $a$, over $\{a,b,c\}$ | $a(a+b+c)^*$ |
+| Ends with $ab$, over $\{a,b\}$ | $(a+b)^*ab$ |
+| Contains $011$, over $\{0,1\}$ | $(0+1)^*011(0+1)^*$ |
+| Exactly three $a$, over $\{a,b\}$ | $b^*ab^*ab^*ab^*$ |
+| Even length, over $\{a,b\}$ | $(aa+ab+ba+bb)^*$ |
 
-Wildcards work in shells and in SQL `LIKE`. POSIX expressions are used by `grep`, `find` and most programming languages.
+The recipe: decide what is **forced** (a prefix, a suffix, a factor, a count) and fill the free parts with $(a+b)^*$ or $b^*$.
 
-### Limits of regular languages
+<details><summary>Check yourself: write an ER for the words over {a, b} with at least one a.</summary>
 
-$\{a^n b^n \mid n \ge 0\}$ is **not regular**. A finite automaton has finitely many states, so it cannot count an unbounded number of $a$'s to compare with the $b$'s. This language needs a pushdown automaton (type 2).
-
-<details><summary>Check yourself: give an expression for words over {a,b} that start with a and end with b</summary>
-
-$a (a \mid b)^* b$
+$b^*a(a+b)^*$: some $b$, then the first $a$, then anything. $(a+b)^*a(a+b)^*$ is also correct.
 
 </details>
+
+### Identities
+
+For all ER $x, y, z$:
+
+| Identity | Identity |
+| --- | --- |
+| $x + y = y + x$ | $x . \varepsilon = \varepsilon . x = x$ |
+| $(x + y) + z = x + (y + z)$ | $x . \emptyset = \emptyset . x = \emptyset$ |
+| $(x . y) . z = x . (y . z)$ | $x + \emptyset = x$ |
+| $x^* . x = x . x^*$ | $x^* = \varepsilon + x . x^*$ |
+| $x^* . x^* = x^*$ | $(x^*)^* = x^*$ |
+| $(x + \varepsilon)^* . y = x^* . y$ | $\emptyset^* = \varepsilon$ |
+| $(x^* + y^*)^* = (x + y)^* = (x^* . y^*)^*$ | Concatenation is **not** commutative |
+
+### The pumping lemma (lemme de l'étoile)
+
+**Intuition.** A finite automaton has $p$ states. A word with $p$ letters or more visits $p + 1$ states, so some state repeats. The part between the two visits is a **loop**, and you can go around it any number of times.
+
+**Theorem.** If $L$ is regular, there is $p \ge 1$ such that every $w \in L$ with $|w| \ge p$ can be written $w = xyz$ with:
+
+- $|xy| \le p$,
+- $|y| \ge 1$,
+- $xy^iz \in L$ for every $i \ge 0$.
+
+**Using it to prove $\{a^nb^n\}$ is not regular.**
+
+1. Suppose $L$ is regular, with constant $p$.
+2. Take $w = a^pb^p \in L$.
+3. Since $|xy| \le p$, $y$ contains only $a$ (and at least one).
+4. Pump with $i = 0$: $xz$ has fewer $a$ than $b$, so $xz \notin L$.
+5. Contradiction: $L$ is not regular.
+
+The lemma only proves **non**-regularity. To prove a language **is** regular, give an ER or an automaton.
+
+### Later in the course: from an automaton to an ER
+
+Kleene's theorem links the two descriptions: a language is regular iff a finite automaton recognises it. To go from an automaton to an ER, write one equation per state ($L_i = aL_j + \dots$, plus $\varepsilon$ if the state is final) and solve with **Arden's rule**: the solution of $L = aL + b$ is $L = a^*b$.
 
 ### Common mistakes
 
-- Reading $(a \mid b)^*$ as "$a^*$ or $b^*$". It allows mixing, like $abba$.
-- Forgetting $\varepsilon$ in the $L_i$ equation of a final state.
-- Writing $a^* b^*$ for $\{a^n b^n\}$. It allows any number of each.
+- Reading $ab^*$ as $(ab)^*$. The star only applies to the symbol or bracket just before it.
+- Writing $|$ for union in the exam. Your course uses $+$.
+- Choosing $w$ in the pumping lemma without using $|xy| \le p$. That condition is what forces $y$ into the $a$ block.
+- Using the pumping lemma to "prove" a language is regular. It can't.
 
 ## Learn (beginner)
 
-### Describing a language in one line
+### What makes a language regular?
 
-A language can be infinite. We need a short recipe that describes it. A **regular expression** is such a recipe. It uses three tools:
+A regular language is one you can check while remembering only a **fixed** amount of information. "Starts with $a$" is regular: you only look at the first letter. "Has as many $a$ as $b$" is not: you would have to count, and the count can grow without limit.
 
-1. **Choice** $E_1 \mid E_2$: one or the other.
-2. **Gluing** $E_1 E_2$: one after the other.
-3. **Repetition** $E^*$: zero or more times. And $E^+$: one or more times.
+### Three tools to build every regular language
 
-Think of a recipe with options: "an $a$, then any number of $b$, then a $c$ or a $d$" becomes $a b^* (c \mid d)$.
+Start from tiny languages: the empty language, $\{\varepsilon\}$, and single letters. Then combine them with three tools:
+
+- **Choice** $+$: "this or that". $a + b$ means $a$ or $b$.
+- **Gluing** (concatenation): "this then that". $ab$ means $a$ then $b$.
+- **Repetition** $^*$: "zero or more times". $a^*$ means $\varepsilon, a, aa, \dots$
+
+Every regular expression is built from these pieces.
 
 ### Reading expressions
 
-- $a^*$: $\varepsilon$, $a$, $aa$, $aaa$, and so on.
-- $b^+$: $b$, $bb$, $bbb$, but not the empty word.
-- $(ab)^*$: $\varepsilon$, $ab$, $abab$. The brackets repeat the whole pair.
-- $(a \mid b)^*$: every word made of $a$ and $b$, in any order.
-- $(a \mid b)^* ab (a \mid b)^*$: words that contain $ab$ somewhere.
+The star binds tightest, then gluing, then choice. So $ab^*$ is "$a$, then any number of $b$", while $(ab)^*$ repeats the pair $ab$. And $ab + c^*$ is "either $ab$, or any number of $c$".
 
-Order of priority: star first, then gluing, then choice. So $ab^*$ means $a$ followed by $b^*$, while $(ab)^*$ repeats the pair.
+### Writing expressions
 
-### Worked examples (from the TD)
+Ask "what is forced?". For "ends with $ab$", only the end is forced, so write anything, then $ab$: $(a+b)^*ab$. For "exactly three $a$", the three $a$ are forced and everything else is $b$: $b^*ab^*ab^*ab^*$.
 
-| Expression | Language |
-| --- | --- |
-| $a(a \mid b)^* b$ | Words starting with $a$ and ending with $b$. Examples: $ab$, $aab$, $abb$. |
-| $(aa)^* a$ | Odd numbers of $a$: $a$, $aaa$, $aaaaa$. |
-| $(a \mid b)^* (c \mid d)^*$ | A block of $a$ and $b$, then a block of $c$ and $d$. $aabccd$ is in, $cab$ is out. |
-| $(a \mid ab)(c \mid bc)$ | Only $ac$, $abc$, $abbc$. Four combinations, but $a \cdot bc$ and $ab \cdot c$ are the same word. |
-| $aab(a \mid b)^*(bb \mid aa)^+$ | Starts with $aab$, any middle part, then one or more blocks $bb$ or $aa$. |
+### The pumping lemma in plain words
 
-### Regular languages and three equivalent tools
+A finite machine reading a long word must come back to a state it has already seen. Between the two visits it read a piece $y$, and it could have read $y$ zero times, twice, or a hundred times and still ended the same way. So in a regular language, long words have a piece you can repeat or delete.
 
-Languages that can be described by a regular expression are the **regular languages**. They are also exactly:
+For $a^nb^n$, that piece sits inside the $a$ block. Delete it, and you get fewer $a$ than $b$, which is not in the language. So $a^nb^n$ can't be regular.
 
-- the languages of finite automata,
-- the languages of regular (type 3) grammars.
+### Check yourself
 
-So you can switch between the three. Use whichever is easiest for the question.
+<details><summary>Which words does ab + c* contain: ab, abc, cc, ε?</summary>
 
-```mermaid
-flowchart LR
-  A["Finite automaton"] <--> B["Regular expression"]
-  B <--> C["Regular grammar"]
-  A <--> C
-```
-
-### From an automaton to an expression: follow the paths
-
-Each accepted word is a trip from the start state to a final state. Write what each trip reads. A loop on a state becomes a star. Join all trips with $\mid$.
-
-For a one-state automaton that loops on $a$ and is both initial and final, the only trip is the loop, so the expression is $a^*$.
-
-### From an automaton to an expression: equations
-
-For harder automata, write one equation per state. $L_i$ is "what the automaton accepts if it starts in state $i$".
-
-- A move $i \xrightarrow{a} j$ gives the piece $a L_j$.
-- A final state adds the piece $\varepsilon$.
-
-**Worked example.** Two states. State 0 is initial and final. $0 \xrightarrow{a} 0$, $0 \xrightarrow{b} 1$, $1 \xrightarrow{a} 1$, $1 \xrightarrow{b} 0$.
-
-1. $L_0 = aL_0 \mid bL_1 \mid \varepsilon$
-2. $L_1 = aL_1 \mid bL_0$
-
-**Arden's rule:** if $L = aL \mid b$, then $L = a^* b$. It means: "repeat $a$ as long as you like, then finish with $b$".
-
-3. Apply it to step 2: $L_1 = a^* b L_0$.
-4. Put it in step 1: $L_0 = aL_0 \mid b a^* b L_0 \mid \varepsilon$, which is $L_0 = (a \mid ba^*b) L_0 \mid \varepsilon$.
-5. Apply Arden again: $L_0 = (a \mid ba^*b)^*$.
-
-Check: this accepts $\varepsilon$, $a$, $bb$, $abab$. Each has an even number of $b$. 
-
-<details><summary>Check yourself: write the equations for a final state q with a loop on a and an arrow b to itself</summary>
-
-$L_q = aL_q \mid bL_q \mid \varepsilon$. By Arden, $L_q = (a \mid b)^*$.
+$ab$, $cc$ and $\varepsilon$. Not $abc$: the $+$ means "either $ab$ or some $c$", not both.
 
 </details>
 
-### Shortcuts you already know
+<details><summary>Is every finite language regular?</summary>
 
-The `*` and `?` in shell commands, and `%` and `_` in SQL `LIKE`, are simple wildcards. `ls a*b?` lists files that start with $a$ and have $b$ as the second-to-last character.
+Yes. Write it as the union of its words: $\{if, else\} = if + else$.
 
-POSIX expressions, used in `grep` and in programming languages, add `[abc]` (one of these), `a?` (optional), `a+` (one or more) and `a{2,5}` (between 2 and 5 times).
-
-### What regular expressions cannot do
-
-Try to describe $\{a^n b^n\}$: as many $b$ as $a$. A finite automaton has only a few states, so it cannot remember an unbounded count. This language is **not regular**. We need a stronger machine with a stack. That comes in the next chapters.
-
-### Mistakes students make
-
-- Thinking $(a \mid b)^*$ means "all $a$ or all $b$".
-- Forgetting $\varepsilon$ for final states in the equations.
-- Using $a^* b^*$ for $\{a^n b^n\}$.
+</details>
 
 ### In one sentence
 
-Regular expressions, finite automata and regular grammars describe the same languages, and none of them can count without limit.
+Regular languages are built from letters with $+$, concatenation and $^*$; ER write them down, and the pumping lemma proves that a language like $a^nb^n$ is not one of them.
 
 ## Key points
 
-- Regular languages are built from $\emptyset$, $\{\varepsilon\}$, $\{a\}$ with union, product and star.
-- Regular expression operators: $\mid$ (choice), concatenation, $^*$, $^+$. Priority: star, concatenation, choice.
-- Finite automata, regular grammars and regular expressions are equivalent.
-- Automaton to expression: collect the paths, or solve equations $L_i = aL_j \mid \dots$, adding $\varepsilon$ for final states.
-- Arden's rule: $L = aL \mid b$ gives $L = a^*b$.
-- $\{a^nb^n\}$ is not regular.
+- Regular languages: $\emptyset$, $\{\varepsilon\}$, $\{a\}$, closed under $+$, $.$, $^*$; also under $\cap$, complement and mirror.
+- Every finite language is regular.
+- ER priority: $^*$ then concatenation then $+$.
+- Identities: $x^* = \varepsilon + xx^*$, $x^*x^* = x^*$, $(x^*)^* = x^*$, $\emptyset^* = \varepsilon$, $(x^* + y^*)^* = (x+y)^*$.
+- Pumping lemma: $w = xyz$, $|xy| \le p$, $|y| \ge 1$, $xy^iz \in L$ for all $i \ge 0$.
+- $\{a^nb^n\}$, balanced brackets, equal numbers of $a$ and $b$, palindromes: not regular.
+- To prove regularity: give an ER or an automaton.
 
 ## Cards
 
-Q: Three operations that build regular languages?
-A: Union, concatenation and Kleene star.
+Q: Recursive definition of regular languages?
+A: $\emptyset$, $\{\varepsilon\}$ and $\{a\}$ are regular; if $L_1, L_2$ are regular, so are $L_1 + L_2$, $L_1L_2$ and $L_1^*$.
 
-Q: What does $(a \mid b)^*$ describe?
-A: Every word over $\{a, b\}$, including $\varepsilon$.
+Q: Is every finite language regular?
+A: Yes, it is the union of its words.
 
-Q: Priority of regex operators?
-A: Star first, then concatenation, then choice ($\mid$).
+Q: Priority of ER operators?
+A: Star, then concatenation, then union $+$.
 
-Q: Language of $a^* bb c^*$?
-A: $\{a^n bb c^m \mid n, m \ge 0\}$
+Q: ER for words over $\{a,b\}$ ending in $ab$?
+A: $(a+b)^*ab$.
+
+Q: ER for words over $\{a,b\}$ with exactly three $a$?
+A: $b^*ab^*ab^*ab^*$.
+
+Q: ER for even-length words over $\{a,b\}$?
+A: $(aa+ab+ba+bb)^*$.
+
+Q: Simplify $(x^* + y^*)^*$.
+A: $(x + y)^*$.
+
+Q: What is $\emptyset^*$?
+A: $\varepsilon$.
+
+Q: State the pumping lemma.
+A: If $L$ is regular, there is $p \ge 1$ so that every $w \in L$ with $|w| \ge p$ splits as $xyz$ with $|xy| \le p$, $|y| \ge 1$ and $xy^iz \in L$ for all $i \ge 0$.
+
+Q: Why is $\{a^nb^n\}$ not regular?
+A: Take $w = a^pb^p$; $y$ is inside the $a$ block, so $xy^0z$ has fewer $a$ than $b$ and leaves the language.
 
 Q: Arden's rule?
-A: The solution of $L = aL \mid b$ is $L = a^* b$.
-
-Q: Equation for a state $q_i$ with $\delta(q_i, a) = q_j$?
-A: $L_i = a L_j$, and add $\varepsilon$ if $q_i$ is final.
-
-Q: Are finite automata, regular grammars and regular expressions equivalent?
-A: Yes. They all describe exactly the regular languages.
-
-Q: Is $\{a^nb^n \mid n \ge 0\}$ regular?
-A: No. A finite automaton cannot count without limit.
-
-Q: What does `[^abc]` mean in POSIX?
-A: Any symbol except a, b and c.
+A: The solution of $L = aL + b$ is $L = a^*b$.
 
 ## Quiz
 
-### What language does $(aa)^* a$ describe?
-- [ ] An even number of a
-- [x] An odd number of a
-- [ ] Only the word $a$
-> $(aa)^k a = a^{2k+1}$.
+### Which language does $ab + c^*$ denote?
+- [ ] $\{abc, abcc, \dots\}$
+- [x] $\{ab, \varepsilon, c, cc, \dots\}$
+- [ ] $\{ab, abc, \dots\}$
+> Star first, then concatenation, then $+$: it is $ab$ or $c^*$.
 
-### Which words contain $ab$ as a factor?
-- [ ] $(a \mid b)^* a b$
-- [x] $(a \mid b)^* ab (a \mid b)^*$
-- [ ] $a^* b^*$
-> The star on both sides lets $ab$ appear anywhere.
+### Which ER describes the words over $\{0,1\}$ containing $011$?
+- [ ] $011(0+1)^*$
+- [x] $(0+1)^*011(0+1)^*$
+- [ ] $(011)^*$
+> The factor $011$ can appear anywhere, with anything before and after.
 
-### Solve $L = aL \mid b$.
-- [ ] $L = ab^*$
-- [x] $L = a^* b$
-- [ ] $L = (a \mid b)^*$
-> Arden's rule: repeat $a$, then finish with $b$.
+### Which language is regular?
+- [ ] $\{a^nb^n \mid n \ge 0\}$
+- [x] $\{a^nb^m \mid n, m \ge 0\}$
+- [ ] Palindromes over $\{a, b\}$
+> $a^nb^m$ is $a^*b^*$: the two counts are independent, so no counting is needed.
 
-### Is $\{a^n b^n\}$ regular?
-- [ ] Yes
-- [x] No
-- [ ] Only for small $n$
-> It would need unbounded counting, which finite automata cannot do.
+### In the pumping lemma for $a^pb^p$, why does $y$ contain only $a$?
+- [ ] Because $|y| \ge 1$
+- [x] Because $|xy| \le p$ and the first $p$ letters are $a$
+- [ ] Because $i = 0$
+> $xy$ lies inside the first $p$ letters, which are all $a$.
 
-### Which words does $(a \mid ab)(c \mid bc)$ generate?
-- [ ] 4 different words
-- [x] $ac$, $abc$, $abbc$
-- [ ] Only $abc$
-> Four combinations, but $a \cdot bc$ and $ab \cdot c$ both give $abc$.
+### What can the pumping lemma prove?
+- [ ] That a language is regular
+- [x] That a language is not regular
+- [ ] Both
+> It gives a property every regular language has. Breaking it proves non-regularity.
 
 ## Practice
 
-1. Describe the language of $aab(a \mid b)^*(bb \mid aa)^+$.
+1. Write an ER over $\{a, b\}$ for: (a) words starting and ending with $b$; (b) words with no two $a$ in a row.
    <details><summary>Solution</summary>
 
-   Words that start with $aab$, then any word over $\{a,b\}$, then one or more blocks, each $bb$ or $aa$. The ending always has even length. Examples: $aabbb$ (middle empty, end $bb$), $aabaa$, $aabbbaa$.
+   (a) $b + b(a+b)^*b$ (the single word $b$ counts too). (b) $(b + ab)^*(\varepsilon + a)$: every $a$ is followed by a $b$, except maybe a last one.
 
    </details>
-2. Find an expression for words over $\{a,b\}$ with an even number of $a$ and no $b$ restriction.
+
+2. Simplify $(a + \varepsilon)^*b + \emptyset . a$.
    <details><summary>Solution</summary>
 
-   Use the same structure as the worked example, with $a$ and $b$ swapped: $(b \mid ab^*a)^*$.
-
-   Each $a$ must be paired with another $a$, with any number of $b$ in between.
+   $\emptyset . a = \emptyset$ and $x + \emptyset = x$, so it's $(a + \varepsilon)^*b$. With $(x + \varepsilon)^*y = x^*y$, the answer is $a^*b$.
 
    </details>
-3. Find the language of the automaton with one state that is initial and final, with loops on $a$ and on $b$.
+
+3. Prove that $L = \{a^nba^n \mid n \ge 0\}$ is not regular.
    <details><summary>Solution</summary>
 
-   $L_0 = aL_0 \mid bL_0 \mid \varepsilon$, so $L_0 = (a \mid b)^*$: all words.
+   Suppose it is, with constant $p$. Take $w = a^pba^p$. Since $|xy| \le p$, $y = a^k$ with $k \ge 1$, inside the first block. Then $xy^0z = a^{p-k}ba^p$ has different numbers of $a$ on each side, so it is not in $L$. Contradiction.
 
    </details>

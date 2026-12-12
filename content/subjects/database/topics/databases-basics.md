@@ -4,6 +4,9 @@ title: What a database is, and the three SQL languages
 lang: en
 minutes: 15
 tags: [database, chapter-1, oracle]
+sources:
+  - title: TP 0, prise en main d’Oracle
+    url: https://drive.google.com/file/d/1-NKyZyppav6mUCkTBWqNFCkDApEdQFK6/view
 ---
 
 ## Learn

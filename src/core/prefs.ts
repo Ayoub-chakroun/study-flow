@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Look and feel choices, saved on this device and applied to the whole page. */
-export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge' };
+export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono' | 'cahier'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr' };
 
 export const prefOptions = {
   theme: [
@@ -9,12 +9,17 @@ export const prefOptions = {
     { id: 'light', label: 'Light', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8' },
     { id: 'dark', label: 'Dark', paper: '#0E1116', ink: '#EEF1F6', accent: '#7F9BFF' },
     { id: 'mono', label: 'Mono Ice', paper: '#000000', ink: '#F4F6F8', accent: '#5CC8FF', special: true },
+    { id: 'cahier', label: 'Cahier', paper: '#FCFCFF', ink: '#1D4AAE', accent: '#E5484D', special: true, notebook: true },
   ],
   font: [
     { id: 'readable', label: 'Atkinson Hyperlegible', note: 'Default, easy to read', family: "'Atkinson Hyperlegible Next Variable', sans-serif" },
     { id: 'system', label: 'Phone font', note: 'Your phone\'s own style', family: 'system-ui, sans-serif' },
     { id: 'serif', label: 'Georgia', note: 'Book style', family: 'Georgia, serif' },
     { id: 'space', label: 'Space Grotesk', note: 'Techy and sharp', family: "'Space Grotesk Variable', sans-serif" },
+  ],
+  lang: [
+    { id: 'en', label: 'English' },
+    { id: 'fr', label: 'Français' },
   ],
   size: [
     { id: 'small', label: 'Small' },
@@ -26,7 +31,7 @@ export const prefOptions = {
 
 const KEY = 'study-flow-prefs';
 const sizes: Record<Prefs['size'], number> = { small: 15, normal: 17, large: 19, xlarge: 21 };
-const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal' };
+const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal', lang: 'en' };
 
 function load(): Prefs {
   try {
@@ -43,10 +48,11 @@ const listeners = new Set<() => void>();
 export function applyPrefs() {
   const root = document.documentElement;
   root.dataset.theme = current.theme;
+  root.lang = current.lang;
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
   const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : dark ? '#10151F' : '#F3F5F8'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : current.theme === 'cahier' ? '#FCFCFF' : dark ? '#10151F' : '#F3F5F8'));
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
@@ -54,6 +60,13 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   localStorage.setItem(KEY, JSON.stringify(current));
   applyPrefs();
   listeners.forEach((l) => l());
+  // Lessons are picked once at start, so a new language reloads the page to swap them.
+  if (key === 'lang') location.reload();
+}
+
+/** The saved choices, outside React. */
+export function getPrefs() {
+  return current;
 }
 
 export function usePrefs() {
