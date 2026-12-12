@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { groupItems, kindOf } from '../../core/config';
+import { kindOf } from '../../core/config';
+import { icons } from '../../core/icons';
 import { content } from '../../core/content';
 import { examDateOf, localDay, setFocus, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
@@ -51,7 +52,7 @@ function focusPlan(t: T, id: string, p: Progress): { title: string; steps: Focus
     const stage = road.stages.find((st) => st.project);
     if (stage) steps.push({ text: `${t('Build')}: ${stage.project}` });
   }
-  if (steps.length === 0) steps.push({ text: t('Nothing left for today. Rest, or pick a new focus in the Library.') });
+  if (steps.length === 0) steps.push({ text: t('Nothing left for today. Rest, or pick a new focus in Courses or Paths.') });
   return { title, steps: steps.slice(0, 3) };
 }
 
@@ -102,153 +103,156 @@ export function TodayScreen() {
 
   const [now] = useState(() => new Date());
   const date = now.toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const studied = p.log.length > 0 || Object.keys(p.opened).length > 0;
+
+  // The courses with the nearest exams, so the pace you need is on the first screen.
+  const soon = subjects
+    .map((x) => ({ ...x, examDate: examDateOf(p, x.sub) }))
+    .filter((x) => x.examDate && daysUntil(x.examDate) >= 0)
+    .sort((a, b) => a.examDate!.localeCompare(b.examDate!) || a.read / Math.max(1, a.sub.topics.length) - b.read / Math.max(1, b.sub.topics.length))
+    .slice(0, 5);
+
+  const focusId = p.settings.focus;
+  const plan = focusId ? focusPlan(t, focusId, p) : undefined;
+  const suggestion = plan ? undefined : subjects
+    .filter((x) => x.sub.semester?.includes('S1') && !x.sub.semester.startsWith('L1') && x.unread.length > 0)
+    .sort((a, b) => a.read / Math.max(1, a.sub.topics.length) - b.read / Math.max(1, b.sub.topics.length))[0];
+  const forgotten = weakCards(p).length;
 
   return (
     <main className="page today">
-      <p className="today-date">{date}</p>
-      <h1 className="page-title">{t('Today')}</h1>
+      <header className="today-head">
+        <div>
+          <p className="today-date">{date}</p>
+          <h1 className="page-title">{t('Today')}</h1>
+        </div>
+        <Link to="/settings" className="icon-button today-settings" aria-label={t('Settings')}>{icons.settings}</Link>
+      </header>
 
-      {next && (
-        <section className="countdown">
-          <span className="countdown-number">{daysUntil(next.examDate!)}</span>
-          <span className="countdown-text">
-            {t(daysUntil(next.examDate!) === 1 ? 'day until your next exam' : 'days until your next exam')}
-            <small>{(() => { const same = exams.filter((e) => e.examDate === next.examDate); return same.length > 3 ? t('{n} subjects, starting around this date', { n: same.length }) : same.map((e) => e.title).join(', '); })()}</small>
-          </span>
-        </section>
-      )}
+      <div className="today-grid">
+        <div className="today-main">
+          {next && (
+            <section className="countdown">
+              <span className="countdown-number">{daysUntil(next.examDate!)}</span>
+              <span className="countdown-text">
+                {t(daysUntil(next.examDate!) === 1 ? 'day until your next exam' : 'days until your next exam')}
+                <small>{(() => { const same = exams.filter((e) => e.examDate === next.examDate); return same.length > 3 ? t('{n} subjects, starting around this date', { n: same.length }) : same.map((e) => e.title).join(', '); })()}</small>
+              </span>
+            </section>
+          )}
 
-      {(() => {
-        const focusId = p.settings.focus;
-        const plan = focusId ? focusPlan(t, focusId, p) : undefined;
-        if (plan) {
-          return (
-            <section className="focus-card">
-              <h2 className="focus-title">{t('Your focus: {title}', { title: plan.title })}</h2>
+          <section className="card today-review">
+            {todo > 0 ? (
+              <>
+                <h2 className="card-title">{t('{cards} to review', { cards: plural(todo, 'card') })}</h2>
+                <p className="card-detail">
+                  {deck.due.length > 0 && t('{n} due again', { n: deck.due.length })}
+                  {deck.due.length > 0 && deck.fresh.length > 0 && ', '}
+                  {deck.fresh.length > 0 && t('{n} new', { n: deck.fresh.length })}
+                  . {t('About {min} min.', { min: Math.max(1, Math.round(todo * 0.25)) })}
+                </p>
+                <Link to="/review" className="big-button">{t('Start review')}</Link>
+              </>
+            ) : Object.keys(p.opened).length === 0 ? (
+              <>
+                <h2 className="card-title">{t('Read a lesson to start')}</h2>
+                <p className="card-detail">{t('Each lesson you open unlocks its flashcards here. Start with the first lesson below.')}</p>
+              </>
+            ) : (
+              <>
+                <h2 className="card-title">{t(reviewedToday ? 'Reviews done for now' : 'No cards due')}</h2>
+                <p className="card-detail">
+                  {reviewedToday ? t('You answered {cards} today.', { cards: plural(reviewedToday, 'card') }) + ' ' : ''}
+                  {t(deck.freshWaiting > 0 ? 'New cards wait until tomorrow, so you never get overloaded.' : 'Read a new lesson to unlock more cards.')}
+                </p>
+              </>
+            )}
+            {s > 0 && <p className="streak">{t('{n}-day streak', { n: s })}</p>}
+          </section>
+
+          {plan && (
+            <section className="card focus-card">
+              <h2 className="card-title">{t('Your focus: {title}', { title: plan.title })}</h2>
               <ol className="focus-steps">
                 {plan.steps.map((st) => (
                   <li key={st.text}>{st.to ? <Link to={st.to}>{st.text}</Link> : st.text}</li>
                 ))}
               </ol>
               <FocusTimer />
-              <button className="pill-link" onClick={() => setFocus(undefined)}>{t('Clear focus')}</button>
+              <button className="text-button" onClick={() => setFocus(undefined)}>{t('Clear focus')}</button>
             </section>
-          );
-        }
-        const pick = subjects
-          .filter((x) => x.sub.semester?.includes('S1') && !x.sub.semester.startsWith('L1') && x.unread.length > 0)
-          .sort((a, b) => a.read / Math.max(1, a.sub.topics.length) - b.read / Math.max(1, b.sub.topics.length))[0];
-        return pick ? (
-          <section className="focus-card">
-            <h2 className="focus-title">{t('Suggested focus: {title}', { title: pick.sub.title })}</h2>
-            <p>{t('Working on one subject at a time is faster than jumping between them. This Semester 1 subject is the least studied.')}</p>
-            <button className="pill-link" onClick={() => setFocus(pick.sub.id)}>{t('Make it my focus')}</button>
-          </section>
-        ) : null;
-      })()}
+          )}
+          {suggestion && (
+            <section className="card focus-card">
+              <h2 className="card-title">{t('Suggested focus: {title}', { title: suggestion.sub.title })}</h2>
+              <p className="card-detail">{t('Working on one subject at a time is faster than jumping between them. This Semester 1 subject is the least studied.')}</p>
+              <button className="pill-link" onClick={() => setFocus(suggestion.sub.id)}>{t('Make it my focus')}</button>
+            </section>
+          )}
+        </div>
 
-      <ActivityGrid progress={p} />
-
-      {(() => {
-        const weak = weakCards(p).length;
-        return weak > 0 ? (
-          <section className="weak-card">
-            <div><strong>{t('{cards} you keep forgetting', { cards: plural(weak, 'card') })}</strong><small>{t('A few minutes now will fix them')}</small></div>
-            <Link to="/review?weak=1" className="pill-link">{t('Practise')}</Link>
-          </section>
-        ) : null;
-      })()}
-
-      <section className="today-review">
-        {todo > 0 ? (
-          <>
-            <h2 className="today-review-title">{t('{cards} to review', { cards: plural(todo, 'card') })}</h2>
-            <p className="today-review-detail">
-              {deck.due.length > 0 && t('{n} due again', { n: deck.due.length })}
-              {deck.due.length > 0 && deck.fresh.length > 0 && ', '}
-              {deck.fresh.length > 0 && t('{n} new', { n: deck.fresh.length })}
-              . {t('About {min} min.', { min: Math.max(1, Math.round(todo * 0.25)) })}
-            </p>
-            <Link to="/review" className="big-button">{t('Start review')}</Link>
-          </>
-        ) : Object.keys(p.opened).length === 0 ? (
-          <>
-            <h2 className="today-review-title">{t('Read a lesson to start')}</h2>
-            <p className="today-review-detail">{t('Each lesson you open unlocks its flashcards here. Start with the first lesson below.')}</p>
-          </>
-        ) : (
-          <>
-            <h2 className="today-review-title">{t(reviewedToday ? 'Reviews done for now' : 'No cards due')}</h2>
-            <p className="today-review-detail">
-              {reviewedToday ? t('You answered {cards} today.', { cards: plural(reviewedToday, 'card') }) + ' ' : ''}
-              {t(deck.freshWaiting > 0 ? 'New cards wait until tomorrow, so you never get overloaded.' : 'Read a new lesson to unlock more cards.')}
-            </p>
-          </>
-        )}
-        {s > 0 && <p className="streak">{t('{n}-day streak', { n: s })}</p>}
-      </section>
-
-      {weak.length > 0 && (
-        <>
-          <h2 className="section-title">{t('Weak spots')}</h2>
-          <ul className="topic-rows weak">
-            {weak.map((w) => (
-              <li key={w.id}>
-                <Link to={`/topic/${w.id}`} className="topic-row">
-                  <span className="topic-row-title">{content.topics[w.id].title}</span>
-                  <span className="topic-row-time">
-                    {w.lowQuiz ? t('low quiz score') : t('forgot {n} cards', { n: w.slips })}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {groupItems(subjects.map((x) => ({ ...x, kind: x.sub.kind, semester: x.sub.semester }))).map((g) => (
-        <details key={g.id} className="today-group" open={g.id === 'l2'}>
-          <summary className="section-title">{t(g.label)} <span className="count">({g.items.length})</span></summary>
-          <p className="group-note">{t(g.note)}</p>
-          {g.sections.map((sec) => (
-          <div key={sec.id}>
-          {sec.label && <h3 className="subsection-title">{t(sec.label)}</h3>}
-          <ul className="today-subjects">
-            {sec.items.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
-          const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
-          const examDate = examDateOf(p, sub);
-          const days = examDate ? daysUntil(examDate) : undefined;
-          return (
-            <li key={sub.id} className="today-subject" style={{ '--spine': kindOf(sub.kind).color } as CSSProperties}>
-              <div className="today-subject-head">
-                <Link to={`/subject/${sub.id}`} className="today-subject-title">{sub.title}</Link>
-                <span className="today-subject-count" aria-label={t('{read} of {total} lessons read', { read, total: sub.topics.length })}>{read}/{sub.topics.length}</span>
-              </div>
-              <div className="meter" aria-hidden="true">
-                <span style={{ width: `${(read / Math.max(1, sub.topics.length)) * 100}%` }} />
-              </div>
-              <p className="today-subject-stats">
-                {days !== undefined && days >= 0 ? pace(t, unread.length, days) : t('{read} of {total} lessons read', { read, total: sub.topics.length }) + '.'}
-                {(learned > 0 || passed > 0) && ' ' + t('{a}/{b} cards, {c}/{d} quizzes.', { a: learned, b: cards, c: passed, d: quizzes })}
-              </p>
-              {(nextTopic || n > 0) && (
-                <div className="today-subject-actions">
-                  {nextTopic && (
-                    <Link to={`/topic/${nextTopic.id}`} className="today-subject-next">
-                      {t(read === 0 ? 'Start' : 'Next')}: {nextTopic.title} →
-                    </Link>
-                  )}
-                  {n > 0 && <Link to={`/review?subject=${sub.id}`} className="pill-link">{t('Review')} {n}</Link>}
+        <div className="today-side">
+          {(forgotten > 0 || weak.length > 0) && (
+            <section>
+              <h2 className="section-title">{t('Weak spots')}</h2>
+              {forgotten > 0 && (
+                <div className="weak-card">
+                  <div><strong>{t('{cards} you keep forgetting', { cards: plural(forgotten, 'card') })}</strong><small>{t('A few minutes now will fix them')}</small></div>
+                  <Link to="/review?weak=1" className="pill-link">{t('Practise')}</Link>
                 </div>
               )}
-            </li>
-          );
-        })}
-          </ul>
-          </div>
-          ))}
-        </details>
-      ))}
+              {weak.length > 0 && (
+                <ul className="topic-rows">
+                  {weak.map((w) => (
+                    <li key={w.id}>
+                      <Link to={`/topic/${w.id}`} className="topic-row">
+                        <span className="topic-row-title">{content.topics[w.id].title}</span>
+                        <span className="topic-row-time">{w.lowQuiz ? t('low quiz score') : t('forgot {n} cards', { n: w.slips })}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {soon.length > 0 && (
+            <section>
+              <h2 className="section-title">{t('Coming up')}</h2>
+              <ul className="today-subjects">
+                {soon.map(({ sub, unread, todo: n, read, examDate }) => {
+                  const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
+                  return (
+                    <li key={sub.id} className="today-subject" style={{ '--spine': kindOf(sub.kind).color } as CSSProperties}>
+                      <div className="today-subject-head">
+                        <Link to={`/subject/${sub.id}`} className="today-subject-title">{sub.title}</Link>
+                        <span className="today-subject-count" aria-label={t('{read} of {total} lessons read', { read, total: sub.topics.length })}>{read}/{sub.topics.length}</span>
+                      </div>
+                      <div className="meter" aria-hidden="true">
+                        <span style={{ width: `${(read / Math.max(1, sub.topics.length)) * 100}%` }} />
+                      </div>
+                      <p className="today-subject-stats">{pace(t, unread.length, daysUntil(examDate!))}</p>
+                      {(nextTopic || n > 0) && (
+                        <div className="today-subject-actions">
+                          {nextTopic && (
+                            <Link to={`/topic/${nextTopic.id}`} className="today-subject-next">
+                              {t(read === 0 ? 'Start' : 'Next')}: {nextTopic.title}
+                            </Link>
+                          )}
+                          {n > 0 && <Link to={`/review?subject=${sub.id}`} className="pill-link">{t('Review')} {n}</Link>}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link to="/courses" className="more-link">{t('All courses')}</Link>
+            </section>
+          )}
+
+          {studied && <ActivityGrid progress={p} />}
+        </div>
+      </div>
     </main>
   );
 }

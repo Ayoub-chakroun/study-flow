@@ -1,12 +1,14 @@
 import type { Feature } from '../../core/feature';
 import { icons } from '../../core/icons';
-import { LibraryScreen, RoadmapScreen, SubjectScreen, TopicScreen } from './screens';
+import { RoadmapScreen, SubjectScreen, TopicScreen } from './screens';
+import { CoursesScreen } from './shelves';
 
+/** Uni courses, their lessons and the lesson reader. Roadmaps and goals live under Paths. */
 export default {
   id: 'library',
-  tab: { label: 'Library', path: '/library', order: 30, icon: icons.library },
+  tab: { label: 'Courses', path: '/courses', order: 20, icon: icons.courses },
   routes: [
-    { path: '/library', element: <LibraryScreen /> },
+    { path: '/courses', element: <CoursesScreen /> },
     { path: '/subject/:id', element: <SubjectScreen /> },
     { path: '/roadmap/:id', element: <RoadmapScreen /> },
     { path: '/topic/:id', element: <TopicScreen /> },

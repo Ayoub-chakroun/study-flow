@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
-import { groupItems, kindOf } from '../../core/config';
+import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { examDateOf, markOpened, setFocus, useProgress } from '../../core/progress';
@@ -10,20 +10,14 @@ import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
 import { useT } from '../../core/i18n';
+import { daysUntil, spine } from './util';
 
 const NotFound = () => {
   const tr = useT();
-  return <Placeholder title={tr('Not in your library')} note={tr("This item isn't in your content folder. Check its id, or go back to the Library.")} />;
+  return <Placeholder title={tr('Not in your library')} note={tr("This item isn't in your content folder. Check its id, or go back to Courses.")} />;
 };
 
-const spine = (kind: string) => ({ '--spine': kindOf(kind).color }) as CSSProperties;
-
-function daysUntil(date: string) {
-  const ms = Date.parse(date) - Date.parse(new Date().toISOString().slice(0, 10));
-  return Math.round(ms / 864e5);
-}
-
-function ExamBadge({ date }: { date: string }) {
+export function ExamBadge({ date }: { date: string }) {
   const tr = useT();
   const d = daysUntil(date);
   const label = d > 1 ? tr('Exam in {n} days', { n: d }) : tr(d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed');
@@ -35,75 +29,12 @@ function FocusButton({ id }: { id: string }) {
   const on = settings.focus === id;
   const tr = useT();
   return (
-    <button className={on ? 'pill-link chip-on' : 'pill-link'} onClick={() => setFocus(on ? undefined : id)}>
+    <button className={on ? 'pill-link pill-on' : 'pill-link'} aria-pressed={on} onClick={() => setFocus(on ? undefined : id)}>
       {tr(on ? 'This is your focus (tap to clear)' : 'Make this my focus')}
     </button>
   );
 }
 
-
-export function LibraryScreen() {
-  const progress = useProgress();
-  const [tab, setTab] = useState('all');
-  const tr = useT();
-  const plural = (n: number, word: string) => tr.n(n, word);
-  const doneOf = (ids: string[]) => (ids.length ? ids.filter((t) => progress.opened[t]).length / ids.length : undefined);
-  const readOf = (ids: string[]) => tr('{read} of {total} lessons read', { read: ids.filter((t) => progress.opened[t]).length, total: ids.length });
-  const items = [
-    ...content.subjects.map((s) => ({
-      key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
-      detail: readOf(s.topics), ratio: doneOf(s.topics), examDate: examDateOf(progress, s),
-    })),
-    ...content.roadmaps.map((r) => ({
-      key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, semester: undefined as string | undefined, title: r.title,
-      detail: `${plural(r.stages.length, 'stage')}`, ratio: undefined as number | undefined, examDate: undefined as string | undefined,
-    })),
-  ];
-  return (
-    <main className="page">
-      <h1 className="page-title">{tr('Library')}</h1>
-      {items.length === 0 ? (
-        <div className="empty"><p>{tr('Your library is empty. Add a folder under content/ to start a subject.')}</p></div>
-      ) : (
-        <>
-        <div className="chips tabs" role="tablist">
-          {[{ id: 'all', label: tr('All') }, ...groupItems(items).map((g) => ({ id: g.id, label: tr(g.label === 'Languages and roadmaps' ? 'Roadmaps' : g.label) }))].map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(t.id)}>{t.label}</button>
-          ))}
-        </div>
-        {groupItems(items).filter((g) => tab === 'all' || tab === g.id).map((g) => (
-          <section key={g.id}>
-            <h2 className="section-title">{tr(g.label)}</h2>
-            <p className="group-note">{tr(g.note)}</p>
-            {g.sections.map((sec) => (
-            <div key={sec.id}>
-            {sec.label && <h3 className="subsection-title">{tr(sec.label)}</h3>}
-            <ul className="shelf">
-              {sec.items.map((it) => (
-                <li key={it.key}>
-                  <Link to={it.to} className="notebook" style={spine(it.kind)}>
-                    <span className="notebook-kind">{tr(kindOf(it.kind).label)}</span>
-                    <span className="notebook-title">{it.title}</span>
-                    {it.ratio !== undefined && (
-                      <span className="bar" aria-hidden="true"><span style={{ width: `${Math.round(it.ratio * 100)}%` }} /></span>
-                    )}
-                    <span className="notebook-foot">
-                      <span>{it.detail}</span>
-                      {it.examDate && <ExamBadge date={it.examDate} />}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            </div>
-            ))}
-          </section>
-        ))}
-        </>
-      )}
-    </main>
-  );
-}
 
 function TopicRows({ ids }: { ids: string[] }) {
   const { quiz, opened } = useProgress();
@@ -140,7 +71,7 @@ export function SubjectScreen() {
   const examDate = examDateOf(progress, s);
   return (
     <main className="page" style={spine(s.kind)}>
-      <Link to="/library" className="back">{tr('Library')}</Link>
+      <Link to={s.kind === 'course' ? '/courses' : '/paths'} className="back">{tr(s.kind === 'course' ? 'Courses' : 'Paths')}</Link>
       <header className="subject-head">
         <span className="notebook-kind">{tr(kindOf(s.kind).label)}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
@@ -198,7 +129,7 @@ export function RoadmapScreen() {
   if (!r) return <NotFound />;
   return (
     <main className="page" style={spine(r.kind)}>
-      <Link to="/library" className="back">{tr('Library')}</Link>
+      <Link to="/paths" className="back">{tr('Paths')}</Link>
       <header className="subject-head">
         <span className="notebook-kind">{tr(kindOf(r.kind).label)}</span>
         <h1 className="page-title">{r.title}</h1>
@@ -231,14 +162,16 @@ export function TopicScreen() {
   const t = id ? content.topics[id] : undefined;
   useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
+  // A lesson belongs to a course or to a roadmap; "back" and "next" follow that one.
   const owner = content.subjects.find((s) => s.topics.includes(t.id));
-  const nextId = owner?.topics[owner.topics.indexOf(t.id) + 1];
+  const road = owner ? undefined : content.roadmaps.find((r) => r.stages.some((st) => st.topics?.includes(t.id)));
+  const order = owner?.topics ?? road?.stages.flatMap((st) => st.topics ?? []) ?? [];
+  const nextId = order[order.indexOf(t.id) + 1];
   const next = nextId ? content.topics[nextId] : undefined;
+  const up = owner ? { to: `/subject/${owner.id}`, label: owner.title } : road ? { to: `/roadmap/${road.id}`, label: road.title } : { to: '/courses', label: tr('Courses') };
   return (
     <main className="page reading">
-      <Link to={owner ? `/subject/${owner.id}` : '/library'} className="back">
-        {owner?.title ?? tr('Library')}
-      </Link>
+      <Link to={up.to} className="back">{up.label}</Link>
       <h1 className="topic-title"><mark>{t.title}</mark></h1>
       <ul className="facts">
         {t.minutes && <li>{tr('{n} min read', { n: t.minutes })}</li>}
