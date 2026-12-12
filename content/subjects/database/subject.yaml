@@ -1,5 +1,6 @@
 id: database
 title: Database Engineering (SQL and PL/SQL)
+title_fr: "Ingénierie des bases de données (SQL et PL/SQL)"
 kind: course            # course | language | stack
 lang: en
 semester: L2 S1
