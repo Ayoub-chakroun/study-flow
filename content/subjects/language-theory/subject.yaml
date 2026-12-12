@@ -4,5 +4,12 @@ kind: course            # course | language | stack
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "Théorie des Langages et Automates", TD with corrections
-topics: [words-and-languages, grammars, finite-automata, dfa-minimization, regular-expressions]
+source: ISIMM L2 Info course "Théorie des Langages" 2026/2027. Chapters 1 to 3 checked against this year's slides; minimisation and grammars follow last year's TD and may come later in the course.
+sources:
+  - title: THL chapitre 1, les bases
+    url: https://drive.google.com/file/d/1du2O7EzBJDpRGiA-6UP9eUT6GS2JWaAR/view
+  - title: THL chapitre 2, langages réguliers
+    url: https://drive.google.com/file/d/1t7UQ_384WQn22qa2NjrQu4E2Sjlokqug/view
+  - title: THL chapitre 3, automates finis (partie 1)
+    url: https://drive.google.com/file/d/1ZYr-yF56X-V6oN4CTdPRGSGg0I1h9KfS/view
+topics: [words-and-languages, regular-expressions, finite-automata, dfa-minimization, grammars]
