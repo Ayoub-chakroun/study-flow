@@ -1,8 +1,10 @@
 # Study Flow
 
-I built Study Flow for my own CS courses at ISIMM. It holds each course as short lessons, turns every lesson into flashcards and a quiz, keeps past exam papers next to the course they belong to, and shows me each morning what's left before the next exam.
+Study Flow is a study app for university courses. Each course is a folder of Markdown files: short lessons that become flashcards and quizzes, past exam papers with solutions, and an exam date. Every morning the app shows what's left before the next exam and what to do today.
 
-It also has longer paths for things the degree doesn't cover, like back-end work, Rust or writing a compiler.
+It started with my own CS courses at ISIMM, and those are the courses in the repo right now. The app doesn't depend on them, though. Put your own courses in `content/` and it works the same way (see [Using it for your own courses](#using-it-for-your-own-courses)).
+
+It also has longer paths for things a degree usually doesn't cover, like back-end work, Rust or writing a compiler.
 
 It runs in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded. The latest version of `main` is online at **[ayoub-chakroun.github.io/study-flow](https://ayoub-chakroun.github.io/study-flow/)**.
 
@@ -15,9 +17,9 @@ It runs in the browser, installs like an app on a PC or an Android phone, and wo
 
 **Today** is where I start. It counts down to the next exam and shows how many flashcards are due. If I've picked a course to focus on, it gives up to three small steps for it (review its cards, read the next lesson, quiz myself on one I've read) and a 25 minute timer. On the side it lists weak spots from quizzes that went badly, and a reading pace for each course, like "about 1 lesson every 2 days", so I can see when I'm falling behind.
 
-**Courses** has every uni course, grouped by year and then semester. This year (L2) comes first, and last year's L1 courses stay there for revision. Each lesson has a short version and a slower beginner version, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
+**Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a short version and a slower beginner version, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
 
-**Exams** has past papers with worked solutions, sorted by exam date. The papers stay in French like the real ones, the solutions are in English, and the French terms from every paper add up to a glossary. There's a timed mock mode for sitting one properly.
+**Exams** has past papers with worked solutions, sorted by exam date. Papers can stay in the language they were set in. Mine are French, with the solutions in English, and the French terms from every paper add up to a glossary. There's a timed mock mode for sitting one properly.
 
 **Paths** is for learning outside the degree. Some paths cover a language or a job (Python, TypeScript, C++, Rust, back-end, full stack, DevOps, AI agents, game development). Others build one thing from start to finish: a compiler, an operating system, a game, a commercial website, an AI product. Every stage has a "you're done when you can" checklist, a piece to add to one project that grows through the whole path, free resources, and interview questions to answer out loud.
 
@@ -48,6 +50,15 @@ npm run lint
 To try it on a phone, run `npm run dev -- --host` and open the Network address it prints, on the same Wi-Fi.
 
 Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). Progress is saved in the browser, so the online version and a local copy each keep their own. The backup file in Settings moves it from one to the other.
+
+## Using it for your own courses
+
+1. Delete or move the folders in `content/subjects/` and `content/exams/` that you don't need. The paths in `content/roadmaps/` aren't tied to any school, so you can keep them.
+2. Add a folder per course with a `subject.yaml` (title, `semester`, `exam_date`, topic order) and one Markdown file per lesson. The formats are below.
+3. Open `src/core/config.ts` and change the `groups` list to match your years. Right now it reads semesters like `L2 S1` for this year and `L1 S2` for last year. Today, Courses and Exams all group by that list.
+4. Run `npm run content`. It tells you which file is wrong and why.
+
+The exam dates in each `subject.yaml` are only defaults. You can change them in Settings without touching the files.
 
 ## How it's put together
 
@@ -85,7 +96,7 @@ A lesson file has a YAML header and a few sections. Only `## Learn` is required.
 
 `content/subjects/algorithms/topics/big-o.md` uses all of them.
 
-Courses, languages and paths are written in English. French only appears in `content/exams/`, where questions stay as they were on the paper and each file lists its French terms under `## Terms` (`pire cas :: worst case`).
+In this repo, courses, languages and paths are written in English, and French only appears in `content/exams/`. There the questions stay as they were on the paper, and each file lists its French terms under `## Terms` (`pire cas :: worst case`) for the glossary. If your exams are in English, leave `## Terms` out.
 
 `npm run content` stops with the file and the reason when something is wrong: a duplicate id, a quiz question with no correct answer, a lesson that points at a topic that doesn't exist, two identical checks in one roadmap. It also points out paragraphs and sentences that run long.
 
@@ -124,8 +135,8 @@ New sections and header fields in lesson files need no code. Every section ends 
 ## Not done yet
 
 - Native builds with Tauri (an .exe and an .apk). They need a Windows or Android toolchain, so they get built on my own machine.
-- More of the ISIMM courses. Graph colouring and planarity aren't in the source files I have, so the graphs course stops before them.
+- More courses. The graphs course stops before colouring and planarity because they aren't in the source files I have.
 
 ## License
 
-All rights reserved. The code and the lessons are here to read, not to reuse. See [LICENSE](LICENSE). The course files and past exams the lessons are based on belong to their authors and to ISIMM.
+All rights reserved. The code and the lessons are here to read, not to reuse. See [LICENSE](LICENSE). The course files and past exams the lessons are based on belong to their authors and to the school that published them.
