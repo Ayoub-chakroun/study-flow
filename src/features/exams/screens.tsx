@@ -9,6 +9,7 @@ import { DateBadge } from '../../core/DateBadge';
 import { examDateOf, useProgress } from '../../core/progress';
 import { examName } from './names';
 import { useT, type T } from '../../core/i18n';
+import type { Subject } from '../../types';
 
 function examWhen(t: T, iso?: string) {
   if (!iso) return t('No date set');
@@ -16,59 +17,77 @@ function examWhen(t: T, iso?: string) {
   return d > 1 ? t('In {n} days', { n: d }) : t(d === 1 ? 'Tomorrow' : d === 0 ? 'Today' : 'Passed');
 }
 
+function ExamSubject({ s }: { s: Subject }) {
+  const t = useT();
+  return (
+    <details className="exam-subject">
+      <summary>
+        <span className="exam-subject-title">{s.title}</span>
+        <span className="exam-count">{t.n(s.exams.length, 'paper')}</span>
+      </summary>
+      <ul className="topic-rows">
+        {s.exams.map((id) => {
+          const e = content.exams[id];
+          const kind = e.meta?.kind === 'ds' ? 'DS' : e.meta?.kind === 'td' ? 'TD' : 'Exam';
+          const kindLabel = kind === 'Exam' ? t('Exam') : kind;
+          return (
+            <li key={id}>
+              <Link to={`/exam/${id}`} className="topic-row">
+                <span className={`exam-kind exam-kind-${kind.toLowerCase()}`}>{kindLabel}</span>
+                <span className="topic-row-title">{examName(e)}</span>
+                {e.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
+/** Past papers laid out like an exam calendar: the next exam first, last year's courses at the end. */
 export function ExamsScreen() {
-  const [tab, setTab] = useState('l2-s1');
   const t = useT();
   const progress = useProgress();
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
   const withExams = content.subjects.filter((s) => s.exams.length > 0);
   if (withExams.length === 0)
     return <Placeholder title={t('Exams')} note={t('Add past exams in content/exams/<course>/ and they show up here.')} />;
-  // One tab per semester of a year (Semester 1, Semester 2), or per group when it has no semesters.
-  const years = groupItems(withExams);
-  const tabs = years.flatMap((y) =>
-    y.sections.map((sec) => ({ id: sec.id, label: sec.label && y.id === 'l2' ? t(sec.label) : sec.label ? `${t(y.label)}, ${t(sec.label)}` : t(y.label), items: sec.items })),
-  );
+  const archive = groupItems(withExams).filter((g) => g.id !== 'l2').flatMap((g) => g.items);
+  const current = withExams.filter((s) => !archive.includes(s));
+  const dated = current.filter((s) => (examDateOf(progress, s) ?? '') >= today);
+  const dates = [...new Set(dated.map((s) => examDateOf(progress, s)!))].sort();
+  const undated = current.filter((s) => !dated.includes(s));
   return (
     <main className="page">
       <h1 className="page-title">{t('Exams')}</h1>
-      <p className="lede">{t('Tap a subject to see its papers. Questions stay in French, as on the paper. Solutions are in English.')}</p>
-      <div className="chips tabs" role="tablist">
-        {tabs.map((g) => (
-          <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'chip chip-on' : 'chip'} onClick={() => setTab(g.id)}>{g.label}</button>
-        ))}
-      </div>
-      {tabs.filter((g) => g.id === tab || !tabs.some((x) => x.id === tab)).map((g) => (
-        <div key={g.id}>
-          {g.items.map((s) => (
-            <details key={s.id} className="exam-subject">
-              <summary>
-                <DateBadge iso={examDateOf(progress, s)} />
-                <span className="exam-subject-title">
-                  {s.title}
-                  <small>{examWhen(t, examDateOf(progress, s))}</small>
-                </span>
-                <span className="exam-count">{t.n(s.exams.length, 'paper')}</span>
-              </summary>
-              <ul className="topic-rows">
-                {s.exams.map((id) => {
-                  const e = content.exams[id];
-                  const kind = e.meta?.kind === 'ds' ? 'DS' : e.meta?.kind === 'td' ? 'TD' : 'Exam';
-                  const kindLabel = kind === 'Exam' ? t('Exam') : kind;
-                  return (
-                    <li key={id}>
-                      <Link to={`/exam/${id}`} className="topic-row">
-                        <span className={`exam-kind exam-kind-${kind.toLowerCase()}`}>{kindLabel}</span>
-                        <span className="topic-row-title">{examName(e)}</span>
-                        {e.durationMin && <span className="topic-row-time">{e.durationMin} min</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
-          ))}
-        </div>
+      <p className="lede">{t('Questions stay in French, as on the paper. Solutions are in English.')}</p>
+      {dates.map((d) => (
+        <section key={d} className="exam-day">
+          <h2 className="exam-day-head">
+            <DateBadge iso={d} />
+            <span className="exam-day-text">
+              {new Date(d + 'T00:00:00').toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+              <small>{examWhen(t, d)}</small>
+            </span>
+          </h2>
+          {dated.filter((s) => examDateOf(progress, s) === d).map((s) => <ExamSubject key={s.id} s={s} />)}
+        </section>
       ))}
+      {undated.length > 0 && (
+        <section className="exam-day">
+          <h2 className="section-title">{t('No date set')}</h2>
+          <p className="group-note">{t('Add the date in Settings, under Exam dates, to get a countdown.')}</p>
+          {undated.map((s) => <ExamSubject key={s.id} s={s} />)}
+        </section>
+      )}
+      {archive.length > 0 && (
+        <section className="exam-day">
+          <h2 className="section-title">{t('First year (L1) and other notes')}</h2>
+          <p className="group-note">{t('Kept for revision. No exams this year.')}</p>
+          {archive.map((s) => <ExamSubject key={s.id} s={s} />)}
+        </section>
+      )}
     </main>
   );
 }
