@@ -7,7 +7,7 @@ year: 2026
 session: First semester
 duration_min: 90
 lang: fr
-source: ISIMM L2 GLSI, exam 2025/2026, Dr. Hamdi (read from a scan, answers written from the course)
+source: ISIMM L2 GLSI, exam 2025/2026 (read from a scan, answers written from the course)
 ---
 
 ## Terms

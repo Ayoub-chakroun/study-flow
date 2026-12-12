@@ -6,7 +6,7 @@ minutes: 15
 tags: [database, chapter-4, dcl]
 prereqs: [databases-basics]
 sources:
-  - title: TP 5 LCD, correction (Ons Slimene)
+  - title: TP 5 LCD, correction
     url: https://drive.google.com/file/d/1QHy9slptocn-Eh9VhTT6cmpXdLPTID3c/view
   - title: TP 5 LCD, énoncé
     url: https://drive.google.com/file/d/1ok8VnXf9QSZrPII7I4OXz9RGGc3b8eaD/view

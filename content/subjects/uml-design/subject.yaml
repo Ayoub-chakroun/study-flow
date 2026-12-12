@@ -5,7 +5,7 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "Conception des Systèmes d'Information" 2026/2027 (Dr. Raik Aissaoui). Use case, class and object diagrams checked against this year's chapters; sequence follows TD 3; state and activity diagrams come from last year's notes.
+source: ISIMM L2 Info course "Conception des Systèmes d'Information" 2026/2027. Use case, class and object diagrams checked against this year's chapters; sequence follows TD 3; state and activity diagrams come from last year's notes.
 sources:
   - title: Chapitre 1, introduction
     url: https://drive.google.com/file/d/1-zT_ETy13nqBIhvOoqVYWH3-TTGmOlU-/view

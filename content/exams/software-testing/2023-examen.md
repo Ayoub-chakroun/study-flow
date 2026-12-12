@@ -7,7 +7,7 @@ year: 2023
 session: Examen S2 2022/2023
 duration_min: 90
 lang: fr
-source: ISIMM L2 Info, "Tests de logiciels (certification ISTQB)", examen du 27/05/2023, M. Ltaief (solutions written for this app, check with your teacher; questions 1 to 4 of the QCM depend on the course vocabulary)
+source: ISIMM L2 Info, "Tests de logiciels (certification ISTQB)", examen du 27/05/2023 (solutions written for this app, check with your teacher; questions 1 to 4 of the QCM depend on the course vocabulary)
 ---
 
 ## Terms

@@ -7,7 +7,7 @@ year: 2025
 session: January
 duration_min: 60
 lang: fr
-source: ISIMM L2 Info, exam of January 2025, B. Taoufik (read from a scan, solutions written for this app)
+source: ISIMM L2 Info, exam of January 2025 (read from a scan, solutions written for this app)
 ---
 
 ## Terms
