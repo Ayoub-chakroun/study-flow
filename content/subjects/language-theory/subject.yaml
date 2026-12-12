@@ -1,5 +1,6 @@
 id: language-theory
 title: Language Theory and Automata
+title_fr: "Théorie des langages et automates"
 kind: course            # course | language | stack
 lang: en
 semester: L2 S1
