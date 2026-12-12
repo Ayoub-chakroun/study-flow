@@ -1,0 +1,17 @@
+id: l1-python
+title: Python Programming (L1)
+title_fr: "Programmation Python (L1)"
+kind: course
+lang: en
+semester: L1 S2
+source: ISIMM L1 Info course "Programmation Python" (Dr. Dorra Dhaou, 2025/2026), chapter 1 with TP1 and TP2, and the "Collections" sheet by Chebil Azza
+sources:
+  - title: Chapitre 1, bases de Python
+    url: https://drive.google.com/file/d/1kp0qWHDA9zcgd3feGqAjx3-nNrHqA9ug/view
+  - title: TP 1, conditions
+    url: https://drive.google.com/file/d/1imr8ZT9iJUh4mQ-HrotwNMYE8xsh6YOU/view
+  - title: TP 2, boucles
+    url: https://drive.google.com/file/d/1Rn4AONRxUQskfHV9AaYWJi8yVfFXU0nd/view
+  - title: Collections (listes, tuples, ensembles, dictionnaires)
+    url: https://drive.google.com/file/d/1vSjUNpuJqCFFcNSQTzQ-A0D56ch5j9Td/view
+topics: [l1-py-types-operators, l1-py-conditions, l1-py-loops, l1-py-collections]
