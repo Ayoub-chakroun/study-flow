@@ -1,0 +1,13 @@
+id: operating-systems
+title: Operating Systems 2
+kind: course
+lang: en
+semester: L2 S1
+exam_date: 2027-01-03   # exam week starts (approximate)
+source: ISIMM L2 Info course "Système d'exploitation 2" 2026/2027 (Mme Rim Megdiche). Chapter 1 covers system calls and processes (fork, exec, wait). Chapter 2 covers inter-process communication (critical sections, Peterson, semaphores, monitors, pipes). Older files on scheduling and file management belong to a previous OS course and are not included.
+sources:
+  - title: Chapitre 1, les appels système
+    url: https://drive.google.com/file/d/1-W4ev-rttpPBsOcpV_QQ9lfoeWRZh-JY/view
+  - title: Chapitre 2, communication inter-processus
+    url: https://drive.google.com/file/d/1OHSJzgfggjGIXvZIMeS-1zdOeZ8BXmJR/view
+topics: [system-calls-processes, mutual-exclusion, semaphores-monitors-pipes]
