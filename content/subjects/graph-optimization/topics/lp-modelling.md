@@ -4,6 +4,9 @@ title: Linear programming - modelling
 lang: en
 minutes: 25
 tags: [optimization, linear-programming, modelling]
+sources:
+  - title: Cours Graphe & Optimisation, partie 1 (formulation, méthode graphique)
+    url: https://drive.google.com/file/d/1LCUYL9u7-xiyvozoHO94cpRE4jUlCqwq/view
 ---
 
 ## Learn

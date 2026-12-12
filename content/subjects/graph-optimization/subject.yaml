@@ -4,5 +4,16 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info course "Graphes et optimisation" (linear programming and graph basics)
-topics: [lp-modelling, lp-graphical, simplex, duality, graph-basics, shortest-path, spanning-tree]
+source: ISIMM L2 Info course "Graphes et optimisation" 2026/2027 (M. Thabet). Part I linear programming, Part II graphs. Checked against this year's course files.
+sources:
+  - title: Cours Graphe & Optimisation, partie 1 (formulation, méthode graphique)
+    url: https://drive.google.com/file/d/1LCUYL9u7-xiyvozoHO94cpRE4jUlCqwq/view
+  - title: Cours Graphe & Optimisation, partie 2 (simplexe)
+    url: https://drive.google.com/file/d/1JmdE2OLuSQS56OMylTKEfY8OO_MyYSYg/view
+  - title: Cours Graphe & Optimisation, partie 3 (Big M, cas particuliers)
+    url: https://drive.google.com/file/d/1NOQ0kOhD-Q3ePuSM4HYe6qGXb-Un-YoY/view
+  - title: Partie II chapitre 1, vocabulaire et notions de base (graphes)
+    url: https://drive.google.com/file/d/1dEAR9ZM6ZeJwDL1sR_yvuNuT1CirhOeT/view
+  - title: TD 2 Graphe & Optimisation
+    url: https://drive.google.com/file/d/1m1gtFZ-MnALTMrPB4VH7s_D-7YudiEtu/view
+topics: [lp-modelling, lp-graphical, simplex, simplex-big-m, duality, graph-basics, graph-traversal, spanning-tree, shortest-path]

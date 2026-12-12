@@ -1,209 +1,271 @@
 ---
 id: simplex
-title: The simplex algorithm
+title: The simplex algorithm (Cj − Zj tableau)
 lang: en
-minutes: 30
+minutes: 35
 tags: [optimization, linear-programming, simplex]
 prereqs: [lp-modelling, lp-graphical]
+sources:
+  - title: Cours Graphe & Optimisation, partie 2 (forme standard, simplexe)
+    url: https://drive.google.com/file/d/1JmdE2OLuSQS56OMylTKEfY8OO_MyYSYg/view
+  - title: Cours Graphe & Optimisation, partie 1 (formulation, variables d'écart)
+    url: https://drive.google.com/file/d/1LCUYL9u7-xiyvozoHO94cpRE4jUlCqwq/view
 ---
 
 ## Learn
 
-The **simplex algorithm** solves an LP with any number of variables. It moves from one vertex of the feasible region to a better neighbouring vertex, until no neighbour is better.
+The **simplex algorithm** solves a linear program (LP) with any number of variables. It starts at the corner $(0, 0)$ of the feasible region and jumps to a better neighbouring corner, until no neighbour is better. Your course writes it in a table with two bottom rows, $Z_j$ and $C_j - Z_j$. Use exactly this layout in the exam.
 
-### Setup
+### Step 0: standard form
 
-1. Write the LP in standard form, with slack variables.
-2. Take the slack variables as the first **basic variables**. This is the vertex $(0,0)$.
-3. Build the **tableau**: one row per constraint, and a last row $Z$ holding the negated objective coefficients.
+Add one **slack variable** (variable d'écart) to each $\le$ constraint. It is the unused amount of that resource, and it costs 0 in $Z$.
+
+$$
+\max Z = 300x_1 + 500x_2 \quad \text{s.c.} \quad
+\begin{cases}
+x_1 + x_3 = 4 \\
+2x_2 + x_4 = 12 \\
+3x_1 + 2x_2 + x_5 = 18 \\
+x_1, \dots, x_5 \ge 0
+\end{cases}
+$$
+
+The slack variables $x_3, x_4, x_5$ form the first **basis** (B). Setting $x_1 = x_2 = 0$ gives $x_3 = 4$, $x_4 = 12$, $x_5 = 18$.
+
+### The tableau
+
+| $C_j$ | | | 300 | 500 | 0 | 0 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $C_B$ | **B** | **b** | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | 2 | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+| | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+| | $C_j - Z_j$ | | 300 | 500 | 0 | 0 | 0 |
+
+- $C_j$: the cost of each variable in $Z$.
+- $C_B$: the cost of the variable that is in the basis on that row.
+- $Z_j$ of a column: multiply the column by $C_B$ and add. Under **b** this gives the current value of $Z$.
 
 ### One iteration (maximisation)
 
-1. **Entering variable**: the column with the most negative value in the $Z$ row. If none is negative, stop: the solution is optimal.
-2. **Leaving variable**: for each row with a positive entry in that column, compute the ratio $\text{RHS} / \text{entry}$. The smallest ratio gives the pivot row.
-3. **Pivot**: divide the pivot row by the pivot element, then use it to make the rest of the column zero.
+1. **Stop test.** If no $C_j - Z_j$ is positive, the solution is optimal.
+2. **Entering variable** (variable entrante): the column with the **largest positive** $C_j - Z_j$.
+3. **Leaving variable** (variable sortante): divide each $b$ by the entry of the entering column, only where that entry is **strictly positive**. The **smallest** ratio gives the pivot row.
+4. **Pivot.** Divide the pivot row by the pivot. Update every other cell with the **rectangle rule**:
 
-### Worked example: the factory
+$$
+a' = a - \frac{b \times c}{\text{pivot}}
+$$
 
-The goal is $\max Z = 50x_1 + 60x_2$. The constraints are $2x_1 + 2x_2 + e_1 = 10$ and $9x_1 + 4x_2 + e_2 = 36$. The last one is $x_1 + 2x_2 + e_3 = 8$.
+Here $b$ is on the same row as $a$ but in the pivot column, and $c$ is in the same column as $a$ but on the pivot row.
 
-**Start.** The point is $(0,0)$.
+5. Recompute $Z_j$ and $C_j - Z_j$, then go back to step 1.
 
-| Basis | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $e_3$ | RHS |
-| --- | --- | --- | --- | --- | --- | --- |
-| $e_1$ | 2 | 2 | 1 | 0 | 0 | 10 |
-| $e_2$ | 9 | 4 | 0 | 1 | 0 | 36 |
-| $e_3$ | 1 | 2 | 0 | 0 | 1 | 8 |
-| $Z$ | -50 | -60 | 0 | 0 | 0 | 0 |
+### Worked example (from the course)
 
-The most negative value is $-60$, so $x_2$ enters. Ratios: $10/2 = 5$, $36/4 = 9$ and $8/2 = 4$. The smallest is 4, so $e_3$ leaves.
+**Iteration 1.** The largest $C_j - Z_j$ is 500, so $x_2$ enters. Ratios: $x_3$ row has 0 (skip), $12/2 = 6$, $18/2 = 9$. The smallest is 6, so $x_4$ leaves. The pivot is 2.
 
-**After iteration 1.** The point is $(0, 4)$ with $Z = 240$.
+The $x_5$ row changes with the rectangle rule. For $b$: $18 - \frac{2 \times 12}{2} = 6$. For $x_4$: $0 - \frac{2 \times 1}{2} = -1$.
 
-| Basis | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $e_3$ | RHS |
-| --- | --- | --- | --- | --- | --- | --- |
-| $e_1$ | 1 | 0 | 1 | 0 | -1 | 2 |
-| $e_2$ | 7 | 0 | 0 | 1 | -2 | 20 |
-| $x_2$ | 1/2 | 1 | 0 | 0 | 1/2 | 4 |
-| $Z$ | -20 | 0 | 0 | 0 | 30 | 240 |
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 0 | $x_5$ | 6 | 3 | 0 | 0 | -1 | 1 |
+| | $Z_j$ | 3000 | 0 | 500 | 0 | 250 | 0 |
+| | $C_j - Z_j$ | | 300 | 0 | 0 | -250 | 0 |
 
-Now $x_1$ enters (value $-20$). Ratios: $2/1 = 2$, $20/7 \approx 2.86$ and $4/(1/2) = 8$. The smallest is 2, so $e_1$ leaves.
+We are at $(0, 6)$ with $Z = 3000$. There is still a positive value (300), so we go on.
 
-**After iteration 2.** The point is $(2, 3)$ with $Z = 280$.
+**Iteration 2.** $x_1$ enters. Ratios: $4/1 = 4$, $x_2$ row has 0 (skip), $6/3 = 2$. So $x_5$ leaves and the pivot is 3.
 
-| Basis | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $e_3$ | RHS |
-| --- | --- | --- | --- | --- | --- | --- |
-| $x_1$ | 1 | 0 | 1 | 0 | -1 | 2 |
-| $e_2$ | 0 | 0 | -7 | 1 | 5 | 6 |
-| $x_2$ | 0 | 1 | -1/2 | 0 | 1 | 3 |
-| $Z$ | 0 | 0 | 20 | 0 | 10 | 280 |
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 2 | 0 | 0 | 1 | 1/3 | -1/3 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 300 | $x_1$ | 2 | 1 | 0 | 0 | -1/3 | 1/3 |
+| | $Z_j$ | 3600 | 300 | 500 | 0 | 150 | 100 |
+| | $C_j - Z_j$ | | 0 | 0 | 0 | -150 | -100 |
 
-No negative value is left in the $Z$ row, so we stop. The optimum is $x_1 = 2$, $x_2 = 3$ and $Z = 280$. It matches the graphical solution. The basic variable $e_2 = 6$ is the unused part of the $q$ material: $36 - 30 = 6$.
+No $C_j - Z_j$ is positive: stop. The optimum is $x_1 = 2$, $x_2 = 6$, $Z = 3600$. The slack $x_3 = 2$ means 2 units of the first resource stay unused.
 
-The path was $(0,0) \to (0,4) \to (2,3)$: two moves along the edges of the region.
+```mermaid
+flowchart LR
+  A["(0, 0)<br/>Z = 0"] -- "x2 enters, x4 leaves" --> B["(0, 6)<br/>Z = 3000"]
+  B -- "x1 enters, x5 leaves" --> C["(2, 6)<br/>Z = 3600 ✔"]
+```
+<p class="caption">Each iteration is one jump to a better corner of the feasible region.</p>
+
+<details><summary>Check yourself: in iteration 1, why is the x3 row skipped in the ratio test?</summary>
+
+Its entry in the $x_2$ column is 0. Growing $x_2$ never uses that resource, so it never limits $x_2$. Only strictly positive entries give a ratio.
+
+</details>
 
 ### Minimisation
 
-Either maximise $-Z$, or pick the most negative value of $C_i - Z_i$ when you use the cost form of the tableau. In a minimisation you stop when every $C_i - Z_i$ is $\ge 0$.
-
-### Constraints with ≥: the big M method
-
-A constraint $\ge$ gets a **surplus** variable with a minus sign: $x_1 + x_2 - s_1 = 30$. With all $x = 0$ this gives $s_1 = -30$, which is not allowed. So there is no starting basis.
-
-The fix is to add an **artificial variable** $a_i \ge 0$ to each such equation, and to give it a huge cost $M$ in the objective. The artificial variables form the first basis. The cost $M$ pushes them out during the pivots. When all of them have left, you are on a real vertex.
-
-Example: $\min Z = 24x_1 + 20x_2$ with $x_1 + x_2 \ge 30$ and $x_1 + 2x_2 \ge 40$. Two pivots lead to $x_1 = 0$, $x_2 = 30$ and $Z = 600$. The full tableaux are in the DS 2025 exam of this course.
+Same table, but the rules flip: the entering variable has the **most negative** $C_j - Z_j$, and you stop when every $C_j - Z_j \ge 0$. Constraints with $\ge$ need artificial variables: see the next lesson (Big M method).
 
 ### Common mistakes
 
-- Taking the largest ratio instead of the smallest.
-- Dividing by a zero or negative entry in the ratio test.
+- Choosing the entering column from the $Z_j$ row instead of the $C_j - Z_j$ row.
+- Taking the largest ratio, or dividing by a 0 or negative entry.
+- Forgetting to change $C_B$ when a new variable enters the basis.
+- Reading the answer from the wrong column: a basic variable's value is in **b**, every other variable is 0.
 
 ## Learn (beginner)
 
 ### Walking along the edges
 
-Picture the feasible region as a gem. Start at one corner, $(0,0)$, where you make nothing. Look at the neighbouring corners. Walk to the one that raises profit. Repeat. When no neighbour is better, you are at the top.
+Picture the feasible region as a cut gem. You start at the corner $(0,0)$, where you make nothing and earn nothing. From there you look at the neighbouring corners and walk to one that earns more. You repeat until no neighbour is better. That last corner is the best one.
 
-Simplex is that walk, done with a table of numbers.
+The simplex algorithm is this walk, written as a table of numbers.
 
-### The table
+### Why add slack variables?
 
-Each row is one constraint. The bottom row $Z$ shows the price of changing things. A negative number in the $Z$ row means: "making more of this variable would increase profit".
+A table can only handle equations, not inequalities. So $x_1 \le 4$ becomes $x_1 + x_3 = 4$. The new variable $x_3$ is "what is left over". If you make nothing, everything is left over: $x_3 = 4$. That's why the slack variables are the first basis.
 
-### One step in plain words
+### What do the two bottom rows mean?
 
-1. **Who enters?** Pick the most negative number in the bottom row. That product pays best per unit.
-2. **Who leaves?** Increase that variable until a resource runs out first. To find which one, divide each right-hand side by the number in the column. The smallest answer is the first to run out.
-3. **Clean up.** Rewrite the table so the new variable is basic. This is the pivot.
+- $Z_j$ is what you **lose** by making one unit of variable $j$, because it uses resources that other variables were using.
+- $C_j$ is what you **earn** with one unit of $j$.
+- So $C_j - Z_j$ is the **net gain** of one more unit of $j$.
+
+A positive net gain means "making more of this raises the profit". That's why the biggest positive value enters.
 
 ### Why the smallest ratio?
 
-Imagine filling a glass from three taps with different limits. The smallest limit stops you first. If you went beyond it, you would break that constraint.
+You grow the entering variable until one resource runs out. Think of three water tanks emptying at different speeds: the first one to run dry stops you. The ratio $b / \text{entry}$ tells you when each tank runs dry. The smallest ratio runs dry first, so that row leaves.
+
+### The rectangle rule in plain words
+
+To update a cell $a$, draw a rectangle with $a$ and the pivot at opposite corners. The other two corners are $b$ and $c$. The new value is $a - (b \times c) / \text{pivot}$.
+
+Example from the course: $a = 18$, $b = 2$, $c = 12$, pivot $= 2$. New value: $18 - (2 \times 12)/2 = 6$.
 
 ### When do I stop?
 
-When the bottom row has no negative number. Nothing can improve the profit any more. Read the answer: a basic variable equals its RHS, and the others equal 0.
-
-### In the factory example
-
-- Step 1 made 4 units of B and none of A, profit 240.
-- Step 2 moved to 2 units of A and 3 of B, profit 280.
-- Then the bottom row was all positive, so we stopped.
+When the $C_j - Z_j$ row has no positive number: no variable can raise the profit any more. Read the answer: each basic variable equals its value in **b**, every other variable is 0, and $Z$ is the $Z_j$ under **b**.
 
 ### Mistakes students make
 
 - Forgetting to update the whole table after the pivot.
-- Reading the answer from the wrong row.
+- Not changing $C_B$ for the row whose variable changed.
+- Stopping when there is still a positive $C_j - Z_j$.
 
 ### Check yourself
 
-Which variables start in the basis?
+<details><summary>In the first table, which variable enters and why?</summary>
 
-<details><summary>Answer</summary>
+$x_2$, because its $C_j - Z_j = 500$ is the largest positive value.
 
-The slack variables.
+</details>
+
+<details><summary>What is the value of x4 at the optimum?</summary>
+
+0. It is not in the final basis, so it is a non-basic variable, and non-basic variables are 0.
 
 </details>
 
 ### In one sentence
 
-Pick the best entering column, pick the smallest ratio row, pivot, and stop when the bottom row has no negatives.
+Largest positive $C_j - Z_j$ enters, smallest positive ratio leaves, pivot with the rectangle rule, and stop when no $C_j - Z_j$ is positive.
 
 ## Key points
 
-- Simplex moves from vertex to vertex, improving $Z$ each time.
-- Start with the slack variables as the basis.
-- Entering: the most negative value in the $Z$ row.
-- Leaving: the smallest ratio $\text{RHS}/\text{entry}$ among positive entries.
-- Pivot to update the table.
-- Stop when the $Z$ row has no negative value.
-- Factory: $(0,0) \to (0,4) \to (2,3)$, $Z = 280$.
+- Standard form: one slack variable (cost 0) per $\le$ constraint; the slacks are the first basis.
+- $Z_j$ = sum of ($C_B$ × column); $C_j - Z_j$ is the net gain of one unit of $j$.
+- Max: the largest positive $C_j - Z_j$ enters; stop when none is positive.
+- Min: the most negative $C_j - Z_j$ enters; stop when all are $\ge 0$.
+- Leaving variable: smallest ratio $b / \text{entry}$, with entry $> 0$ only.
+- Rectangle rule: $a' = a - (b \times c)/\text{pivot}$.
+- Course example: $(0,0) \to (0,6) \to (2,6)$, $Z = 3600$.
 
 ## Cards
 
-Q: What does simplex do?
-A: It moves from vertex to vertex of the feasible region, improving $Z$ each time, until it is optimal.
+Q: What is a slack variable (variable d'écart)?
+A: The unused amount of a resource. It turns a $\le$ constraint into an equation and costs 0 in $Z$.
 
 Q: Which variables start in the basis?
 A: The slack variables.
 
-Q: How do you choose the entering variable when maximising?
-A: The column with the most negative value in the $Z$ row.
+Q: How do you compute $Z_j$?
+A: Multiply the column by the $C_B$ column and add. Under **b** it gives the current $Z$.
+
+Q: Entering variable in a maximisation?
+A: The column with the largest positive $C_j - Z_j$.
+
+Q: Entering variable in a minimisation?
+A: The column with the most negative $C_j - Z_j$.
 
 Q: How do you choose the leaving variable?
-A: The smallest ratio RHS / entry, among rows with a positive entry.
+A: The smallest ratio $b / \text{entry}$, using only strictly positive entries of the entering column.
 
-Q: What is a pivot?
-A: Dividing the pivot row by the pivot element, then making the rest of its column zero.
+Q: State the rectangle rule.
+A: $a' = a - (b \times c)/\text{pivot}$, with $b$ on $a$'s row in the pivot column and $c$ in $a$'s column on the pivot row.
 
-Q: When does simplex stop (maximisation)?
-A: When the $Z$ row has no negative value.
+Q: When does simplex stop when maximising?
+A: When no $C_j - Z_j$ is positive.
 
-Q: Factory optimum by simplex?
-A: $x_1 = 2$, $x_2 = 3$, $Z = 280$.
-
-Q: Why is the smallest ratio chosen?
-A: It is the first resource to run out. A larger ratio would break that constraint.
+Q: Course example optimum ($\max 300x_1 + 500x_2$)?
+A: $x_1 = 2$, $x_2 = 6$, $Z = 3600$.
 
 ## Quiz
 
-### In the first factory tableau, which variable enters?
+### In the first table, $C_j - Z_j = (300, 500, 0, 0, 0)$. Which variable enters?
 - [ ] $x_1$
 - [x] $x_2$
-- [ ] $e_1$
-> The $Z$ row has $-60$ for $x_2$, which is more negative than $-50$.
+- [ ] $x_3$
+> When maximising, the largest positive $C_j - Z_j$ enters: 500, so $x_2$.
 
-### The ratios are 5, 9 and 4. Which row leaves?
-- [ ] The row with 9
-- [x] The row with 4
-- [ ] The row with 5
-> The smallest ratio is the pivot row.
+### The entering column is $(0, 2, 2)$ and $b = (4, 12, 18)$. Which row leaves?
+- [ ] The $x_3$ row, ratio 4/0
+- [x] The $x_4$ row, ratio 6
+- [ ] The $x_5$ row, ratio 9
+> A 0 entry gives no ratio. Between 6 and 9, the smallest wins.
 
-### When do you stop?
-- [ ] When all RHS are zero
-- [x] When the $Z$ row has no negative number
+### Rectangle rule: $a = 18$, $b = 2$, $c = 12$, pivot $= 2$. What is $a'$?
+- [ ] 12
+- [x] 6
+- [ ] 9
+> $18 - (2 \times 12)/2 = 18 - 12 = 6$.
+
+### When do you stop a maximisation?
+- [ ] When every $Z_j$ is 0
+- [x] When no $C_j - Z_j$ is positive
 - [ ] After two iterations
-> No negative value means no entering variable can improve $Z$.
+> A positive $C_j - Z_j$ means profit can still grow.
 
-### What is $Z$ after the first iteration?
-- [ ] 200
-- [x] 240
-- [ ] 280
-> The point is $(0, 4)$ and $60 \cdot 4 = 240$.
+### In a minimisation, which variable enters?
+- [ ] The largest positive $C_j - Z_j$
+- [x] The most negative $C_j - Z_j$
+- [ ] The smallest $C_j$
+> The rules flip: a negative net value lowers the cost.
 
 ## Practice
 
-1. Do one simplex step for $\max Z = 5x + 3y$ with $3x + 2y + e = 30$.
+1. Solve with the $C_j - Z_j$ table: $\max Z = 50x_1 + 60x_2$, s.c. $x_1 + 2x_2 \le 8$, $2x_1 + 2x_2 \le 10$, $9x_1 + 4x_2 \le 36$ (course example from part 1).
    <details><summary>Solution</summary>
 
-   The $Z$ row is $-5, -3$. So $x$ enters. The ratio is $30/3 = 10$, so $e$ leaves. After the pivot, $x = 10$ and $Z = 50$. The new $Z$ row is $0, 1/3, 5/3$, with no negatives, so it is optimal.
+   Slacks $x_3, x_4, x_5$. First table: $C_j - Z_j = (50, 60, 0, 0, 0)$, so $x_2$ enters. Ratios $8/2 = 4$, $10/2 = 5$, $36/4 = 9$: $x_3$ leaves (pivot 2).
+
+   Second table: $x_2 = 4$, $x_4 = 2$, $x_5 = 20$, $Z = 240$, $C_j - Z_j = (20, 0, -30, 0, 0)$. So $x_1$ enters. Ratios: $x_2$ row $4/(1/2) = 8$, $x_4$ row $2/1 = 2$, $x_5$ row $20/7 \approx 2.86$: $x_4$ leaves (pivot 1).
+
+   Third table: $x_1 = 2$, $x_2 = 3$, $x_5 = 6$, $Z = 280$, $C_j - Z_j = (0, 0, -10, -20, 0)$. No positive value: optimal, $x_1 = 2$, $x_2 = 3$, $Z = 280$.
 
    </details>
 
-2. Why can a ratio not be computed for a negative entry?
+2. Why can't you compute a ratio when the entry is negative?
    <details><summary>Solution</summary>
 
-   A negative entry means the resource grows when the variable grows, so it never limits the variable. Only positive entries give a limit.
+   A negative entry means that resource grows when the entering variable grows, so it never runs out. It can't limit the variable. Only strictly positive entries give a limit.
+
+   </details>
+
+3. In the final course table, $C_j - Z_j$ is $-150$ under $x_4$. What does it mean?
+   <details><summary>Solution</summary>
+
+   Forcing one unit of $x_4$ (leaving one unit of the second resource unused) would lower $Z$ by 150. It is also the shadow price of that resource, which you will meet again in duality.
 
    </details>

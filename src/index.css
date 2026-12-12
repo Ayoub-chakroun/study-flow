@@ -1,3 +1,14 @@
+/* Atkinson's zero has a slash, which makes rows of numbers look noisy.
+   This face borrows only the digits 0-9 from Bricolage, so "0 of 5" and tables read cleanly. */
+@font-face {
+  font-family: 'Study Digits';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0030-0039;
+}
+
 /* Study Flow: exam-paper blue ink and a highlighter, easy on the eyes for long reading. */
 :root {
   color-scheme: light dark;
@@ -13,7 +24,7 @@
   --spine-language: #0E8A6A;
   --spine-stack: #B0399A;
 
-  --font-ui: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-ui: 'Study Digits', 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', var(--font-ui);
   --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
 
@@ -168,7 +179,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .lesson blockquote p:last-child { margin: 0; }
 .lesson pre { margin: 1.2em 0; padding: 16px 18px; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; font-size: 0.9rem; line-height: 1.6; }
 .lesson :not(pre) > code { font-size: 0.9em; padding: 1px 5px; background: var(--surface); border: 1px solid var(--rule); border-radius: 5px; }
-.lesson table { border-collapse: collapse; margin: 1em 0; }
+.lesson table { border-collapse: collapse; margin: 1em 0; display: block; max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums; }
 .lesson th, .lesson td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left; }
 .key-points { margin-top: 36px; padding: 4px 22px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
 .key-points .section-title { margin-top: 18px; color: var(--ink); }
@@ -692,3 +703,26 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 * { -webkit-tap-highlight-color: transparent; }
 .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .nav-link:focus:not(:focus-visible) { outline: none; }
+
+/* Sources button: the class files a page was written from */
+.head-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.sources { margin: -12px 0 24px; }
+.head-actions .sources { margin: 0; }
+.sources-button {
+  display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer;
+  padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+  color: var(--ink); font-weight: 600; font-size: 0.9rem;
+}
+.sources-button::-webkit-details-marker { display: none; }
+.sources-button:hover { border-color: var(--blue); color: var(--blue); }
+.sources[open] .sources-button { border-color: var(--blue); color: var(--blue); }
+.sources-count { font-size: 0.78rem; background: var(--paper); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
+.sources-panel {
+  margin-top: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+  max-width: 520px;
+}
+.sources-note { margin: 0 0 8px; color: var(--muted); font-size: 0.88rem; }
+.sources-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sources-panel li { display: flex; flex-direction: column; }
+.sources-panel a { font-weight: 600; overflow-wrap: anywhere; }
+.sources-panel small { color: var(--muted); font-size: 0.82rem; }
