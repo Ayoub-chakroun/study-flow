@@ -20,4 +20,5 @@ sources:
     url: https://drive.google.com/file/d/1SuGxLRCqz30YPq9p65WjAfTvufgSWyzy/view
   - title: TP 2, systèmes ERP
     url: https://drive.google.com/file/d/1zb6ErR40ZB8rweq6VnPEFhcw5p7Y0FI3/view
+background_from: erp-basics   # topics from here on come from last year's course
 topics: [project-management, enterprise-and-is, erp-odoo, erp-implementation-asap, erp-basics, erp-architecture, choosing-erp, erp-project]

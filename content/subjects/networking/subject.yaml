@@ -24,4 +24,5 @@ sources:
     url: https://drive.google.com/file/d/11UxSzl6PnG0uWXKbXOTnYj8WwKfNDwsS/view
   - title: TP DHCPv6
     url: https://drive.google.com/file/d/1OpQjtZYv02oYZgVyZ5GsyzEWuslFyddl/view
+background_from: lan-ethernet   # topics from here on come from last year's course
 topics: [network-recap, switched-networks, stp, vlan-trunking, dhcp-config, lan-ethernet, arp, ipv4-subnetting, routing-nat, rip, transport-dhcp, dns-mail]

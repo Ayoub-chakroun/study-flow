@@ -91,7 +91,7 @@ function Session({ scope }: { scope: Scope }) {
     <main className="page review">
       <Link to={back.to} className="back">{back.label}</Link>
       <div className="review-top">
-        <span className="review-scope">{scopeName(t, scope)}</span>
+        <span className="review-scope">{scope.weak || (!scope.topic && !scope.subject) ? scopeName(t, scope) : t('Flashcards')}</span>
         <span className="review-count">{t('{n} left', { n: left })}</span>
       </div>
       <div className="review-bar" aria-hidden="true">
