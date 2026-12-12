@@ -32,7 +32,7 @@ const fr: Record<string, string> = {
   "This page doesn't exist. Pick a tab to keep studying.": "Cette page n'existe pas. Choisis un onglet pour continuer.",
   // Groups
   'First year (L1)': 'Première année (L1)',
-  "Last year's ISIMM courses, kept for revision. No exams this year.": "Les cours ISIMM de l'an dernier, gardés pour réviser. Pas d'examen cette année.",
+  "Last year's courses, kept for revision. No exams this year.": "Les cours de l'an dernier, gardés pour réviser. Pas d'examen cette année.",
   'This year (L2)': 'Cette année (L2)',
   'Your courses and exams this year.': 'Tes cours et examens de cette année.',
   'Semester 1': 'Semestre 1',
