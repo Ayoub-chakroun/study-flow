@@ -5,6 +5,11 @@ lang: en
 minutes: 20
 tags: [database, chapter-2, ddl]
 prereqs: [create-tables]
+sources:
+  - title: TP 1, LDD
+    url: https://drive.google.com/file/d/1-cRYNc2BxgB1YhYhhBuvHu1d0jc-AROp/view
+  - title: TP 2, création des tables et modifications
+    url: https://drive.google.com/file/d/1PWf9uHQOTE5SvN-kBdgTzzTPk27Mfz3N/view
 ---
 
 ## Learn
@@ -34,6 +39,16 @@ ALTER TABLE Client  DROP COLUMN phone;
 
 ```sql
 ALTER TABLE client_temp RENAME TO client;
+```
+
+### Synonyms
+
+A **synonym** is a second name for a table. It does not copy anything.
+
+```sql
+CREATE SYNONYM P1 FOR EMPLOYE;
+SELECT * FROM P1;      -- reads EMPLOYE
+DROP SYNONYM P1;
 ```
 
 ### Constraints
@@ -181,6 +196,10 @@ ALTER TABLE adds, changes, renames or removes columns and constraints, and DROP 
 - `DROP TABLE t CASCADE CONSTRAINTS` removes the foreign keys pointing at t, then the table.
 
 ## Cards
+
+Q: What does `CREATE SYNONYM P1 FOR EMPLOYE;` do?
+A: It gives the table EMPLOYE a second name, P1. No data is copied.
+
 
 Q: Add a column to a table?
 A: `ALTER TABLE t ADD (col type);`

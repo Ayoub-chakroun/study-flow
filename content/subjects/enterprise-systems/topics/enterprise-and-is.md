@@ -4,6 +4,11 @@ title: The enterprise and its information system
 lang: en
 minutes: 20
 tags: [erp, enterprise, information-system]
+sources:
+  - title: Chapitre 2, l’entreprise et son système d’information
+    url: https://drive.google.com/file/d/1p6SBemQQDxCn9ScoUwXc_yp1rmQ0vzRL/view
+  - title: Résumé du cours, questions-réponses
+    url: https://drive.google.com/file/d/1bIqH3lM0ookr7RY9keSttvBhhNSWPscG/view
 ---
 
 ## Learn
@@ -47,6 +52,25 @@ The IS is the set of information flows in the organisation, plus the means used 
 4. **Distribute** it quickly to the right person: oral, paper or digital.
 
 The **computer system** is only the automated part of the IS.
+
+### What this year's chapter 2 adds
+
+**The information society.** ICT plays a central role: people are more connected, borders fade, exchanges are easier, and the market is global and very competitive. The enterprise must anticipate change.
+
+**Before and after 1970.** Before, the enterprise was seen as a sum of separate departments, sometimes with conflicting goals. From the 1970s, it is seen as a **system**: elements in dynamic interaction, organised for a goal. Like any system it is **open** on its environment, **finalised** (it pursues a goal, such as profit) and **always evolving**.
+
+**Robert Reix's definition.** "An information system is the set of resources (hardware, software, data, procedures, people…) structured to acquire, process, store, transmit and make information available in and between organisations."
+
+**The nervous system.** The IS lets good information flow fast between the organs of the enterprise: the right information, to the right person, at the right time.
+
+**Communication on two levels.**
+
+- Internal: between the steering system and the operating system. It collects basic information and sends back elaborated information.
+- External: with suppliers, clients, competitors, institutions and other information systems.
+
+The IS is the memory, the ears and the voice of the organisation.
+
+**Qualities of information for decisions.** It must be **relevant** (organised for management needs), **reliable** (true, precise, up to date) and **available** (it exists and is not hidden). The IS helps decision makers with dashboards, alerts, statistics, reporting and data mining.
 
 ### The problem that led to ERP
 
@@ -107,6 +131,19 @@ An enterprise is a system with a brain (decision), a body (operations) and nerve
 - Separate databases per application cause double entry and inconsistency.
 
 ## Cards
+
+Q: Robert Reix's definition of an information system?
+A: The set of resources (hardware, software, data, procedures, people) structured to acquire, process, store, transmit and make information available in and between organisations.
+
+Q: How was the enterprise seen before and after 1970?
+A: Before: a sum of separate departments. After: a system of interacting elements organised for a goal.
+
+Q: Three characteristics of the enterprise as a system?
+A: Open on its environment, finalised (pursues a goal), always evolving.
+
+Q: Three qualities of information for decision making?
+A: Relevant, reliable, available.
+
 
 Q: Name the three sub-systems of the enterprise.
 A: Operating system, decision (steering) system, information system.

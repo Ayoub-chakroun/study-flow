@@ -40,6 +40,7 @@ export const levels = [
  * Add a group here (for example a Semester 3) and it shows up everywhere.
  */
 export const groups: { id: string; label: string; note: string; test: (x: { kind: string; semester?: string }) => boolean }[] = [
+  { id: 'l1', label: 'First year (L1)', note: 'Last year\'s ISIMM courses, kept for revision. No exams this year.', test: (x) => x.kind === 'course' && /^L1/.test(x.semester ?? '') },
   { id: 's1', label: 'Semester 1', note: 'These exams come first.', test: (x) => x.kind === 'course' && /S1/.test(x.semester ?? '') },
   { id: 's2', label: 'Semester 2', note: 'Later in the year, no countdown yet.', test: (x) => x.kind === 'course' && /S2/.test(x.semester ?? '') },
   { id: 'projects', label: 'Goals', note: 'Things you want to build. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },

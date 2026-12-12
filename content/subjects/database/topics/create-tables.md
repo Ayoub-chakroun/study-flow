@@ -5,6 +5,11 @@ lang: en
 minutes: 30
 tags: [database, chapter-2, ddl]
 prereqs: [relational-model]
+sources:
+  - title: TP 1, LDD
+    url: https://drive.google.com/file/d/1-cRYNc2BxgB1YhYhhBuvHu1d0jc-AROp/view
+  - title: TP 2, création des tables et modifications
+    url: https://drive.google.com/file/d/1PWf9uHQOTE5SvN-kBdgTzzTPk27Mfz3N/view
 ---
 
 ## Learn

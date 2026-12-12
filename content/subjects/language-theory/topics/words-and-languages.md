@@ -4,6 +4,9 @@ title: Alphabets, words and languages
 lang: en
 minutes: 25
 tags: [language-theory, chapter-1, sets]
+sources:
+  - title: THL chapitre 1, les bases de la théorie des langages
+    url: https://drive.google.com/file/d/1du2O7EzBJDpRGiA-6UP9eUT6GS2JWaAR/view
 ---
 
 ## Learn
@@ -14,6 +17,20 @@ Language theory studies the **form** of text, not its meaning. We start with thr
 - A **word** over $X$ is a finite sequence of symbols of $X$. The **empty word** is written $\varepsilon$.
 - $X^*$ is the set of all words over $X$, including $\varepsilon$. $X^+$ is the same without $\varepsilon$.
 - A **language** is any set of words over $X$. It can be finite or infinite.
+
+### Set theory recap (start of chapter 1)
+
+A **set** is a collection of objects with no repetition. There are three ways to define one:
+
+| Way | Idea | Example |
+| --- | --- | --- |
+| Extension | List every element | $\{0, 1, 2, 3, 4\}$ |
+| Comprehension | Give a property | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ |
+| Induction | Base elements plus a rule | $\mathbb{N} = \{0;\ x \in \mathbb{N} \Rightarrow x + 1 \in \mathbb{N}\}$ |
+
+With $A = \{a, b\}$, $B = \{a, c\}$ and $\Omega = \{a, b, c\}$: $A \cap B = \{a\}$, $A - B = \{b\}$, $\overline{A} = \{c\}$, $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. The **power set** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ is the set of all subsets.
+
+Cardinality: $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ and $\text{card}(2^A) = 2^{\text{card}(A)}$. Languages can be defined in the same three ways.
 
 ### Words
 
@@ -149,6 +166,12 @@ An alphabet gives symbols, a word is a finite row of them, and a language is a s
 - $L^* = \{\varepsilon\} \cup L \cup L.L \cup \dots$ and $L^+$ is the same without $\varepsilon$.
 
 ## Cards
+
+Q: Three ways to define a set (or a language)?
+A: By extension (list), by comprehension (property), by induction (base elements plus rules).
+
+Q: $\text{card}(2^A)$ when $A$ has 3 elements?
+A: $2^3 = 8$ subsets.
 
 Q: What is an alphabet?
 A: A finite set of symbols.
