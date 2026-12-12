@@ -1,0 +1,19 @@
+id: l1-multimedia
+title: Multimedia Technologies (L1)
+title_fr: "Technologies Multimédias (L1)"
+kind: course
+lang: en
+semester: L1 S1
+source: ISIMM L1 Info course "Technologies Multimédias" (Dr. Sarra Mejri, 2025/2026), chapters 1 to 5
+sources:
+  - title: Chapitre 1, introduction aux multimédias
+    url: https://drive.google.com/file/d/1ctjlVAUf5USwZTwDpsPV-FWEgJ-2aCGU/view
+  - title: Chapitre 2, le son
+    url: https://drive.google.com/file/d/1c9jFS-G21gPgv9GfcmEb6QD7f9AMABCl/view
+  - title: Chapitre 3, fondements de l'imagerie numérique
+    url: https://drive.google.com/file/d/19FdRD33hybnkVGrpCKtpiDS3ktA1uUPw/view
+  - title: Chapitre 4, traitement d'images
+    url: https://drive.google.com/file/d/1Xx8iDea9L7FccENeTleAuvKVPD_EpJrQ/view
+  - title: Chapitre 5, la vidéo
+    url: https://drive.google.com/file/d/1QBzXGk4nTZDSZ56lPX82Z_7mB2NujTyc/view
+topics: [l1-mm-intro, l1-mm-sound, l1-mm-digital-image, l1-mm-image-processing, l1-mm-video]
