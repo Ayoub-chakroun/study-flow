@@ -36,21 +36,35 @@ export const levels = [
 ];
 
 /**
- * How the Library and Today screens group things. The first group whose `test` matches wins.
- * Add a group here (for example a Semester 3) and it shows up everywhere.
+ * How the Library, Today and Exams screens group things: by school year first, then by semester.
+ * The first group whose `test` matches wins; groups show in this order.
+ * Add a group here (for example a third year) and it shows up everywhere.
  */
-export const groups: { id: string; label: string; note: string; test: (x: { kind: string; semester?: string }) => boolean }[] = [
+type Groupable = { kind: string; semester?: string };
+export const groups: { id: string; label: string; note: string; test: (x: Groupable) => boolean }[] = [
+  { id: 'l2', label: 'This year (L2)', note: 'Your courses and exams this year.', test: (x) => x.kind === 'course' && !/^L1/.test(x.semester ?? '') && /S[12]/.test(x.semester ?? '') },
   { id: 'l1', label: 'First year (L1)', note: 'Last year\'s ISIMM courses, kept for revision. No exams this year.', test: (x) => x.kind === 'course' && /^L1/.test(x.semester ?? '') },
-  { id: 's1', label: 'Semester 1', note: 'These exams come first.', test: (x) => x.kind === 'course' && /S1/.test(x.semester ?? '') },
-  { id: 's2', label: 'Semester 2', note: 'Later in the year, no countdown yet.', test: (x) => x.kind === 'course' && /S2/.test(x.semester ?? '') },
   { id: 'projects', label: 'Goals', note: 'Things you want to build. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
   { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
   { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
 ];
 
-export function groupItems<T extends { kind: string; semester?: string }>(items: T[]) {
+/** Semester headings inside a year. Items with no semester go in one section with no heading. */
+const semesters = [
+  { id: 's1', label: 'Semester 1', test: (x: Groupable) => /S1/.test(x.semester ?? '') },
+  { id: 's2', label: 'Semester 2', test: (x: Groupable) => /S2/.test(x.semester ?? '') },
+];
+
+export function groupItems<T extends Groupable>(items: T[]) {
   return groups
-    .map((g) => ({ ...g, items: items.filter((x) => groups.find((h) => h.test(x)) === g) }))
+    .map((g) => {
+      const mine = items.filter((x) => groups.find((h) => h.test(x)) === g);
+      const split = semesters.map((s) => ({ id: `${g.id}-${s.id}`, label: s.label, items: mine.filter((x) => semesters.find((h) => h.test(x)) === s) }));
+      const rest = mine.filter((x) => !semesters.some((h) => h.test(x)));
+      const sections = [...split, { id: `${g.id}-other`, label: '', items: rest }].filter((s) => s.items.length > 0);
+      // One unnamed section when the semester headings would add nothing.
+      return { ...g, items: mine, sections: sections.length > 1 ? sections : [{ id: g.id, label: '', items: mine }] };
+    })
     .filter((g) => g.items.length > 0);
 }
 

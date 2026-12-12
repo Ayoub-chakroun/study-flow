@@ -207,11 +207,14 @@ export function TodayScreen() {
       )}
 
       {groupItems(subjects.map((x) => ({ ...x, kind: x.sub.kind, semester: x.sub.semester }))).map((g) => (
-        <details key={g.id} className="today-group" open={g.id === 's1'}>
+        <details key={g.id} className="today-group" open={g.id === 'l2'}>
           <summary className="section-title">{t(g.label)} <span className="count">({g.items.length})</span></summary>
           <p className="group-note">{t(g.note)}</p>
+          {g.sections.map((sec) => (
+          <div key={sec.id}>
+          {sec.label && <h3 className="subsection-title">{t(sec.label)}</h3>}
           <ul className="today-subjects">
-            {g.items.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
+            {sec.items.map(({ sub, unread, learned, cards, todo: n, read, quizzes, passed }) => {
           const nextTopic = unread[0] ? content.topics[unread[0]] : undefined;
           const examDate = examDateOf(p, sub);
           const days = examDate ? daysUntil(examDate) : undefined;
@@ -242,6 +245,8 @@ export function TodayScreen() {
           );
         })}
           </ul>
+          </div>
+          ))}
         </details>
       ))}
     </main>
