@@ -214,23 +214,27 @@ export function TodayScreen() {
           const days = examDate ? daysUntil(examDate) : undefined;
           return (
             <li key={sub.id} className="today-subject" style={{ '--spine': kindOf(sub.kind).color } as CSSProperties}>
-              <Link to={`/subject/${sub.id}`} className="today-subject-title">{sub.title}</Link>
-              <div className="meter" aria-label={`${read} of ${sub.topics.length} lessons read`}>
+              <div className="today-subject-head">
+                <Link to={`/subject/${sub.id}`} className="today-subject-title">{sub.title}</Link>
+                <span className="today-subject-count" aria-label={`${read} of ${sub.topics.length} lessons read`}>{read}/{sub.topics.length}</span>
+              </div>
+              <div className="meter" aria-hidden="true">
                 <span style={{ width: `${(read / Math.max(1, sub.topics.length)) * 100}%` }} />
               </div>
               <p className="today-subject-stats">
-                {read} of {plural(sub.topics.length, 'lesson')} read, {learned} of {plural(cards, 'card')} learned
-                {quizzes > 0 && `, ${passed} of ${quizzes} ${quizzes === 1 ? 'quiz' : 'quizzes'} passed`}
+                {days !== undefined && days >= 0 ? pace(unread.length, days) : `${read} of ${plural(sub.topics.length, 'lesson')} read.`}
+                {(learned > 0 || passed > 0) && ` ${learned}/${cards} cards, ${passed}/${quizzes} quizzes.`}
               </p>
-              {days !== undefined && days >= 0 && <p className="today-subject-pace">{pace(unread.length, days)}</p>}
-              <div className="today-subject-actions">
-                {nextTopic && (
-                  <Link to={`/topic/${nextTopic.id}`} className="pill-link">
-                    {read === 0 ? 'Start' : 'Next'}: {nextTopic.title}
-                  </Link>
-                )}
-                {n > 0 && <Link to={`/review?subject=${sub.id}`} className="pill-link">Review {plural(n, 'card')}</Link>}
-              </div>
+              {(nextTopic || n > 0) && (
+                <div className="today-subject-actions">
+                  {nextTopic && (
+                    <Link to={`/topic/${nextTopic.id}`} className="today-subject-next">
+                      {read === 0 ? 'Start' : 'Next'}: {nextTopic.title} →
+                    </Link>
+                  )}
+                  {n > 0 && <Link to={`/review?subject=${sub.id}`} className="pill-link">Review {n}</Link>}
+                </div>
+              )}
             </li>
           );
         })}

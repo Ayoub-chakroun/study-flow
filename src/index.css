@@ -332,17 +332,21 @@ code, pre { font-family: var(--font-code); }
 .today-review-title { margin: 0 0 4px; font-size: 1.4rem; }
 .today-review-detail { margin: 0 0 16px; color: var(--muted); }
 .streak { margin: 14px 0 0; font-weight: 700; color: var(--spine-language); }
-.today-subjects { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 560px; }
-.today-subject {
-  padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule);
+.today-subjects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 560px; }
+.today-subject { min-width: 0;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--rule);
   border-left: 5px solid var(--spine); border-radius: 12px;
 }
-.today-subject-title { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+.today-subject-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.today-subject-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+.today-subject-count { flex: none; color: var(--muted); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.today-subject .meter { height: 6px; margin: 8px 0 6px; }
+.today-subject-next { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 0.92rem; color: var(--blue); padding: 6px 0; }
 .meter { height: 8px; margin: 10px 0 8px; background: var(--paper); border-radius: 99px; overflow: hidden; }
 .meter span, .review-bar span { display: block; height: 100%; background: var(--spine, var(--blue)); border-radius: 99px; transition: width 0.3s; }
 .today-subject-stats { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .today-subject-pace { margin: 4px 0 0; font-size: 0.92rem; font-weight: 600; }
-.today-subject-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.today-subject-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 
 /* Review session */
 .review { max-width: 640px; }
