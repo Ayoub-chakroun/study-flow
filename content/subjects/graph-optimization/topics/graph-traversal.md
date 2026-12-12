@@ -1,0 +1,268 @@
+---
+id: graph-traversal
+title: Graph traversal - BFS, DFS, circuits and topological order
+lang: en
+minutes: 35
+tags: [graphs, bfs, dfs, topological-sort, scc]
+prereqs: [graph-basics]
+sources:
+  - title: Graphes et optimisation, Partie II chapitre 1, section 6 (parcours de graphes)
+    url: https://drive.google.com/file/d/1dEAR9ZM6ZeJwDL1sR_yvuNuT1CirhOeT/view
+---
+
+## Learn
+
+A **traversal** (parcours) visits every vertex reachable from a start vertex $s$, each exactly once. There are two strategies, and almost every graph algorithm in the next chapters is built on one of them.
+
+| | BFS (largeur) | DFS (profondeur) |
+| --- | --- | --- |
+| Idea | Level by level, like a wave | Go as deep as possible, then back up |
+| Structure | **Queue** (FIFO) | **Stack** (LIFO) or recursion |
+| Records | $d[x]$ distance, $\pi[x]$ father | $dec[x]$, $fin[x]$ dates, $\pi[x]$ |
+| Cost | $O(n + m)$ with lists | $O(n + m)$ with lists |
+
+Both use three colours: **white** (not discovered), **grey** (in progress), **black** (finished). The fathers $\pi$ form a **traversal tree** rooted at $s$.
+
+### BFS step by step
+
+```
+BFS(G, s):
+  every x: colour white, d[x] = ∞, π[x] = nil
+  colour[s] = grey; d[s] = 0; F = (s)
+  while F not empty:
+    x = dequeue(F)
+    for each y in Γ+(x):
+      if colour[y] = white:
+        colour[y] = grey; d[y] = d[x] + 1; π[y] = x
+        enqueue(F, y)
+    colour[x] = black
+```
+
+Course example, with neighbours in alphabetical order. Edges: $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$.
+
+| Dequeue | Discovered | Queue after |
+| --- | --- | --- |
+| $s$ | $a, b$ ($d = 1$) | $a, b$ |
+| $a$ | $c, d$ ($d = 2$) | $b, c, d$ |
+| $b$ | $e$ ($d = 2$); $d$ is already grey | $c, d, e$ |
+| $c$ | $f$ ($d = 3$) | $d, e, f$ |
+| $d$ | nothing new | $e, f$ |
+| $e$ | $g$ ($d = 3$) | $f, g$ |
+| $f$, $g$ | nothing new | empty |
+
+Result: $d = (s{:}0, a{:}1, b{:}1, c{:}2, d{:}2, e{:}2, f{:}3, g{:}3)$. To get a shortest path to $g$, climb the fathers: $g \to e \to b \to s$, so $s \to b \to e \to g$, length 3.
+
+**Uses of BFS:** shortest paths when arcs have no cost, connected components (restart BFS from each white vertex: number of restarts = number of components), testing if a graph is bipartite.
+
+<details><summary>Check yourself: why is d already grey when b is dequeued?</summary>
+
+$a$ was dequeued before $b$ and discovered $d$ first. A grey vertex is already in the queue, so it is ignored. That's what keeps $d[d] = 2$ and $\pi[d] = a$.
+
+</details>
+
+### DFS step by step
+
+```
+Visit(x):
+  t = t + 1; dec[x] = t; colour[x] = grey
+  for each y in Γ+(x):
+    if colour[y] = white: π[y] = x; Visit(y)
+  t = t + 1; fin[x] = t; colour[x] = black
+```
+
+Course example, start at $a$, lists sorted. Arcs: $a\to b$, $b \to c$, $b \to d$, $c \to a$, $c \to e$, $d \to e$, $e \to f$, $f \to d$.
+
+| Vertex | $a$ | $b$ | $c$ | $d$ | $e$ | $f$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $\pi$ | nil | $a$ | $b$ | $f$ | $c$ | $e$ |
+| $dec$ | 1 | 2 | 3 | 6 | 4 | 5 |
+| $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
+
+The visit goes $a \to b \to c \to e \to f \to d$, then backs up. The intervals $[dec, fin]$ are either **nested** or **disjoint** (parenthesis property). Nested means one vertex is a descendant of the other.
+
+```mermaid
+flowchart LR
+  a((a 1/12)) --> b((b 2/11))
+  b --> c((c 3/10))
+  c --> e((e 4/9))
+  e --> f((f 5/8))
+  f --> d((d 6/7))
+  c -. back arc .-> a
+  d -. back arc .-> e
+  b -. forward arc .-> d
+```
+<p class="caption">Solid arrows are the DFS tree. Dotted arrows are the arcs that reach an already discovered vertex.</p>
+
+**Arc types during a DFS:** tree arc (to a white vertex), **back arc** (to a **grey** vertex, an ancestor), forward or cross arc (to a black vertex, like $b \to d$).
+
+### Application 1: detecting a circuit
+
+A directed graph has a circuit $\iff$ a DFS meets a **back arc**: an arc $(x, y)$ with $y$ grey. Here $c \to a$ gives the circuit $a \to b \to c \to a$. For an undirected graph, a cycle exists as soon as you meet a grey neighbour that is not the father $\pi[x]$.
+
+### Application 2: topological sort
+
+A **topological order** numbers the vertices so that every arc goes from an earlier vertex to a later one. It exists $\iff$ the graph has **no circuit**. To get it, sort the vertices by **decreasing $fin$** from a DFS. It is the base of project scheduling (chapter 3).
+
+### Application 3: strongly connected components (Kosaraju)
+
+1. Run DFS on $G$ and note the $fin$ dates.
+2. Build the transposed graph $G^t$ (reverse every arc).
+3. Run DFS on $G^t$, taking the start vertices by **decreasing $fin$**.
+4. Each tree of this second DFS is one CFC.
+
+Course example: order $a, b, c, e, f, d$ (fins 12 to 7). In $G^t$, DFS from $a$ reaches $c$ and $b$: CFC $\{a, b, c\}$. The next white vertex is $e$: CFC $\{d, e, f\}$.
+
+### Common mistakes
+
+- Using a stack for BFS or a queue for DFS.
+- Discovering a vertex twice: only **white** vertices are discovered.
+- Forgetting to increase $t$ at the end of a visit, which shifts every $fin$.
+- Topological order by increasing $fin$ instead of decreasing.
+- In Kosaraju, running the second DFS on $G$ instead of $G^t$.
+
+## Learn (beginner)
+
+### Two ways to explore a maze
+
+Imagine exploring a building. You can visit it **floor by floor**: first every room next to the entrance, then every room next to those, and so on. That's BFS. Or you can follow one corridor as far as it goes, and only when you hit a dead end, walk back to the last junction and try another way. That's DFS.
+
+### BFS: a queue at the bakery
+
+BFS keeps a **queue**: the first vertex in is the first one out. You take the vertex at the front, look at its neighbours, and put the new ones at the back. Because you finish a whole level before the next, the level number is exactly the **distance** from the start. That's why BFS finds shortest paths when every step costs the same.
+
+### DFS: a pile of plates
+
+DFS keeps a **stack** (or uses recursion, which is a hidden stack): the last vertex in is the first out. Each vertex gets two timestamps: when you first enter it ($dec$) and when you leave it for good ($fin$). The timestamps nest like brackets: $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+
+### The colours make it simple
+
+- **White**: never seen.
+- **Grey**: you're inside it right now (it's on the stack, or in the queue).
+- **Black**: completely done.
+
+If DFS finds an arc pointing to a **grey** vertex, you have walked in a circle: that's a circuit.
+
+### Why a topological order matters
+
+Think of course prerequisites: Maths before Graphs, Algo 1 before Algo 2. A topological order is a schedule where nothing comes before its prerequisites. DFS gives it for free: the vertex that finishes **last** has nothing waiting on it, so it goes first in the list.
+
+### Check yourself
+
+<details><summary>BFS or DFS to find the fewest number of moves in a puzzle?</summary>
+
+BFS. It visits states in order of distance, so the first time it reaches the goal is with the fewest moves. The course uses it for the ferryman, wolf, goat and cabbage puzzle: 7 crossings.
+
+</details>
+
+<details><summary>A DFS meets an arc to a black vertex. Is there a circuit?</summary>
+
+Not because of that arc. Only an arc to a **grey** vertex (a back arc) proves a circuit.
+
+</details>
+
+### In one sentence
+
+BFS uses a queue and gives distances; DFS uses a stack and gives $dec/fin$ dates, which detect circuits, give a topological order and find strongly connected components.
+
+## Key points
+
+- BFS: queue (FIFO), level by level; $d[y] = d[x] + 1$; fathers give shortest unweighted paths.
+- DFS: stack or recursion; $dec[x]$ when grey, $fin[x]$ when black; intervals nested or disjoint.
+- Both cost $O(n + m)$ with successor lists.
+- Colours: white = not discovered, grey = in progress, black = finished.
+- Circuit $\iff$ DFS finds a back arc (to a grey vertex).
+- Topological order exists $\iff$ no circuit; sort by decreasing $fin$.
+- Kosaraju: DFS on $G$, then DFS on $G^t$ by decreasing $fin$; each tree is a CFC.
+
+## Cards
+
+Q: Which data structure does BFS use?
+A: A queue (FIFO).
+
+Q: Which data structure does DFS use?
+A: A stack (LIFO), or recursion.
+
+Q: What does $d[y]$ mean after a BFS from $s$?
+A: The distance (number of arcs) from $s$ to $y$.
+
+Q: How do you rebuild a shortest path after BFS?
+A: Climb the fathers $\pi$ from the target back to $s$.
+
+Q: Complexity of BFS and DFS with successor lists?
+A: $O(n + m)$.
+
+Q: What are $dec[x]$ and $fin[x]$?
+A: The time $x$ turns grey (discovered) and the time it turns black (finished).
+
+Q: State the parenthesis property.
+A: For two vertices, the intervals $[dec, fin]$ are either disjoint or nested; nested means one is a descendant of the other.
+
+Q: How does DFS detect a circuit?
+A: It meets a back arc: an arc to a grey vertex.
+
+Q: When does a topological order exist, and how do you get it?
+A: When the graph has no circuit; sort the vertices by decreasing $fin$ of a DFS.
+
+Q: Kosaraju's algorithm in short?
+A: DFS on $G$ for the $fin$ dates, then DFS on the transposed graph by decreasing $fin$; each tree is a strongly connected component.
+
+Q: How do you count connected components with BFS?
+A: Restart BFS from each white vertex; the number of restarts is the number of components.
+
+## Quiz
+
+### BFS from $s$ dequeues $s$, then $a$. What happens to a neighbour of $a$ that is already grey?
+- [ ] It is added to the queue again
+- [x] It is ignored
+- [ ] Its distance is updated
+> Only white vertices are discovered, which keeps each vertex in the queue once.
+
+### In the course DFS, $dec[e] = 4$ and $fin[e] = 9$. Which interval can belong to a descendant of $e$?
+- [x] $[5, 8]$
+- [ ] $[3, 10]$
+- [ ] $[2, 11]$
+> A descendant's interval is nested inside $[4, 9]$. The other two contain it, so they are ancestors.
+
+### DFS finds the arc $c \to a$ while $a$ is grey. What can you conclude?
+- [ ] The graph is a tree
+- [x] The graph has a circuit
+- [ ] $a$ is a source
+> An arc to a grey vertex is a back arc: $a \leadsto c \to a$ is a circuit.
+
+### How do you get a topological order from a DFS?
+- [ ] By increasing $dec$
+- [ ] By increasing $fin$
+- [x] By decreasing $fin$
+> The vertex that finishes last has no unfinished successors, so it can go first.
+
+### Which traversal finds the shortest path in an unweighted graph?
+- [x] BFS
+- [ ] DFS
+- [ ] Both, always
+> BFS explores by distance; DFS may reach the target by a long detour first.
+
+## Practice
+
+1. Run BFS from 1 on $\Gamma^+(1) = \{2, 4\}$, $\Gamma^+(2) = \{3, 5\}$, $\Gamma^+(3) = \{6\}$, $\Gamma^+(4) = \{1\}$, $\Gamma^+(5) = \{4\}$, $\Gamma^+(6) = \{5\}$. Give $d$ and $\pi$.
+   <details><summary>Solution</summary>
+
+   | | 1 | 2 | 3 | 4 | 5 | 6 |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | $d$ | 0 | 1 | 2 | 1 | 2 | 3 |
+   | $\pi$ | – | 1 | 2 | 1 | 2 | 3 |
+
+   </details>
+
+2. Run DFS from 1 on the same graph. Is there a circuit? Is the graph strongly connected?
+   <details><summary>Solution</summary>
+
+   The visit goes $1 \to 2 \to 3 \to 6 \to 5 \to 4$. Dates: $dec = (1, 2, 3, 6, 5, 4)$ and $fin = (12, 11, 10, 7, 8, 9)$ for vertices 1 to 6. The arc $4 \to 1$ reaches a grey vertex: circuit $1 \to 2 \to 3 \to 6 \to 5 \to 4 \to 1$. This circuit goes through all six vertices, so the graph is strongly connected (one CFC).
+
+   </details>
+
+3. Give a topological order of: Maths → PL, Maths → Graphes, Algo 1 → Algo 2, Algo 2 → Graphes, PL → Optim, Graphes → Optim.
+   <details><summary>Solution</summary>
+
+   One valid order: Algo 1, Algo 2, Maths, Graphes, PL, Optim. Check: every arrow goes to the right. (Other orders work too, for example Maths, Algo 1, Algo 2, PL, Graphes, Optim.)
+
+   </details>

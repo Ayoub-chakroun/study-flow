@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Look and feel choices, saved on this device and applied to the whole page. */
-export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge' };
+export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr' };
 
 export const prefOptions = {
   theme: [
@@ -16,6 +16,10 @@ export const prefOptions = {
     { id: 'serif', label: 'Georgia', note: 'Book style', family: 'Georgia, serif' },
     { id: 'space', label: 'Space Grotesk', note: 'Techy and sharp', family: "'Space Grotesk Variable', sans-serif" },
   ],
+  lang: [
+    { id: 'en', label: 'English' },
+    { id: 'fr', label: 'Français' },
+  ],
   size: [
     { id: 'small', label: 'Small' },
     { id: 'normal', label: 'Normal' },
@@ -26,7 +30,7 @@ export const prefOptions = {
 
 const KEY = 'study-flow-prefs';
 const sizes: Record<Prefs['size'], number> = { small: 15, normal: 17, large: 19, xlarge: 21 };
-const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal' };
+const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal', lang: 'en' };
 
 function load(): Prefs {
   try {
@@ -43,6 +47,7 @@ const listeners = new Set<() => void>();
 export function applyPrefs() {
   const root = document.documentElement;
   root.dataset.theme = current.theme;
+  root.lang = current.lang;
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
   const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);

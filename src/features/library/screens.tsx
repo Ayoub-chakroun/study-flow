@@ -5,6 +5,7 @@ import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { examDateOf, markOpened, setFocus, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
+import { Sources } from '../../core/Sources';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
@@ -131,7 +132,10 @@ export function SubjectScreen() {
         <span className="notebook-kind">{kindOf(s.kind).label}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
         {examDate && <ExamBadge date={examDate} />}
-        <FocusButton id={s.id} />
+        <div className="head-actions">
+          <FocusButton id={s.id} />
+          <Sources meta={s.meta} />
+        </div>
       </header>
       <h2 className="section-title">Topics</h2>
       <TopicRows ids={s.topics} />
@@ -214,6 +218,7 @@ export function TopicScreen() {
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
+      <Sources meta={t.meta} />
       <LessonView topic={t} />
       {t.keyPoints.length > 0 && (
         <aside className="key-points">

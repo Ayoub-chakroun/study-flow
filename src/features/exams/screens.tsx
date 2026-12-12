@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { groupItems } from '../../core/config';
 import { content } from '../../core/content';
+import { Sources } from '../../core/Sources';
 import { Placeholder } from '../../core/Placeholder';
 import { RichText } from '../../core/RichText';
 import { DateBadge } from '../../core/DateBadge';
@@ -116,6 +117,7 @@ export function ExamScreen() {
         <li>{e.exercises.length} exercises</li>
         {e.lang === 'fr' && <li>Questions in French, solutions in English</li>}
       </ul>
+      <Sources meta={e.meta} />
 
       {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
 
