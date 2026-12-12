@@ -5,6 +5,13 @@ lang: en
 minutes: 30
 tags: [database, chapter-3, dml, select, tp3]
 prereqs: [select-queries]
+sources:
+  - title: TP 3, LMD et requêtes (EMP, DEPT)
+    url: https://drive.google.com/file/d/1x0RwWkLzzabPpurlJdS8XTgiAd9TywXE/view
+  - title: TP 4, énoncé
+    url: https://drive.google.com/file/d/1fbWrWgqZdTasq8gXnuCEz1hLhxIXnOqx/view
+  - title: TP 4, correction
+    url: https://drive.google.com/file/d/1g2Ufv9xwHy6uT0FZFuP1KcBLyai8W6Mw/view
 ---
 
 ## Learn
@@ -91,6 +98,33 @@ WHERE CodeP NOT IN (SELECT CodeP FROM PARTICIPATION);
 ```
 
 </details>
+
+### Self-join: a table joined with itself
+
+In EMP, `mgr` holds the employee number of the manager. To show each employee with their manager's name, open EMP twice with two aliases:
+
+```sql
+SELECT e.ename AS employee, m.ename AS manager
+FROM EMP e JOIN EMP m ON e.mgr = m.empno;
+```
+
+Employees whose department differs from their manager's:
+
+```sql
+SELECT e.ename
+FROM EMP e JOIN EMP m ON e.mgr = m.empno
+WHERE e.deptno <> m.deptno;
+```
+
+### ALL and ANY
+
+`> ALL (subquery)` means greater than every value. `< ALL` means smaller than every value. `= ANY` works like `IN`.
+
+```sql
+-- hired before all employees of department 10
+SELECT ename FROM EMP
+WHERE hiredate < ALL (SELECT hiredate FROM EMP WHERE deptno = 10);
+```
 
 ### Common mistakes
 
@@ -210,6 +244,13 @@ A join glues rows of two tables through matching columns, and a subquery is a qu
 - `NVL(x, 0)` replaces a missing value.
 
 ## Cards
+
+Q: How do you list each employee with their manager's name in EMP?
+A: A self-join: `FROM EMP e JOIN EMP m ON e.mgr = m.empno`.
+
+Q: What does `< ALL (subquery)` mean?
+A: Smaller than every value the subquery returns.
+
 
 Q: Join two tables on a foreign key?
 A: `SELECT ... FROM A JOIN B ON A.col = B.col;`

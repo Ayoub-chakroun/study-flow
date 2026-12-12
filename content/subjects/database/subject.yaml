@@ -4,5 +4,18 @@ kind: course            # course | language | stack
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 Info database course (Dr. Achich), TPs and past exams
+source: ISIMM L2 Info course "Ingénierie des bases de données" (Dr. Nassira Achich), checked against the 2026/2027 TPs by Ons Slimene (Oracle XE, SQL Developer) and past exams
+sources:
+  - title: TP 0, prise en main d’Oracle
+    url: https://drive.google.com/file/d/1-NKyZyppav6mUCkTBWqNFCkDApEdQFK6/view
+  - title: TP 1, LDD
+    url: https://drive.google.com/file/d/1-cRYNc2BxgB1YhYhhBuvHu1d0jc-AROp/view
+  - title: TP 2, tables et modifications
+    url: https://drive.google.com/file/d/1PWf9uHQOTE5SvN-kBdgTzzTPk27Mfz3N/view
+  - title: TP 3, LMD et requêtes
+    url: https://drive.google.com/file/d/1x0RwWkLzzabPpurlJdS8XTgiAd9TywXE/view
+  - title: TP 4, correction
+    url: https://drive.google.com/file/d/1g2Ufv9xwHy6uT0FZFuP1KcBLyai8W6Mw/view
+  - title: TP 5, correction
+    url: https://drive.google.com/file/d/1QHy9slptocn-Eh9VhTT6cmpXdLPTID3c/view
 topics: [databases-basics, relational-model, create-tables, alter-drop, insert-update-delete, select-queries, joins-subqueries, data-control, plsql-basics, plsql-cursors-exceptions]
