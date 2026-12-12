@@ -60,6 +60,13 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   localStorage.setItem(KEY, JSON.stringify(current));
   applyPrefs();
   listeners.forEach((l) => l());
+  // Lessons are picked once at start, so a new language reloads the page to swap them.
+  if (key === 'lang') location.reload();
+}
+
+/** The saved choices, outside React. */
+export function getPrefs() {
+  return current;
 }
 
 export function usePrefs() {
