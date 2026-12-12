@@ -4,5 +4,20 @@ kind: course
 lang: en
 semester: L2 S1
 exam_date: 2027-01-03   # exam week starts (approximate)
-source: ISIMM L2 GLSI course "Systeme d'entreprise" by Dr. Hamdi (chapters 1 to 4)
-topics: [enterprise-and-is, erp-basics, erp-architecture, choosing-erp, erp-project]
+source: ISIMM L2 Info course "Systèmes d'entreprise / ERP" 2026/2027, chapters 1 to 4 (project management, enterprise and IS, ERP and Odoo, implementation and ASAP) with the Q&A summary and the Odoo TPs. The first four topics follow this year's files. The last four come from last year's course by Dr. Hamdi and go with its past exams; keep them as background.
+sources:
+  - title: Chapitre 1, gestion de projet
+    url: https://drive.google.com/file/d/1PZsXe-hI8-ZTWYh4ict1airHNBPly2Yu/view
+  - title: Chapitre 2, entreprise et SI
+    url: https://drive.google.com/file/d/1p6SBemQQDxCn9ScoUwXc_yp1rmQ0vzRL/view
+  - title: Chapitre 3, ERP et Odoo
+    url: https://drive.google.com/file/d/1S718bZRXGta_E7uf2ZI1DX9xY8JuwrjK/view
+  - title: Chapitre 4, implémentation d’un ERP
+    url: https://drive.google.com/file/d/1D9q1JtXHyYWlhxGa-GlIrmcksdatzwvZ/view
+  - title: Résumé du cours, questions-réponses
+    url: https://drive.google.com/file/d/1bIqH3lM0ookr7RY9keSttvBhhNSWPscG/view
+  - title: TP 1, première utilisation d’Odoo
+    url: https://drive.google.com/file/d/1SuGxLRCqz30YPq9p65WjAfTvufgSWyzy/view
+  - title: TP 2, systèmes ERP
+    url: https://drive.google.com/file/d/1zb6ErR40ZB8rweq6VnPEFhcw5p7Y0FI3/view
+topics: [project-management, enterprise-and-is, erp-odoo, erp-implementation-asap, erp-basics, erp-architecture, choosing-erp, erp-project]
