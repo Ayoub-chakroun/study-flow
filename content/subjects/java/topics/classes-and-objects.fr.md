@@ -310,6 +310,211 @@ System.out.println(a == c);   // true : le même objet
 
 Pour comparer les contenus, une classe définit `equals`. La leçon sur les classes de base montre comment.
 
+### Des objets qui contiennent d'autres objets
+
+Un attribut peut avoir une classe comme type. L'objet ne contient alors pas l'autre objet : il garde une **référence** vers lui, une flèche. Le cours parle de **composition** ou d'association : un cercle **a un** centre, une facture **a des** lignes.
+
+Deux conséquences de cette flèche :
+
+- Un attribut de type classe vaut `null` au départ. Tant que tu ne lui donnes pas une valeur avec `new` ou un paramètre, tout appel dessus lève une `NullPointerException`.
+- Si tu ranges un objet reçu en paramètre, l'appelant garde aussi une flèche vers lui. Un changement fait par une flèche se voit par l'autre.
+
+**Un tableau d'objets avec un compteur.** Pour garder « jusqu'à 10 lignes », une classe garde un tableau et un `int` qui compte les cases remplies. Le TP 4 (exercice 4) construit une facture ainsi. Un produit connaît son nom, son prix unitaire et son stock :
+
+```java
+public class Produit {
+    private String nom;
+    private double prixUnitaire;
+    private int quantite;
+
+    public Produit(String nom, double prixUnitaire, int quantite) {
+        this.nom = nom;
+        this.prixUnitaire = prixUnitaire;
+        this.quantite = quantite;
+    }
+
+    public String getNom() { return nom; }
+    public double getPrixUnitaire() { return prixUnitaire; }
+    public int getQuantite() { return quantite; }
+
+    public boolean retirerQuantite(int qte) {
+        if (qte <= quantite) {
+            quantite -= qte;
+            return true;
+        }
+        System.out.println("Stock insuffisant pour " + nom);
+        return false;
+    }
+}
+```
+
+Une ligne de facture pointe vers un produit et retient combien on en a vendu. Le TP demande qu'une vente baisse le stock, donc le constructeur le fait :
+
+```java
+public class LigneDeFacture {
+    private Produit produit;          // la ligne pointe vers un produit
+    private int quantiteVendue;
+
+    public LigneDeFacture(Produit produit, int quantiteVendue) {
+        this.produit = produit;
+        this.quantiteVendue = quantiteVendue;
+        produit.retirerQuantite(quantiteVendue);   // mise à jour du stock
+    }
+
+    public double sousTotal() {
+        return produit.getPrixUnitaire() * quantiteVendue;
+    }
+
+    public void afficher() {
+        System.out.println(produit.getNom() + " " + produit.getPrixUnitaire()
+            + " x " + quantiteVendue + " = " + sousTotal());
+    }
+}
+```
+
+La facture garde un tableau de lignes et un compteur :
+
+```java
+public class Facture {
+    private String codeFacture;
+    private LigneDeFacture[] lignes;
+    private int nbLigneDeFactures;
+
+    public Facture(String codeFacture, int taille) {
+        this.codeFacture = codeFacture;
+        lignes = new LigneDeFacture[taille];   // taille cases vides, toutes à null
+        nbLigneDeFactures = 0;
+    }
+
+    public void ajouterLigneDeFacture(LigneDeFacture ldf) {
+        if (nbLigneDeFactures < lignes.length) {
+            lignes[nbLigneDeFactures] = ldf;
+            nbLigneDeFactures++;
+        } else {
+            System.out.println("Facture pleine");
+        }
+    }
+
+    public double total() {
+        double t = 0;
+        for (int i = 0; i < nbLigneDeFactures; i++) {   // pas lignes.length
+            t += lignes[i].sousTotal();
+        }
+        return t;
+    }
+
+    public void afficher() {
+        System.out.println("Facture " + codeFacture);
+        for (int i = 0; i < nbLigneDeFactures; i++) {
+            lignes[i].afficher();
+        }
+        System.out.println("Total : " + total());
+    }
+}
+```
+
+Un petit test :
+
+```java
+Produit stylo = new Produit("Stylo", 1.5, 100);
+Produit cahier = new Produit("Cahier", 4.0, 20);
+
+Facture f = new Facture("F001", 10);
+f.ajouterLigneDeFacture(new LigneDeFacture(stylo, 10));
+f.ajouterLigneDeFacture(new LigneDeFacture(cahier, 3));
+f.afficher();
+System.out.println(stylo.getQuantite());
+```
+
+Il affiche :
+
+```text
+Facture F001
+Stylo 1.5 x 10 = 15.0
+Cahier 4.0 x 3 = 12.0
+Total : 27.0
+90
+```
+
+La dernière ligne montre la flèche partagée. La ligne de facture a changé le stock de `stylo`, et le test le voit par sa propre variable.
+
+Retiens les trois règles du compteur :
+
+1. `new LigneDeFacture[taille]` crée les cases, pas les lignes. Chaque case vaut `null` au départ.
+2. Pour ajouter, écris à l'indice `nb`, puis ajoute 1 à `nb`. Vérifie d'abord `nb < tableau.length`.
+3. Pour parcourir, boucle jusqu'à `nb`. Boucler jusqu'à `tableau.length` atteint une case `null` et plante au premier appel de méthode.
+
+**Des liens dans les deux sens.** Le TP 5 (exercice 2) demande qu'un lecteur connaisse les livres qu'il a empruntés, et qu'un livre sache s'il est disponible et qui l'a emprunté. Chaque classe a alors un attribut du type de l'autre, et une méthode doit mettre à jour les deux côtés :
+
+```java
+class Livre {
+    private String titre;
+    private boolean disponible = true;
+    private Lecteur emprunteur;     // null tant que le livre est en rayon
+
+    public boolean isDisponible() { return disponible; }
+
+    public void preter(Lecteur l) {     // les deux attributs ensemble
+        disponible = false;
+        emprunteur = l;
+    }
+}
+
+class Lecteur {
+    private String nom;
+    private Livre[] listeLivresEmpruntes = new Livre[5];
+    private int nbEmpruntes = 0;
+
+    public boolean emprunter(Livre l) {
+        if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+            return false;
+        }
+        listeLivresEmpruntes[nbEmpruntes] = l;
+        nbEmpruntes++;
+        l.preter(this);             // le livre connaît maintenant son lecteur
+        return true;
+    }
+}
+```
+
+`this` passe le lecteur courant au livre. Si tu ne mets à jour qu'un côté, les deux objets ne sont plus d'accord, et un deuxième lecteur pourrait emprunter un livre déjà sorti.
+
+Le TP fait renvoyer à `emprunter` la date de retour du livre, et demande une méthode `livresEmpruntes()` qui renvoie les livres empruntés. La leçon sur les classes de base termine cet exercice avec une classe `Date` construite sur `LocalDate`.
+
+### D'un diagramme de classes UML au code Java
+
+Les TP et les examens donnent souvent les classes sous forme de **diagramme de classes UML**. Chaque classe est une boîte en trois parties : le nom, puis les attributs, puis les méthodes. Traduis-la ligne par ligne.
+
+| Signe UML | Mot Java |
+| --- | --- |
+| `-` | `private` |
+| `+` | `public` |
+| `#` | `protected` |
+| `~` ou aucun signe | rien (accès paquetage) |
+
+En UML le type vient **après** deux-points. En Java il vient **avant** le nom.
+
+| UML | Java |
+| --- | --- |
+| `- nom : String` | `private String nom;` |
+| `+ Produit(nom : String, prix : double, qte : int)` | `public Produit(String nom, double prix, int qte)` |
+| `+ total() : double` | `public double total()` |
+| `+ afficher()` | `public void afficher()` (pas de type veut dire `void`) |
+| un membre souligné | `static` |
+| un nom en italique | `abstract` |
+
+Les traits entre les boîtes deviennent `extends`, `implements` ou des attributs :
+
+| Trait entre les boîtes | Sens | Java |
+| --- | --- | --- |
+| trait plein, triangle vide côté parent | héritage, « est un » | `class Carre extends Rectangle` |
+| trait pointillé, triangle vide côté interface | réalisation | `class X implements I` |
+| trait simple ou flèche, parfois un losange | association ou composition, « a un » | un attribut de l'autre classe |
+
+Quand un trait d'association porte un nombre à l'autre bout, il dit combien d'objets sont gardés. `1` donne un attribut, comme `private Produit produit;`. `*` ou `0..10` donne un tableau avec un compteur, comme `Facture` ci-dessus.
+
+Écris ensuite la classe dans un ordre fixe : attributs, constructeurs, getters et setters, puis les autres méthodes. Ajoute `toString` ou `afficher` si le TP demande un affichage.
+
 ### Exemple résolu : Point et Cercle (TP 3)
 
 **Énoncé.** Le TP 3 demande une classe `Point` avec deux coordonnées réelles, des getters et setters, une méthode `distance` et une méthode d'affichage. Puis une classe `Cercle` avec un centre de type `Point` et un rayon. Elle a deux constructeurs : un avec un point et un rayon, et un sans paramètres pour le cercle de centre (0, 0) et de rayon 1. On ajoute `surface()` et `perimetre()`.

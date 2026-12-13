@@ -244,6 +244,110 @@ String resultat = sb.toString();   // "0;1;2;"
 
 `sqrt` and `pow` return a `double`, even for whole results. `Math.sqrt(-1)` does not throw an exception: it returns `NaN`, "not a number".
 
+**A random whole number.** `Math.random()` returns a `double` that can be 0.0 but never 1.0. To get a die from 1 to 6, stretch, cut, then shift:
+
+```java
+int de = (int) (Math.random() * 6) + 1;
+```
+
+`Math.random() * 6` lies between 0.0 and 5.999..., the cast `(int)` cuts it to 0, 1, 2, 3, 4 or 5, and `+ 1` gives 1 to 6. Check both ends: 0.0 gives 1, and 0.999 gives `(int) 5.994 + 1 = 6`.
+
+The brackets matter. `(int) Math.random() * 6 + 1` always gives 1. The cast applies to `Math.random()` alone, which is below 1, so it becomes 0, and `0 * 6 + 1 = 1`.
+
+The general formula for a whole number from `min` to `max` is:
+
+```java
+int n = (int) (Math.random() * (max - min + 1)) + min;
+```
+
+TP 5 (exercise 1) uses this in a class `De` whose method `jeter()` stores a new face between 1 and 6.
+
+### Dates with LocalDate
+
+The class `LocalDate`, in the package `java.time`, holds a date with no time of day. It handles month lengths, leap years and the change of year for you.
+
+```java
+import java.time.LocalDate;
+
+LocalDate d = LocalDate.of(2026, 12, 28);
+LocalDate retour = d.plusDays(7);
+System.out.println(d);         // 2026-12-28
+System.out.println(retour);    // 2027-01-04
+```
+
+| Call | Meaning |
+| --- | --- |
+| `LocalDate.now()` | today's date, read from the computer's clock |
+| `LocalDate.of(year, month, day)` | a given date; months go from 1 to 12 |
+| `d.plusDays(n)` | a **new** date, `n` days later |
+| `d.getDayOfMonth()`, `d.getMonthValue()`, `d.getYear()` | the parts, as `int` |
+| `d.isBefore(e)`, `d.isAfter(e)`, `d.equals(e)` | compare two dates |
+
+Like a `String`, a `LocalDate` never changes. `d.plusDays(7);` on its own line computes a new date and throws it away. Keep the result: `d = d.plusDays(7);`.
+
+**A correction to the TP sheet.** TP 5 writes `of(int j, int m, int a)` and `plusDay(int nbDays)`. The real Java methods are `of(year, month, day)`, with the **year first**, and `plusDays` with an "s". With the TP's order, `LocalDate.of(28, 12, 2026)` asks for day 2026 of month 12 of year 28 and throws a `DateTimeException`.
+
+**The TP 5 Date class.** The TP asks for a class `Date` with three `int` fields, a "classic" constructor and an "automatic" one that takes today's date:
+
+```java
+import java.time.LocalDate;
+
+public class Date {
+    private int j;
+    private int m;
+    private int a;
+
+    public Date(int j, int m, int a) {      // classic
+        this.j = j;
+        this.m = m;
+        this.a = a;
+    }
+
+    public Date() {                         // automatic: today
+        LocalDate aujourdhui = LocalDate.now();
+        j = aujourdhui.getDayOfMonth();
+        m = aujourdhui.getMonthValue();
+        a = aujourdhui.getYear();
+    }
+
+    public Date ajouterJours(int n) {
+        LocalDate d = LocalDate.of(a, m, j).plusDays(n);   // year first
+        return new Date(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
+    @Override
+    public String toString() {
+        return j + "/" + m + "/" + a;
+    }
+}
+```
+
+`ajouterJours` converts the three fields into a `LocalDate`, lets it do the arithmetic, then copies the answer into a new `Date`. `new Date(28, 12, 2026).ajouterJours(7)` prints `4/1/2027`, and `new Date(27, 2, 2026).ajouterJours(2)` prints `1/3/2026`.
+
+With this class, the reader from the lesson on classes and objects can return the due date, as the TP asks:
+
+```java
+public Date emprunter(Livre l) {
+    if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+        return null;                       // no loan, so no return date
+    }
+    listeLivresEmpruntes[nbEmpruntes] = l;
+    nbEmpruntes++;
+    l.preter(this);
+    return new Date().ajouterJours(7);     // due back in 7 days
+}
+
+public Livre[] livresEmpruntes() {
+    Livre[] res = new Livre[nbEmpruntes];  // exactly the filled places
+    for (int i = 0; i < nbEmpruntes; i++) {
+        res[i] = listeLivresEmpruntes[i];
+    }
+    return res;
+}
+```
+
+`livresEmpruntes` copies only the filled places, so the caller gets an array with no `null` at the end.
+
 ### Worked example: a class list
 
 **Task.** Keep the students of a class in a list. Each `Etudiant` has a name and an average. Print the list, compute the class average, check whether a student is in the list by name, then remove every student below 10.

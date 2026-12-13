@@ -234,6 +234,110 @@ String resultat = sb.toString();   // "0;1;2;"
 
 `sqrt` et `pow` renvoient un `double`, même pour un résultat entier. `Math.sqrt(-1)` ne lève pas d'exception : elle renvoie `NaN`, « not a number ».
 
+**Un entier au hasard.** `Math.random()` renvoie un `double` qui peut valoir 0.0 mais jamais 1.0. Pour un dé de 1 à 6, on étire, on coupe, puis on décale :
+
+```java
+int de = (int) (Math.random() * 6) + 1;
+```
+
+`Math.random() * 6` est entre 0.0 et 5.999..., le cast `(int)` le coupe en 0, 1, 2, 3, 4 ou 5, et `+ 1` donne 1 à 6. Vérifie les deux bouts : 0.0 donne 1, et 0.999 donne `(int) 5.994 + 1 = 6`.
+
+Les parenthèses comptent. `(int) Math.random() * 6 + 1` donne toujours 1. Le cast porte sur `Math.random()` seul, qui est inférieur à 1, donc il devient 0, et `0 * 6 + 1 = 1`.
+
+La formule générale pour un entier de `min` à `max` est :
+
+```java
+int n = (int) (Math.random() * (max - min + 1)) + min;
+```
+
+Le TP 5 (exercice 1) s'en sert dans une classe `De` dont la méthode `jeter()` range une nouvelle face entre 1 et 6.
+
+### Les dates avec LocalDate
+
+La classe `LocalDate`, du paquetage `java.time`, garde une date sans heure. Elle gère pour toi la longueur des mois, les années bissextiles et le changement d'année.
+
+```java
+import java.time.LocalDate;
+
+LocalDate d = LocalDate.of(2026, 12, 28);
+LocalDate retour = d.plusDays(7);
+System.out.println(d);         // 2026-12-28
+System.out.println(retour);    // 2027-01-04
+```
+
+| Appel | Sens |
+| --- | --- |
+| `LocalDate.now()` | la date du jour, lue sur l'horloge de l'ordinateur |
+| `LocalDate.of(annee, mois, jour)` | une date donnée ; les mois vont de 1 à 12 |
+| `d.plusDays(n)` | une **nouvelle** date, `n` jours plus tard |
+| `d.getDayOfMonth()`, `d.getMonthValue()`, `d.getYear()` | les parties, en `int` |
+| `d.isBefore(e)`, `d.isAfter(e)`, `d.equals(e)` | comparer deux dates |
+
+Comme une `String`, une `LocalDate` ne change jamais. `d.plusDays(7);` seul sur sa ligne calcule une nouvelle date et la jette. Garde le résultat : `d = d.plusDays(7);`.
+
+**Une correction de la feuille de TP.** Le TP 5 écrit `of(int j, int m, int a)` et `plusDay(int nbDays)`. Les vraies méthodes Java sont `of(annee, mois, jour)`, avec l'**année d'abord**, et `plusDays` avec un « s ». Dans l'ordre du TP, `LocalDate.of(28, 12, 2026)` demande le jour 2026 du mois 12 de l'an 28 et lève une `DateTimeException`.
+
+**La classe Date du TP 5.** Le TP demande une classe `Date` à trois attributs `int`, un constructeur « classique » et un « automatique » qui prend la date du jour :
+
+```java
+import java.time.LocalDate;
+
+public class Date {
+    private int j;
+    private int m;
+    private int a;
+
+    public Date(int j, int m, int a) {      // classique
+        this.j = j;
+        this.m = m;
+        this.a = a;
+    }
+
+    public Date() {                         // automatique : aujourd'hui
+        LocalDate aujourdhui = LocalDate.now();
+        j = aujourdhui.getDayOfMonth();
+        m = aujourdhui.getMonthValue();
+        a = aujourdhui.getYear();
+    }
+
+    public Date ajouterJours(int n) {
+        LocalDate d = LocalDate.of(a, m, j).plusDays(n);   // année d'abord
+        return new Date(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
+    @Override
+    public String toString() {
+        return j + "/" + m + "/" + a;
+    }
+}
+```
+
+`ajouterJours` transforme les trois attributs en `LocalDate`, la laisse faire le calcul, puis recopie la réponse dans une nouvelle `Date`. `new Date(28, 12, 2026).ajouterJours(7)` affiche `4/1/2027`, et `new Date(27, 2, 2026).ajouterJours(2)` affiche `1/3/2026`.
+
+Avec cette classe, le lecteur de la leçon sur les classes et les objets peut renvoyer la date de retour, comme le demande le TP :
+
+```java
+public Date emprunter(Livre l) {
+    if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+        return null;                       // pas d'emprunt, pas de date
+    }
+    listeLivresEmpruntes[nbEmpruntes] = l;
+    nbEmpruntes++;
+    l.preter(this);
+    return new Date().ajouterJours(7);     // à rendre dans 7 jours
+}
+
+public Livre[] livresEmpruntes() {
+    Livre[] res = new Livre[nbEmpruntes];  // exactement les cases remplies
+    for (int i = 0; i < nbEmpruntes; i++) {
+        res[i] = listeLivresEmpruntes[i];
+    }
+    return res;
+}
+```
+
+`livresEmpruntes` ne copie que les cases remplies, donc l'appelant reçoit un tableau sans `null` à la fin.
+
 ### Exemple résolu : une liste de classe
 
 **Énoncé.** Garder les étudiants d'une classe dans une liste. Chaque `Etudiant` a un nom et une moyenne. Afficher la liste, calculer la moyenne de la classe, vérifier par le nom si un étudiant est dans la liste, puis retirer tous les étudiants sous 10.

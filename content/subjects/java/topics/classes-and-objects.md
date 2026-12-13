@@ -320,6 +320,211 @@ System.out.println(a == c);   // true: the same object
 
 To compare contents, a class defines `equals`. The lesson on core classes shows how.
 
+### Objects that hold other objects
+
+A field can have a class as its type. Then the object does not contain the other object: it holds a **reference** to it, an arrow. The course calls this **composition** or association: a circle **has a** centre, an invoice **has** lines.
+
+Two facts follow from the arrow:
+
+- A field of a class type starts at `null`. Until you assign it with `new` or with a parameter, any call on it throws a `NullPointerException`.
+- If you store an object received as a parameter, the caller still has an arrow to it. A change made through one arrow is seen through the other.
+
+**An array of objects with a counter.** To hold "up to 10 lines", a class keeps an array and an `int` that counts the filled places. TP 4 (exercise 4) builds an invoice this way. A product knows its name, unit price and stock:
+
+```java
+public class Produit {
+    private String nom;
+    private double prixUnitaire;
+    private int quantite;
+
+    public Produit(String nom, double prixUnitaire, int quantite) {
+        this.nom = nom;
+        this.prixUnitaire = prixUnitaire;
+        this.quantite = quantite;
+    }
+
+    public String getNom() { return nom; }
+    public double getPrixUnitaire() { return prixUnitaire; }
+    public int getQuantite() { return quantite; }
+
+    public boolean retirerQuantite(int qte) {
+        if (qte <= quantite) {
+            quantite -= qte;
+            return true;
+        }
+        System.out.println("Stock insuffisant pour " + nom);
+        return false;
+    }
+}
+```
+
+An invoice line points to one product and remembers how many were sold. The TP asks that a sale lowers the stock, so the constructor does it:
+
+```java
+public class LigneDeFacture {
+    private Produit produit;          // the line points to a product
+    private int quantiteVendue;
+
+    public LigneDeFacture(Produit produit, int quantiteVendue) {
+        this.produit = produit;
+        this.quantiteVendue = quantiteVendue;
+        produit.retirerQuantite(quantiteVendue);   // update the stock
+    }
+
+    public double sousTotal() {
+        return produit.getPrixUnitaire() * quantiteVendue;
+    }
+
+    public void afficher() {
+        System.out.println(produit.getNom() + " " + produit.getPrixUnitaire()
+            + " x " + quantiteVendue + " = " + sousTotal());
+    }
+}
+```
+
+The invoice holds an array of lines and a counter:
+
+```java
+public class Facture {
+    private String codeFacture;
+    private LigneDeFacture[] lignes;
+    private int nbLigneDeFactures;
+
+    public Facture(String codeFacture, int taille) {
+        this.codeFacture = codeFacture;
+        lignes = new LigneDeFacture[taille];   // taille empty places, all null
+        nbLigneDeFactures = 0;
+    }
+
+    public void ajouterLigneDeFacture(LigneDeFacture ldf) {
+        if (nbLigneDeFactures < lignes.length) {
+            lignes[nbLigneDeFactures] = ldf;
+            nbLigneDeFactures++;
+        } else {
+            System.out.println("Facture pleine");
+        }
+    }
+
+    public double total() {
+        double t = 0;
+        for (int i = 0; i < nbLigneDeFactures; i++) {   // not lignes.length
+            t += lignes[i].sousTotal();
+        }
+        return t;
+    }
+
+    public void afficher() {
+        System.out.println("Facture " + codeFacture);
+        for (int i = 0; i < nbLigneDeFactures; i++) {
+            lignes[i].afficher();
+        }
+        System.out.println("Total : " + total());
+    }
+}
+```
+
+A short test:
+
+```java
+Produit stylo = new Produit("Stylo", 1.5, 100);
+Produit cahier = new Produit("Cahier", 4.0, 20);
+
+Facture f = new Facture("F001", 10);
+f.ajouterLigneDeFacture(new LigneDeFacture(stylo, 10));
+f.ajouterLigneDeFacture(new LigneDeFacture(cahier, 3));
+f.afficher();
+System.out.println(stylo.getQuantite());
+```
+
+It prints:
+
+```text
+Facture F001
+Stylo 1.5 x 10 = 15.0
+Cahier 4.0 x 3 = 12.0
+Total : 27.0
+90
+```
+
+The last line shows the shared arrow at work. The line changed the stock of `stylo`, and the test sees it through its own variable.
+
+Remember the three rules of the counter:
+
+1. `new LigneDeFacture[taille]` makes the places, not the lines. Each place starts at `null`.
+2. To add, write at index `nb`, then add 1 to `nb`. Check `nb < tableau.length` first.
+3. To walk through, loop up to `nb`. Looping to `tableau.length` reaches a `null` place and crashes on the first method call.
+
+**Links in both directions.** TP 5 (exercise 2) asks that a reader knows the books they borrowed, and a book knows whether it is available and who borrowed it. Each class then has a field of the other's type, and one method must update both sides:
+
+```java
+class Livre {
+    private String titre;
+    private boolean disponible = true;
+    private Lecteur emprunteur;     // null while the book is on the shelf
+
+    public boolean isDisponible() { return disponible; }
+
+    public void preter(Lecteur l) {     // set both fields together
+        disponible = false;
+        emprunteur = l;
+    }
+}
+
+class Lecteur {
+    private String nom;
+    private Livre[] listeLivresEmpruntes = new Livre[5];
+    private int nbEmpruntes = 0;
+
+    public boolean emprunter(Livre l) {
+        if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+            return false;
+        }
+        listeLivresEmpruntes[nbEmpruntes] = l;
+        nbEmpruntes++;
+        l.preter(this);             // the book now knows its reader
+        return true;
+    }
+}
+```
+
+`this` passes the current reader to the book. If you update only one side, the two objects disagree, and a second reader could borrow a book that is already out.
+
+The TP makes `emprunter` return the date the book is due back, and asks for a method `livresEmpruntes()` that returns the borrowed books. The lesson on core classes finishes this exercise with a `Date` class built on `LocalDate`.
+
+### From a UML class diagram to Java
+
+TPs and exams often give the classes as a **UML class diagram**. Each class is a box in three parts: the name, then the fields, then the methods. Translate it line by line.
+
+| UML sign | Java word |
+| --- | --- |
+| `-` | `private` |
+| `+` | `public` |
+| `#` | `protected` |
+| `~` or no sign | nothing (package access) |
+
+In UML the type comes **after** a colon. In Java it comes **before** the name.
+
+| UML | Java |
+| --- | --- |
+| `- nom : String` | `private String nom;` |
+| `+ Produit(nom : String, prix : double, qte : int)` | `public Produit(String nom, double prix, int qte)` |
+| `+ total() : double` | `public double total()` |
+| `+ afficher()` | `public void afficher()` (no type means `void`) |
+| an underlined member | `static` |
+| a name in italics | `abstract` |
+
+The lines between boxes become `extends`, `implements` or fields:
+
+| Line between boxes | Meaning | Java |
+| --- | --- | --- |
+| solid line, empty triangle at the parent | inheritance, "is a" | `class Carre extends Rectangle` |
+| dashed line, empty triangle at the interface | realisation | `class X implements I` |
+| plain line or arrow, maybe a diamond | association or composition, "has a" | a field of the other class |
+
+When an association line carries a number at the far end, it says how many objects are held. `1` gives one field, as in `private Produit produit;`. `*` or `0..10` gives an array with a counter, as in `Facture` above.
+
+Then write the class in a fixed order: fields, constructors, getters and setters, then the other methods. Add `toString` or `afficher` if the TP asks for a display.
+
 ### Worked example: Point and Circle (TP 3)
 
 **Task.** TP 3 asks for a class `Point` with two real coordinates, getters and setters, a `distance` method and a display method. Then a class `Cercle` with a centre of type `Point` and a radius. It needs two constructors: one with a point and a radius, and one with no parameters for the circle of centre (0, 0) and radius 1. Add `surface()` and `perimetre()`.
