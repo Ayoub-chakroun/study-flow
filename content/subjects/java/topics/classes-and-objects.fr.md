@@ -410,6 +410,570 @@ Un détail compte : `new Cercle(b, 2)` range la référence `b`, pas une copie. 
 
 Une classe regroupe des attributs privés avec des constructeurs et des méthodes, `new` construit un objet et renvoie une référence vers lui, et chaque argument est copié.
 
+## Learn (beginner)
+
+Cette version part de zéro. Elle t'apprend à écrire tes propres classes, ce qui est le plus gros exercice de chaque examen de Java. Chaque étape ajoute une pièce. À la fin, tu écris une classe complète et un programme de test, comme dans les TP 3 et 4.
+
+### Ce que tu sauras faire
+
+À la fin de cette leçon, tu sauras :
+
+1. écrire une classe avec des attributs privés, des constructeurs, des getters, des setters et des méthodes ;
+2. dire si `new X()` compile, en regardant les constructeurs ;
+3. expliquer ce que veut dire `this` dans `this.nom = nom;` ;
+4. prévoir ce qu'une méthode peut changer ou non chez celui qui l'appelle ;
+5. écrire une classe qui garde un tableau d'autres objets avec un compteur, comme la bibliothèque du TP 4 ;
+6. traduire un diagramme de classes UML en code Java.
+
+### Étape 1 : ce qu'une classe doit décrire
+
+Avant d'écrire du code, liste deux choses sur ce que tu modélises :
+
+- ce qu'il **sait** : ses informations, qu'on appelle son **état** ;
+- ce qu'il **fait** : ses actions, qu'on appelle son **comportement**.
+
+| Chose | Ce qu'elle sait | Ce qu'elle fait |
+| --- | --- | --- |
+| Chien | nom, race, âge | aboyer, chercher le bâton |
+| Compte | numéro, solde | déposer, retirer |
+| Voiture | plaque, marque, vitesse | accélérer, s'arrêter |
+
+En Java, ce qu'elle sait devient des **attributs** (aussi appelés champs). Ce qu'elle fait devient des **méthodes**.
+
+<details><summary>Essaie : pour un livre dans une bibliothèque, donne deux choses qu'il sait et deux choses qu'il fait.</summary>
+
+Il connaît son titre et son nombre d'exemplaires disponibles. Il peut être emprunté et être retourné. (Autres bonnes réponses : auteur, nombre de pages ; s'afficher.)
+
+</details>
+
+### Étape 2 : les attributs
+
+Commence la classe par ses attributs. Chaque attribut a un type et un nom. Mets `private` devant.
+
+```java
+public class Livre {
+    private String titre;
+    private String auteur;
+    private int nbPages;
+}
+```
+
+Ligne par ligne :
+
+- `public class Livre {` commence la classe. Le fichier s'appelle `Livre.java`.
+- `private String titre;` est un attribut qui contient du texte. `private` veut dire que seul le code de `Livre` peut y toucher.
+- `private int nbPages;` est un attribut qui contient un nombre entier.
+
+Pourquoi `private` ? Pour que personne à l'extérieur n'écrive n'importe quoi, comme un livre de -50 pages. Les autres classes doivent passer par les méthodes de `Livre`. Cette règle s'appelle l'**encapsulation**.
+
+Les attributs reçoivent une valeur de départ automatiquement : `0` pour les nombres, `0.0` pour `double`, `false` pour `boolean`, et `null` (qui veut dire « rien ») pour les objets comme `String`.
+
+<details><summary>Essaie : on crée un Livre sans rien mettre dans ses attributs. Que valent titre et nbPages ?</summary>
+
+`titre` vaut `null`, car `String` est un type objet. `nbPages` vaut `0`, car c'est un `int`.
+
+</details>
+
+### Étape 3 : le constructeur, qui prépare un nouvel objet
+
+Un **constructeur** est un bloc spécial qui s'exécute **une seule fois**, automatiquement, quand on crée un objet avec `new`. Son rôle est de mettre de bonnes valeurs dans les attributs.
+
+```java
+public Livre(String t, String a, int n) {
+    titre = t;
+    auteur = a;
+    nbPages = n;
+}
+```
+
+Deux règles en font un constructeur :
+
+1. Son nom est **exactement** le nom de la classe : `Livre`.
+2. Il n'a **aucun type de retour**. Même pas `void`.
+
+On peut maintenant créer un livre :
+
+```java
+Livre l = new Livre("Germinal", "Zola", 592);
+```
+
+Ce qui se passe, dans l'ordre :
+
+1. `new` réserve de la mémoire pour un nouvel objet `Livre`.
+2. Il appelle le constructeur avec `t = "Germinal"`, `a = "Zola"`, `n = 592`.
+3. Le constructeur les copie dans les attributs.
+4. `new` rend une flèche vers l'objet, rangée dans `l`.
+
+<details><summary>Essaie : public void Livre() { nbPages = 1; } est écrit dans la classe Livre. Est-ce un constructeur ?</summary>
+
+Non. Le `void` en fait une méthode ordinaire qui s'appelle aussi `Livre`. Un constructeur n'a jamais de type de retour.
+
+</details>
+
+### Étape 4 : plusieurs constructeurs, et celui offert qui disparaît
+
+Une classe peut avoir plusieurs constructeurs si leurs paramètres diffèrent. `new` choisit celui qui correspond aux valeurs données, en nombre et en type.
+
+```java
+public Livre() {                                // no parameter
+    titre = "Sans titre";
+}
+public Livre(String t, String a, int n) {       // three parameters
+    titre = t;
+    auteur = a;
+    nbPages = n;
+}
+```
+
+`new Livre()` utilise le premier. `new Livre("Germinal", "Zola", 592)` utilise le second.
+
+**Le constructeur offert.** Si tu n'écris aucun constructeur, Java t'en offre un, sans paramètre. Mais dès que tu écris **un** constructeur, celui offert disparaît.
+
+```java
+class Pt {
+    int x;
+    Pt(int x) { this.x = x; }
+}
+Pt p = new Pt();   // refused: Pt only has Pt(int)
+```
+
+Le compilateur dit : `constructor Pt in class Pt cannot be applied to given types`. Pour permettre `new Pt()`, écris toi-même un constructeur sans paramètre.
+
+<details><summary>Essaie : une classe a seulement Point(double x, double y). Est-ce que new Point() compile ? Et new Point(1, 2) ?</summary>
+
+`new Point()` ne compile pas : écrire un constructeur a supprimé celui offert. `new Point(1, 2)` compile : les `int` 1 et 2 deviennent des `double` automatiquement.
+
+</details>
+
+### Étape 5 : this, l'objet courant
+
+On aime donner aux paramètres le même nom que les attributs. Il y a alors un conflit :
+
+```java
+public Livre(String titre) {
+    titre = titre;        // does nothing useful!
+}
+```
+
+Dans le constructeur, le nom `titre` désigne maintenant le **paramètre**. Donc `titre = titre;` copie le paramètre dans lui-même. L'attribut reste `null`.
+
+La solution est `this`. Le mot `this` veut dire « l'objet qu'on construit » ou « l'objet qui exécute cette méthode ». `this.titre` est l'attribut de cet objet.
+
+```java
+public Livre(String titre) {
+    this.titre = titre;   // field = parameter
+}
+```
+
+| Écrit | Veut dire |
+| --- | --- |
+| `this.titre` | l'attribut `titre` de l'objet courant |
+| `titre` | le paramètre (quand un paramètre porte ce nom) |
+
+Un constructeur peut aussi en appeler un autre, avec `this(...)` sur sa **première ligne** :
+
+```java
+public Livre(String titre) {
+    this(titre, "Inconnu", 0);   // calls the three-parameter constructor
+}
+```
+
+<details><summary>Essaie : pourquoi Car(double length) { length = length; } laisse l'attribut à 0.0 ?</summary>
+
+Dans le constructeur, `length` désigne le paramètre. La ligne copie le paramètre dans lui-même, et l'attribut n'est jamais touché. Écris `this.length = length;`.
+
+</details>
+
+### Étape 6 : getters et setters
+
+Les attributs sont privés. Alors comment une autre classe lit-elle le titre ? Avec une petite méthode publique.
+
+- Un **getter** (accesseur) donne la valeur d'un attribut. Son nom est `get` suivi du nom de l'attribut.
+- Un **setter** (modificateur) change la valeur. Son nom est `set` suivi du nom de l'attribut.
+
+```java
+public String getTitre() {
+    return titre;
+}
+
+public void setNbPages(int nbPages) {
+    if (nbPages > 0) {
+        this.nbPages = nbPages;
+    } else {
+        System.out.println("Nombre de pages refusé : " + nbPages);
+    }
+}
+```
+
+Ligne par ligne :
+
+| Ligne | Sens |
+| --- | --- |
+| `public String getTitre()` | rend un `String`, ne prend rien |
+| `return titre;` | renvoie la valeur de l'attribut à celui qui appelle |
+| `public void setNbPages(int nbPages)` | ne rend rien (`void`), prend la nouvelle valeur |
+| `if (nbPages > 0)` | accepte seulement une valeur sensée |
+| `this.nbPages = nbPages;` | la range dans l'attribut |
+
+C'est tout l'intérêt de l'encapsulation : le setter peut **refuser** une mauvaise valeur. `l.nbPages = -50;` écrit dans une autre classe est refusé par le compilateur, car l'attribut est privé.
+
+<details><summary>Essaie : écris le getter d'un attribut privé double nommé prix.</summary>
+
+`public double getPrix() { return prix; }`. Le type de retour est le type de l'attribut, `double`.
+
+</details>
+
+### Étape 7 : les méthodes qui font le travail
+
+Une méthode est une action qui porte un nom. Sa première ligne, l'**en-tête**, a quatre parties :
+
+```java
+public double valeurStock() {
+    return prixUnitaire * quantite;
+}
+```
+
+| Partie | Ici | Sens |
+| --- | --- | --- |
+| visibilité | `public` | les autres classes peuvent l'appeler |
+| type de retour | `double` | ce qu'elle rend ; `void` si rien |
+| nom | `valeurStock` | commence par une minuscule |
+| paramètres | `()` | ce dont elle a besoin ; rien ici |
+
+Une méthode peut utiliser directement les attributs de son objet. Ici, `prixUnitaire` et `quantite` sont les attributs du produit qui exécute la méthode.
+
+On appelle une méthode sur un objet avec un point : `p.valeurStock()`. Chaque objet répond avec ses propres attributs.
+
+Une méthode de type `void` n'utilise pas `return valeur;`. Une méthode d'un autre type **doit** arriver à un `return` avec une valeur de ce type.
+
+<details><summary>Essaie : écris l'en-tête d'une méthode retirerQuantite qui prend un int qte et ne rend rien.</summary>
+
+`public void retirerQuantite(int qte)`. Rien ne revient, donc le type de retour est `void`.
+
+</details>
+
+### Étape 8 : ce qu'une méthode peut changer chez l'appelant
+
+Quand tu appelles une méthode, Java lui donne une **copie** de chaque valeur passée. On dit que le **passage se fait par valeur**. Ce que veut dire cette copie dépend du type.
+
+**Cas 1 : un type primitif (int, double, ...).** La méthode reçoit une copie du nombre. Changer la copie ne change pas ta variable.
+
+```java
+static void doubler(int n) {
+    n = n * 2;
+}
+
+int x = 5;
+doubler(x);
+System.out.println(x);   // 5
+```
+
+**Cas 2 : un objet ou un tableau.** La méthode reçoit une copie de la **flèche**. Les deux flèches mènent au même objet. Donc la méthode peut changer ce qu'il y a dans l'objet.
+
+```java
+static void artiste(String[] sejour) {
+    sejour[4] = "Mougins";
+}
+
+String[] pablo = {"Malaga", "La Corogne", "Barcelone", "Vallauris", "Cannes"};
+artiste(pablo);
+System.out.println(pablo[4]);   // Mougins
+```
+
+```mermaid
+flowchart LR
+  pablo["pablo (ta flèche)"] --> arr["le tableau : ... [4] = Mougins"]
+  sejour["sejour (la copie de la méthode)"] --> arr
+```
+
+<p class="caption">Deux flèches, un seul tableau. Un changement par l'une se voit par l'autre.</p>
+
+Mais si la méthode fait pointer sa copie vers un **nouvel** objet, avec `sejour = new String[5];`, seule sa copie bouge. Ton `pablo` pointe toujours vers l'ancien tableau.
+
+<details><summary>Essaie : une méthode reçoit int[] t et fait t[0] = 99. Une autre reçoit int n et fait n = 99. Que voit l'appelant à chaque fois ?</summary>
+
+Avec le tableau, l'appelant voit `99` dans sa première case : les deux flèches mènent au même tableau. Avec l'`int`, l'appelant ne voit aucun changement : la méthode n'a changé que sa propre copie.
+
+</details>
+
+### Étape 9 : deux méthodes avec le même nom
+
+Une classe peut avoir plusieurs méthodes avec le **même nom** si leurs **paramètres diffèrent**. On appelle ça la **surcharge**.
+
+```java
+public double calculerMoyenne()
+public double calculerMoyenne(double[] notes)
+```
+
+Java choisit celle dont les paramètres correspondent à l'appel. `System.out.println` est surchargée : il y en a une pour `int`, une pour `String`, et d'autres.
+
+On **ne peut pas** surcharger en changeant seulement le type de retour. `int f()` et `double f()` dans la même classe sont refusées, car un appel `f()` ne dirait pas à Java laquelle tu veux.
+
+<details><summary>Essaie : une classe peut-elle avoir void f(int a) et void f(int b) ?</summary>
+
+Non. Les noms des paramètres ne comptent pas, seuls leurs types et leur nombre. Les deux sont `f(int)`, donc la seconde est refusée.
+
+</details>
+
+### Étape 10 : les flèches, ==, et les objets perdus
+
+Une variable d'un type classe contient une flèche, pas l'objet. Donc `=` copie la flèche :
+
+```java
+Point a = new Point(1, 2);
+Point b = a;          // b points to the same point
+Point c = new Point(1, 2);
+```
+
+| Test | Résultat | Pourquoi |
+| --- | --- | --- |
+| `a == b` | `true` | même objet |
+| `a == c` | `false` | deux objets différents, même avec des valeurs égales |
+
+Donc `==` sur des objets demande « même objet ? », pas « mêmes valeurs ? ». Comparer les valeurs se fait avec une méthode `equals`, dans la leçon sur les classes de base.
+
+Une variable qui ne pointe vers aucun objet contient `null`. Appeler une méthode dessus, comme `p.afficher()` avec `p == null`, arrête le programme avec une `NullPointerException`.
+
+Quand plus aucune flèche ne pointe vers un objet, le **ramasse-miettes** (garbage collector) de Java libère sa mémoire tout seul, plus tard. On ne supprime jamais les objets en Java.
+
+<details><summary>Essaie : Point s = new Point(4, 3); Point e = new Point(23, 32); Point p = e; p.x = 12; s = p; Que vaut e.x ? Le point (4, 3) est-il encore accessible ?</summary>
+
+`e.x` vaut 12 : `p` et `e` pointent vers le même objet. Le point (4, 3) n'est plus accessible, car `s` pointe ailleurs. Le ramasse-miettes peut le libérer.
+
+</details>
+
+### Étape 11 : un objet qui contient d'autres objets
+
+Un attribut peut être un objet. Un cercle a un centre, et le centre est un `Point` :
+
+```java
+public class Cercle {
+    private Point centre;
+    private double rayon;
+
+    public Cercle() {
+        centre = new Point(0, 0);   // build the centre, or it stays null
+        rayon = 1;
+    }
+}
+```
+
+Le cours appelle ça la **composition** : un cercle **a un** point. Le piège est d'oublier `new` pour l'attribut : il reste `null`, et le premier appel dessus plante.
+
+Un attribut peut aussi être un **tableau d'objets**. C'est ainsi que le TP 4 construit une bibliothèque qui contient beaucoup de livres :
+
+```java
+public class Bibliotheque {
+    private Livre[] livres = new Livre[10];   // 10 empty places
+    private int nbLivres = 0;                 // how many are really used
+}
+```
+
+Deux attributs travaillent ensemble :
+
+| Attribut | Sens |
+| --- | --- |
+| `livres` | l'étagère : 10 places, chacune à `null` au départ |
+| `nbLivres` | combien de places sont remplies ; c'est aussi l'indice de la prochaine place libre |
+
+| | `livres[0]` | `livres[1]` | `livres[2]` | ... | `nbLivres` |
+| --- | --- | --- | --- | --- | --- |
+| bibliothèque vide | null | null | null | ... | 0 |
+| après 2 livres ajoutés | Germinal | Candide | null | ... | 2 |
+
+Pour ajouter un livre, mets-le à l'indice `nbLivres`, puis ajoute 1 à `nbLivres`. Avant, vérifie que l'étagère n'est pas pleine : `nbLivres < livres.length`.
+
+Pour parcourir les livres, boucle jusqu'à `nbLivres`, **pas** jusqu'à `livres.length`. Les places après `nbLivres` contiennent `null`.
+
+<details><summary>Essaie : avec 3 livres rangés, à quel indice va le 4e livre, et que vaut nbLivres ensuite ?</summary>
+
+À l'indice 3, qui est l'ancienne valeur de `nbLivres`. Après l'ajout, `nbLivres` vaut 4.
+
+</details>
+
+### Étape 12 : lire un diagramme de classes UML
+
+Les examens et les TP décrivent souvent les classes avec un **diagramme de classes UML**. Chaque classe est une boîte en trois parties :
+
+| Partie de la boîte | Contenu | Exemple |
+| --- | --- | --- |
+| en haut | le nom de la classe | `Point` |
+| au milieu | les attributs | `- x : double` |
+| en bas | les méthodes | `+ getX() : double` |
+
+Le signe devant donne la visibilité :
+
+| Signe | Mot Java |
+| --- | --- |
+| `-` | `private` |
+| `+` | `public` |
+| `#` | `protected` |
+| `~` | aucun mot (accès paquetage) |
+
+En UML, le type vient **après** les deux-points. En Java, il vient **avant** le nom. Donc :
+
+| UML | Java |
+| --- | --- |
+| `- x : double` | `private double x;` |
+| `+ Point(x : double, y : double)` | `public Point(double x, double y)` |
+| `+ getX() : double` | `public double getX()` |
+| `+ setX(x : double)` | `public void setX(double x)` (rien après les deux-points veut dire `void`) |
+
+Les traits entre les boîtes :
+
+| Trait | Sens | Java |
+| --- | --- | --- |
+| trait plein terminé par un triangle vide | héritage (« est un ») | `extends`, dans une leçon suivante |
+| trait pointillé terminé par un triangle vide | implémente une interface | `implements`, dans une leçon suivante |
+| trait simple, parfois avec un losange | une classe en contient une autre (« a un ») | un attribut de ce type |
+
+<details><summary>Essaie : traduis - rayon : double et + surface() : double en Java.</summary>
+
+`private double rayon;` et `public double surface()`. Le moins veut dire privé, le plus veut dire public, et le type passe devant le nom.
+
+</details>
+
+### Méthode pour l'examen : écrire une classe à partir d'un énoncé
+
+Suis ces étapes dans l'ordre, et tu n'oublieras aucune partie :
+
+1. **En-tête.** `public class Nom {`. Le fichier est `Nom.java`.
+2. **Attributs.** Une ligne `private` par information. Choisis le type : entier `int`, décimal `double`, texte `String`, oui/non `boolean`, un autre objet le nom de sa classe, plusieurs objets un tableau.
+3. **Constructeur(s).** Comme décrit. « Fixé à la création » veut dire un paramètre du constructeur. « Commence à zéro » veut dire le mettre à 0 dans le constructeur. Utilise `this.x = x;`.
+4. **Getters et setters.** Seulement ceux demandés. Getter : même type que l'attribut, `return`. Setter : `void`, un paramètre.
+5. **Chaque méthode.** Recopie son en-tête depuis l'énoncé. Demande-toi : que rend-elle ? de quoi a-t-elle besoin ? Puis écris le corps.
+6. **Classe de test.** `public class TestNom` avec `main`. Crée les objets avec `new`, puis appelle les méthodes dans l'ordre de l'énoncé.
+
+### Méthode pour l'examen : est-ce que new X(...) compile ?
+
+1. Liste les constructeurs écrits dans la classe `X`.
+2. S'il n'y en a aucun, seul `new X()` marche (celui offert).
+3. S'il y en a au moins un, celui offert a disparu. `new X(...)` doit correspondre à un constructeur écrit, par le nombre de valeurs et par leurs types.
+
+### Exercice type examen, résolu lentement
+
+**Énoncé (TP 4, exercice 3).** Écris une classe `Livre` avec un titre, un auteur, un nombre de pages et un nombre d'exemplaires disponibles. Ajoute `emprunter()`, qui retire un exemplaire ou affiche une erreur s'il n'en reste plus ; `retourner()`, qui ajoute un exemplaire ; et `afficher()`. Puis écris une classe `Bibliotheque` qui contient un tableau de 10 livres et un compteur `nbLivres`. Elle a `ajouterUnLivre(Livre l)` (seulement si le tableau n'est pas plein), `afficherTous()` et `chercherParTitre(String t)`, qui rend le livre ou `null`.
+
+**Décision 1 : les attributs de Livre.** Le titre et l'auteur sont du texte : `String`. Les pages et les exemplaires sont des entiers : `int`. Tous `private`.
+
+**Décision 2 : le constructeur de Livre.** L'énoncé ne dit rien de spécial, donc on prend une valeur pour chaque attribut.
+
+**Décision 3 : emprunter.** « Si le livre n'est pas disponible, affiche une erreur. » Donc on teste d'abord `nbExemplairesDisponibles > 0`.
+
+```java
+public class Livre {
+    private String titre;
+    private String auteur;
+    private int nbPages;
+    private int nbExemplairesDisponibles;
+
+    public Livre(String titre, String auteur, int nbPages, int nbExemplaires) {
+        this.titre = titre;
+        this.auteur = auteur;
+        this.nbPages = nbPages;
+        this.nbExemplairesDisponibles = nbExemplaires;
+    }
+
+    public String getTitre() {
+        return titre;
+    }
+
+    public void emprunter() {
+        if (nbExemplairesDisponibles > 0) {
+            nbExemplairesDisponibles--;
+        } else {
+            System.out.println("Erreur : " + titre + " n'est pas disponible");
+        }
+    }
+
+    public void retourner() {
+        nbExemplairesDisponibles++;
+    }
+
+    public void afficher() {
+        System.out.println(titre + ", " + auteur + ", " + nbPages
+            + " pages, " + nbExemplairesDisponibles + " disponible(s)");
+    }
+}
+```
+
+**Décision 4 : les attributs de Bibliotheque.** Un tableau de `Livre` à 10 places, et le compteur `nbLivres` qui commence à 0.
+
+**Décision 5 : ajouterUnLivre.** On vérifie que le tableau n'est pas plein (`nbLivres < livres.length`). Puis on met le livre à l'indice `nbLivres` et on ajoute 1.
+
+**Décision 6 : chercherParTitre.** On parcourt seulement les livres rangés (jusqu'à `nbLivres`). On compare les titres avec `equals`, car `==` compare les flèches, pas le texte. Si rien ne correspond, on rend `null`.
+
+```java
+public class Bibliotheque {
+    private Livre[] livres = new Livre[10];
+    private int nbLivres = 0;
+
+    public void ajouterUnLivre(Livre l) {
+        if (nbLivres < livres.length) {
+            livres[nbLivres] = l;
+            nbLivres++;
+        } else {
+            System.out.println("La bibliothèque est pleine");
+        }
+    }
+
+    public void afficherTous() {
+        for (int i = 0; i < nbLivres; i++) {
+            livres[i].afficher();
+        }
+    }
+
+    public Livre chercherParTitre(String t) {
+        for (int i = 0; i < nbLivres; i++) {
+            if (livres[i].getTitre().equals(t)) {
+                return livres[i];
+            }
+        }
+        return null;
+    }
+}
+```
+
+**Décision 7 : le programme de test.**
+
+```java
+public class TestBibliotheque {
+    public static void main(String[] args) {
+        Bibliotheque b = new Bibliotheque();
+        b.ajouterUnLivre(new Livre("Germinal", "Zola", 592, 1));
+        b.ajouterUnLivre(new Livre("Candide", "Voltaire", 160, 2));
+
+        Livre g = b.chercherParTitre("Germinal");
+        g.emprunter();
+        g.emprunter();
+        g.retourner();
+        b.afficherTous();
+        System.out.println(b.chercherParTitre("Nana"));
+    }
+}
+```
+
+**Vérifie le résultat.** L'écran montre :
+
+```text
+Erreur : Germinal n'est pas disponible
+Germinal, Zola, 592 pages, 1 disponible(s)
+Candide, Voltaire, 160 pages, 2 disponible(s)
+null
+```
+
+Le premier `emprunter()` prend le seul exemplaire (1 devient 0). Le second trouve 0 et affiche l'erreur. `retourner()` le ramène à 1. « Nana » n'est pas dans la bibliothèque, donc la recherche rend `null`.
+
+### À retenir
+
+- Les attributs sont `private`. Les méthodes que les autres utilisent sont `public`.
+- Un constructeur porte le nom de la classe et n'a **aucun type de retour**. `new` l'appelle une fois.
+- Écrire un constructeur supprime celui offert sans paramètre.
+- `this.x = x;` met le paramètre `x` dans l'attribut `x`.
+- Une méthode reçoit des copies : un type primitif ne change pas chez l'appelant, mais le contenu d'un objet si.
+- Un tableau d'objets plus un compteur : on ajoute à l'indice `compteur`, on boucle jusqu'à `compteur`.
+- UML : `-` privé, `+` public, le type après les deux-points.
+
 ## Key points
 
 - Une classe contient des attributs, des constructeurs, des accesseurs/modificateurs et des méthodes.
