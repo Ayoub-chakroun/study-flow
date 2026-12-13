@@ -294,8 +294,6 @@ Les interfaces ont évolué avec les versions de Java :
 | 8 | aussi des méthodes `default` (avec un corps) et des méthodes `static` |
 | 9 et après | aussi des méthodes `private` |
 
-**Pourquoi pas deux superclasses ?** Si deux classes mères définissaient toutes deux `f()`, Java ne saurait pas quel code exécuter. Les interfaces évitent le problème : une classe en implémente plusieurs, et c'est elle qui écrit l'unique corps de `f()`.
-
 Le zoo du TP 7 montre les interfaces et `instanceof` ensemble :
 
 ```java
@@ -318,6 +316,113 @@ for (Animal a : zoo) {
 La première est fausse : `new` sur une classe abstraite ne compile pas. La seconde est vraie : ses constructeurs s'exécutent quand une sous-classe appelle `super(...)`.
 
 </details>
+
+### Méthodes default, static et private dans une interface
+
+Jusqu'à Java 7, une interface ne contenait que des méthodes abstraites et des constantes. Depuis Java 8, elle peut aussi contenir des méthodes **avec un corps**. Le cours donne un exemple de chaque sorte.
+
+Une méthode **default** est une version toute prête que reçoit chaque classe qui implémente l'interface :
+
+```java
+interface Vehicule {
+    default void demarrer() {
+        System.out.println("Le véhicule démarre");
+    }
+}
+
+class Moto implements Vehicule { }       // garde la version default
+
+class Camion implements Vehicule {
+    @Override
+    public void demarrer() {              // la remplace
+        System.out.println("Le camion démarre lentement");
+    }
+}
+```
+
+`new Moto().demarrer()` affiche `Le véhicule démarre`. `new Camion().demarrer()` affiche `Le camion démarre lentement`, tout comme `Vehicule v = new Camion(); v.demarrer();`. La liaison dynamique marche exactement comme avec une classe : c'est la version de l'objet réel qui s'exécute.
+
+Les méthodes default permettent d'ajouter une méthode à une interface sans casser les classes qui l'implémentent déjà. Ces classes reçoivent simplement la version default.
+
+Une méthode **static** appartient à l'interface seule. On l'appelle avec le nom de l'interface :
+
+```java
+interface Outils {
+    static void afficherInfo() {
+        System.out.println("Interface d'outils");
+    }
+}
+
+Outils.afficherInfo();     // Interface d'outils
+```
+
+Contrairement à une méthode static de classe, elle n'est **pas** héritée. Si une classe `Marteau` implémente `Outils`, `Marteau.afficherInfo()` et `new Marteau().afficherInfo()` donnent tous deux `cannot find symbol`.
+
+Depuis Java 9, une méthode **private** permet aux méthodes default de partager du code. Seule l'interface elle-même peut l'appeler :
+
+```java
+interface Calculatrice {
+    private void log(String message) {
+        System.out.println("Log: " + message);
+    }
+
+    default void addition(int a, int b) {
+        log("Addition appelée");
+        System.out.println(a + b);
+    }
+}
+```
+
+Une classe qui implémente `Calculatrice` et appelle `addition(2, 3)` affiche `Log: Addition appelée`, puis `5`.
+
+### Plusieurs parents : l'héritage en diamant
+
+**Pourquoi Java refuse deux classes mères.** Imagine `class Lion extends Carnivore, Animal`, où les deux parents écrivent `manger()` différemment. Java ne pourrait pas décider quel corps exécute un lion. Une classe a donc exactement une classe mère.
+
+**Comment les interfaces contournent le problème.** Le cours montre cette forme, appelée diamant parce que deux chemins mènent de la classe du bas jusqu'à `Personne` :
+
+```java
+interface Personne { }
+interface Chercheur extends Personne { }
+class Enseignant implements Personne { }
+class EnseignantChercheur extends Enseignant implements Chercheur { }
+```
+
+```mermaid
+flowchart BT
+  E["Enseignant (classe)"] --> P["Personne (interface)"]
+  C["Chercheur (interface)"] --> P
+  EC["EnseignantChercheur (classe)"] --> E
+  EC --> C
+```
+
+<p class="caption">Deux chemins mènent d'EnseignantChercheur jusqu'à Personne.</p>
+
+Le cours donne deux raisons pour lesquelles il n'y a pas de conflit :
+
+- Les attributs de `Personne` sont des constantes (`final`), donc ils ne sont jamais copiés deux fois avec des valeurs différentes.
+- Les méthodes de `Personne` reçoivent leur corps à **un** seul endroit, la classe `Enseignant`, et `EnseignantChercheur` peut les redéfinir. `Chercheur` est une interface, donc elle ne peut pas leur donner de corps.
+
+**Quand deux méthodes default se rencontrent.** Les méthodes default ramènent la vieille question : deux interfaces peuvent donner un corps au même en-tête. Java tranche avec trois règles. Ces règles viennent de Java lui-même, pas des diapositives, mais elles expliquent toute trace d'examen sur le sujet.
+
+1. **La classe gagne.** Si la classe mère écrit la méthode, sa version passe avant toute default. Avec `class Animal { public void bouger() { ... "marche" ... } }` et `class Oiseau extends Animal implements Volant`, `new Oiseau().bouger()` affiche `marche`.
+2. **L'interface la plus précise gagne.** Si `Rapide extends Volant` et que les deux donnent `bouger()`, une classe qui implémente les deux exécute la version de `Rapide`.
+3. **Sinon, la classe doit choisir.** Deux interfaces sans lien avec la même default ne compilent pas tant que la classe ne redéfinit pas la méthode. À l'intérieur, `Nom.super.methode()` appelle une des versions :
+
+```java
+interface Volant  { default void bouger() { System.out.println("vole"); } }
+interface Nageant { default void bouger() { System.out.println("nage"); } }
+
+class Canard implements Volant, Nageant {
+    @Override
+    public void bouger() {
+        Volant.super.bouger();
+        Nageant.super.bouger();
+    }
+}
+```
+
+`new Canard().bouger()` affiche `vole`, puis `nage`. Sans la redéfinition, le compilateur s'arrête sur `types Volant and Nageant are incompatible`.
 
 ### Exemple résolu : employés et managers (TP 6)
 
@@ -1282,5 +1387,73 @@ A: Depuis Java 8, des méthodes `default` et `static` avec un corps. Depuis Java
    ```
 
    Dans le programme principal, parcours un `Paiement[]` et écris `if (p instanceof Securisable) ((Securisable) p).verifierIdentite();` avant `p.effectuerPaiement();`.
+
+   </details>
+
+6. TP 5, exercice 4 : écris les classes nécessaires à ce programme, et seulement les méthodes qu'il utilise. Il doit afficher `Je suis Paul le Menuisier`, `Je suis Jean le Plombier`, `Je suis Andrien le Menuisier`.
+
+   ```java
+   Personne[] personnes = new Personne[3];
+   personnes[0] = new Menuisier("Paul");
+   personnes[1] = new Plombier("Jean");
+   personnes[2] = new Menuisier("Andrien");
+   for (int i = 0; i < personnes.length; i++)
+       personnes[i].afficher();
+   ```
+
+   <details><summary>Solution</summary>
+
+   ```java
+   public abstract class Personne {
+       protected String nom;
+
+       public Personne(String nom) {
+           this.nom = nom;
+       }
+
+       public abstract String metier();     // chaque métier donne son nom
+
+       public void afficher() {
+           System.out.println("Je suis " + nom + " le " + metier());
+       }
+   }
+   ```
+
+   ```java
+   public class Menuisier extends Personne {
+       public Menuisier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Menuisier";
+       }
+   }
+   ```
+
+   ```java
+   public class Plombier extends Personne {
+       public Plombier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Plombier";
+       }
+   }
+   ```
+
+   Le tableau est de type `Personne[]`, donc `Menuisier` et `Plombier` doivent hériter de `Personne`, et `Personne` doit avoir `afficher()`. La phrase est la même pour chaque métier sauf le nom du métier, donc `afficher()` est écrite une seule fois et demande le nom à la méthode abstraite `metier()`. La liaison dynamique exécute le bon `metier()` pour chaque objet.
+
+   La feuille de TP déclare `personne` puis utilise `personnes`. Cette copie ne compile pas ; garde un seul nom, comme ci-dessus.
+
+   </details>
+
+7. `interface Volant { default void bouger() { System.out.println("vole"); } }`, `class Animal { public void bouger() { System.out.println("marche"); } }` et `class Oiseau extends Animal implements Volant { }`. Qu'affiche `new Oiseau().bouger()` ?
+   <details><summary>Solution</summary>
+
+   `marche`. Quand une classe mère écrit la méthode, sa version passe avant la méthode default d'une interface.
 
    </details>

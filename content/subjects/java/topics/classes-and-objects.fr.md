@@ -1397,3 +1397,177 @@ A: Le setter peut vérifier la nouvelle valeur et refuser une mauvaise, et l'att
    La vente d'une place réutilise la vente de plusieurs places, donc la règle n'est écrite qu'une fois. L'examen complet, avec son programme de test, est dans les annales.
 
    </details>
+
+6. TP 3, exercice 3 : écris une classe `Etudiant` avec `matricule`, `nom`, `prenom` et `moyenne` (un `double`). Donne-lui un constructeur pour les quatre attributs, les getters et setters, `afficher()`, et `admis()`, qui renvoie `true` quand la moyenne vaut 10 ou plus. Écris ensuite `TestEtudiant`, qui range des étudiants dans un tableau, les affiche et dit pour chacun s'il est admis.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class Etudiant {
+       private String matricule;
+       private String nom;
+       private String prenom;
+       private double moyenne;
+
+       public Etudiant(String matricule, String nom, String prenom, double moyenne) {
+           this.matricule = matricule;
+           this.nom = nom;
+           this.prenom = prenom;
+           this.moyenne = moyenne;
+       }
+
+       public String getMatricule() { return matricule; }
+       public void setMatricule(String matricule) { this.matricule = matricule; }
+       public String getNom() { return nom; }
+       public void setNom(String nom) { this.nom = nom; }
+       public String getPrenom() { return prenom; }
+       public void setPrenom(String prenom) { this.prenom = prenom; }
+       public double getMoyenne() { return moyenne; }
+       public void setMoyenne(double moyenne) { this.moyenne = moyenne; }
+
+       public boolean admis() {
+           return moyenne >= 10;
+       }
+
+       public void afficher() {
+           System.out.println(matricule + " " + nom + " " + prenom + " " + moyenne);
+       }
+   }
+   ```
+
+   ```java
+   public class TestEtudiant {
+       public static void main(String[] args) {
+           Etudiant[] classe = {
+               new Etudiant("E01", "Ben Ali", "Sami", 12.5),
+               new Etudiant("E02", "Trabelsi", "Ines", 9.75)
+           };
+           for (int i = 0; i < classe.length; i++) {
+               classe[i].afficher();
+               if (classe[i].admis()) {
+                   System.out.println("Admis");
+               } else {
+                   System.out.println("Non admis");
+               }
+           }
+       }
+   }
+   ```
+
+   Il affiche chaque étudiant, puis `Admis` pour 12.5 et `Non admis` pour 9.75. `admis()` renvoie directement la comparaison : `moyenne >= 10` est déjà un `boolean`, donc pas besoin de `if`.
+
+   </details>
+
+7. TP 3, exercice 7, donné ici sous forme de boîte UML. Écris la classe et un test qui range deux comptes dans un tableau, fait un dépôt et deux retraits, puis affiche les comptes.
+
+   ```text
+   CompteBancaire
+   - numero : String
+   - proprietaire : String
+   - solde : double
+   + CompteBancaire(numero : String, proprietaire : String, solde : double)
+   + deposer(montant : double)
+   + retirer(montant : double) : boolean
+   + afficher()
+   ```
+
+   <details><summary>Solution</summary>
+
+   ```java
+   public class CompteBancaire {
+       private String numero;
+       private String proprietaire;
+       private double solde;
+
+       public CompteBancaire(String numero, String proprietaire, double solde) {
+           this.numero = numero;
+           this.proprietaire = proprietaire;
+           this.solde = solde;
+       }
+
+       public void deposer(double montant) {
+           solde += montant;
+       }
+
+       public boolean retirer(double montant) {
+           if (montant <= solde) {
+               solde -= montant;
+               return true;
+           }
+           System.out.println("Solde insuffisant");
+           return false;
+       }
+
+       public void afficher() {
+           System.out.println(numero + " " + proprietaire + " " + solde);
+       }
+   }
+   ```
+
+   ```java
+   public class TestCompteBancaire {
+       public static void main(String[] args) {
+           CompteBancaire[] comptes = {
+               new CompteBancaire("C1", "Sami", 100),
+               new CompteBancaire("C2", "Ines", 50)
+           };
+           comptes[0].deposer(20);
+           comptes[1].retirer(80);
+           comptes[1].retirer(30);
+           for (int i = 0; i < comptes.length; i++) {
+               comptes[i].afficher();
+           }
+       }
+   }
+   ```
+
+   Il affiche une fois `Solde insuffisant`, puis `C1 Sami 120.0` et `C2 Ines 20.0`. Le retrait de 80 sur 50 est refusé, et le retrait de 30 passe. `deposer` n'a pas de type après les deux-points en UML, donc elle est `void`.
+
+   </details>
+
+8. TP 4, exercice 2 : écris une classe `Rectangle` dont les attributs sont `sommet`, un `Point` pour le coin en haut à gauche, et deux `double`, `longueur` et `largeur`. Ajoute deux constructeurs, `surface()`, `perimetre()`, `afficher()` et `appartient(Point p)`, qui dit si `p` est dans le rectangle. Utilise la classe `Point` du TP 3 avec les getters `getX()` et `getY()`.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class Rectangle {
+       private Point sommet;        // coin en haut à gauche
+       private double longueur;     // selon x
+       private double largeur;      // selon y
+
+       public Rectangle(Point sommet, double longueur, double largeur) {
+           this.sommet = sommet;
+           this.longueur = longueur;
+           this.largeur = largeur;
+       }
+
+       public Rectangle() {
+           this(new Point(0, 0), 1, 1);
+       }
+
+       public double surface() {
+           return longueur * largeur;
+       }
+
+       public double perimetre() {
+           return 2 * (longueur + largeur);
+       }
+
+       public boolean appartient(Point p) {
+           double x0 = sommet.getX();
+           double y0 = sommet.getY();
+           return p.getX() >= x0 && p.getX() <= x0 + longueur
+               && p.getY() >= y0 && p.getY() <= y0 + largeur;
+       }
+
+       public void afficher() {
+           System.out.println("Sommet (" + sommet.getX() + ", " + sommet.getY() + "), "
+               + longueur + " x " + largeur + ", surface " + surface()
+               + ", perimetre " + perimetre());
+       }
+   }
+   ```
+
+   Le TP ne dit pas dans quel sens vont les axes. Cette solution suppose que `longueur` va selon x, `largeur` selon y, et que y grandit vers le bas, comme sur un écran, puisque le coin est celui d'en haut à gauche. Écris ton hypothèse dans une copie d'examen.
+
+   Avec `new Rectangle(new Point(1, 2), 4, 3)`, x va de 1 à 5 et y de 2 à 5. Donc `appartient(new Point(3, 4))` vaut `true` et `appartient(new Point(6, 4))` vaut `false`. Le second constructeur appelle le premier avec `this(...)`, donc les attributs sont fixés à un seul endroit.
+
+   </details>

@@ -306,8 +306,6 @@ Interfaces have grown over Java versions:
 | 8 | also `default` methods (with a body) and `static` methods |
 | 9 and later | also `private` methods |
 
-**Why not two superclasses?** If two parent classes both defined `f()`, Java could not know which code to run. Interfaces avoid the problem: a class implements several of them, and it writes the one body of `f()` itself.
-
 TP 7's zoo shows interfaces and `instanceof` together:
 
 ```java
@@ -330,6 +328,113 @@ for (Animal a : zoo) {
 The first is false: `new` on an abstract class does not compile. The second is true: its constructors run when a subclass calls `super(...)`.
 
 </details>
+
+### Default, static and private methods in an interface
+
+Up to Java 7, an interface held only abstract methods and constants. Since Java 8, it can also hold methods **with a body**. The course gives one example of each kind.
+
+A **default** method is a ready-made version that every implementing class receives:
+
+```java
+interface Vehicule {
+    default void demarrer() {
+        System.out.println("Le véhicule démarre");
+    }
+}
+
+class Moto implements Vehicule { }       // keeps the default
+
+class Camion implements Vehicule {
+    @Override
+    public void demarrer() {              // replaces it
+        System.out.println("Le camion démarre lentement");
+    }
+}
+```
+
+`new Moto().demarrer()` prints `Le véhicule démarre`. `new Camion().demarrer()` prints `Le camion démarre lentement`, and so does `Vehicule v = new Camion(); v.demarrer();`. Dynamic binding works exactly as with a class: the real object's version runs.
+
+Default methods let an interface gain a new method without breaking the classes that already implement it. Those classes simply receive the default.
+
+A **static** method belongs to the interface alone. You call it with the interface's name:
+
+```java
+interface Outils {
+    static void afficherInfo() {
+        System.out.println("Interface d'outils");
+    }
+}
+
+Outils.afficherInfo();     // Interface d'outils
+```
+
+Unlike a static method of a class, it is **not** inherited. If a class `Marteau` implements `Outils`, both `Marteau.afficherInfo()` and `new Marteau().afficherInfo()` give `cannot find symbol`.
+
+Since Java 9, a **private** method lets the default methods share code. Only the interface itself can call it:
+
+```java
+interface Calculatrice {
+    private void log(String message) {
+        System.out.println("Log: " + message);
+    }
+
+    default void addition(int a, int b) {
+        log("Addition appelée");
+        System.out.println(a + b);
+    }
+}
+```
+
+A class that implements `Calculatrice` and calls `addition(2, 3)` prints `Log: Addition appelée`, then `5`.
+
+### Several parents: the diamond problem
+
+**Why Java refuses two parent classes.** Picture `class Lion extends Carnivore, Animal`, where both parents write `manger()` differently. Java could not decide which body a lion runs. So a class has exactly one parent class.
+
+**How interfaces get around it.** The course shows this shape, called a diamond because two paths lead from the bottom class up to `Personne`:
+
+```java
+interface Personne { }
+interface Chercheur extends Personne { }
+class Enseignant implements Personne { }
+class EnseignantChercheur extends Enseignant implements Chercheur { }
+```
+
+```mermaid
+flowchart BT
+  E["Enseignant (class)"] --> P["Personne (interface)"]
+  C["Chercheur (interface)"] --> P
+  EC["EnseignantChercheur (class)"] --> E
+  EC --> C
+```
+
+<p class="caption">Two paths lead from EnseignantChercheur up to Personne.</p>
+
+The course gives two reasons there is no conflict:
+
+- The fields of `Personne` are constants (`final`), so they are never copied twice with different values.
+- The methods of `Personne` get their body in **one** place, the class `Enseignant`, and `EnseignantChercheur` may override them. `Chercheur` is an interface, so it cannot give them a body.
+
+**When two default methods meet.** Default methods bring the old question back: two interfaces can both give a body to the same header. Java settles it with three rules. These rules come from Java itself, not from the slides, but they explain any exam trace on the subject.
+
+1. **A class wins.** If the parent class writes the method, its version beats any default. With `class Animal { public void bouger() { ... "marche" ... } }` and `class Oiseau extends Animal implements Volant`, `new Oiseau().bouger()` prints `marche`.
+2. **The more specific interface wins.** If `Rapide extends Volant` and both give `bouger()`, a class implementing both runs the `Rapide` version.
+3. **Otherwise, the class must choose.** Two unrelated interfaces with the same default do not compile until the class overrides the method. Inside, `Name.super.method()` calls one of the versions:
+
+```java
+interface Volant  { default void bouger() { System.out.println("vole"); } }
+interface Nageant { default void bouger() { System.out.println("nage"); } }
+
+class Canard implements Volant, Nageant {
+    @Override
+    public void bouger() {
+        Volant.super.bouger();
+        Nageant.super.bouger();
+    }
+}
+```
+
+`new Canard().bouger()` prints `vole`, then `nage`. Without the override, the compiler stops with `types Volant and Nageant are incompatible`.
 
 ### Worked example: employees and managers (TP 6)
 
@@ -1295,5 +1400,73 @@ A: Since Java 8, `default` and `static` methods with a body. Since Java 9, also 
    ```
 
    In the main program, loop over a `Paiement[]` and write `if (p instanceof Securisable) ((Securisable) p).verifierIdentite();` before `p.effectuerPaiement();`.
+
+   </details>
+
+6. TP 5, exercise 4: write the classes this program needs, and only the methods it uses. It must print `Je suis Paul le Menuisier`, `Je suis Jean le Plombier`, `Je suis Andrien le Menuisier`.
+
+   ```java
+   Personne[] personnes = new Personne[3];
+   personnes[0] = new Menuisier("Paul");
+   personnes[1] = new Plombier("Jean");
+   personnes[2] = new Menuisier("Andrien");
+   for (int i = 0; i < personnes.length; i++)
+       personnes[i].afficher();
+   ```
+
+   <details><summary>Solution</summary>
+
+   ```java
+   public abstract class Personne {
+       protected String nom;
+
+       public Personne(String nom) {
+           this.nom = nom;
+       }
+
+       public abstract String metier();     // each job gives its own name
+
+       public void afficher() {
+           System.out.println("Je suis " + nom + " le " + metier());
+       }
+   }
+   ```
+
+   ```java
+   public class Menuisier extends Personne {
+       public Menuisier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Menuisier";
+       }
+   }
+   ```
+
+   ```java
+   public class Plombier extends Personne {
+       public Plombier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Plombier";
+       }
+   }
+   ```
+
+   The array has type `Personne[]`, so `Menuisier` and `Plombier` must extend `Personne`, and `Personne` must have `afficher()`. The sentence is the same for every job except the job's name, so `afficher()` is written once and asks the abstract method `metier()` for the name. Dynamic binding runs the right `metier()` for each object.
+
+   The TP sheet declares `personne` and then uses `personnes`. That copy does not compile; use one name, as above.
+
+   </details>
+
+7. `interface Volant { default void bouger() { System.out.println("vole"); } }`, `class Animal { public void bouger() { System.out.println("marche"); } }` and `class Oiseau extends Animal implements Volant { }`. What does `new Oiseau().bouger()` print?
+   <details><summary>Solution</summary>
+
+   `marche`. When a parent class writes the method, its version wins over an interface's default method.
 
    </details>

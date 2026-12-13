@@ -1176,3 +1176,35 @@ A: Chaque `+=` sur une `String` crée une nouvelle chaîne. Un `StringBuilder` m
    `false`, puis `[Ines, Omar, Sami] 3`. « Ines » est déjà dans l'ensemble, donc le second `add` le refuse et renvoie `false`. Un `TreeSet` garde ses éléments triés.
 
    </details>
+
+6. TP 5, exercice 1 : écris une classe `De` pour un dé. Un dé neuf a déjà une valeur. `jeter()` jette le dé et range une valeur de 1 à 6, et `getValue()` la renvoie.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class De {
+       private int valeur;
+
+       public De() {
+           jeter();                 // un dé neuf montre déjà une face
+       }
+
+       public void jeter() {
+           valeur = (int) (Math.random() * 6) + 1;
+       }
+
+       public int getValue() {
+           return valeur;
+       }
+   }
+   ```
+
+   Le constructeur appelle `jeter()`, donc la règle « un dé neuf a une valeur » et la formule du dé sont écrites à un seul endroit. Jeté 10 000 fois, le dé reste entre 1 et 6.
+
+   </details>
+
+7. Qu'affiche ce code ? `LocalDate d = LocalDate.of(2026, 1, 31); d.plusDays(1); System.out.println(d);`
+   <details><summary>Solution</summary>
+
+   `2026-01-31`. Une `LocalDate` ne change jamais : `plusDays(1)` renvoie une nouvelle date, et cette ligne la jette. Écris `d = d.plusDays(1);` pour obtenir `2026-02-01`.
+
+   </details>

@@ -1186,3 +1186,35 @@ A: Each `+=` on a `String` creates a new string. A `StringBuilder` changes one o
    `false`, then `[Ines, Omar, Sami] 3`. "Ines" is already in the set, so the second `add` refuses it and returns `false`. A `TreeSet` keeps its elements sorted.
 
    </details>
+
+6. TP 5, exercise 1: write a class `De` for a die. A new die already has a value. `jeter()` throws the die and stores a value from 1 to 6, and `getValue()` returns it.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class De {
+       private int valeur;
+
+       public De() {
+           jeter();                 // a new die already shows a face
+       }
+
+       public void jeter() {
+           valeur = (int) (Math.random() * 6) + 1;
+       }
+
+       public int getValue() {
+           return valeur;
+       }
+   }
+   ```
+
+   The constructor calls `jeter()`, so the "a new die has a value" rule and the dice formula live in one place. Thrown 10,000 times, the values stay between 1 and 6.
+
+   </details>
+
+7. What does this print? `LocalDate d = LocalDate.of(2026, 1, 31); d.plusDays(1); System.out.println(d);`
+   <details><summary>Solution</summary>
+
+   `2026-01-31`. A `LocalDate` never changes: `plusDays(1)` returns a new date, and this line throws it away. Write `d = d.plusDays(1);` to get `2026-02-01`.
+
+   </details>
