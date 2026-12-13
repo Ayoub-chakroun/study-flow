@@ -7,6 +7,7 @@ import { useT } from '../../core/i18n';
 /**
  * "Explain it back": say the lesson out loud in your own words, then tick the key points you covered.
  * Explaining from memory is one of the best ways to find what you have not understood yet.
+ * It lives inside the end-of-lesson panel as a quiet text link, under the quiz and card buttons.
  */
 export function ExplainBack({ topic }: { topic: Topic }) {
   const saved = useProgress().explained[topic.id];
@@ -21,18 +22,15 @@ export function ExplainBack({ topic }: { topic: Topic }) {
 
   if (!open)
     return (
-      <aside className="lesson-cta">
-        <p>
-          <strong>{tr('Explain it back.')}</strong> {tr('Close your eyes and explain this lesson out loud, as if teaching a friend.')}
-          {saved && ' ' + tr('Last time you covered {a} of {b} key points.', { a: saved.covered, b: saved.of })}
-        </p>
-        <button type="button" className="big-button big-button-light" onClick={() => setOpen(true)}>{tr('Check myself')}</button>
-      </aside>
+      <p className="explain-offer">
+        <button type="button" className="text-button" onClick={() => setOpen(true)}>{tr('Or explain the lesson out loud')}</button>
+        {saved && <span> {tr('Last time you covered {a} of {b} key points.', { a: saved.covered, b: saved.of })}</span>}
+      </p>
     );
 
   return (
-    <aside className="lesson-cta explain">
-      <h2 className="section-title">{tr('Explain it back')}</h2>
+    <div className="explain">
+      <h3 className="explain-title">{tr('Explain it back')}</h3>
       {prompt && <RichText>{prompt}</RichText>}
       <p>{tr('Explain the lesson out loud first. Then tick every point you mentioned without looking.')}</p>
       <ul className="explain-list">
@@ -47,7 +45,10 @@ export function ExplainBack({ topic }: { topic: Topic }) {
         ))}
       </ul>
       {!done ? (
-        <button type="button" className="big-button" onClick={finish}>{tr('Done')}</button>
+        <div className="explain-actions">
+          <button type="button" className="big-button" onClick={finish}>{tr('Done')}</button>
+          <button type="button" className="text-button" onClick={() => setOpen(false)}>{tr('Hide')}</button>
+        </div>
       ) : (
         <p className="explain-result">
           {ticked.size === topic.keyPoints.length
@@ -55,6 +56,6 @@ export function ExplainBack({ topic }: { topic: Topic }) {
             : tr('You covered {a} of {b}. Re-read the points you left unticked, then try again later.', { a: ticked.size, b: topic.keyPoints.length })}
         </p>
       )}
-    </aside>
+    </div>
   );
 }

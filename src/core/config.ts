@@ -27,12 +27,14 @@ export const config = {
 };
 
 /**
- * Lesson levels a topic can offer, in the order the switch shows them.
+ * Lesson levels a topic can offer. The first one is the default.
  * A topic file adds one with a section like "## Learn (beginner)".
+ * New lessons have a single full version, so most of them show no switch at all.
+ * `offer` is the small link that switches to this level from another one.
  */
 export const levels = [
-  { id: 'standard', label: 'Standard', hint: 'The short version' },
-  { id: 'beginner', label: 'Beginner', hint: 'Slower, with more examples' },
+  { id: 'standard', label: 'Full lesson', offer: 'Show the full lesson' },
+  { id: 'beginner', label: 'Simpler version', offer: 'Prefer a simpler version?' },
 ];
 
 /**

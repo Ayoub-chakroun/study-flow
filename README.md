@@ -87,7 +87,7 @@ A lesson file has a YAML header and a few sections. Only `## Learn` is required.
 
 | Section | What goes in it |
 | --- | --- |
-| `## Learn` | The lesson itself. `## Learn (beginner)` adds the slower version. |
+| `## Learn` | The full lesson, in the outline described in `content/WRITING.md`. Older topics may also have `## Learn (beginner)`, a simpler version. |
 | `## Key points` | Bullet list, used to check "explain it back" |
 | `## Explain it back` | The prompt for explaining it in your own words |
 | `## Cards` | `Q:` / `A:` pairs, or `term :: definition` lines |
