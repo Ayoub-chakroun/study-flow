@@ -6,14 +6,19 @@ import type { Topic } from '../../types';
 
 const STORAGE_KEY = 'study-flow:lesson-level';
 
-/** Shows a topic's lesson, with a switch between the levels the topic offers (Standard, Beginner...). */
+/**
+ * Shows a topic's lesson. Most topics have one full lesson and show nothing else.
+ * A topic that also has a simpler version gets one small link to switch, not a row of buttons.
+ */
 export function LessonView({ topic }: { topic: Topic }) {
   const t = useT();
   const available = levels.filter((l) => topic.levels[l.id]);
   // Levels a file defines that config doesn't list yet still show up, with their own name.
   for (const id of Object.keys(topic.levels))
-    if (!available.some((l) => l.id === id))
-      available.push({ id, label: id[0].toUpperCase() + id.slice(1), hint: '' });
+    if (!available.some((l) => l.id === id)) {
+      const label = id[0].toUpperCase() + id.slice(1);
+      available.push({ id, label, offer: label });
+    }
 
   const [chosen, setChosen] = useState(() => localStorage.getItem(STORAGE_KEY) ?? 'standard');
   const level = available.find((l) => l.id === chosen) ?? available[0];
@@ -21,19 +26,20 @@ export function LessonView({ topic }: { topic: Topic }) {
     setChosen(id);
     localStorage.setItem(STORAGE_KEY, id);
   };
+  const others = available.filter((l) => l.id !== level?.id);
+  const onDefault = level?.id === available[0]?.id;
 
   return (
     <>
-      {available.length > 1 && (
-        <div className="level-switch" role="radiogroup" aria-label={t('Lesson level')}>
-          {available.map((l) => (
-            <button key={l.id} type="button" role="radio" aria-checked={l.id === level.id}
-              className="level-option" onClick={() => choose(l.id)}>
-              <span className="level-label">{t(l.label)}</span>
-              {l.hint && <span className="level-hint">{t(l.hint)}</span>}
+      {others.length > 0 && (
+        <p className="level-switch">
+          {!onDefault && <span>{t("You're reading the simpler version.")} </span>}
+          {others.map((l) => (
+            <button key={l.id} type="button" className="text-button" onClick={() => choose(l.id)}>
+              {t(l.offer)}
             </button>
           ))}
-        </div>
+        </p>
       )}
       <div className="lesson">
         <RichText>{topic.levels[level?.id] ?? ''}</RichText>

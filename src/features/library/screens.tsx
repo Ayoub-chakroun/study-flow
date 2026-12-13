@@ -240,7 +240,6 @@ export function TopicScreen() {
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
-      <Sources meta={t.meta} />
       <LessonView topic={t} />
       {t.keyPoints.length > 0 && (
         <aside className="key-points">
@@ -254,15 +253,18 @@ export function TopicScreen() {
           <div className="lesson"><RichText>{t.sections['Practice']}</RichText></div>
         </section>
       )}
-      <ExplainBack key={t.id} topic={t} />
-      {t.cards.length > 0 && (
-        <aside className="lesson-cta">
-          <p>{tr('Done reading? Test yourself. The flashcards will also show up on Today from now on.')}</p>
-          <div className="cta-buttons">
-            {t.quiz.length > 0 && <Link to={`/quiz?topic=${t.id}`} className="big-button">{tr('Take the quiz ({n})', { n: t.quiz.length })}</Link>}
-            <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">{tr('Practise {cards}', { cards: plural(t.cards.length, 'card') })}</Link>
-          </div>
-        </aside>
+      {(t.cards.length > 0 || t.quiz.length > 0 || t.keyPoints.length > 0) && (
+        <section className="lesson-cta">
+          <h2 className="section-title">{tr('Done reading?')}</h2>
+          {t.cards.length > 0 && <p>{tr('Test yourself. The flashcards will also show up on Today from now on.')}</p>}
+          {(t.quiz.length > 0 || t.cards.length > 0) && (
+            <div className="cta-buttons">
+              {t.quiz.length > 0 && <Link to={`/quiz?topic=${t.id}`} className="big-button">{tr('Take the quiz ({n})', { n: t.quiz.length })}</Link>}
+              {t.cards.length > 0 && <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">{tr('Practise {cards}', { cards: plural(t.cards.length, 'card') })}</Link>}
+            </div>
+          )}
+          <ExplainBack key={t.id} topic={t} />
+        </section>
       )}
       {next && (
         <Link to={`/topic/${next.id}`} className="next-lesson">
@@ -271,6 +273,7 @@ export function TopicScreen() {
           <span className="menu-chevron" aria-hidden="true">›</span>
         </Link>
       )}
+      <Sources meta={t.meta} quiet />
     </main>
   );
 }

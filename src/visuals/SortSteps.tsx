@@ -92,8 +92,7 @@ export function SortSteps() {
       </div>
       <div className="visual-controls">
         <button type="button" className="chip" disabled={k === 0} onClick={() => setK(k - 1)}>back</button>
-        <button type="button" className="chip" disabled={done} onClick={() => setK(k + 1)}>next step</button>
-        <button type="button" className="chip" onClick={() => setK(steps.length - 1)}>finish</button>
+        <button type="button" className="chip chip-on" disabled={done} onClick={() => setK(k + 1)}>next step</button>
         <button type="button" className="chip" onClick={shuffle}>new list</button>
       </div>
       <p className="visual-label">
