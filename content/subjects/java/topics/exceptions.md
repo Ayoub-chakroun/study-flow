@@ -347,6 +347,537 @@ try {
 
 Put risky code in `try`, handle it in `catch` from specific to general, clean up in `finally`, raise with `throw`, and declare checked exceptions with `throws`.
 
+## Learn (beginner)
+
+This version starts from zero. Exam questions on exceptions are nearly always "predict the exact output" or "does it compile?". Both follow a few fixed rules. Each step gives one rule, a tiny example, and the exact output, so you can follow the code line by line with a pencil.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. read Java's crash message and find the line that failed;
+2. catch an exception with `try` and `catch`, and put several `catch` blocks in the right order;
+3. say exactly which lines run when an exception happens, `finally` included;
+4. tell checked from unchecked exceptions, and say when `throws` is required;
+5. throw an exception with `throw`, and write your own exception class;
+6. predict the output of a TP 8 style program.
+
+### Step 1: an error that happens while the program runs
+
+Some mistakes stop the **compiler**: a missing `;`, a wrong type. The program never starts.
+
+Other problems only appear **while the program runs**:
+
+- dividing a whole number by zero;
+- reading `tab[3]` in an array of 3 boxes;
+- calling a method on `null`.
+
+Java describes each of these problems with an object called an **exception**. If nobody handles it, the program stops at once. This program is from TP 8, exercise 1:
+
+```java
+public class Exercice1 {
+    public static void main(String[] args) {
+        int a = 10, b = 0;
+        int[] tab = {10, 20, 30};
+        String s = null;
+        int r = a / b;
+        System.out.println("r = " + r);
+        System.out.println(tab[3]);
+        System.out.println(s.length());
+        System.out.println("Fin du programme");
+    }
+}
+```
+
+It prints only the crash message:
+
+```text
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at Exercice1.main(Exercice1.java:6)
+```
+
+Read it in three parts:
+
+| Part | Meaning |
+| --- | --- |
+| `java.lang.ArithmeticException` | the **type** of problem |
+| `/ by zero` | the **message**: what went wrong |
+| `Exercice1.java:6` | the **line** where it happened |
+
+The program stopped at line 6. The `tab[3]` and `s.length()` lines never ran, and "Fin du programme" was never printed.
+
+<details><summary>Try it: if we fix line 6 so b is 2, which exception comes next?</summary>
+
+`r = 5` is printed, then `tab[3]` throws an `ArrayIndexOutOfBoundsException`: the array has boxes 0, 1 and 2 only. The program stops there.
+
+</details>
+
+### Step 2: try and catch, a safety net
+
+Put the risky lines inside a `try` block. Under it, a `catch` block says what to do if a given exception happens.
+
+```java
+System.out.println("A");
+try {
+    System.out.println("B");
+    int z = 5 / 0;
+    System.out.println("C");
+} catch (ArithmeticException e) {
+    System.out.println("D");
+}
+System.out.println("F");
+```
+
+The output is:
+
+```text
+A
+B
+D
+F
+```
+
+Follow it line by line:
+
+1. `A` is printed. It is outside the `try`, so it runs normally.
+2. Inside the `try`, `B` is printed.
+3. `5 / 0` throws an `ArithmeticException`.
+4. The rest of the `try` is **skipped for good**. `C` is never printed.
+5. Java jumps to the `catch` whose type matches, and prints `D`.
+6. The program carries on after the whole `try`/`catch`, and prints `F`.
+
+If no exception happens, the `catch` block is simply ignored.
+
+<details><summary>Try it: same code, but with 5 / 1 instead of 5 / 0. What is printed?</summary>
+
+`A`, `B`, `C`, `F`. No exception, so the `catch` is skipped.
+
+</details>
+
+### Step 3: several catch blocks, and their order
+
+One `try` can have several `catch` blocks, one per kind of problem. This is TP 8, exercise 2:
+
+```java
+public static void traiter(String texte) {
+    try {
+        int n = Integer.parseInt(texte);
+        int r = 100 / n;
+        System.out.println("Résultat = " + r);
+    } catch (NumberFormatException e) {
+        System.out.println("Texte non entier : " + e.getMessage());
+    } catch (ArithmeticException e) {
+        System.out.println("Division par zéro");
+    }
+}
+```
+
+`Integer.parseInt` turns text into a whole number. It throws `NumberFormatException` when the text is not a number.
+
+| Call | What happens | Output |
+| --- | --- | --- |
+| `traiter("25")` | 100 / 25 = 4, no exception | `Résultat = 4` |
+| `traiter("0")` | parsing works, the division throws | `Division par zéro` |
+| `traiter("abc")` | parsing throws, the division never runs | `Texte non entier : For input string: "abc"` |
+| `traiter(null)` | parsing throws | `Texte non entier : Cannot parse null string` |
+
+The exact message for `null` depends on the Java version. Older versions print `null`.
+
+**The order rule.** Java tries the `catch` blocks from top to bottom and runs the **first one that matches**. A `catch (Exception e)` matches every kind of exception. So if it comes first, the blocks under it can never run, and the compiler refuses the code:
+
+```java
+try {
+    // ...
+} catch (Exception e) {
+    System.out.println("Erreur générale");
+} catch (ArithmeticException e) {      // error: already caught above
+    System.out.println("Division par zéro");
+}
+```
+
+The compiler says `exception ArithmeticException has already been caught`. The fix: **specific types first, general types last.**
+
+<details><summary>Try it: why is the order catch (ArithmeticException) then catch (Exception) correct?</summary>
+
+A division by zero matches the first block and stops there. Any other exception does not match it, falls to the second block, and is caught there. Each block can run for some exception.
+
+</details>
+
+### Step 4: finally, the block that always runs
+
+A `finally` block goes after the `catch` blocks. It runs **every time**: with an exception or without one. It is used to clean up, for example to close a file.
+
+```java
+System.out.println("A");
+try {
+    System.out.println("B");
+    int z = 5 / 0;
+    System.out.println("C");
+} catch (ArithmeticException e) {
+    System.out.println("D");
+} finally {
+    System.out.println("E");
+}
+System.out.println("F");
+```
+
+The output is `A`, `B`, `D`, `E`, `F`. The `finally` block runs after the `catch`.
+
+Two cases surprise students:
+
+| Case | What happens |
+| --- | --- |
+| the `try` contains a `return` | `finally` runs just before the method really returns |
+| no `catch` matches | `finally` runs, then the exception leaves the method |
+
+<details><summary>Try it: with 5 / 1 instead of 5 / 0, what does the code above print?</summary>
+
+`A`, `B`, `C`, `E`, `F`. No exception, so no `D`. But `finally` still runs, so `E` is printed.
+
+</details>
+
+### Step 5: the family of exceptions, checked or not
+
+Exceptions are classes, arranged in a family tree:
+
+```mermaid
+flowchart TB
+  T["Throwable"] --> E["Error"]
+  T --> X["Exception"]
+  X --> R["RuntimeException"]
+  X --> IO["IOException"]
+  R --> A["ArithmeticException"]
+  R --> N["NullPointerException"]
+  R --> NF["NumberFormatException"]
+```
+
+<p class="caption">RuntimeException sits below Exception. Everything below RuntimeException is unchecked.</p>
+
+| Branch | Meaning |
+| --- | --- |
+| `Error` | serious problems of Java itself, like no memory left; programs do not handle them |
+| `Exception` | problems a program can expect and handle |
+| `RuntimeException` | mostly programming mistakes |
+
+Java sorts exceptions into two groups:
+
+| Group | Which ones | What the compiler forces |
+| --- | --- | --- |
+| **unchecked** | `RuntimeException` and everything below it | nothing |
+| **checked** | the other children of `Exception`, like `IOException` | catch it, **or** declare it with `throws` |
+
+The ones you will meet most:
+
+| Exception | When | Checked? |
+| --- | --- | --- |
+| `ArithmeticException` | whole number divided by zero | no |
+| `ArrayIndexOutOfBoundsException` | `tab[3]` in an array of 3 | no |
+| `NullPointerException` | a method called on `null` | no |
+| `NumberFormatException` | `Integer.parseInt("abc")` | no |
+| `ClassCastException` | a cast to the wrong class | no |
+| `IOException` | a problem reading or writing a file | yes |
+
+<details><summary>Try it: in TP 8 exercise 1, are the three exceptions checked or unchecked?</summary>
+
+All three are unchecked: `ArithmeticException`, `ArrayIndexOutOfBoundsException` and `NullPointerException` are all below `RuntimeException`. That is why the program compiled without any `try`.
+
+</details>
+
+### Step 6: what the exception object tells you
+
+In `catch (ArithmeticException e)`, the `e` is the exception object. Ask it questions:
+
+```java
+try {
+    int x = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println(e.getMessage());
+    System.out.println(e);
+}
+```
+
+The output is:
+
+```text
+/ by zero
+java.lang.ArithmeticException: / by zero
+```
+
+| Method | Gives |
+| --- | --- |
+| `e.getMessage()` | the message alone |
+| `e.toString()`, or just `e` in `println` | the class name, then the message |
+| `e.printStackTrace()` | the class, the message, and every line of the chain of calls |
+
+`printStackTrace()` is the one to use when you hunt a bug.
+
+<details><summary>Try it: Integer.parseInt("abc") is caught as e. What does e.getMessage() give?</summary>
+
+`For input string: "abc"`.
+
+</details>
+
+### Step 7: how an exception climbs from method to method
+
+If a method does not catch an exception, that method **stops**, and the exception goes up to the method that called it. It keeps climbing until a matching `catch` is found. If even `main` does not catch it, the program stops with the crash message.
+
+```java
+public static void methode3() {
+    int resultat = 10 / 0;          // starts here
+}
+public static void methode2() {
+    methode3();                     // not caught: methode2 stops
+}
+public static void methode1() {
+    methode2();                     // not caught: methode1 stops
+}
+public static void main(String[] args) {
+    try {
+        methode1();
+    } catch (ArithmeticException e) {
+        System.out.println("Exception interceptée dans main.");
+    }
+}
+```
+
+```mermaid
+flowchart LR
+  m3["methode3<br/>10 / 0"] --> m2["methode2"] --> m1["methode1"] --> main["main<br/>catch"]
+```
+
+<p class="caption">The exception climbs back up the calls until a catch matches.</p>
+
+The output is `Exception interceptée dans main.` Picture a ball dropped down a staircase of calls, bouncing back up step by step until someone catches it.
+
+<details><summary>Try it: if methode2 printed "fin 2" after calling methode3(), would "fin 2" appear?</summary>
+
+No. The exception stops `methode2` at the call to `methode3()`. The lines after it in `methode2` are skipped, just like the rest of a `try`.
+
+</details>
+
+### Step 8: throw, raising an exception yourself
+
+You can throw an exception yourself when you see a situation that makes no sense. Write `throw`, then a **new** exception object:
+
+```java
+static void verifierAge(int age) {
+    if (age < 0) {
+        throw new IllegalArgumentException("L'âge ne peut pas être négatif.");
+    }
+    System.out.println("Age valide.");
+}
+```
+
+| Call | Output |
+| --- | --- |
+| `verifierAge(20)` | `Age valide.` |
+| `verifierAge(-5)` | nothing from this method: `throw` stops it at once |
+
+The text you give to the constructor becomes the message. A caller that catches the exception gets it back with `e.getMessage()`.
+
+<details><summary>Try it: what is wrong with throw IllegalArgumentException("Age");?</summary>
+
+The `new` is missing. `throw` needs an object, and objects are made with `new`.
+
+</details>
+
+### Step 9: throws, the warning on the label
+
+A method that can let a **checked** exception escape must say so in its header, with `throws`:
+
+```java
+static void lireFichier() throws IOException {
+    // reading that may fail
+}
+```
+
+Then **every caller** must do one of two things: catch it, or declare it with `throws` too. Otherwise the code does not compile:
+
+```java
+static void f() {
+    lireFichier();   // error: unreported exception IOException; must be caught or declared to be thrown
+}
+```
+
+`throws` throws nothing by itself. It is a warning label: "careful, this can fail".
+
+The two words look alike, so exams love them:
+
+| `throw` | `throws` |
+| --- | --- |
+| throws an exception **now** | **warns** that the method may let one escape |
+| in the **body** of a method | in the **header** of a method |
+| followed by one object: `throw new X(...)` | followed by one or more types: `throws X, Y` |
+
+Unchecked exceptions never need `throws`. `verifierAge` above needs none, because `IllegalArgumentException` is a `RuntimeException`.
+
+<details><summary>Try it: a method calls lireFichier() inside try { } catch (IOException e) { }. Does it need throws IOException?</summary>
+
+No. It catches the exception itself, so nothing escapes. `throws` is only needed when the exception can leave the method.
+
+</details>
+
+### Step 10: your own exception class
+
+When an error has a meaning in your program, such as an invalid mark, give it its own class. Make it extend `Exception` (checked) or `RuntimeException` (unchecked). Pass the message up with `super(...)`.
+
+```java
+public class NoteInvalideException extends Exception {
+    public NoteInvalideException(String message) {
+        super(message);
+    }
+}
+```
+
+That is all. It is used like a built-in exception:
+
+```java
+static void verifierNote(double note) throws NoteInvalideException {
+    if (note < 0 || note > 20) {
+        throw new NoteInvalideException("La note doit être comprise entre 0 et 20.");
+    }
+    System.out.println("Note valide.");
+}
+```
+
+`throws NoteInvalideException` is needed because the class extends `Exception`, so it is checked.
+
+Exceptions can have their own children. TP 8 adds two:
+
+```java
+public class NoteTropPetiteException extends NoteInvalideException {
+    public NoteTropPetiteException(int n) {
+        super("Note trop petite : " + n);
+    }
+}
+
+public class NoteTropGrandeException extends NoteInvalideException {
+    public NoteTropGrandeException(int n) {
+        super("Note trop grande : " + n);
+    }
+}
+```
+
+A `catch (NoteInvalideException e)` catches all three. So the two children must be caught **before** their parent.
+
+<details><summary>Try it: if NoteInvalideException extended RuntimeException, would verifierNote still need throws?</summary>
+
+No. It would be unchecked, and the compiler asks nothing for unchecked exceptions.
+
+</details>
+
+### Exam recipe: predict the exact output
+
+Follow the code with a pencil and these rules:
+
+1. Run lines normally until a line throws.
+2. Skip the **rest** of that `try` block (or of the method, if there is no `try`).
+3. Look at the `catch` blocks from top to bottom. Run the first whose type is the exception's class **or a parent of it**.
+4. Run `finally`, if there is one, whatever happened.
+5. Continue after the whole `try`/`catch`/`finally`.
+6. If no `catch` matched, run `finally`, then climb to the calling method and go back to rule 2 there.
+7. If the exception climbs out of `main`, the program stops. Write the crash line as your last output.
+
+### Exam recipe: does it compile?
+
+1. Is a **checked** exception thrown, or a method with `throws` called? Then it must be caught there, or the method must declare it with `throws`.
+2. Is a general `catch` above a more specific one in the same `try`? Compile error.
+3. Is it `throw X(...)` without `new`? Compile error.
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 8, exercise 4).** With the three note exceptions above, predict the exact output of this program.
+
+```java
+public class Exercice4 {
+    static int convertir(String s) throws NoteInvalideException {
+        try {
+            int n = Integer.parseInt(s);
+            if (n < 0) throw new NoteTropPetiteException(n);
+            if (n > 20) throw new NoteTropGrandeException(n);
+            return n;
+        } finally {
+            System.out.println("Fin de conversion de " + s);
+        }
+    }
+
+    public static void main(String[] args) {
+        String[] notes = {"12", "abc", "25", "-3"};
+        for (String s : notes) {
+            try {
+                System.out.println("Note = " + convertir(s));
+            } catch (NumberFormatException e) {
+                System.out.println("Format invalide : " + e.getMessage());
+            } catch (NoteTropPetiteException e) {
+                System.out.println("Trop petite : " + e.getMessage());
+            } catch (NoteTropGrandeException e) {
+                System.out.println("Trop grande : " + e.getMessage());
+            } catch (NoteInvalideException e) {
+                System.out.println("Note invalide : " + e.getMessage());
+            }
+        }
+    }
+}
+```
+
+The loop runs four times. Take each value in turn.
+
+**Turn 1: s = "12".**
+
+1. `parseInt("12")` gives 12. Not below 0, not above 20.
+2. `return 12` is about to happen, but `finally` runs first: `Fin de conversion de 12`.
+3. Back in `main`, `convertir` gave 12: `Note = 12`.
+
+**Turn 2: s = "abc".**
+
+1. `parseInt("abc")` throws `NumberFormatException`. The rest of the `try` is skipped.
+2. `convertir` has no `catch`, but it has a `finally`: `Fin de conversion de abc`.
+3. The exception climbs to `main`. "Note = " is never printed, because `convertir` never gave a value.
+4. The first `catch` matches: `Format invalide : For input string: "abc"`.
+
+**Turn 3: s = "25".**
+
+1. 25 is above 20, so `throw new NoteTropGrandeException(25)`. Its message is `Note trop grande : 25`.
+2. `finally`: `Fin de conversion de 25`.
+3. In `main`, the `catch` blocks are tried in order. `NumberFormatException`: no. `NoteTropPetiteException`: no. `NoteTropGrandeException`: yes.
+4. Output: `Trop grande : Note trop grande : 25`.
+
+**Turn 4: s = "-3".**
+
+1. −3 is below 0, so `throw new NoteTropPetiteException(-3)`.
+2. `finally`: `Fin de conversion de -3`.
+3. The second `catch` matches: `Trop petite : Note trop petite : -3`.
+
+**The full output:**
+
+```text
+Fin de conversion de 12
+Note = 12
+Fin de conversion de abc
+Format invalide : For input string: "abc"
+Fin de conversion de 25
+Trop grande : Note trop grande : 25
+Fin de conversion de -3
+Trop petite : Note trop petite : -3
+```
+
+**The TP's questions.**
+
+- Does `finally` run for "abc" and for "25"? Yes, both times. It runs whether an exception happened or not.
+- Why do the two child `catch` blocks come before `catch (NoteInvalideException e)`? Because the parent block also matches its children. Placed first, it would catch them all, the child blocks could never run, and the compiler would refuse the code.
+- Why does `convertir` declare `throws NoteInvalideException`? It throws checked exceptions and does not catch them. One `throws` with the parent type covers both children.
+
+### Remember this
+
+- An exception skips the rest of its `try` for good. Java never comes back.
+- The first matching `catch`, from top to bottom, runs. Specific types first, `Exception` last.
+- `finally` always runs, with or without an exception.
+- Unchecked means `RuntimeException` and below: the compiler asks nothing.
+- Checked exceptions must be caught or declared with `throws`, even by a method that only passes them on.
+- `throw new X("message")` throws now. `throws X` in the header warns.
+- An uncaught exception climbs to the caller, step by step, until a `catch` matches.
+- Your own exception: `class MyException extends Exception { ... super(message); }`.
+
 ## Key points
 
 - `Error` is for serious problems. `Exception` is for those you can handle.
