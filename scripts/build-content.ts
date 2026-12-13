@@ -232,6 +232,7 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
       lang: String(data.lang ?? 'en'),
       semester: data.semester as string | undefined,
       examDate: data.exam_date ? new Date(data.exam_date as string).toISOString().slice(0, 10) : undefined,
+      comingSoon: data.status === 'coming-soon' || undefined,
       topics: (data.topics as string[]) ?? [],
       exams: Object.values(exams)
         .filter((e) => e.subject === String(data.id))
@@ -239,6 +240,12 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
       meta: data,
     });
   }
+}
+
+// A course marked "coming soon" is a placeholder: it lists no lessons yet.
+for (const s of subjects) {
+  if (s.meta.status !== undefined && s.meta.status !== 'coming-soon') errors.push(`subject "${s.id}": unknown status "${s.meta.status}" (only "coming-soon" is supported)`);
+  if (s.comingSoon && s.topics.length > 0) errors.push(`subject "${s.id}": marked coming-soon but lists topics; remove "status: coming-soon" once lessons exist`);
 }
 
 // Cross-file checks: every referenced topic must exist.

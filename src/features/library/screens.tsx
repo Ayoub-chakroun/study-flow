@@ -81,7 +81,10 @@ export function SubjectScreen() {
           <Sources meta={s.meta} />
         </div>
       </header>
-      {(() => {
+      {s.comingSoon && s.topics.length === 0 && (
+        <div className="empty"><p>{tr('Lessons for this course are coming soon.')}</p></div>
+      )}
+      {s.topics.length > 0 && (() => {
         const cut = typeof s.meta.background_from === 'string' ? s.topics.indexOf(s.meta.background_from) : -1;
         if (cut <= 0) return (<><h2 className="section-title">{tr('Topics')}</h2><TopicRows ids={s.topics} /></>);
         return (

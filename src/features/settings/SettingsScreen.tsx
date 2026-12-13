@@ -140,11 +140,11 @@ export function SettingsScreen() {
           </li>
         ))}
       </ul>
-      {content.subjects.some((s) => !s.examDate && !p.settings.examDates[s.id]) && (
+      {content.subjects.some((s) => !s.comingSoon && !s.examDate && !p.settings.examDates[s.id]) && (
         <details className="settings-fold">
           <summary>{t('Add a date for other subjects')}</summary>
           <ul className="setting-rows">
-            {content.subjects.filter((s) => !s.examDate && !p.settings.examDates[s.id]).map((s) => (
+            {content.subjects.filter((s) => !s.comingSoon && !s.examDate && !p.settings.examDates[s.id]).map((s) => (
           <li key={s.id} className="setting-row">
             <label htmlFor={`d-${s.id}`}><DateBadge iso={p.settings.examDates[s.id] ?? s.examDate} />{s.title}</label>
             <input id={`d-${s.id}`} type="date" value={p.settings.examDates[s.id] ?? s.examDate ?? ''}
