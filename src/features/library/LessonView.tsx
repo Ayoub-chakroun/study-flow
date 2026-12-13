@@ -7,8 +7,8 @@ import type { Topic } from '../../types';
 const STORAGE_KEY = 'study-flow:lesson-level';
 
 /**
- * Shows a topic's lesson. Most topics have one full lesson and show nothing else.
- * A topic that also has a simpler version gets one small link to switch, not a row of buttons.
+ * Shows a topic's lesson. A topic with a step-by-step version gets one small link to switch,
+ * not a row of buttons. A topic with one version shows no link.
  */
 export function LessonView({ topic }: { topic: Topic }) {
   const t = useT();
@@ -33,7 +33,7 @@ export function LessonView({ topic }: { topic: Topic }) {
     <>
       {others.length > 0 && (
         <p className="level-switch">
-          {!onDefault && <span>{t("You're reading the simpler version.")} </span>}
+          {!onDefault && <span>{t("You're reading the step-by-step version.")} </span>}
           {others.map((l) => (
             <button key={l.id} type="button" className="text-button" onClick={() => choose(l.id)}>
               {t(l.offer)}

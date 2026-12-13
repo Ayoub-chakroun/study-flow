@@ -29,12 +29,13 @@ export const config = {
 /**
  * Lesson levels a topic can offer. The first one is the default.
  * A topic file adds one with a section like "## Learn (beginner)".
- * New lessons have a single full version, so most of them show no switch at all.
+ * "beginner" is the step-by-step version for someone starting from zero. It is usually longer,
+ * so it is never called "short" or "full": the labels say how it teaches, not how long it is.
  * `offer` is the small link that switches to this level from another one.
  */
 export const levels = [
-  { id: 'standard', label: 'Full lesson', offer: 'Show the full lesson' },
-  { id: 'beginner', label: 'Simpler version', offer: 'Prefer a simpler version?' },
+  { id: 'standard', label: 'Lesson', offer: 'Back to the regular lesson' },
+  { id: 'beginner', label: 'Step by step', offer: 'Need it simpler? Read it step by step' },
 ];
 
 /**

@@ -2,20 +2,40 @@
 
 Every topic should feel quick to study, even when you're tired. These rules keep it that way.
 
-## One full lesson per topic
+## Two versions of every lesson
 
-Each topic has one lesson, in `## Learn`. It is complete: it explains every idea the cards, quiz and practice ask about, so a student can learn the topic from it alone. The app shows it with no level switch.
+Every topic has two versions of the lesson. Both cover the same ideas, so the cards, quiz and practice fit either one. The app opens the regular lesson and shows one small link, "Need it simpler? Read it step by step".
 
-Older topics may still have a `## Learn (beginner)` section. The app then shows one small "Prefer a simpler version?" link. When you rewrite such a topic, fold the best of both into one `## Learn` and delete the beginner section.
+- `## Learn` is the **regular lesson**, for a student who follows the course.
+- `## Learn (beginner)` is the **step-by-step version**, for a student who starts from zero and finds the subject hard.
 
-Every lesson follows the same outline, so students always know where they are:
+The bar for the step-by-step version: a student who knows nothing, reads only this version, does its exercises and reviews the cards can pass the exam. Explaining a little more gently is not enough.
+
+### The regular lesson
+
+Every regular lesson follows the same outline, so students always know where they are:
 
 1. **Opening**: one or two short paragraphs. What problem the idea solves, and what the lesson will cover.
-2. **Concept sections**: one `###` heading per idea, in the order the course teaches them. Each section explains, then shows a small example right away, and adds a table or diagram when a structure or comparison is the point.
+2. **Concept sections**: one `###` heading per idea, in the order the course teaches them. Each section explains why the idea exists, then shows a small example right away, and adds a table or diagram when a structure or comparison is the point.
 3. **Check yourself**: a `<details>` question after every one or two concept sections, ideally taken from a TP or a past exam.
 4. **`### Worked example: ...`**: one real task from a TP or exam, solved in steps: **Task**, **Step 1**, **Step 2**..., then **Check the result**.
 5. **`### Common mistakes`**: each one starts with the mistake in bold, then says why it is wrong or what to do instead.
 6. **`### In one sentence`**: the whole topic in one line.
+
+### The step-by-step version
+
+It assumes nothing: not the previous lesson, not programming, not the vocabulary. It goes slower, so it is usually longer than the regular lesson. Its outline:
+
+1. **`### What you will be able to do`**: three to five things, written as exam tasks ("say whether a program compiles", "write a class from a description").
+2. **`### Step 1: ...`, `### Step 2: ...`**: one small idea per step, never two. Each step:
+   - defines every new word the first time, in plain words, with an everyday comparison;
+   - shows a tiny example, then explains it **line by line**, and gives its exact output;
+   - ends with a `<details><summary>Try it: ...` question whose answer says why, not only what.
+3. **`### Exam recipe: ...`**: for each kind of exam question on the topic, a numbered procedure a student can follow mechanically, like a checklist.
+4. **`### Exam-style exercise, solved slowly`**: one exercise in the style of the past exams, solved one decision at a time, with every line of the answer explained.
+5. **`### Remember this`**: three to six lines to learn by heart.
+
+Write short sentences (about 15 words) with everyday words. When memory or references matter, draw the boxes in a table or diagram.
 
 After `## Learn` come `## Key points`, `## Cards`, `## Quiz` and `## Practice`. Practice ends with exercises in the style of the TPs and past exams, each with a full solution.
 
@@ -23,7 +43,7 @@ Facts must come from the course files listed in `sources:`. When a lesson adds s
 
 ## French versions
 
-A topic can have a French twin, `<id>.fr.md`, with only `id`, `title` and `lang: fr` in its header. It follows the same outline in informal French ("tu"), with "Vérifie-toi :", "Exemple résolu :", "Erreurs fréquentes" and "En une phrase".
+A topic can have a French twin, `<id>.fr.md`, with only `id`, `title` and `lang: fr` in its header. It follows the same outline in informal French ("tu"), with "Vérifie-toi :", "Exemple résolu :", "Erreurs fréquentes" and "En une phrase". Its step-by-step version uses "Ce que tu sauras faire", "Étape 1 :", "Essaie :", "Méthode pour l'examen :", "Exercice type examen, résolu lentement" and "À retenir".
 
 - The twin must have the same number of cards, in the same order. `npm run content` fails otherwise.
 - Never change the question of an existing English card: saved progress is keyed on it. Add new cards at the end of `## Cards`, in both files.
@@ -99,7 +119,7 @@ O(n²). Drop the constant 5, then keep the biggest term.
 
 ## Structure
 
-- A topic covers one coherent part of the course. A full lesson takes 20 to 45 minutes to read. Split bigger topics.
+- A topic covers one coherent part of the course. A regular lesson takes 20 to 45 minutes to read. Split bigger topics.
 - Use `### Subheadings` when the Learn section has more than five paragraphs.
 - Lists for steps or parallel items, paragraphs for explanations.
 
