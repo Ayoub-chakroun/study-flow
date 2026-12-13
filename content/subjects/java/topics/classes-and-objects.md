@@ -72,10 +72,21 @@ a.deposit(50);                      // send the message deposit to that object
 
 `new` does three things. It reserves memory for the object, it gives every field its starting value, and it calls the matching constructor. Then it returns the reference, which you store in `a`.
 
-```mermaid
-flowchart LR
-  a["a (reference)"] --> obj["BankAccount object<br/>name = Sami<br/>balance = 150"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 123" role="img" aria-label="Variable a holds an arrow to the object">
+<rect class="f-a" x="132" y="4" width="200" height="114.5" rx="10"/>
+<text class="f-xs" x="232" y="28.7">object</text>
+<text class="f-c f-b" x="232" y="52.9">BankAccount</text>
+<text class="f-c" x="232" y="77.6">name = "Sami"</text>
+<text class="f-c" x="232" y="102.4">balance = 150</text>
+<text class="f-c f-b" x="40" y="24.5">a</text>
+<rect class="f-box" x="12" y="35.25" width="56" height="52" rx="10"/>
+<circle class="f-ink" cx="40" cy="61.25" r="5"/>
+<path class="f-line" d="M40,61.25 L123.0,61.2"/>
+<polygon class="f-head" points="131.0,61.2 120.0,67.2 120.0,55.2"/>
+<text class="f-xs" x="40" y="107.8">reference</text>
+</svg>
+</figure>
 <p class="caption">The variable holds an arrow to the object, not the object itself.</p>
 
 If you forget `new`, there is no object. A field of a class type then holds `null`, and calling a method on it stops the program with a `NullPointerException`.
@@ -256,11 +267,39 @@ artiste(pablo);
 System.out.println(pablo[4]);   // Mougins
 ```
 
-```mermaid
-flowchart LR
-  pablo["pablo (caller)"] --> arr["the array<br/>... [4] = Mougins"]
-  sejour["sejour (copy inside the method)"] --> arr
-```
+<figure class="fig">
+<svg viewBox="0 0 340 340" role="img" aria-label="Two references, one array">
+<rect class="f-box" x="6" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="86" y="28.6">pablo</text>
+<text class="f-xs" x="86" y="51.4">the caller</text>
+<rect class="f-box" x="174" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="254" y="28.6">sejour</text>
+<text class="f-xs" x="254" y="51.4">copy inside the</text>
+<text class="f-xs" x="254" y="73.7">method</text>
+<path class="f-line" d="M86,91.25 L143.5,131.6"/>
+<polygon class="f-head" points="150.0,136.2 137.6,134.8 144.5,125.0"/>
+<path class="f-line" d="M254,91.25 L196.5,131.6"/>
+<polygon class="f-head" points="190.0,136.2 195.5,125.0 202.4,134.8"/>
+<rect class="f-box" x="70" y="137.25" width="200" height="170" rx="6"/>
+<text class="f-c f-s" x="94" y="159.2">[0]</text>
+<text class="f-l" x="130" y="159.8">Malaga</text>
+<path class="f-tree" d="M70,171.25 H270"/>
+<text class="f-c f-s" x="94" y="193.2">[1]</text>
+<text class="f-l" x="130" y="193.8">La Corogne</text>
+<path class="f-tree" d="M70,205.25 H270"/>
+<text class="f-c f-s" x="94" y="227.2">[2]</text>
+<text class="f-l" x="130" y="227.8">Barcelone</text>
+<path class="f-tree" d="M70,239.25 H270"/>
+<text class="f-c f-s" x="94" y="261.1">[3]</text>
+<text class="f-l" x="130" y="261.9">Vallauris</text>
+<rect class="f-y" x="118" y="273.25" width="152" height="34" rx="0"/>
+<path class="f-tree" d="M70,273.25 H270"/>
+<text class="f-c f-s" x="94" y="295.1">[4]</text>
+<text class="f-yt f-l" x="130" y="295.9">Mougins</text>
+<path class="f-tree" d="M118,137.25 V307.25"/>
+<text class="f-xs" x="170" y="331.8">[4] held "Cannes" before the call</text>
+</svg>
+</figure>
 <p class="caption">Two references, one array: a change through one is seen through the other.</p>
 
 But the method cannot make the caller's variable point to another object. If it writes `sejour = new String[5];`, only its copy moves, and `pablo` still points to the old array. If you do not want a method to change your object, give it a copy, for example `pablo.clone()`.
@@ -895,11 +934,38 @@ artiste(pablo);
 System.out.println(pablo[4]);   // Mougins
 ```
 
-```mermaid
-flowchart LR
-  pablo["pablo (your arrow)"] --> arr["the array: ... [4] = Mougins"]
-  sejour["sejour (the method's copy)"] --> arr
-```
+<figure class="fig">
+<svg viewBox="0 0 340 317" role="img" aria-label="Two references, one array">
+<rect class="f-box" x="6" y="2" width="160" height="65" rx="10"/>
+<text class="f-c f-b" x="86" y="28.6">pablo</text>
+<text class="f-xs" x="86" y="51.4">your arrow</text>
+<rect class="f-box" x="174" y="2" width="160" height="65" rx="10"/>
+<text class="f-c f-b" x="254" y="28.6">sejour</text>
+<text class="f-xs" x="254" y="51.4">the method's copy</text>
+<path class="f-line" d="M86,69 L143.5,109.4"/>
+<polygon class="f-head" points="150.0,114.0 137.6,112.6 144.5,102.8"/>
+<path class="f-line" d="M254,69 L196.5,109.4"/>
+<polygon class="f-head" points="190.0,114.0 195.5,102.8 202.4,112.6"/>
+<rect class="f-box" x="70" y="115" width="200" height="170" rx="6"/>
+<text class="f-c f-s" x="94" y="136.9">[0]</text>
+<text class="f-l" x="130" y="137.6">Malaga</text>
+<path class="f-tree" d="M70,149.0 H270"/>
+<text class="f-c f-s" x="94" y="170.9">[1]</text>
+<text class="f-l" x="130" y="171.6">La Corogne</text>
+<path class="f-tree" d="M70,183.0 H270"/>
+<text class="f-c f-s" x="94" y="204.9">[2]</text>
+<text class="f-l" x="130" y="205.6">Barcelone</text>
+<path class="f-tree" d="M70,217.0 H270"/>
+<text class="f-c f-s" x="94" y="238.9">[3]</text>
+<text class="f-l" x="130" y="239.6">Vallauris</text>
+<rect class="f-y" x="118" y="251" width="152" height="34" rx="0"/>
+<path class="f-tree" d="M70,251.0 H270"/>
+<text class="f-c f-s" x="94" y="272.9">[4]</text>
+<text class="f-yt f-l" x="130" y="273.6">Mougins</text>
+<path class="f-tree" d="M118,115.0 V285.0"/>
+<text class="f-xs" x="170" y="309.6">[4] held "Cannes" before the call</text>
+</svg>
+</figure>
 
 <p class="caption">Two arrows, one array. A change through one is seen through the other.</p>
 

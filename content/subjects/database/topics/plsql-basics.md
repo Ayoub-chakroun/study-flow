@@ -28,10 +28,27 @@ END;
 /
 ```
 
-```mermaid
-flowchart LR
-  D["DECLARE<br/>variables"] --> B["BEGIN<br/>instructions"] --> E["EXCEPTION<br/>errors"] --> X["END;"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 273" role="img" aria-label="The four parts of a PL/SQL block">
+<rect class="f-box f-dash" x="10" y="2" width="320" height="52" rx="8"/>
+<text class="f-c f-b f-l" x="26" y="33.2">DECLARE</text>
+<text class="f-l" x="142" y="33.6">variables</text>
+<text class="f-xs f-e" x="316" y="32.5">optional</text>
+<rect class="f-a" x="10" y="62" width="320" height="52" rx="8"/>
+<text class="f-c f-b f-l" x="26" y="93.2">BEGIN</text>
+<text class="f-l" x="142" y="93.6">instructions</text>
+<text class="f-xs f-b f-e" x="316" y="92.5">required</text>
+<rect class="f-box f-dash" x="10" y="122" width="320" height="52" rx="8"/>
+<text class="f-c f-b f-l" x="26" y="153.2">EXCEPTION</text>
+<text class="f-l" x="142" y="153.6">errors</text>
+<text class="f-xs f-e" x="316" y="152.6">optional</text>
+<rect class="f-a" x="10" y="182" width="320" height="52" rx="8"/>
+<text class="f-c f-b f-l" x="26" y="213.2">END;</text>
+<text class="f-xs f-b f-e" x="316" y="212.6">required</text>
+<text class="f-c f-b f-l" x="26" y="265.2">/</text>
+<text class="f-s f-l" x="50" y="264.9">alone on its line: runs the block</text>
+</svg>
+</figure>
 
 <p class="caption">Only BEGIN and END are required. The slash on its own line runs the block.</p>
 

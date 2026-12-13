@@ -59,12 +59,24 @@ Ses commandes se rangent en trois groupes. Les TP les suivent dans l'ordre. Le T
 | LMD | Data Manipulation Language (DML) | Langage de manipulation de données | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | les lignes dans les tables |
 | LCD | Data Control Language (DCL) | Langage de contrôle de données | `GRANT`, `REVOKE` | qui a le droit de faire quoi |
 
-```mermaid
-flowchart LR
-  SQL[SQL] --> DDL["LDD : définir la structure<br/>CREATE, ALTER, DROP"]
-  SQL --> DML["LMD : manipuler les données<br/>SELECT, INSERT, UPDATE, DELETE"]
-  SQL --> DCL["LCD : contrôler l'accès<br/>GRANT, REVOKE"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 276" role="img" aria-label="Les trois familles de commandes SQL">
+<rect class="f-box" x="0.5" y="2" width="339" height="42" rx="9"/>
+<text class="f-b f-l" x="14" y="28.6">SQL</text>
+<rect class="f-a" x="24.5" y="54" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="80.6">LDD : définir la structure</text>
+<text class="f-c f-l" x="38" y="104.6">CREATE, ALTER, DROP</text>
+<path class="f-conn" d="M12,44 V86.875 H24.5"/>
+<rect class="f-g" x="24.5" y="129.75" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="156.3">LMD : manipuler les données</text>
+<text class="f-c f-l" x="38" y="180.4">SELECT, INSERT, UPDATE, DELETE</text>
+<path class="f-conn" d="M12,44 V162.625 H24.5"/>
+<rect class="f-p" x="24.5" y="205.5" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="232.1">LCD : contrôler l'accès</text>
+<text class="f-c f-l" x="38" y="256.1">GRANT, REVOKE</text>
+<path class="f-conn" d="M12,44 V238.375 H24.5"/>
+</svg>
+</figure>
 
 <p class="caption">Le LDD construit les étagères, le LMD y range et y lit les objets, le LCD décide qui a la clé.</p>
 

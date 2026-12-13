@@ -64,14 +64,36 @@ do { ... } while (condition);                  // tourne au moins une fois
 
 Une boucle `for` exécute le départ (`int i = 0`) une fois. Ensuite elle répète le test, le corps et le pas (`i++`) jusqu'à ce que le test soit faux.
 
-```mermaid
-flowchart TD
-  A["départ : int i = 0"] --> B{"test : i < tab.length ?"}
-  B -- oui --> C[corps]
-  C --> D["pas : i++"]
-  D --> B
-  B -- non --> E[après la boucle]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 444" role="img" aria-label="Comment tourne une boucle for">
+<rect class="f-box" x="70" y="2" width="200" height="66.25" rx="10"/>
+<text class="f-s" x="170" y="27.6">départ</text>
+<text class="f-c" x="170" y="52.1">int i = 0</text>
+<path class="f-line" d="M170,70.25 L170.0,87.2"/>
+<polygon class="f-head" points="170.0,95.2 164.0,84.2 176.0,84.2"/>
+<path class="f-a" d="M170,96.25 L292,138.25 L170,180.25 L48,138.25 Z"/>
+<text class="f-xs" x="170" y="123.8">test</text>
+<text class="f-c" x="170" y="147.5">i &lt; tab.length ?</text>
+<path class="f-line" d="M170,181.25 L170.0,201.2"/>
+<polygon class="f-head" points="170.0,209.2 164.0,198.2 176.0,198.2"/>
+<text class="f-xs f-b f-l" x="180" y="198.8">oui</text>
+<rect class="f-box" x="70" y="210.25" width="200" height="67.5" rx="10"/>
+<text class="f-b" x="170" y="237.8">corps</text>
+<text class="f-s" x="170" y="261.9">le code à répéter</text>
+<path class="f-line" d="M170,279.75 L170.0,294.8"/>
+<polygon class="f-head" points="170.0,302.8 164.0,291.8 176.0,291.8"/>
+<rect class="f-box" x="70" y="303.75" width="200" height="66.25" rx="10"/>
+<text class="f-s" x="170" y="329.4">pas</text>
+<text class="f-c" x="170" y="353.9">i++</text>
+<path class="f-line" d="M70,336.875 L22,336.875 L22,138.25 L39.0,138.2"/>
+<polygon class="f-head" points="47.0,138.2 36.0,144.2 36.0,132.2"/>
+<path class="f-line" d="M292,138.25 L320,138.25 L320,418 L279.0,418.0"/>
+<polygon class="f-head" points="271.0,418.0 282.0,412.0 282.0,424.0"/>
+<text class="f-xs f-b f-l" x="298" y="130.8">non</text>
+<rect class="f-g" x="70" y="396" width="200" height="44" rx="10"/>
+<text x="170" y="423.6">après la boucle</text>
+</svg>
+</figure>
 
 <p class="caption">Le test passe avant chaque tour. S'il est faux dès le départ, le corps ne tourne jamais.</p>
 
@@ -498,11 +520,28 @@ b[0] = 9;
 System.out.println(a[0]);   // 9
 ```
 
-```mermaid
-flowchart LR
-  A["a"] --> T["cases : 9, 2, 3"]
-  B["b"] --> T
-```
+<figure class="fig">
+<svg viewBox="0 0 340 195" role="img" aria-label="a et b pointent vers les mêmes cases">
+<rect class="f-box" x="78" y="2" width="64" height="42.75" rx="10"/>
+<text class="f-c f-b" x="110" y="28.6">a</text>
+<rect class="f-box" x="198" y="2" width="64" height="42.75" rx="10"/>
+<text class="f-c f-b" x="230" y="28.6">b</text>
+<path class="f-line" d="M110,48 L144.4,83.3"/>
+<polygon class="f-head" points="150.0,89.0 138.0,85.3 146.6,76.9"/>
+<path class="f-line" d="M230,48 L195.6,83.3"/>
+<polygon class="f-head" points="190.0,89.0 193.4,76.9 202.0,85.3"/>
+<rect class="f-a" x="80" y="90" width="60" height="48" rx="4"/>
+<text class="f-c f-b" x="110" y="119.2">9</text>
+<text class="f-c f-s" x="110" y="158.9">[0]</text>
+<rect class="f-a" x="140" y="90" width="60" height="48" rx="4"/>
+<text class="f-c f-b" x="170" y="119.2">2</text>
+<text class="f-c f-s" x="170" y="158.9">[1]</text>
+<rect class="f-a" x="200" y="90" width="60" height="48" rx="4"/>
+<text class="f-c f-b" x="230" y="119.2">3</text>
+<text class="f-c f-s" x="230" y="158.9">[2]</text>
+<text class="f-s" x="170" y="186.9">une seule série de cases</text>
+</svg>
+</figure>
 
 <p class="caption">int[] b = a; copie la flèche, pas les cases. a et b atteignent les mêmes cases.</p>
 

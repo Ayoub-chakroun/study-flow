@@ -16,16 +16,6 @@ sources:
 
 A table rarely stays as it was created. `ALTER TABLE` changes its structure: columns, sizes, types, constraints and its name. `DROP TABLE` removes it. Both are DDL commands: they change the structure, not the rows. TP 1 exercise 3 and TP 2 question 2 are made of exactly these commands.
 
-```mermaid
-flowchart TD
-  A[ALTER TABLE t] --> B[ADD a column]
-  A --> C[MODIFY size, type, default or NOT NULL]
-  A --> D[DROP COLUMN]
-  A --> E[RENAME COLUMN, or RENAME TO a new table name]
-  A --> F[ADD or DROP a constraint]
-  A --> G[DISABLE or ENABLE a constraint]
-```
-
 ### Adding a column
 
 ```sql

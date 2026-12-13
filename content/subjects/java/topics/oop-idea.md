@@ -42,6 +42,42 @@ An **object** is one real thing built from the class. It is also called an **ins
 
 All objects of one class share the same structure and the same methods. Each one holds its own values.
 
+<figure class="fig">
+<svg viewBox="0 0 340 442" role="img" aria-label="One class, two objects">
+<rect class="f-a" x="16" y="2" width="308" height="116" rx="10"/>
+<text class="f-c f-b f-l" x="26" y="25.2">class Book</text>
+<text class="f-xs f-l" x="28" y="59.5">title</text>
+<rect class="f-box f-dash" x="76" y="40" width="238" height="30" rx="6"/>
+<text class="f-xs f-l" x="28" y="99.5">author</text>
+<rect class="f-box f-dash" x="76" y="80" width="238" height="30" rx="6"/>
+<text class="f-xs f-l" x="129.925" y="24.6">the empty form</text>
+<path class="f-line" d="M170,120 L170.0,181.0"/>
+<polygon class="f-head" points="170.0,189.0 164.0,178.0 176.0,178.0"/>
+<rect class="f-y" x="144.911" y="139.5" width="50.1775" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="159.2">new</text>
+<rect class="f-box" x="16" y="190" width="308" height="116" rx="10"/>
+<text class="f-xs f-b f-l" x="26" y="212.6">object 1</text>
+<text class="f-xs f-l" x="28" y="247.6">title</text>
+<rect class="f-box" x="76" y="228" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="248.6">Germinal</text>
+<text class="f-xs f-l" x="28" y="287.6">author</text>
+<rect class="f-box" x="76" y="268" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="288.6">Zola</text>
+<rect class="f-box" x="16" y="322" width="308" height="116" rx="10"/>
+<text class="f-xs f-b f-l" x="26" y="344.6">object 2</text>
+<text class="f-xs f-l" x="28" y="379.6">title</text>
+<rect class="f-box" x="76" y="360" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="380.6">The Lord of the Rings</text>
+<text class="f-xs f-l" x="28" y="419.6">author</text>
+<rect class="f-box" x="76" y="400" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="420.6">Tolkien</text>
+<path class="f-line" d="M324,98 L334,98 L334,340 L333.0,340.0"/>
+<polygon class="f-head" points="325.0,340.0 336.0,334.0 336.0,346.0"/>
+</svg>
+</figure>
+
+<p class="caption">One class, two objects: the same boxes, each with its own values.</p>
+
 ### What is inside a class
 
 A class has members. Each member is one of two kinds:
@@ -113,12 +149,40 @@ A file may hold several classes, but only one of them can be `public`. That publ
 
 Java does not turn your code into machine code for one processor. It goes through an in-between form called **bytecode**.
 
-```mermaid
-flowchart LR
-  A["HelloWorld.java<br/>source code"] -- "javac HelloWorld.java" --> B["HelloWorld.class<br/>bytecode"]
-  B -- "java HelloWorld" --> C["JVM<br/>loads, checks, runs"]
-  C --> D["Windows, Linux, macOS..."]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 495" role="img" aria-label="From HelloWorld.java to a running program">
+<rect class="f-box" x="25" y="2" width="290" height="66.25" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">HelloWorld.java</text>
+<text class="f-s" x="170" y="52.4">the source code you write</text>
+<path class="f-line" d="M170,70.25 L170.0,143.2"/>
+<polygon class="f-head" points="170.0,151.2 164.0,140.2 176.0,140.2"/>
+<rect class="f-y" x="60.3787" y="95.75" width="219.243" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="115.5">javac HelloWorld.java</text>
+<rect class="f-box" x="25" y="152.25" width="290" height="66.25" rx="10"/>
+<text class="f-c f-b" x="170" y="178.9">HelloWorld.class</text>
+<text class="f-s" x="170" y="202.7">bytecode, the same everywhere</text>
+<path class="f-line" d="M170,220.5 L170.0,293.5"/>
+<polygon class="f-head" points="170.0,301.5 164.0,290.5 176.0,290.5"/>
+<rect class="f-y" x="88.5562" y="246" width="162.888" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="265.8">java HelloWorld</text>
+<rect class="f-a" x="25" y="302.5" width="290" height="67.5" rx="10"/>
+<text class="f-b" x="170" y="330.1">JVM</text>
+<text class="f-s" x="170" y="354.1">loads it, checks it, runs it</text>
+<path class="f-line" d="M170,372 L64.5,412.2"/>
+<polygon class="f-head" points="57.0,415.0 65.1,405.5 69.4,416.7"/>
+<rect class="f-box" x="5" y="416" width="104" height="44" rx="10"/>
+<text x="57" y="443.6">Windows</text>
+<path class="f-line" d="M170,372 L170.0,407.0"/>
+<polygon class="f-head" points="170.0,415.0 164.0,404.0 176.0,404.0"/>
+<rect class="f-box" x="118" y="416" width="104" height="44" rx="10"/>
+<text x="170" y="443.6">Linux</text>
+<path class="f-line" d="M170,372 L275.5,412.2"/>
+<polygon class="f-head" points="283.0,415.0 270.6,416.7 274.9,405.5"/>
+<rect class="f-box" x="231" y="416" width="104" height="44" rx="10"/>
+<text x="283" y="443.6">macOS</text>
+<text class="f-s" x="170" y="486.9">any machine that has a JVM</text>
+</svg>
+</figure>
 
 <p class="caption">Compile once with javac. Any machine that has a JVM can then run the same .class file.</p>
 
@@ -255,9 +319,45 @@ Each real book is an **object**. It is one filled copy of the form. Another word
 
 One class can give many objects. They all have the same boxes. Each one has its own values in the boxes.
 
+<figure class="fig">
+<svg viewBox="0 0 340 442" role="img" aria-label="One class, two objects">
+<rect class="f-a" x="16" y="2" width="308" height="116" rx="10"/>
+<text class="f-c f-b f-l" x="26" y="25.2">class Book</text>
+<text class="f-xs f-l" x="28" y="59.5">title</text>
+<rect class="f-box f-dash" x="76" y="40" width="238" height="30" rx="6"/>
+<text class="f-xs f-l" x="28" y="99.5">author</text>
+<rect class="f-box f-dash" x="76" y="80" width="238" height="30" rx="6"/>
+<text class="f-xs f-l" x="129.925" y="24.6">the empty form</text>
+<path class="f-line" d="M170,120 L170.0,181.0"/>
+<polygon class="f-head" points="170.0,189.0 164.0,178.0 176.0,178.0"/>
+<rect class="f-y" x="144.911" y="139.5" width="50.1775" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="159.2">new</text>
+<rect class="f-box" x="16" y="190" width="308" height="116" rx="10"/>
+<text class="f-xs f-b f-l" x="26" y="212.6">object 1</text>
+<text class="f-xs f-l" x="28" y="247.6">title</text>
+<rect class="f-box" x="76" y="228" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="248.6">Germinal</text>
+<text class="f-xs f-l" x="28" y="287.6">author</text>
+<rect class="f-box" x="76" y="268" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="288.6">Zola</text>
+<rect class="f-box" x="16" y="322" width="308" height="116" rx="10"/>
+<text class="f-xs f-b f-l" x="26" y="344.6">object 2</text>
+<text class="f-xs f-l" x="28" y="379.6">title</text>
+<rect class="f-box" x="76" y="360" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="380.6">The Lord of the Rings</text>
+<text class="f-xs f-l" x="28" y="419.6">author</text>
+<rect class="f-box" x="76" y="400" width="238" height="30" rx="6"/>
+<text class="f-l" x="88" y="420.6">Tolkien</text>
+<path class="f-line" d="M324,98 L334,98 L334,340 L333.0,340.0"/>
+<polygon class="f-head" points="325.0,340.0 336.0,334.0 336.0,346.0"/>
+</svg>
+</figure>
+
+<p class="caption">One class, two objects: the same boxes, each with its own values.</p>
+
 <details><summary>Try it: "Reader" with a last name and a first name. Is "Reader" a class or an object? And "Dupont, Alice"?</summary>
 
-`Reader` is the class: the description. "Dupont, Alice" is an object of that class: one real reader with her own values.
+`Reader` is the class: the description. "Dupont, Alice" is an object of that class: one real reader with its own values.
 
 </details>
 
@@ -387,11 +487,27 @@ No. The file must have exactly the name of the public class: `Hello.java`, with 
 
 The computer cannot run your `.java` text directly. Two commands are needed.
 
-```mermaid
-flowchart LR
-  A["HelloWorld.java<br/>your text"] -- "javac HelloWorld.java" --> B["HelloWorld.class<br/>bytecode"]
-  B -- "java HelloWorld" --> C["JVM<br/>runs it"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 374" role="img" aria-label="From HelloWorld.java to a running program">
+<rect class="f-box" x="25" y="2" width="290" height="66.25" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">HelloWorld.java</text>
+<text class="f-s" x="170" y="52.4">your text</text>
+<path class="f-line" d="M170,70.25 L170.0,143.2"/>
+<polygon class="f-head" points="170.0,151.2 164.0,140.2 176.0,140.2"/>
+<rect class="f-y" x="135.519" y="95.75" width="68.9625" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="115.5">javac</text>
+<rect class="f-box" x="25" y="152.25" width="290" height="66.25" rx="10"/>
+<text class="f-c f-b" x="170" y="178.9">HelloWorld.class</text>
+<text class="f-s" x="170" y="202.7">the translation: bytecode</text>
+<path class="f-line" d="M170,220.5 L170.0,293.5"/>
+<polygon class="f-head" points="170.0,301.5 164.0,290.5 176.0,290.5"/>
+<rect class="f-y" x="140.215" y="246" width="59.57" height="29" rx="14.5"/>
+<text class="f-c f-yt" x="170" y="265.8">java</text>
+<rect class="f-a" x="25" y="302.5" width="290" height="67.5" rx="10"/>
+<text class="f-b" x="170" y="330.1">JVM</text>
+<text class="f-s" x="170" y="354.1">runs the translation</text>
+</svg>
+</figure>
 
 <p class="caption">javac translates your text. java starts the JVM, which runs the translation.</p>
 

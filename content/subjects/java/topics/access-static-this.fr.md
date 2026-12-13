@@ -105,12 +105,24 @@ c2.deposit(50);
 // c1.solde = 100, c2.solde = 50, BankAccount.soldePrim = 150
 ```
 
-```mermaid
-flowchart TB
-  cls["classe BankAccount<br/>soldePrim = 150"]
-  o1["c1<br/>solde = 100"] --> cls
-  o2["c2<br/>solde = 50"] --> cls
-```
+<figure class="fig">
+<svg viewBox="0 0 340 221" role="img" aria-label="Deux objets partagent un attribut static">
+<rect class="f-a" x="20" y="2" width="300" height="91" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">class BankAccount</text>
+<text class="f-c" x="170" y="53.4">static soldePrim = 150</text>
+<text class="f-s" x="170" y="77.2">un seul exemplaire pour tous</text>
+<rect class="f-box" x="6" y="149" width="160" height="67.5" rx="10"/>
+<text class="f-c f-b" x="86" y="175.6">c1</text>
+<text class="f-c" x="86" y="200.4">solde = 100</text>
+<path class="f-line f-dash" d="M86,147 L119.1,101.5"/>
+<polygon class="f-head" points="123.8,95.0 122.2,107.4 112.5,100.4"/>
+<rect class="f-box" x="174" y="149" width="160" height="67.5" rx="10"/>
+<text class="f-c f-b" x="254" y="175.6">c2</text>
+<text class="f-c" x="254" y="200.4">solde = 50</text>
+<path class="f-line f-dash" d="M254,147 L220.9,101.5"/>
+<polygon class="f-head" points="216.2,95.0 227.5,100.4 217.8,107.4"/>
+</svg>
+</figure>
 <p class="caption">Chaque objet a son propre solde. Les deux partagent l'unique total static.</p>
 
 Un attribut static est créé et initialisé **une seule fois**, quand Java charge la classe, avant qu'aucun objet n'existe. On y accède par le nom de la classe, `BankAccount.soldePrim`. Java accepte aussi `c1.soldePrim`, mais cela cache le fait que la valeur est partagée : évite-le.

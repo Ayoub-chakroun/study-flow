@@ -62,10 +62,21 @@ a.depot(50);                           // envoie le message depot à cet objet
 
 `new` fait trois choses. Il réserve la mémoire de l'objet, donne à chaque attribut sa valeur de départ et appelle le constructeur qui correspond. Puis il renvoie la référence, que tu ranges dans `a`.
 
-```mermaid
-flowchart LR
-  a["a (référence)"] --> obj["objet CompteBancaire<br/>nom = Sami<br/>solde = 150"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 123" role="img" aria-label="La variable a contient une flèche vers l'objet">
+<rect class="f-a" x="132" y="4" width="200" height="114.5" rx="10"/>
+<text class="f-xs" x="232" y="28.7">objet</text>
+<text class="f-c f-b" x="232" y="52.9">CompteBancaire</text>
+<text class="f-c" x="232" y="77.6">nom = "Sami"</text>
+<text class="f-c" x="232" y="102.4">solde = 150</text>
+<text class="f-c f-b" x="40" y="24.5">a</text>
+<rect class="f-box" x="12" y="35.25" width="56" height="52" rx="10"/>
+<circle class="f-ink" cx="40" cy="61.25" r="5"/>
+<path class="f-line" d="M40,61.25 L123.0,61.2"/>
+<polygon class="f-head" points="131.0,61.2 120.0,67.2 120.0,55.2"/>
+<text class="f-xs" x="40" y="107.8">référence</text>
+</svg>
+</figure>
 <p class="caption">La variable contient une flèche vers l'objet, pas l'objet lui-même.</p>
 
 Si tu oublies `new`, il n'y a pas d'objet. Un attribut de type classe vaut alors `null`, et appeler une méthode dessus arrête le programme avec une `NullPointerException`.
@@ -246,11 +257,39 @@ artiste(pablo);
 System.out.println(pablo[4]);   // Mougins
 ```
 
-```mermaid
-flowchart LR
-  pablo["pablo (appelant)"] --> arr["le tableau<br/>... [4] = Mougins"]
-  sejour["sejour (copie dans la méthode)"] --> arr
-```
+<figure class="fig">
+<svg viewBox="0 0 340 340" role="img" aria-label="Deux références, un seul tableau">
+<rect class="f-box" x="6" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="86" y="28.6">pablo</text>
+<text class="f-xs" x="86" y="51.4">l'appelant</text>
+<rect class="f-box" x="174" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="254" y="28.6">sejour</text>
+<text class="f-xs" x="254" y="51.4">copie dans la</text>
+<text class="f-xs" x="254" y="73.7">méthode</text>
+<path class="f-line" d="M86,91.25 L143.5,131.6"/>
+<polygon class="f-head" points="150.0,136.2 137.6,134.8 144.5,125.0"/>
+<path class="f-line" d="M254,91.25 L196.5,131.6"/>
+<polygon class="f-head" points="190.0,136.2 195.5,125.0 202.4,134.8"/>
+<rect class="f-box" x="70" y="137.25" width="200" height="170" rx="6"/>
+<text class="f-c f-s" x="94" y="159.2">[0]</text>
+<text class="f-l" x="130" y="159.8">Malaga</text>
+<path class="f-tree" d="M70,171.25 H270"/>
+<text class="f-c f-s" x="94" y="193.2">[1]</text>
+<text class="f-l" x="130" y="193.8">La Corogne</text>
+<path class="f-tree" d="M70,205.25 H270"/>
+<text class="f-c f-s" x="94" y="227.2">[2]</text>
+<text class="f-l" x="130" y="227.8">Barcelone</text>
+<path class="f-tree" d="M70,239.25 H270"/>
+<text class="f-c f-s" x="94" y="261.1">[3]</text>
+<text class="f-l" x="130" y="261.9">Vallauris</text>
+<rect class="f-y" x="118" y="273.25" width="152" height="34" rx="0"/>
+<path class="f-tree" d="M70,273.25 H270"/>
+<text class="f-c f-s" x="94" y="295.1">[4]</text>
+<text class="f-yt f-l" x="130" y="295.9">Mougins</text>
+<path class="f-tree" d="M118,137.25 V307.25"/>
+<text class="f-xs" x="170" y="331.8">[4] valait "Cannes" avant l'appel</text>
+</svg>
+</figure>
 <p class="caption">Deux références, un seul tableau : un changement par l'une se voit par l'autre.</p>
 
 Mais la méthode ne peut pas faire pointer la variable de l'appelant vers un autre objet. Si elle écrit `sejour = new String[5];`, seule sa copie bouge, et `pablo` pointe toujours vers l'ancien tableau. Si tu ne veux pas qu'une méthode modifie ton objet, donne-lui une copie, par exemple `pablo.clone()`.
@@ -885,11 +924,39 @@ artiste(pablo);
 System.out.println(pablo[4]);   // Mougins
 ```
 
-```mermaid
-flowchart LR
-  pablo["pablo (ta flèche)"] --> arr["le tableau : ... [4] = Mougins"]
-  sejour["sejour (la copie de la méthode)"] --> arr
-```
+<figure class="fig">
+<svg viewBox="0 0 340 340" role="img" aria-label="Deux références, un seul tableau">
+<rect class="f-box" x="6" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="86" y="28.6">pablo</text>
+<text class="f-xs" x="86" y="51.4">ta flèche</text>
+<rect class="f-box" x="174" y="2" width="160" height="87.25" rx="10"/>
+<text class="f-c f-b" x="254" y="28.6">sejour</text>
+<text class="f-xs" x="254" y="51.4">la copie de la</text>
+<text class="f-xs" x="254" y="73.7">méthode</text>
+<path class="f-line" d="M86,91.25 L143.5,131.6"/>
+<polygon class="f-head" points="150.0,136.2 137.6,134.8 144.5,125.0"/>
+<path class="f-line" d="M254,91.25 L196.5,131.6"/>
+<polygon class="f-head" points="190.0,136.2 195.5,125.0 202.4,134.8"/>
+<rect class="f-box" x="70" y="137.25" width="200" height="170" rx="6"/>
+<text class="f-c f-s" x="94" y="159.2">[0]</text>
+<text class="f-l" x="130" y="159.8">Malaga</text>
+<path class="f-tree" d="M70,171.25 H270"/>
+<text class="f-c f-s" x="94" y="193.2">[1]</text>
+<text class="f-l" x="130" y="193.8">La Corogne</text>
+<path class="f-tree" d="M70,205.25 H270"/>
+<text class="f-c f-s" x="94" y="227.2">[2]</text>
+<text class="f-l" x="130" y="227.8">Barcelone</text>
+<path class="f-tree" d="M70,239.25 H270"/>
+<text class="f-c f-s" x="94" y="261.1">[3]</text>
+<text class="f-l" x="130" y="261.9">Vallauris</text>
+<rect class="f-y" x="118" y="273.25" width="152" height="34" rx="0"/>
+<path class="f-tree" d="M70,273.25 H270"/>
+<text class="f-c f-s" x="94" y="295.1">[4]</text>
+<text class="f-yt f-l" x="130" y="295.9">Mougins</text>
+<path class="f-tree" d="M118,137.25 V307.25"/>
+<text class="f-xs" x="170" y="331.8">[4] valait "Cannes" avant l'appel</text>
+</svg>
+</figure>
 
 <p class="caption">Deux flèches, un seul tableau. Un changement par l'une se voit par l'autre.</p>
 

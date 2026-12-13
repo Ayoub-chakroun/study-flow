@@ -285,7 +285,7 @@ const MAX_PARAGRAPH_WORDS = 60;
 const MAX_SENTENCE_WORDS = 28;
 for (const t of Object.values(topics)) for (const [level, lesson] of Object.entries(t.levels)) {
   const where = `${t.file} (${level})`;
-  const prose = lesson.replace(/```[\s\S]*?```/g, '').replace(/<details>[\s\S]*?<\/details>/g, '');
+  const prose = lesson.replace(/```[\s\S]*?```/g, '').replace(/<details>[\s\S]*?<\/details>/g, '').replace(/<figure[\s\S]*?<\/figure>/g, '');
   const paragraphs = prose.split(/\n\s*\n/).filter((p) => p.trim() && !/^\s*([-*>|]|\d+\.)/.test(p));
   for (const p of paragraphs) {
     const words = p.split(/\s+/).filter(Boolean).length;

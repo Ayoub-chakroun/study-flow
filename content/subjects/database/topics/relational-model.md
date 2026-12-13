@@ -51,11 +51,60 @@ A good key never changes and carries no meaning that could change. That is why t
 
 A **foreign key** is an attribute whose values must exist as the primary key of another table, or of the same table. It is how tables are linked.
 
-```mermaid
-flowchart LR
-  E["EMP<br/>EMPNO, ENAME, MGR#, DEPTNO#"] -- "DEPTNO points to" --> D["DEPT<br/>DEPTNO, DNAME, LOC"]
-  E -- "MGR points to EMPNO" --> E
-```
+<figure class="fig">
+<svg viewBox="0 0 340 356" role="img" aria-label="EMP points to DEPT through DEPTNO">
+<text class="f-c f-b f-e" x="326" y="50.2">EMP</text>
+<rect class="f-box" x="14" y="58" width="312" height="120" rx="6"/>
+<rect class="f-a" x="243" y="118" width="82" height="30" rx="0"/>
+<rect class="f-a" x="243" y="148" width="82" height="30" rx="0"/>
+<path class="f-tree" d="M14,88 H326"/>
+<path class="f-tree" d="M14,118 H326"/>
+<path class="f-tree" d="M14,148 H326"/>
+<path class="f-tree" d="M86,58 V178"/>
+<path class="f-tree" d="M170,58 V178"/>
+<path class="f-tree" d="M242,58 V178"/>
+<text class="f-c f-s f-b" x="50" y="77.9">EMPNO</text>
+<path class="f-rule" d="M28.103125,82.0 H71.896875"/>
+<text class="f-c f-s f-b" x="128" y="77.9">ENAME</text>
+<text class="f-c f-s f-b" x="206" y="77.9">MGR#</text>
+<text class="f-c f-s f-b" x="284" y="77.9">DEPTNO#</text>
+<text class="f-c" x="50" y="108.2">7839</text>
+<text class="f-c" x="128" y="108.2">KING</text>
+<text class="f-c f-s" x="206" y="107.9"></text>
+<text class="f-c" x="284" y="108.2">10</text>
+<text class="f-c" x="50" y="138.2">7566</text>
+<text class="f-c" x="128" y="138.2">JONES</text>
+<text class="f-c" x="206" y="138.2">7839</text>
+<text class="f-c" x="284" y="138.2">20</text>
+<text class="f-c" x="50" y="168.2">7788</text>
+<text class="f-c" x="128" y="168.2">SCOTT</text>
+<text class="f-c" x="206" y="168.2">7566</text>
+<text class="f-c" x="284" y="168.2">20</text>
+<path class="f-line f-dash" d="M206,57 L206,14 L50,14 L50.0,47.0"/>
+<polygon class="f-head" points="50.0,55.0 44.0,44.0 56.0,44.0"/>
+<text class="f-xs f-halo" x="128" y="8.6">MGR points to EMPNO</text>
+<text class="f-c f-b f-e" x="315" y="254.2">DEPT</text>
+<rect class="f-box" x="25" y="262" width="290" height="90" rx="6"/>
+<rect class="f-a" x="26" y="322" width="288" height="30" rx="0"/>
+<path class="f-tree" d="M25,292 H315"/>
+<path class="f-tree" d="M25,322 H315"/>
+<path class="f-tree" d="M105,262 V352"/>
+<path class="f-tree" d="M215,262 V352"/>
+<text class="f-c f-s f-b" x="65" y="281.9">DEPTNO</text>
+<path class="f-rule" d="M38.723749999999995,286.0 H91.27625"/>
+<text class="f-c f-s f-b" x="160" y="281.9">DNAME</text>
+<text class="f-c f-s f-b" x="265" y="281.9">LOC</text>
+<text class="f-c" x="65" y="312.2">10</text>
+<text class="f-c" x="160" y="312.2">ACCOUNTING</text>
+<text class="f-c" x="265" y="312.2">NEW YORK</text>
+<text class="f-c" x="65" y="342.2">20</text>
+<text class="f-c" x="160" y="342.2">RESEARCH</text>
+<text class="f-c" x="265" y="342.2">DALLAS</text>
+<path class="f-line" d="M284,179 L284,204 L65,204 L65.0,252.0"/>
+<polygon class="f-head" points="65.0,260.0 59.0,249.0 71.0,249.0"/>
+<text class="f-xs f-b f-halo" x="174.5" y="195.6">foreign key</text>
+</svg>
+</figure>
 
 <p class="caption">EMP points to DEPT through DEPTNO, and to itself through MGR, the employee's manager.</p>
 
@@ -252,10 +301,52 @@ No. The pair (1, 10) already exists, and a key must be unique. To change the qua
 
 `EMP` does not copy the department's name and city into every employee. It only keeps the department's **number**, `DEPTNO`. That number points to a row of `DEPT`. A column like this is a **foreign key**.
 
-```mermaid
-flowchart LR
-  E["EMP<br/>EMPNO, ENAME, DEPTNO#"] -- "DEPTNO points to" --> D["DEPT<br/>DEPTNO, DNAME, LOC"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 322" role="img" aria-label="EMP points to DEPT through DEPTNO">
+<text class="f-c f-b f-e" x="315" y="16.2">EMP</text>
+<rect class="f-box" x="25" y="24" width="290" height="120" rx="6"/>
+<rect class="f-a" x="216" y="54" width="98" height="30" rx="0"/>
+<rect class="f-a" x="216" y="84" width="98" height="30" rx="0"/>
+<path class="f-tree" d="M25,54 H315"/>
+<path class="f-tree" d="M25,84 H315"/>
+<path class="f-tree" d="M25,114 H315"/>
+<path class="f-tree" d="M105,24 V144"/>
+<path class="f-tree" d="M215,24 V144"/>
+<text class="f-c f-s f-b" x="65" y="43.9">EMPNO</text>
+<path class="f-rule" d="M43.103125,48.0 H86.896875"/>
+<text class="f-c f-s f-b" x="160" y="43.9">ENAME</text>
+<text class="f-c f-s f-b" x="265" y="43.9">DEPTNO#</text>
+<text class="f-c" x="65" y="74.2">7369</text>
+<text class="f-c" x="160" y="74.2">SMITH</text>
+<text class="f-c" x="265" y="74.2">20</text>
+<text class="f-c" x="65" y="104.2">7566</text>
+<text class="f-c" x="160" y="104.2">JONES</text>
+<text class="f-c" x="265" y="104.2">20</text>
+<text class="f-c" x="65" y="134.2">7839</text>
+<text class="f-c" x="160" y="134.2">KING</text>
+<text class="f-c" x="265" y="134.2">10</text>
+<text class="f-c f-b f-e" x="315" y="220.2">DEPT</text>
+<rect class="f-box" x="25" y="228" width="290" height="90" rx="6"/>
+<rect class="f-a" x="26" y="288" width="288" height="30" rx="0"/>
+<path class="f-tree" d="M25,258 H315"/>
+<path class="f-tree" d="M25,288 H315"/>
+<path class="f-tree" d="M105,228 V318"/>
+<path class="f-tree" d="M215,228 V318"/>
+<text class="f-c f-s f-b" x="65" y="247.9">DEPTNO</text>
+<path class="f-rule" d="M38.723749999999995,252.0 H91.27625"/>
+<text class="f-c f-s f-b" x="160" y="247.9">DNAME</text>
+<text class="f-c f-s f-b" x="265" y="247.9">LOC</text>
+<text class="f-c" x="65" y="278.2">10</text>
+<text class="f-c" x="160" y="278.2">ACCOUNTING</text>
+<text class="f-c" x="265" y="278.2">NEW YORK</text>
+<text class="f-c" x="65" y="308.2">20</text>
+<text class="f-c" x="160" y="308.2">RESEARCH</text>
+<text class="f-c" x="265" y="308.2">DALLAS</text>
+<path class="f-line" d="M265,145 L265,170 L65,170 L65.0,218.0"/>
+<polygon class="f-head" points="65.0,226.0 59.0,215.0 71.0,215.0"/>
+<text class="f-xs f-b f-halo" x="165" y="161.6">foreign key</text>
+</svg>
+</figure>
 
 <p class="caption">The arrow is the foreign key. The city of a department is written only once, in DEPT.</p>
 

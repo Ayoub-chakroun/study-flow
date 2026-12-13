@@ -117,12 +117,24 @@ c2.deposit(50);
 // c1.balance = 100, c2.balance = 50, BankAccount.totalDeposits = 150
 ```
 
-```mermaid
-flowchart TB
-  cls["class BankAccount<br/>totalDeposits = 150"]
-  o1["c1<br/>balance = 100"] --> cls
-  o2["c2<br/>balance = 50"] --> cls
-```
+<figure class="fig">
+<svg viewBox="0 0 340 221" role="img" aria-label="Two objects share one static field">
+<rect class="f-a" x="20" y="2" width="300" height="91" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">class BankAccount</text>
+<text class="f-c" x="170" y="53.4">static totalDeposits = 150</text>
+<text class="f-s" x="170" y="77.2">one copy for all accounts</text>
+<rect class="f-box" x="6" y="149" width="160" height="67.5" rx="10"/>
+<text class="f-c f-b" x="86" y="175.6">c1</text>
+<text class="f-c" x="86" y="200.4">balance = 100</text>
+<path class="f-line f-dash" d="M86,147 L119.1,101.5"/>
+<polygon class="f-head" points="123.8,95.0 122.2,107.4 112.5,100.4"/>
+<rect class="f-box" x="174" y="149" width="160" height="67.5" rx="10"/>
+<text class="f-c f-b" x="254" y="175.6">c2</text>
+<text class="f-c" x="254" y="200.4">balance = 50</text>
+<path class="f-line f-dash" d="M254,147 L220.9,101.5"/>
+<polygon class="f-head" points="216.2,95.0 227.5,100.4 217.8,107.4"/>
+</svg>
+</figure>
 <p class="caption">Each object has its own balance. Both share the one static total.</p>
 
 A static field is created and initialised **once**, when Java loads the class, before any object exists. Refer to it with the class name, `BankAccount.totalDeposits`. Java also accepts `c1.totalDeposits`, but that hides the fact that the value is shared, so avoid it.

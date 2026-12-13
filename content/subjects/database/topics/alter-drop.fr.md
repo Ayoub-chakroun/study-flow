@@ -8,16 +8,6 @@ lang: fr
 
 Une table reste rarement comme elle a été créée. `ALTER TABLE` change sa structure : colonnes, tailles, types, contraintes et son nom. `DROP TABLE` la supprime. Ce sont deux commandes LDD : elles changent la structure, pas les lignes. L'exercice 3 du TP 1 et la question 2 du TP 2 sont faits exactement de ces commandes.
 
-```mermaid
-flowchart TD
-  A[ALTER TABLE t] --> B[ADD une colonne]
-  A --> C[MODIFY taille, type, défaut ou NOT NULL]
-  A --> D[DROP COLUMN]
-  A --> E[RENAME COLUMN, ou RENAME TO un nouveau nom de table]
-  A --> F[ADD ou DROP une contrainte]
-  A --> G[DISABLE ou ENABLE une contrainte]
-```
-
 ### Ajouter une colonne
 
 ```sql
