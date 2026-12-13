@@ -15,13 +15,13 @@ It runs in the browser, installs like an app on a PC or an Android phone, and wo
 
 ## The tabs
 
-**Today** is where I start. It counts down to the next exam and shows how many flashcards are due. If I've picked a course to focus on, it gives up to three small steps for it (review its cards, read the next lesson, quiz myself on one I've read) and a 25 minute timer. On the side it lists weak spots from quizzes that went badly, and a reading pace for each course, like "about 1 lesson every 2 days", so I can see when I'm falling behind.
+**Today** is where I start. It counts down to the next exam and has one "Up next" button: review the cards that are due, or read the next lesson of the course with the nearest exam. Under it are up to two more steps, like a quiz on a lesson I've read or one I keep forgetting, and a 25 minute timer that stays folded away until I want it. On the side each course shows a reading pace, like "about 1 lesson every 2 days", so I can see when I'm falling behind.
 
 **Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a regular version and a step-by-step version for starting from zero, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
 
 **Exams** has past papers with worked solutions, sorted by exam date. Papers can stay in the language they were set in. Mine are French, with the solutions in English, and the French terms from every paper add up to a glossary. There's a timed mock mode for sitting one properly.
 
-**Paths** is for learning outside the degree. Some paths cover a language or a job (Python, TypeScript, C++, Rust, back-end, full stack, DevOps, AI agents, game development). Others build one thing from start to finish: a compiler, an operating system, a game, a commercial website, an AI product. Every stage has a "you're done when you can" checklist, a piece to add to one project that grows through the whole path, free resources, and interview questions to answer out loud.
+**Beyond class**, the last switch in Courses, is for learning outside the degree. Some paths cover a language or a job (Python, TypeScript, C++, Rust, back-end, full stack, DevOps, AI agents, game development). Others build one thing from start to finish: a compiler, an operating system, a game, a commercial website, an AI product. Every stage has a "you're done when you can" checklist, a piece to add to one project that grows through the whole path, free resources, and interview questions to answer out loud.
 
 **Search** looks through lessons, flashcards, exam exercises and the French glossary, and ignores accents, so `systeme` finds `système`.
 
