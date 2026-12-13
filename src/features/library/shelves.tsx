@@ -10,17 +10,20 @@ import { spine } from './util';
 type Item = {
   key: string; to: string; kind: string; semester?: string; title: string;
   read: number; total: number; examDate?: string; papers: number; stages?: number;
+  comingSoon?: boolean;
 };
 
 /** All the things you can study, as cards. Courses and paths share the same card. */
 function useItems(): Item[] {
   const progress = useProgress();
   const count = (ids: string[]) => ids.filter((t) => progress.opened[t]).length;
+  // Courses with lessons come first; "coming soon" ones follow so they never push real ones down.
+  const subjects = [...content.subjects].sort((a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon));
   return [
-    ...content.subjects.map((s) => ({
+    ...subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
       read: count(s.topics), total: s.topics.length,
-      examDate: examDateOf(progress, s), papers: s.exams.length,
+      examDate: examDateOf(progress, s), papers: s.exams.length, comingSoon: s.comingSoon,
     })),
     ...content.roadmaps.map((r) => {
       const topics = r.stages.flatMap((st) => st.topics ?? []);
@@ -37,7 +40,7 @@ function Card({ it, showKind }: { it: Item; showKind: boolean }) {
   const started = it.read > 0;
   return (
     <li>
-      <Link to={it.to} className="notebook" style={spine(it.kind)}>
+      <Link to={it.to} className={it.comingSoon ? 'notebook notebook-soon' : 'notebook'} style={spine(it.kind)}>
         {showKind && <span className="notebook-kind">{t(kindOf(it.kind).label)}</span>}
         <span className="notebook-title">{it.title}</span>
         <span className="notebook-foot">
@@ -47,6 +50,7 @@ function Card({ it, showKind }: { it: Item; showKind: boolean }) {
               <span>{started ? t('{read} of {total} lessons read', { read: it.read, total: it.total }) : t.n(it.total, 'lesson')}</span>
             </span>
           )}
+          {it.comingSoon && <span className="notebook-meta">{t('Lessons coming soon')}</span>}
           {it.examDate && <ExamBadge date={it.examDate} />}
           {it.papers > 0 && <span className="notebook-meta">{t.n(it.papers, 'paper')}</span>}
           {it.stages !== undefined && <span className="notebook-meta">{t.n(it.stages, 'stage')}</span>}

@@ -320,6 +320,211 @@ System.out.println(a == c);   // true: the same object
 
 To compare contents, a class defines `equals`. The lesson on core classes shows how.
 
+### Objects that hold other objects
+
+A field can have a class as its type. Then the object does not contain the other object: it holds a **reference** to it, an arrow. The course calls this **composition** or association: a circle **has a** centre, an invoice **has** lines.
+
+Two facts follow from the arrow:
+
+- A field of a class type starts at `null`. Until you assign it with `new` or with a parameter, any call on it throws a `NullPointerException`.
+- If you store an object received as a parameter, the caller still has an arrow to it. A change made through one arrow is seen through the other.
+
+**An array of objects with a counter.** To hold "up to 10 lines", a class keeps an array and an `int` that counts the filled places. TP 4 (exercise 4) builds an invoice this way. A product knows its name, unit price and stock:
+
+```java
+public class Produit {
+    private String nom;
+    private double prixUnitaire;
+    private int quantite;
+
+    public Produit(String nom, double prixUnitaire, int quantite) {
+        this.nom = nom;
+        this.prixUnitaire = prixUnitaire;
+        this.quantite = quantite;
+    }
+
+    public String getNom() { return nom; }
+    public double getPrixUnitaire() { return prixUnitaire; }
+    public int getQuantite() { return quantite; }
+
+    public boolean retirerQuantite(int qte) {
+        if (qte <= quantite) {
+            quantite -= qte;
+            return true;
+        }
+        System.out.println("Stock insuffisant pour " + nom);
+        return false;
+    }
+}
+```
+
+An invoice line points to one product and remembers how many were sold. The TP asks that a sale lowers the stock, so the constructor does it:
+
+```java
+public class LigneDeFacture {
+    private Produit produit;          // the line points to a product
+    private int quantiteVendue;
+
+    public LigneDeFacture(Produit produit, int quantiteVendue) {
+        this.produit = produit;
+        this.quantiteVendue = quantiteVendue;
+        produit.retirerQuantite(quantiteVendue);   // update the stock
+    }
+
+    public double sousTotal() {
+        return produit.getPrixUnitaire() * quantiteVendue;
+    }
+
+    public void afficher() {
+        System.out.println(produit.getNom() + " " + produit.getPrixUnitaire()
+            + " x " + quantiteVendue + " = " + sousTotal());
+    }
+}
+```
+
+The invoice holds an array of lines and a counter:
+
+```java
+public class Facture {
+    private String codeFacture;
+    private LigneDeFacture[] lignes;
+    private int nbLigneDeFactures;
+
+    public Facture(String codeFacture, int taille) {
+        this.codeFacture = codeFacture;
+        lignes = new LigneDeFacture[taille];   // taille empty places, all null
+        nbLigneDeFactures = 0;
+    }
+
+    public void ajouterLigneDeFacture(LigneDeFacture ldf) {
+        if (nbLigneDeFactures < lignes.length) {
+            lignes[nbLigneDeFactures] = ldf;
+            nbLigneDeFactures++;
+        } else {
+            System.out.println("Facture pleine");
+        }
+    }
+
+    public double total() {
+        double t = 0;
+        for (int i = 0; i < nbLigneDeFactures; i++) {   // not lignes.length
+            t += lignes[i].sousTotal();
+        }
+        return t;
+    }
+
+    public void afficher() {
+        System.out.println("Facture " + codeFacture);
+        for (int i = 0; i < nbLigneDeFactures; i++) {
+            lignes[i].afficher();
+        }
+        System.out.println("Total : " + total());
+    }
+}
+```
+
+A short test:
+
+```java
+Produit stylo = new Produit("Stylo", 1.5, 100);
+Produit cahier = new Produit("Cahier", 4.0, 20);
+
+Facture f = new Facture("F001", 10);
+f.ajouterLigneDeFacture(new LigneDeFacture(stylo, 10));
+f.ajouterLigneDeFacture(new LigneDeFacture(cahier, 3));
+f.afficher();
+System.out.println(stylo.getQuantite());
+```
+
+It prints:
+
+```text
+Facture F001
+Stylo 1.5 x 10 = 15.0
+Cahier 4.0 x 3 = 12.0
+Total : 27.0
+90
+```
+
+The last line shows the shared arrow at work. The line changed the stock of `stylo`, and the test sees it through its own variable.
+
+Remember the three rules of the counter:
+
+1. `new LigneDeFacture[taille]` makes the places, not the lines. Each place starts at `null`.
+2. To add, write at index `nb`, then add 1 to `nb`. Check `nb < tableau.length` first.
+3. To walk through, loop up to `nb`. Looping to `tableau.length` reaches a `null` place and crashes on the first method call.
+
+**Links in both directions.** TP 5 (exercise 2) asks that a reader knows the books they borrowed, and a book knows whether it is available and who borrowed it. Each class then has a field of the other's type, and one method must update both sides:
+
+```java
+class Livre {
+    private String titre;
+    private boolean disponible = true;
+    private Lecteur emprunteur;     // null while the book is on the shelf
+
+    public boolean isDisponible() { return disponible; }
+
+    public void preter(Lecteur l) {     // set both fields together
+        disponible = false;
+        emprunteur = l;
+    }
+}
+
+class Lecteur {
+    private String nom;
+    private Livre[] listeLivresEmpruntes = new Livre[5];
+    private int nbEmpruntes = 0;
+
+    public boolean emprunter(Livre l) {
+        if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+            return false;
+        }
+        listeLivresEmpruntes[nbEmpruntes] = l;
+        nbEmpruntes++;
+        l.preter(this);             // the book now knows its reader
+        return true;
+    }
+}
+```
+
+`this` passes the current reader to the book. If you update only one side, the two objects disagree, and a second reader could borrow a book that is already out.
+
+The TP makes `emprunter` return the date the book is due back, and asks for a method `livresEmpruntes()` that returns the borrowed books. The lesson on core classes finishes this exercise with a `Date` class built on `LocalDate`.
+
+### From a UML class diagram to Java
+
+TPs and exams often give the classes as a **UML class diagram**. Each class is a box in three parts: the name, then the fields, then the methods. Translate it line by line.
+
+| UML sign | Java word |
+| --- | --- |
+| `-` | `private` |
+| `+` | `public` |
+| `#` | `protected` |
+| `~` or no sign | nothing (package access) |
+
+In UML the type comes **after** a colon. In Java it comes **before** the name.
+
+| UML | Java |
+| --- | --- |
+| `- nom : String` | `private String nom;` |
+| `+ Produit(nom : String, prix : double, qte : int)` | `public Produit(String nom, double prix, int qte)` |
+| `+ total() : double` | `public double total()` |
+| `+ afficher()` | `public void afficher()` (no type means `void`) |
+| an underlined member | `static` |
+| a name in italics | `abstract` |
+
+The lines between boxes become `extends`, `implements` or fields:
+
+| Line between boxes | Meaning | Java |
+| --- | --- | --- |
+| solid line, empty triangle at the parent | inheritance, "is a" | `class Carre extends Rectangle` |
+| dashed line, empty triangle at the interface | realisation | `class X implements I` |
+| plain line or arrow, maybe a diamond | association or composition, "has a" | a field of the other class |
+
+When an association line carries a number at the far end, it says how many objects are held. `1` gives one field, as in `private Produit produit;`. `*` or `0..10` gives an array with a counter, as in `Facture` above.
+
+Then write the class in a fixed order: fields, constructors, getters and setters, then the other methods. Add `toString` or `afficher` if the TP asks for a display.
+
 ### Worked example: Point and Circle (TP 3)
 
 **Task.** TP 3 asks for a class `Point` with two real coordinates, getters and setters, a `distance` method and a display method. Then a class `Cercle` with a centre of type `Point` and a radius. It needs two constructors: one with a point and a radius, and one with no parameters for the circle of centre (0, 0) and radius 1. Add `surface()` and `perimetre()`.
@@ -419,6 +624,570 @@ One detail matters: `new Cercle(b, 2)` stores the reference `b`, not a copy. If 
 ### In one sentence
 
 A class bundles private fields with constructors and methods, `new` builds an object and returns a reference to it, and every argument is copied.
+
+## Learn (beginner)
+
+This version starts from zero. It teaches you to write your own classes, which is the biggest exercise in every Java exam. Each step adds one piece. At the end, you write a whole class and a test program, like in TP 3 and TP 4.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. write a class with private fields, constructors, getters, setters and methods;
+2. say whether `new X()` compiles, by looking at the constructors;
+3. explain what `this` means in `this.name = name;`;
+4. predict what a method can and cannot change in the caller;
+5. write a class that keeps an array of other objects, with a counter, like the TP 4 library;
+6. turn a UML class diagram into Java code.
+
+### Step 1: what a class must describe
+
+Before writing code, list two things about the thing you model:
+
+- what it **knows**: its information, called its **state**;
+- what it **does**: its actions, called its **behaviour**.
+
+| Thing | What it knows | What it does |
+| --- | --- | --- |
+| Dog | name, breed, age | bark, fetch the stick |
+| Account | number, balance | deposit, withdraw |
+| Car | plate, brand, speed | speed up, stop |
+
+In Java, what it knows becomes **fields** (also called attributes). What it does becomes **methods**.
+
+<details><summary>Try it: for a Book in a library, give two things it knows and two things it does.</summary>
+
+It knows its title and its number of available copies. It can be borrowed and be returned. (Other good answers: author, number of pages; display itself.)
+
+</details>
+
+### Step 2: the fields
+
+Start the class with its fields. Each field has a type and a name. Put `private` in front.
+
+```java
+public class Livre {
+    private String titre;
+    private String auteur;
+    private int nbPages;
+}
+```
+
+Line by line:
+
+- `public class Livre {` starts the class. The file is `Livre.java`.
+- `private String titre;` is a field holding text. `private` means only the code of `Livre` can touch it.
+- `private int nbPages;` is a field holding a whole number.
+
+Why `private`? So that nobody outside can write nonsense, like a book with -50 pages. Other classes must go through the methods of `Livre`. This rule is called **encapsulation**.
+
+Fields get a starting value automatically: `0` for numbers, `0.0` for `double`, `false` for `boolean`, and `null` (meaning "nothing") for objects like `String`.
+
+<details><summary>Try it: a Livre is created and nothing is put in its fields. What are titre and nbPages?</summary>
+
+`titre` is `null`, because `String` is an object type. `nbPages` is `0`, because it is an `int`.
+
+</details>
+
+### Step 3: the constructor, which sets up a new object
+
+A **constructor** is a special block that runs **once**, automatically, when an object is created with `new`. Its job is to put good values in the fields.
+
+```java
+public Livre(String t, String a, int n) {
+    titre = t;
+    auteur = a;
+    nbPages = n;
+}
+```
+
+Two rules make it a constructor:
+
+1. Its name is **exactly** the class name: `Livre`.
+2. It has **no return type**. Not even `void`.
+
+Now we can create a book:
+
+```java
+Livre l = new Livre("Germinal", "Zola", 592);
+```
+
+What happens, in order:
+
+1. `new` reserves memory for a new `Livre` object.
+2. It calls the constructor with `t = "Germinal"`, `a = "Zola"`, `n = 592`.
+3. The constructor copies them into the fields.
+4. `new` gives back an arrow to the object, stored in `l`.
+
+<details><summary>Try it: public void Livre() { nbPages = 1; } is written inside class Livre. Is it a constructor?</summary>
+
+No. The `void` makes it an ordinary method that happens to be named `Livre`. A constructor never has a return type.
+
+</details>
+
+### Step 4: several constructors, and the free one that disappears
+
+A class can have several constructors if their parameters differ. `new` picks the one that matches the values you give, by number and by type.
+
+```java
+public Livre() {                                // no parameter
+    titre = "Sans titre";
+}
+public Livre(String t, String a, int n) {       // three parameters
+    titre = t;
+    auteur = a;
+    nbPages = n;
+}
+```
+
+`new Livre()` uses the first one. `new Livre("Germinal", "Zola", 592)` uses the second.
+
+**The free constructor.** If you write no constructor at all, Java gives you one for free, with no parameters. But as soon as you write **any** constructor, the free one disappears.
+
+```java
+class Pt {
+    int x;
+    Pt(int x) { this.x = x; }
+}
+Pt p = new Pt();   // refused: Pt only has Pt(int)
+```
+
+The compiler says: `constructor Pt in class Pt cannot be applied to given types`. To allow `new Pt()`, write a constructor with no parameters yourself.
+
+<details><summary>Try it: a class has only Point(double x, double y). Does new Point() compile? And new Point(1, 2)?</summary>
+
+`new Point()` does not compile: writing a constructor removed the free one. `new Point(1, 2)` compiles: the `int` values 1 and 2 go up to `double` automatically.
+
+</details>
+
+### Step 5: this, the current object
+
+Programmers like to give parameters the same name as the fields. Then there is a clash:
+
+```java
+public Livre(String titre) {
+    titre = titre;        // does nothing useful!
+}
+```
+
+Inside the constructor, the name `titre` now means the **parameter**. So `titre = titre;` copies the parameter into itself. The field stays `null`.
+
+The fix is `this`. The word `this` means "the object being built" or "the object running this method". `this.titre` is the field of that object.
+
+```java
+public Livre(String titre) {
+    this.titre = titre;   // field = parameter
+}
+```
+
+| Written | Means |
+| --- | --- |
+| `this.titre` | the field `titre` of the current object |
+| `titre` | the parameter (when a parameter has that name) |
+
+One constructor can also call another, with `this(...)` on its **first line**:
+
+```java
+public Livre(String titre) {
+    this(titre, "Inconnu", 0);   // calls the three-parameter constructor
+}
+```
+
+<details><summary>Try it: why does Car(double length) { length = length; } leave the field at 0.0?</summary>
+
+Inside the constructor, `length` means the parameter. The line copies the parameter into itself, and the field is never touched. Write `this.length = length;`.
+
+</details>
+
+### Step 6: getters and setters
+
+The fields are private. So how does another class read the title? With a small public method.
+
+- A **getter** gives the value of a field. Its name is `get` plus the field name.
+- A **setter** changes the value. Its name is `set` plus the field name.
+
+```java
+public String getTitre() {
+    return titre;
+}
+
+public void setNbPages(int nbPages) {
+    if (nbPages > 0) {
+        this.nbPages = nbPages;
+    } else {
+        System.out.println("Nombre de pages refusé : " + nbPages);
+    }
+}
+```
+
+Line by line:
+
+| Line | Meaning |
+| --- | --- |
+| `public String getTitre()` | gives back a `String`, takes nothing |
+| `return titre;` | sends the value of the field back to the caller |
+| `public void setNbPages(int nbPages)` | gives back nothing (`void`), takes the new value |
+| `if (nbPages > 0)` | only accept a sensible value |
+| `this.nbPages = nbPages;` | store it in the field |
+
+This is the point of encapsulation: the setter can **refuse** a bad value. `l.nbPages = -50;` from another class is refused by the compiler, because the field is private.
+
+<details><summary>Try it: write the getter for a private double field named prix.</summary>
+
+`public double getPrix() { return prix; }`. The return type is the field's type, `double`.
+
+</details>
+
+### Step 7: methods that do the work
+
+A method is a named action. Its first line, the **header**, has four parts:
+
+```java
+public double valeurStock() {
+    return prixUnitaire * quantite;
+}
+```
+
+| Part | Here | Meaning |
+| --- | --- | --- |
+| visibility | `public` | other classes may call it |
+| return type | `double` | what it gives back; `void` if nothing |
+| name | `valeurStock` | starts with a small letter |
+| parameters | `()` | what it needs; empty here |
+
+A method can use the fields of its object directly. Here, `prixUnitaire` and `quantite` are the fields of the product that runs the method.
+
+You call a method on an object with a dot: `p.valeurStock()`. Each object answers with its own fields.
+
+A method with a `void` return type does not use `return value;`. A method with another return type **must** reach a `return` with a value of that type.
+
+<details><summary>Try it: write the header of a method retirerQuantite that takes an int qte and gives back nothing.</summary>
+
+`public void retirerQuantite(int qte)`. Nothing comes back, so the return type is `void`.
+
+</details>
+
+### Step 8: what a method can change in the caller
+
+When you call a method, Java gives it a **copy** of each value you pass. This is called **passing by value**. What the copy means depends on the type.
+
+**Case 1: a primitive (int, double, ...).** The method gets a copy of the number. Changing the copy does not change your variable.
+
+```java
+static void doubler(int n) {
+    n = n * 2;
+}
+
+int x = 5;
+doubler(x);
+System.out.println(x);   // 5
+```
+
+**Case 2: an object or an array.** The method gets a copy of the **arrow**. Both arrows lead to the same object. So the method can change what is inside the object.
+
+```java
+static void artiste(String[] sejour) {
+    sejour[4] = "Mougins";
+}
+
+String[] pablo = {"Malaga", "La Corogne", "Barcelone", "Vallauris", "Cannes"};
+artiste(pablo);
+System.out.println(pablo[4]);   // Mougins
+```
+
+```mermaid
+flowchart LR
+  pablo["pablo (your arrow)"] --> arr["the array: ... [4] = Mougins"]
+  sejour["sejour (the method's copy)"] --> arr
+```
+
+<p class="caption">Two arrows, one array. A change through one is seen through the other.</p>
+
+But if the method points its copy to a **new** object, with `sejour = new String[5];`, only its copy moves. Your `pablo` still points to the old array.
+
+<details><summary>Try it: a method receives int[] t and does t[0] = 99. Then another receives int n and does n = 99. What does the caller see each time?</summary>
+
+With the array, the caller sees `99` in its first box: both arrows reach the same array. With the `int`, the caller sees no change: the method only changed its own copy.
+
+</details>
+
+### Step 9: two methods with the same name
+
+A class may have several methods with the **same name** if their **parameters differ**. This is called **overloading**.
+
+```java
+public double calculerMoyenne()
+public double calculerMoyenne(double[] notes)
+```
+
+Java picks the one whose parameters match the call. `System.out.println` is overloaded: there is one for `int`, one for `String`, and more.
+
+You **cannot** overload by changing only the return type. `int f()` and `double f()` in the same class are refused, because a call `f()` would not tell Java which one you mean.
+
+<details><summary>Try it: can a class have void f(int a) and void f(int b)?</summary>
+
+No. The parameter names do not count, only their types and number. Both are `f(int)`, so the second is refused.
+
+</details>
+
+### Step 10: arrows, ==, and lost objects
+
+A variable of a class type holds an arrow, not the object. So `=` copies the arrow:
+
+```java
+Point a = new Point(1, 2);
+Point b = a;          // b points to the same point
+Point c = new Point(1, 2);
+```
+
+| Test | Result | Why |
+| --- | --- | --- |
+| `a == b` | `true` | same object |
+| `a == c` | `false` | two different objects, even with equal values |
+
+So `==` on objects asks "same object?", not "same values?". Comparing values is done with a method `equals`, in the lesson on core classes.
+
+A variable that points to no object holds `null`. Calling a method on it, like `p.afficher()` with `p == null`, stops the program with a `NullPointerException`.
+
+When no arrow points to an object anymore, Java's **garbage collector** frees its memory by itself, later. You never delete objects in Java.
+
+<details><summary>Try it: Point s = new Point(4, 3); Point e = new Point(23, 32); Point p = e; p.x = 12; s = p; What is e.x? Is the point (4, 3) still reachable?</summary>
+
+`e.x` is 12: `p` and `e` point to the same object. The point (4, 3) is not reachable anymore, because `s` now points elsewhere. The garbage collector can free it.
+
+</details>
+
+### Step 11: an object that holds other objects
+
+A field can be an object. A circle has a centre, and the centre is a `Point`:
+
+```java
+public class Cercle {
+    private Point centre;
+    private double rayon;
+
+    public Cercle() {
+        centre = new Point(0, 0);   // build the centre, or it stays null
+        rayon = 1;
+    }
+}
+```
+
+The course calls this **composition**: a circle **has a** point. The trap is forgetting `new` for the field: it stays `null`, and the first call on it crashes.
+
+A field can also be an **array of objects**. This is how TP 4 builds a library that holds many books:
+
+```java
+public class Bibliotheque {
+    private Livre[] livres = new Livre[10];   // 10 empty places
+    private int nbLivres = 0;                 // how many are really used
+}
+```
+
+Two fields work together:
+
+| Field | Meaning |
+| --- | --- |
+| `livres` | the shelf: 10 places, each starting at `null` |
+| `nbLivres` | how many places are filled; it is also the index of the next free place |
+
+| | `livres[0]` | `livres[1]` | `livres[2]` | ... | `nbLivres` |
+| --- | --- | --- | --- | --- | --- |
+| empty library | null | null | null | ... | 0 |
+| after adding 2 books | Germinal | Candide | null | ... | 2 |
+
+To add a book, put it at index `nbLivres`, then add 1 to `nbLivres`. Before that, check the shelf is not full: `nbLivres < livres.length`.
+
+To walk through the books, loop up to `nbLivres`, **not** `livres.length`. The places after `nbLivres` hold `null`.
+
+<details><summary>Try it: with 3 books stored, at which index does the 4th book go, and what is nbLivres after?</summary>
+
+At index 3, which is the old value of `nbLivres`. After adding it, `nbLivres` is 4.
+
+</details>
+
+### Step 12: reading a UML class diagram
+
+Exams and TPs often describe classes with a **UML class diagram**. Each class is a box with three parts:
+
+| Part of the box | Content | Example |
+| --- | --- | --- |
+| top | the class name | `Point` |
+| middle | the fields | `- x : double` |
+| bottom | the methods | `+ getX() : double` |
+
+The sign in front gives the visibility:
+
+| Sign | Java word |
+| --- | --- |
+| `-` | `private` |
+| `+` | `public` |
+| `#` | `protected` |
+| `~` | no word (package access) |
+
+The type comes **after** the colon in UML, and **before** the name in Java. So:
+
+| UML | Java |
+| --- | --- |
+| `- x : double` | `private double x;` |
+| `+ Point(x : double, y : double)` | `public Point(double x, double y)` |
+| `+ getX() : double` | `public double getX()` |
+| `+ setX(x : double)` | `public void setX(double x)` (nothing after the colon means `void`) |
+
+Lines between boxes:
+
+| Line | Meaning | Java |
+| --- | --- | --- |
+| solid line ending in an empty triangle | inheritance ("is a") | `extends`, a later lesson |
+| dashed line ending in an empty triangle | implements an interface | `implements`, a later lesson |
+| plain line, sometimes with a diamond | one class holds another ("has a") | a field of that type |
+
+<details><summary>Try it: translate - rayon : double and + surface() : double to Java.</summary>
+
+`private double rayon;` and `public double surface()`. The minus means private, the plus means public, and the type moves in front of the name.
+
+</details>
+
+### Exam recipe: write a class from a description
+
+Follow these steps in order, and you will not forget a part:
+
+1. **Header.** `public class Name {`. The file is `Name.java`.
+2. **Fields.** One `private` line per piece of information. Choose the type: whole number `int`, decimal `double`, text `String`, yes/no `boolean`, another object its class name, many objects an array.
+3. **Constructor(s).** As described. "Fixed at creation" means a constructor parameter. "Starts at zero" means set it to 0 in the constructor. Use `this.x = x;`.
+4. **Getters and setters.** Only those asked for. Getter: same type as the field, `return`. Setter: `void`, one parameter.
+5. **Each method.** Copy its header from the text. Ask: what does it give back? What does it need? Then write the body.
+6. **Test class.** `public class TestName` with `main`. Create the objects with `new`, then call the methods in the order of the text.
+
+### Exam recipe: does new X(...) compile?
+
+1. List the constructors written in class `X`.
+2. If there is none, only `new X()` works (the free one).
+3. If there is at least one, the free one is gone. `new X(...)` must match one written constructor, by number of values and by types.
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 4, exercise 3).** Write a class `Livre` with a title, an author, a number of pages and a number of available copies. Add `emprunter()`, which removes one copy or shows an error if none is left; `retourner()`, which adds one copy; and `afficher()`. Then write a class `Bibliotheque` holding an array of 10 books and a counter `nbLivres`, with `ajouterUnLivre(Livre l)` (only if the array is not full), `afficherTous()` and `chercherParTitre(String t)`, which gives back the book or `null`.
+
+**Decision 1: the fields of Livre.** Title and author are text: `String`. Pages and copies are whole numbers: `int`. All `private`.
+
+**Decision 2: the constructor of Livre.** The text says nothing special, so take one value for each field.
+
+**Decision 3: emprunter.** "If the book is not available, show an error." So test `nbExemplairesDisponibles > 0` first.
+
+```java
+public class Livre {
+    private String titre;
+    private String auteur;
+    private int nbPages;
+    private int nbExemplairesDisponibles;
+
+    public Livre(String titre, String auteur, int nbPages, int nbExemplaires) {
+        this.titre = titre;
+        this.auteur = auteur;
+        this.nbPages = nbPages;
+        this.nbExemplairesDisponibles = nbExemplaires;
+    }
+
+    public String getTitre() {
+        return titre;
+    }
+
+    public void emprunter() {
+        if (nbExemplairesDisponibles > 0) {
+            nbExemplairesDisponibles--;
+        } else {
+            System.out.println("Erreur : " + titre + " n'est pas disponible");
+        }
+    }
+
+    public void retourner() {
+        nbExemplairesDisponibles++;
+    }
+
+    public void afficher() {
+        System.out.println(titre + ", " + auteur + ", " + nbPages
+            + " pages, " + nbExemplairesDisponibles + " disponible(s)");
+    }
+}
+```
+
+**Decision 4: the fields of Bibliotheque.** An array of `Livre` with 10 places, and the counter `nbLivres` starting at 0.
+
+**Decision 5: ajouterUnLivre.** Check the array is not full (`nbLivres < livres.length`). Then put the book at index `nbLivres` and add 1.
+
+**Decision 6: chercherParTitre.** Walk through the stored books only (up to `nbLivres`). Compare titles with `equals`, because `==` compares arrows, not text. If nothing matches, give back `null`.
+
+```java
+public class Bibliotheque {
+    private Livre[] livres = new Livre[10];
+    private int nbLivres = 0;
+
+    public void ajouterUnLivre(Livre l) {
+        if (nbLivres < livres.length) {
+            livres[nbLivres] = l;
+            nbLivres++;
+        } else {
+            System.out.println("La bibliothèque est pleine");
+        }
+    }
+
+    public void afficherTous() {
+        for (int i = 0; i < nbLivres; i++) {
+            livres[i].afficher();
+        }
+    }
+
+    public Livre chercherParTitre(String t) {
+        for (int i = 0; i < nbLivres; i++) {
+            if (livres[i].getTitre().equals(t)) {
+                return livres[i];
+            }
+        }
+        return null;
+    }
+}
+```
+
+**Decision 7: the test program.**
+
+```java
+public class TestBibliotheque {
+    public static void main(String[] args) {
+        Bibliotheque b = new Bibliotheque();
+        b.ajouterUnLivre(new Livre("Germinal", "Zola", 592, 1));
+        b.ajouterUnLivre(new Livre("Candide", "Voltaire", 160, 2));
+
+        Livre g = b.chercherParTitre("Germinal");
+        g.emprunter();
+        g.emprunter();
+        g.retourner();
+        b.afficherTous();
+        System.out.println(b.chercherParTitre("Nana"));
+    }
+}
+```
+
+**Check the result.** The screen shows:
+
+```text
+Erreur : Germinal n'est pas disponible
+Germinal, Zola, 592 pages, 1 disponible(s)
+Candide, Voltaire, 160 pages, 2 disponible(s)
+null
+```
+
+The first `emprunter()` takes the only copy (1 becomes 0). The second finds 0 and shows the error. `retourner()` brings it back to 1. "Nana" is not in the library, so the search gives `null`.
+
+### Remember this
+
+- Fields are `private`. Methods that others use are `public`.
+- A constructor has the class name and **no return type**. `new` calls it once.
+- Writing any constructor removes the free one with no parameters.
+- `this.x = x;` puts the parameter `x` into the field `x`.
+- A method gets copies: a primitive cannot be changed for the caller, but an object's content can.
+- An array of objects plus a counter: add at index `counter`, loop up to `counter`.
+- UML: `-` private, `+` public, type after the colon.
 
 ## Key points
 
@@ -636,5 +1405,179 @@ A: The setter can check the new value and refuse a bad one, and the field stays 
    ```
 
    The one-seat sale reuses the many-seat sale, so the rule is written once. The full exam with its test program is in the past exams.
+
+   </details>
+
+6. TP 3, exercise 3: write a class `Etudiant` with `matricule`, `nom`, `prenom` and `moyenne` (a `double`). Give it a constructor for all four fields, getters and setters, `afficher()`, and `admis()`, which returns `true` when the average is 10 or more. Then write `TestEtudiant`, which stores students in an array, displays them and says for each whether they passed.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class Etudiant {
+       private String matricule;
+       private String nom;
+       private String prenom;
+       private double moyenne;
+
+       public Etudiant(String matricule, String nom, String prenom, double moyenne) {
+           this.matricule = matricule;
+           this.nom = nom;
+           this.prenom = prenom;
+           this.moyenne = moyenne;
+       }
+
+       public String getMatricule() { return matricule; }
+       public void setMatricule(String matricule) { this.matricule = matricule; }
+       public String getNom() { return nom; }
+       public void setNom(String nom) { this.nom = nom; }
+       public String getPrenom() { return prenom; }
+       public void setPrenom(String prenom) { this.prenom = prenom; }
+       public double getMoyenne() { return moyenne; }
+       public void setMoyenne(double moyenne) { this.moyenne = moyenne; }
+
+       public boolean admis() {
+           return moyenne >= 10;
+       }
+
+       public void afficher() {
+           System.out.println(matricule + " " + nom + " " + prenom + " " + moyenne);
+       }
+   }
+   ```
+
+   ```java
+   public class TestEtudiant {
+       public static void main(String[] args) {
+           Etudiant[] classe = {
+               new Etudiant("E01", "Ben Ali", "Sami", 12.5),
+               new Etudiant("E02", "Trabelsi", "Ines", 9.75)
+           };
+           for (int i = 0; i < classe.length; i++) {
+               classe[i].afficher();
+               if (classe[i].admis()) {
+                   System.out.println("Admis");
+               } else {
+                   System.out.println("Non admis");
+               }
+           }
+       }
+   }
+   ```
+
+   It prints each student, then `Admis` for 12.5 and `Non admis` for 9.75. `admis()` returns the comparison directly: `moyenne >= 10` is already a `boolean`, so no `if` is needed.
+
+   </details>
+
+7. TP 3, exercise 7, given here as a UML box. Write the class and a test that stores two accounts in an array, makes a deposit and two withdrawals, then displays the accounts.
+
+   ```text
+   CompteBancaire
+   - numero : String
+   - proprietaire : String
+   - solde : double
+   + CompteBancaire(numero : String, proprietaire : String, solde : double)
+   + deposer(montant : double)
+   + retirer(montant : double) : boolean
+   + afficher()
+   ```
+
+   <details><summary>Solution</summary>
+
+   ```java
+   public class CompteBancaire {
+       private String numero;
+       private String proprietaire;
+       private double solde;
+
+       public CompteBancaire(String numero, String proprietaire, double solde) {
+           this.numero = numero;
+           this.proprietaire = proprietaire;
+           this.solde = solde;
+       }
+
+       public void deposer(double montant) {
+           solde += montant;
+       }
+
+       public boolean retirer(double montant) {
+           if (montant <= solde) {
+               solde -= montant;
+               return true;
+           }
+           System.out.println("Solde insuffisant");
+           return false;
+       }
+
+       public void afficher() {
+           System.out.println(numero + " " + proprietaire + " " + solde);
+       }
+   }
+   ```
+
+   ```java
+   public class TestCompteBancaire {
+       public static void main(String[] args) {
+           CompteBancaire[] comptes = {
+               new CompteBancaire("C1", "Sami", 100),
+               new CompteBancaire("C2", "Ines", 50)
+           };
+           comptes[0].deposer(20);
+           comptes[1].retirer(80);
+           comptes[1].retirer(30);
+           for (int i = 0; i < comptes.length; i++) {
+               comptes[i].afficher();
+           }
+       }
+   }
+   ```
+
+   It prints `Solde insuffisant` once, then `C1 Sami 120.0` and `C2 Ines 20.0`. The withdrawal of 80 from 50 is refused, and the withdrawal of 30 goes through. `deposer` has no type after the colon in UML, so it is `void`.
+
+   </details>
+
+8. TP 4, exercise 2: write a class `Rectangle` whose fields are `sommet`, a `Point` for the top-left corner, and two `double`s, `longueur` and `largeur`. Add two constructors, `surface()`, `perimetre()`, `afficher()` and `appartient(Point p)`, which says whether `p` lies inside the rectangle. Use the `Point` class from TP 3 with getters `getX()` and `getY()`.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class Rectangle {
+       private Point sommet;        // top-left corner
+       private double longueur;     // along x
+       private double largeur;      // along y
+
+       public Rectangle(Point sommet, double longueur, double largeur) {
+           this.sommet = sommet;
+           this.longueur = longueur;
+           this.largeur = largeur;
+       }
+
+       public Rectangle() {
+           this(new Point(0, 0), 1, 1);
+       }
+
+       public double surface() {
+           return longueur * largeur;
+       }
+
+       public double perimetre() {
+           return 2 * (longueur + largeur);
+       }
+
+       public boolean appartient(Point p) {
+           double x0 = sommet.getX();
+           double y0 = sommet.getY();
+           return p.getX() >= x0 && p.getX() <= x0 + longueur
+               && p.getY() >= y0 && p.getY() <= y0 + largeur;
+       }
+
+       public void afficher() {
+           System.out.println("Sommet (" + sommet.getX() + ", " + sommet.getY() + "), "
+               + longueur + " x " + largeur + ", surface " + surface()
+               + ", perimetre " + perimetre());
+       }
+   }
+   ```
+
+   The TP does not say which way the axes go. This solution assumes `longueur` runs along x, `largeur` along y, and y grows downwards, as on a screen, since the corner is the top-left one. State your assumption in an exam answer.
+
+   With `new Rectangle(new Point(1, 2), 4, 3)`, x goes from 1 to 5 and y from 2 to 5. So `appartient(new Point(3, 4))` is `true` and `appartient(new Point(6, 4))` is `false`. The second constructor calls the first with `this(...)`, so the fields are set in one place.
 
    </details>

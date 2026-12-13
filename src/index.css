@@ -139,6 +139,8 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   background: var(--surface); border: 1px solid var(--rule); border-left: 6px solid var(--spine); border-radius: 6px var(--radius) var(--radius) 6px;
 }
 .notebook:hover { border-color: var(--spine); }
+.notebook-soon { border-left-style: dashed; }
+.notebook-soon .notebook-title { color: var(--muted); }
 .notebook-kind { color: var(--spine); font-weight: 700; font-size: 0.85rem; }
 .notebook-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .notebook-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; color: var(--muted); font-size: 0.9rem; }

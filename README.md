@@ -17,7 +17,7 @@ It runs in the browser, installs like an app on a PC or an Android phone, and wo
 
 **Today** is where I start. It counts down to the next exam and shows how many flashcards are due. If I've picked a course to focus on, it gives up to three small steps for it (review its cards, read the next lesson, quiz myself on one I've read) and a 25 minute timer. On the side it lists weak spots from quizzes that went badly, and a reading pace for each course, like "about 1 lesson every 2 days", so I can see when I'm falling behind.
 
-**Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a short version and a slower beginner version, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
+**Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a regular version and a step-by-step version for starting from zero, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
 
 **Exams** has past papers with worked solutions, sorted by exam date. Papers can stay in the language they were set in. Mine are French, with the solutions in English, and the French terms from every paper add up to a glossary. There's a timed mock mode for sitting one properly.
 
@@ -87,7 +87,8 @@ A lesson file has a YAML header and a few sections. Only `## Learn` is required.
 
 | Section | What goes in it |
 | --- | --- |
-| `## Learn` | The full lesson, in the outline described in `content/WRITING.md`. Older topics may also have `## Learn (beginner)`, a simpler version. |
+| `## Learn` | The regular lesson, in the outline described in `content/WRITING.md`. |
+| `## Learn (beginner)` | The step-by-step version for a student starting from zero, also described there. |
 | `## Key points` | Bullet list, used to check "explain it back" |
 | `## Explain it back` | The prompt for explaining it in your own words |
 | `## Cards` | `Q:` / `A:` pairs, or `term :: definition` lines |

@@ -43,6 +43,8 @@ export type Subject = {
   lang: string;
   semester?: string;
   examDate?: string;
+  /** True when the course is listed but has no lessons yet ("status: coming-soon" in subject.yaml). */
+  comingSoon?: boolean;
   topics: string[];
   exams: string[];
   meta: Meta;

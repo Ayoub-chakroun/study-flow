@@ -187,6 +187,322 @@ public class Hello {
 
 A class describes what its objects share, and `javac` turns a Java program into bytecode that any JVM runs, starting from `main`.
 
+## Learn (beginner)
+
+This version starts from zero. You do not need to know anything about programming. Go step by step, and do every "Try it" before you move on.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. explain the words **class**, **object**, **instance** and **instantiation**, with an example;
+2. point at the **attributes** and the **methods** in a class;
+3. write, compile and run a first Java program;
+4. say what `javac` does, what `java` does, and what the JVM is;
+5. read the words typed after `java Hello`, without crashing the program.
+
+### Step 1: what a program is
+
+A **program** is a list of instructions for the computer. The computer does them one after the other, from top to bottom, like a cooking recipe.
+
+The computer only understands very precise instructions. So we write them in a **programming language**, with strict rules. Java is one of these languages.
+
+A Java program is written in a plain text file. Its name ends with `.java`, for example `Hello.java`. That text is called the **source code**.
+
+<details><summary>Try it: is a program something the computer guesses, or something it follows exactly?</summary>
+
+It follows it exactly, instruction by instruction. If one instruction is wrong, the computer does not fix it for you. That is why the rules of Java matter so much.
+
+</details>
+
+### Step 2: why we cut programs into objects
+
+Small programs are easy. Big programs are hard, because one change can break other parts.
+
+Think about a program for a library. It handles books, newspapers, readers and staff. There are two ways to start.
+
+| Way | First question you ask | What you write first |
+| --- | --- | --- |
+| **Procedural** | "What must the program do?" | the actions: lend a book, return a book |
+| **Object-oriented** | "What is the program made of?" | the things: books, readers, employees |
+
+Now imagine that every book needs a new number, the ISBN.
+
+- In the procedural way, you hunt for every action that uses books, and you change each one.
+- In the object way, everything about books is kept in one place. You change that place, and the rest stays the same.
+
+That is the whole reason for **object-oriented programming** (OOP in English, POO in French): keep each thing and its code together, so a change stays small.
+
+<details><summary>Try it: in the object way, where do you add the ISBN?</summary>
+
+In the one place that describes books. The other parts of the program do not need to change.
+
+</details>
+
+### Step 3: class and object
+
+Look at two books: "Germinal" by Zola, and "The Lord of the Rings" by Tolkien. They are different books, but they have the same kind of information: a title and an author.
+
+So we write the description once. That description is a **class**. Think of it as an empty form with boxes to fill.
+
+Each real book is an **object**. It is one filled copy of the form. Another word for object is **instance**. Making a new object from a class is called **instantiation**.
+
+| Word | Meaning | Library example |
+| --- | --- | --- |
+| class | the description, the empty form | `Book`: has a title and an author |
+| object (instance) | one real thing made from the class | "Germinal", Zola |
+| instantiation | the act of making an object | making the "Germinal" object |
+
+One class can give many objects. They all have the same boxes. Each one has its own values in the boxes.
+
+<details><summary>Try it: "Reader" with a last name and a first name. Is "Reader" a class or an object? And "Dupont, Alice"?</summary>
+
+`Reader` is the class: the description. "Dupont, Alice" is an object of that class: one real reader with her own values.
+
+</details>
+
+### Step 4: what is inside a class
+
+A class contains two kinds of things. Together they are called its **members**.
+
+- An **attribute** is a box that holds one piece of information. A book's title is an attribute.
+- A **method** is an action the object can do. It is a small list of instructions with a name.
+
+Here is the class from the course slides. The text after `//` is a comment: Java ignores it, it is only for humans.
+
+```java
+class BankAccount {
+    String owner;          // attribute
+    double balance;        // attribute
+
+    double getBalance() {  // method
+        return balance;
+    }
+
+    void deposit(double v) {  // method
+        balance = balance + v;
+    }
+}
+```
+
+Line by line:
+
+| Line | What it means |
+| --- | --- |
+| `class BankAccount {` | We describe a class named `BankAccount`. Its content is between `{` and the last `}`. |
+| `String owner;` | An attribute named `owner`. `String` means it holds text. |
+| `double balance;` | An attribute named `balance`. `double` means it holds a number with a decimal point. |
+| `double getBalance() {` | A method named `getBalance`. The `double` in front says it gives back a number. |
+| `return balance;` | It gives back the value of `balance`. |
+| `void deposit(double v) {` | A method named `deposit`. It receives a number `v`. `void` means it gives nothing back. |
+| `balance = balance + v;` | The new balance is the old balance plus `v`. |
+
+How to tell them apart: a method has round brackets `( )` and a block `{ }`. An attribute does not.
+
+<details><summary>Try it: how many attributes and how many methods does BankAccount have?</summary>
+
+Two attributes, `owner` and `balance`. Two methods, `getBalance` and `deposit`. The methods have brackets `( )`, the attributes do not.
+
+</details>
+
+### Step 5: making an object and talking to it
+
+A class alone does nothing. You must make an object with the word `new`.
+
+```java
+BankAccount a = new BankAccount();   // instantiation
+a.owner = "Alice";
+a.deposit(50);                        // a message to a
+System.out.println(a.getBalance());   // prints 50.0
+```
+
+Line by line:
+
+1. `new BankAccount()` makes a new account object. `BankAccount a =` gives it the name `a`, so we can use it.
+2. `a.owner = "Alice";` writes "Alice" in the `owner` box of this object. The dot `.` means "inside `a`".
+3. `a.deposit(50);` asks the object `a` to run its `deposit` method with `v` equal to 50. Its balance goes from 0.0 to 50.0.
+4. `System.out.println(...)` shows a line on the screen. Here it shows the result of `a.getBalance()`, so the screen shows `50.0`.
+
+Asking an object to run one of its methods is called **sending a message**. Objects work together by sending messages to each other.
+
+The values in an object's boxes, at a given moment, are its **state**. Its methods are its **behaviour**.
+
+| Object `a`, after these lines | |
+| --- | --- |
+| `owner` | `"Alice"` |
+| `balance` | `50.0` |
+
+A second account, `b`, would have its own boxes. Depositing into `a` does not change `b`.
+
+<details><summary>Try it: after a.deposit(50) and then a.deposit(20), what does a.getBalance() give?</summary>
+
+`70.0`. The first call adds 50 to 0.0, the second adds 20 to 50.0. The balance keeps its value between the two calls because it is stored in the object.
+
+</details>
+
+### Step 6: your first complete program
+
+Every Java program needs a starting point. Java always starts at a method named `main`.
+
+```java
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello the world");
+    }
+}
+```
+
+When you run it, the screen shows:
+
+```text
+Hello the world
+```
+
+Line by line:
+
+| Piece | What it means |
+| --- | --- |
+| `public class HelloWorld` | A class named `HelloWorld`. The file **must** be called `HelloWorld.java`, with the same capital letters. |
+| `public static void main(String[] args)` | The starting point. Learn this line by heart: Java looks for exactly this. |
+| `public` | Visible from outside, so Java can call it. |
+| `static` | Belongs to the class itself, so Java can call it without making an object first. |
+| `void` | Gives nothing back. |
+| `String[] args` | Receives the words typed after the program's name (Step 8). |
+| `System.out.println("...");` | Shows the text between quotes, then goes to a new line. |
+| `;` | Ends an instruction, like a full stop ends a sentence. |
+
+Three rules that catch beginners:
+
+- Java sees capitals as different letters. `Main` is not `main`, and `string` is not `String`.
+- A file can contain several classes, but only one `public` class. The file has that class's name.
+- Class names start with a capital (`HelloWorld`). Method and variable names start with a small letter (`main`, `balance`).
+
+<details><summary>Try it: you save public class Hello in a file named hello.java. Will it compile?</summary>
+
+No. The file must have exactly the name of the public class: `Hello.java`, with a capital H.
+
+</details>
+
+### Step 7: from your text file to a running program
+
+The computer cannot run your `.java` text directly. Two commands are needed.
+
+```mermaid
+flowchart LR
+  A["HelloWorld.java<br/>your text"] -- "javac HelloWorld.java" --> B["HelloWorld.class<br/>bytecode"]
+  B -- "java HelloWorld" --> C["JVM<br/>runs it"]
+```
+
+<p class="caption">javac translates your text. java starts the JVM, which runs the translation.</p>
+
+1. **`javac HelloWorld.java`** is the **compiler**. It checks your text. If there is a mistake, it shows an error and stops. If all is fine, it writes a new file, `HelloWorld.class`. That file contains **bytecode**, a form the computer can run but humans do not read.
+2. **`java HelloWorld`** starts the **JVM** (Java Virtual Machine). The JVM reads the bytecode and runs it, starting at `main`. Notice: you write the class name, **without** `.class`.
+
+Why this middle step? The same `.class` file runs on Windows, Linux or macOS, as long as a JVM is installed. The course slogan is "write once, run anywhere". With C, you must compile again for each kind of machine.
+
+Java pays for this with some speed and memory. In return, Java cleans memory by itself. A part of the JVM called the **garbage collector** removes objects nobody uses anymore.
+
+The JDK (Java Development Kit) is the set of tools you install. Besides `javac` and `java`, it has `jdb` (to find bugs), `javap` (to look inside a `.class` file) and `javadoc` (to make documentation pages).
+
+<details><summary>Try it: put these in order: java Hello, writing Hello.java, javac Hello.java.</summary>
+
+First you write `Hello.java`. Then `javac Hello.java` makes `Hello.class`. Then `java Hello` runs it.
+
+</details>
+
+### Step 8: words typed after the program's name
+
+You can type words after `java Hello`. They are called **command-line arguments**. Java puts them in `args`, which is an **array**: a numbered row of boxes. Numbering starts at **0**.
+
+With `java Hello Ali Sana`:
+
+| | |
+| --- | --- |
+| `args[0]` | `"Ali"` |
+| `args[1]` | `"Sana"` |
+| `args.length` | `2` (how many words) |
+
+```java
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello " + args[0] + " !");
+    }
+}
+```
+
+The `+` glues pieces of text together. `java Hello Ali` shows `Hello Ali !`.
+
+But `java Hello`, with no word, crashes. `args` is empty, so `args[0]` does not exist. Java stops with an error named `ArrayIndexOutOfBoundsException`. The exercise at the end fixes this.
+
+<details><summary>Try it: with java Hello A B C, what is args.length, and what is args[2]?</summary>
+
+`args.length` is 3. `args[2]` is `"C"`, because counting starts at 0: `args[0]` is A, `args[1]` is B, `args[2]` is C.
+
+</details>
+
+### Exam recipe: explain a term
+
+Questions like "Expliquer le terme Instanciation" come up in the exams. Answer in three parts:
+
+1. **Definition** in one sentence, with the key word: "Instantiation is creating an object from a class."
+2. **How in Java**: "It is done with `new`, which calls the constructor."
+3. **Example**: "`BankAccount a = new BankAccount();` creates one account object."
+
+### Exam recipe: does this program start?
+
+Check these four things, in order:
+
+1. Is the file named exactly like the `public class`, plus `.java`?
+2. Is there a method written exactly `public static void main(String[] args)`?
+3. Is it run with `java ClassName`, without `.class`?
+4. If it reads `args[0]`, was a word typed? If not, it crashes.
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 1).** Write a program `Hello`. `java Hello Toto` must show `Hello Toto !`. With no word, it must show `Hello World !` instead of crashing. With several words, it must greet each one.
+
+**Decision 1: where does the code go?** Every program starts in `main`, inside a public class. The class is `Hello`, so the file is `Hello.java`.
+
+**Decision 2: how to avoid the crash?** Before reading `args[0]`, check how many words there are. `args.length == 0` means "no word". `==` asks "is it equal?".
+
+**Decision 3: how to greet every word?** Use a **loop**: a block that repeats. `for (int i = 0; i < args.length; i++)` repeats with `i` equal to 0, then 1, then 2, and stops before `args.length`.
+
+```java
+public class Hello {
+    public static void main(String[] args) {
+        if (args.length == 0) {
+            System.out.println("Hello World !");
+        }
+        for (int i = 0; i < args.length; i++) {
+            System.out.println("Hello " + args[i] + " !");
+        }
+    }
+}
+```
+
+Line by line:
+
+| Line | What it does |
+| --- | --- |
+| `if (args.length == 0) {` | Only if no word was typed... |
+| `System.out.println("Hello World !");` | ...show `Hello World !`. |
+| `for (int i = 0; i < args.length; i++) {` | Repeat once for each word. `i` is the box number. |
+| `System.out.println("Hello " + args[i] + " !");` | Greet the word in box `i`. |
+
+**Check the result.**
+
+- `java Hello` shows `Hello World !`. The loop runs 0 times, because `args.length` is 0.
+- `java Hello Ali Sana` shows `Hello Ali !` then `Hello Sana !`. The `if` is false, so nothing else.
+
+### Remember this
+
+- A **class** is the description. An **object** (instance) is one real thing made from it with `new`. Making it is **instantiation**.
+- A class has **attributes** (information) and **methods** (actions, with `( )`).
+- The file is named like the public class: `public class Hello` goes in `Hello.java`.
+- Java starts at `public static void main(String[] args)`.
+- `javac Hello.java` makes `Hello.class` (bytecode). `java Hello` runs it on the JVM.
+- `args[0]` is the first word typed after the class name. Check `args.length` first.
+
 ## Key points
 
 - Procedural: functions first. Object-oriented: things first.

@@ -179,6 +179,359 @@ int secondes = s % 60;            // 51
 
 Chaque valeur Java a un type, la division entière supprime les décimales, monter l'échelle des types est automatique, et descendre demande un cast qui coupe.
 
+## Learn (beginner)
+
+Cette version part de zéro. Elle explique comment Java range les valeurs et comment il calcule. La plupart des questions d'examen « qu'affiche ce code ? » viennent de cette leçon, alors prends ton temps.
+
+### Ce que tu sauras faire
+
+À la fin de cette leçon, tu sauras :
+
+1. créer des variables du bon type ;
+2. dire si une ligne comme `float f = 2.5;` compile, et pourquoi ;
+3. prévoir le résultat d'un calcul, y compris le piège de la division entière ;
+4. distinguer `j++` de `++j` ;
+5. lire un nombre tapé au clavier.
+
+### Étape 1 : une variable est une boîte avec une étiquette
+
+Un programme doit se souvenir de valeurs : un âge, un prix, un nom. Il range chaque valeur dans une **variable**. Imagine une boîte avec une étiquette dessus.
+
+```java
+int age = 20;
+```
+
+Morceau par morceau :
+
+- `int` est le **type** : la sorte de valeur que la boîte peut contenir. `int` veut dire un nombre entier.
+- `age` est le **nom** de la boîte.
+- `=` veut dire « mets dans la boîte ». Ce n'est pas le « égal » des maths.
+- `20` est la valeur rangée.
+- `;` termine l'instruction.
+
+Ensuite tu peux changer la valeur : `age = 21;`. Tu n'écris pas `int` une deuxième fois, parce que la boîte existe déjà. Écrire le type et le nom la première fois s'appelle **déclarer** la variable.
+
+Java est **fortement typé**. Chaque boîte a un seul type, choisi une fois, et Java le vérifie avant de lancer le programme. `int age = "vingt";` est refusé, parce que du texte ne va pas dans une boîte de nombre entier.
+
+<details><summary>Essaie : après int x = 4; x = 9; que contient x ?</summary>
+
+`9`. La deuxième ligne remplace l'ancienne valeur. Une boîte contient une seule valeur à la fois.
+
+</details>
+
+### Étape 2 : les sortes de boîtes
+
+Java a huit types de base, appelés **types primitifs**. Tu en utiliseras surtout quatre.
+
+| Type | Contient | Exemple |
+| --- | --- | --- |
+| `int` | un nombre entier | `int n = 12;` |
+| `double` | un nombre à virgule | `double prix = 5.9;` |
+| `boolean` | `true` (vrai) ou `false` (faux) | `boolean ouvert = true;` |
+| `char` | un seul caractère, entre apostrophes | `char lettre = 'a';` |
+
+Les quatre autres sont des variantes de taille :
+
+| Type | Contient |
+| --- | --- |
+| `byte` | un petit entier, de -128 à 127 |
+| `short` | un entier de -32768 à 32767 |
+| `long` | un très grand entier |
+| `float` | un nombre à virgule, moins précis que `double` |
+
+Le texte n'est pas un type primitif. Il utilise la classe `String`, avec un S majuscule, et des guillemets : `String nom = "Sana";`.
+
+Une valeur écrite directement dans le code a aussi un type. `12` est un `int`. `2.5` est un `double`. Ça donne deux petites règles :
+
+- Pour un `float`, ajoute `F` : `float f = 2.5F;`. Sans le `F`, `2.5` est un `double` et la ligne est refusée.
+- Pour un très grand `long`, ajoute `L` : `long grand = 5000000000L;`.
+
+Une valeur trop grande pour sa boîte est refusée : `short s = 33000;` ne compile pas, parce qu'un `short` s'arrête à 32767.
+
+Pour une boîte qui ne doit jamais changer, ajoute `final`. Elle devient une **constante** : `final double PI = 3.14159;`.
+
+<details><summary>Essaie : quel type pour chaque valeur ? 42, 3.5, false, 'z', "bonjour".</summary>
+
+`int` pour 42, `double` pour 3.5, `boolean` pour false, `char` pour 'z' (apostrophes, un seul caractère), `String` pour "bonjour" (guillemets, du texte).
+
+</details>
+
+### Étape 3 : règles d'écriture et noms
+
+- Chaque instruction finit par `;`.
+- Un groupe d'instructions, appelé **bloc**, se met entre `{` et `}`.
+- Les commentaires sont des notes pour les humains. Java les saute : `// une ligne`, `/* plusieurs lignes */`, et `/** documentation */`.
+- Un nom commence par une lettre ou `_`. Il ne peut pas être un mot de Java, comme `int` ou `class`.
+
+Le cours utilise ces styles de noms :
+
+| Sorte de nom | Style | Exemple |
+| --- | --- | --- |
+| variable ou méthode | commence en minuscule, chaque nouveau mot en majuscule | `uneVariableEntiere` |
+| classe | commence par une majuscule | `MaClasse` |
+| constante | tout en majuscules, mots reliés par `_` | `LONGUEUR_MAX` |
+
+<details><summary>Essaie : 2nombre est-il un nom de variable valide ? Et nombre2 ?</summary>
+
+`2nombre` n'est pas valide : un nom ne peut pas commencer par un chiffre. `nombre2` est valide : les chiffres sont permis après la première lettre.
+
+</details>
+
+### Étape 4 : les calculs et le piège de la division entière
+
+Java calcule avec `+` (addition), `-` (soustraction), `*` (multiplication), `/` (division) et `%` (reste).
+
+Voici la règle la plus importante de la leçon : **quand tu divises deux nombres entiers, Java donne un nombre entier et jette la partie décimale.**
+
+Pense à 7 bonbons partagés entre 2 enfants. Chaque enfant reçoit 3 bonbons, et il reste 1 bonbon.
+
+| Calcul | Résultat | Pourquoi |
+| --- | --- | --- |
+| `7 / 2` | `3` | deux `int` : la partie décimale est jetée |
+| `7 % 2` | `1` | le reste : le bonbon qui reste |
+| `7 / 2.0` | `3.5` | un côté est un `double`, donc le résultat est un `double` |
+| `7.0 / 2` | `3.5` | même raison |
+
+Donc avant chaque `/`, demande-toi : « les deux côtés sont-ils des entiers ? » Si oui, les décimales disparaissent.
+
+`%` est très utile. `n % 10` donne le dernier chiffre de `n`, et `n % 2 == 0` teste si `n` est pair.
+
+Il existe des formes courtes : `x += 2` veut dire `x = x + 2`. Pareil avec `-=`, `*=`, `/=` et `%=`.
+
+<details><summary>Essaie : que valent 10 / 4, 10 % 4 et 10 / 4.0 ?</summary>
+
+`10 / 4` vaut `2` (deux entiers). `10 % 4` vaut `2` (10, c'est 2 fois 4, plus 2 qui restent). `10 / 4.0` vaut `2.5` (un côté est à virgule).
+
+</details>
+
+### Étape 5 : l'ordre d'un calcul, et le texte
+
+Java suit l'ordre des maths : `*`, `/` et `%` avant `+` et `-`. Les parenthèses passent en premier. Quand deux opérations ont le même niveau, Java va **de gauche à droite**.
+
+Regarde cet exemple pas à pas :
+
+| Expression | Étape | Valeur |
+| --- | --- | --- |
+| `9 / 2 * 2.0` | `9 / 2` d'abord (de gauche à droite), deux `int` | `4` |
+| | puis `4 * 2.0` | `8.0` |
+
+Le signe `+` sert aussi à coller du texte. Dès qu'un côté est un `String`, `+` colle au lieu d'additionner. Java va toujours de gauche à droite :
+
+| Expression | Étapes | Résultat |
+| --- | --- | --- |
+| `1 + 2 + "3"` | `1 + 2` vaut `3` (nombres), puis `3 + "3"` colle | `"33"` |
+| `"1" + 2 + 3` | `"1" + 2` vaut `"12"` (texte), puis `"12" + 3` | `"123"` |
+
+<details><summary>Essaie : qu'affiche System.out.println("Total : " + 5 + 5); ?</summary>
+
+`Total : 55`. Le premier `+` rencontre du texte, donc il colle `"Total : 5"`. Le deuxième `+` colle encore.
+
+</details>
+
+### Étape 6 : ajouter un, avec ++ et --
+
+`i++` ajoute 1 à `i`. `i--` enlève 1. Seuls sur une ligne, `i++` et `++i` font la même chose.
+
+La différence apparaît seulement quand la valeur est **utilisée dans la même instruction** :
+
+- `j++` (après) : **utilise** l'ancienne valeur, **puis** ajoute 1.
+- `++j` (avant) : **ajoute** 1 d'abord, **puis** utilise la nouvelle valeur.
+
+```java
+int j = 5;
+int i = j++;
+int k = ++j;
+```
+
+| Après la ligne | `j` | `i` | `k` |
+| --- | --- | --- | --- |
+| `int j = 5;` | 5 | | |
+| `int i = j++;` | 6 | 5 (ancienne valeur) | |
+| `int k = ++j;` | 7 | 5 | 7 (nouvelle valeur) |
+
+<details><summary>Essaie : int a = 3; int b = a++; Que valent a et b ?</summary>
+
+`b` vaut 3 (l'ancienne valeur de `a` est utilisée d'abord), et `a` vaut 4 (1 a été ajouté après).
+
+</details>
+
+### Étape 7 : comparer et combiner des conditions
+
+Une comparaison donne un `boolean`, `true` ou `false`.
+
+| Signe | Veut dire |
+| --- | --- |
+| `==` | est égal à (deux signes !) |
+| `!=` | est différent de |
+| `<` `>` `<=` `>=` | plus petit, plus grand, plus petit ou égal, plus grand ou égal |
+
+Pour combiner des conditions :
+
+| Signe | Veut dire | Exemple, avec `age = 20` |
+| --- | --- | --- |
+| `&&` | et : les deux doivent être vraies | `age > 18 && age < 30` vaut `true` |
+| `\|\|` | ou : au moins une est vraie | `age < 10 \|\| age > 60` vaut `false` |
+| `!` | non : change vrai en faux | `!(age > 18)` vaut `false` |
+
+Avec `&&`, si le côté gauche est faux, Java ne regarde même pas le côté droit. Pareil avec `||` quand le côté gauche est vrai.
+
+L'opérateur **ternaire** est un petit si/sinon qui donne une valeur : `condition ? valeurSiVrai : valeurSiFaux`.
+
+```java
+int v = 2;
+int a = (v == 2) ? 1 : 0;   // a vaut 1
+```
+
+Le cours montre aussi les **décalages** : `i >> k` divise un nombre positif par 2, k fois, et `i << k` multiplie par 2, k fois. Donc `20 >> 2` vaut 5.
+
+<details><summary>Essaie : avec n = 7, que vaut (n % 2 == 0) ? "pair" : "impair" ?</summary>
+
+`"impair"`. `7 % 2` vaut 1, donc `n % 2 == 0` est faux, et le ternaire donne la deuxième valeur.
+
+</details>
+
+### Étape 8 : changer le type d'une valeur
+
+Les types de nombres vont du plus petit au plus grand, comme une échelle :
+
+`byte < short < int < long < float < double`
+
+**Monter est automatique.** Une petite valeur rentre toujours dans une plus grande boîte. C'est une **conversion implicite**.
+
+```java
+double d = 3;    // d vaut 3.0
+int i = 'A';     // i vaut 65, le numéro de la lettre A
+```
+
+**Descendre demande un cast.** Tu écris le type voulu entre parenthèses. C'est une **conversion explicite**, et tu peux perdre de l'information.
+
+```java
+int n = (int) 2.9;   // n vaut 2
+```
+
+Un cast **coupe** les décimales. Il n'arrondit pas. `(int) 2.9` vaut 2, pas 3.
+
+Encore un piège. Avant tout calcul, Java transforme `byte`, `short` et `char` en `int` :
+
+```java
+byte b = 10;
+b = b + 1;   // refusé : b + 1 est un int, trop grand pour une boîte byte
+b += 1;      // accepté : += reconvertit en byte tout seul
+```
+
+<details><summary>Essaie : int x = 7.0; compile-t-il ?</summary>
+
+Non. `7.0` est un `double`, et descendre de `double` à `int` demande un cast : `int x = (int) 7.0;`.
+
+</details>
+
+### Étape 9 : lire le clavier
+
+Pour lire ce que tape l'utilisateur, le TP 2 utilise la classe `Scanner`.
+
+```java
+import java.util.Scanner;
+
+public class Lecture {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Entrez un entier : ");
+        int n = sc.nextInt();
+        System.out.println("Le double est " + (n * 2));
+        sc.close();
+    }
+}
+```
+
+Ligne par ligne :
+
+| Ligne | Ce qu'elle fait |
+| --- | --- |
+| `import java.util.Scanner;` | `Scanner` est dans le paquetage `java.util`. Cette ligne permet de l'utiliser. Elle se met tout en haut. |
+| `Scanner sc = new Scanner(System.in);` | Crée un lecteur nommé `sc`, branché sur le clavier (`System.in`). |
+| `System.out.print(...)` | Affiche une question. `print` reste sur la même ligne, `println` passe à la ligne. |
+| `int n = sc.nextInt();` | Attend que l'utilisateur tape un entier et appuie sur Entrée, puis le range dans `n`. |
+| `System.out.println("Le double est " + (n * 2));` | Les parenthèses font multiplier d'abord, puis coller. |
+| `sc.close();` | Ferme le lecteur quand tu as fini. |
+
+Si l'utilisateur tape 21, l'écran montre `Le double est 42`.
+
+Autres méthodes : `nextDouble()` lit un nombre à virgule, et `nextLine()` lit toute une ligne de texte.
+
+Le piège : après `nextInt()`, la touche Entrée attend encore. Le `nextLine()` suivant la lit et donne un texte vide. Appelle `sc.nextLine();` une fois pour la jeter.
+
+<details><summary>Essaie : avec n = 21, qu'affichent "Somme : " + n + n et "Somme : " + (n + n) ?</summary>
+
+`Somme : 2121` et `Somme : 42`. Sans parenthèses, Java va de gauche à droite : il colle `21`, puis colle encore `21`. Les parenthèses font additionner d'abord. Un `*` n'aurait pas besoin de parenthèses, parce que `*` passe toujours avant `+`, mais les parenthèses rendent la ligne plus claire.
+
+</details>
+
+### Méthode pour l'examen : que donne ce calcul ?
+
+1. Écris le type de chaque valeur : `int`, `double`, `char` ou `String`.
+2. Fais les parenthèses d'abord, puis `*` `/` `%`, puis `+` `-`, chaque fois de gauche à droite.
+3. À chaque `/` entre deux `int`, jette les décimales.
+4. À chaque `+`, vérifie : un côté est-il un `String` ? Alors il colle, il n'additionne pas.
+5. Pour `x++` ou `++x` dans une ligne, fais un petit tableau des valeurs, ligne par ligne.
+
+### Méthode pour l'examen : cette ligne compile-t-elle ?
+
+1. Quel est le type de la boîte à gauche ?
+2. Quel est le type de la valeur à droite ? Rappel : `2.5` est un `double`, `12` est un `int`, `'a'` est un `char`.
+3. Si la droite est plus bas sur l'échelle, ou au même niveau, ça compile.
+4. Si elle est plus haut, il faut un cast. Sans cast, ça ne compile pas.
+5. Si la valeur est trop grande pour la boîte (comme 33000 dans un `short`), ça ne compile pas.
+
+### Exercice type examen, résolu lentement
+
+**Énoncé (TP 2).** Convertis une température de Celsius en Fahrenheit avec $F = \frac{9}{5} \times C + 32$. Un étudiant écrit :
+
+```java
+double c = 100;
+double f = (9 / 5) * c + 32;
+System.out.println(f);
+```
+
+Il affiche `132.0`, mais 100 °C font 212 °F. Trouve l'erreur et corrige-la.
+
+**Décision 1 : calcule les parenthèses.** `9` et `5` sont deux `int`. Donc `9 / 5` est une division entière : le résultat est `1`, pas `1.8`.
+
+**Décision 2 : calcule la suite.** `1 * c` vaut `100.0`, parce que `c` est un `double`. Puis `100.0 + 32` vaut `132.0`. Voilà la mauvaise réponse expliquée.
+
+**Décision 3 : corrige.** Rends un côté de la division décimal avant de diviser. Écris `9.0` au lieu de `9`.
+
+```java
+double f = 9.0 / 5 * c + 32;
+```
+
+**Vérifie le résultat.** `9.0 / 5` vaut `1.8`. `1.8 * 100.0` vaut `180.0`. `180.0 + 32` vaut `212.0`. Correct.
+
+**Deuxième partie (TP 2).** Découpe 567231 secondes en jours, heures, minutes et secondes. Ici, la division entière est exactement ce qu'on veut.
+
+```java
+int s = 567231;
+int jours = s / 86400;
+int heures = (s % 86400) / 3600;
+int minutes = (s % 3600) / 60;
+int secondes = s % 60;
+```
+
+| Ligne | Pourquoi | Valeur |
+| --- | --- | --- |
+| `s / 86400` | un jour a 86400 secondes ; on garde les jours entiers | 6 |
+| `(s % 86400) / 3600` | les secondes qui restent après les jours, coupées en heures de 3600 | 13 |
+| `(s % 3600) / 60` | les secondes qui restent après les heures, coupées en minutes | 33 |
+| `s % 60` | les secondes qui restent après les minutes | 51 |
+
+### À retenir
+
+- Une variable est une boîte avec un type : `int age = 20;`.
+- `2.5` est un `double`. Un `float` demande `2.5F`, un grand `long` demande `L`.
+- Deux `int` divisés donnent un `int` : `7 / 2` vaut `3`. `%` donne le reste.
+- Avec un `String`, `+` colle, de gauche à droite : `1 + 2 + "3"` vaut `"33"`.
+- `j++` utilise puis ajoute. `++j` ajoute puis utilise.
+- Monter sur l'échelle est automatique. Descendre demande un cast, qui coupe : `(int) 2.9` vaut `2`.
+
 ## Key points
 
 - Huit types primitifs : `boolean`, `byte`, `short`, `int`, `long`, `char`, `float`, `double`.

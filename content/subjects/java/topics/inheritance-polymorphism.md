@@ -306,8 +306,6 @@ Interfaces have grown over Java versions:
 | 8 | also `default` methods (with a body) and `static` methods |
 | 9 and later | also `private` methods |
 
-**Why not two superclasses?** If two parent classes both defined `f()`, Java could not know which code to run. Interfaces avoid the problem: a class implements several of them, and it writes the one body of `f()` itself.
-
 TP 7's zoo shows interfaces and `instanceof` together:
 
 ```java
@@ -330,6 +328,113 @@ for (Animal a : zoo) {
 The first is false: `new` on an abstract class does not compile. The second is true: its constructors run when a subclass calls `super(...)`.
 
 </details>
+
+### Default, static and private methods in an interface
+
+Up to Java 7, an interface held only abstract methods and constants. Since Java 8, it can also hold methods **with a body**. The course gives one example of each kind.
+
+A **default** method is a ready-made version that every implementing class receives:
+
+```java
+interface Vehicule {
+    default void demarrer() {
+        System.out.println("Le véhicule démarre");
+    }
+}
+
+class Moto implements Vehicule { }       // keeps the default
+
+class Camion implements Vehicule {
+    @Override
+    public void demarrer() {              // replaces it
+        System.out.println("Le camion démarre lentement");
+    }
+}
+```
+
+`new Moto().demarrer()` prints `Le véhicule démarre`. `new Camion().demarrer()` prints `Le camion démarre lentement`, and so does `Vehicule v = new Camion(); v.demarrer();`. Dynamic binding works exactly as with a class: the real object's version runs.
+
+Default methods let an interface gain a new method without breaking the classes that already implement it. Those classes simply receive the default.
+
+A **static** method belongs to the interface alone. You call it with the interface's name:
+
+```java
+interface Outils {
+    static void afficherInfo() {
+        System.out.println("Interface d'outils");
+    }
+}
+
+Outils.afficherInfo();     // Interface d'outils
+```
+
+Unlike a static method of a class, it is **not** inherited. If a class `Marteau` implements `Outils`, both `Marteau.afficherInfo()` and `new Marteau().afficherInfo()` give `cannot find symbol`.
+
+Since Java 9, a **private** method lets the default methods share code. Only the interface itself can call it:
+
+```java
+interface Calculatrice {
+    private void log(String message) {
+        System.out.println("Log: " + message);
+    }
+
+    default void addition(int a, int b) {
+        log("Addition appelée");
+        System.out.println(a + b);
+    }
+}
+```
+
+A class that implements `Calculatrice` and calls `addition(2, 3)` prints `Log: Addition appelée`, then `5`.
+
+### Several parents: the diamond problem
+
+**Why Java refuses two parent classes.** Picture `class Lion extends Carnivore, Animal`, where both parents write `manger()` differently. Java could not decide which body a lion runs. So a class has exactly one parent class.
+
+**How interfaces get around it.** The course shows this shape, called a diamond because two paths lead from the bottom class up to `Personne`:
+
+```java
+interface Personne { }
+interface Chercheur extends Personne { }
+class Enseignant implements Personne { }
+class EnseignantChercheur extends Enseignant implements Chercheur { }
+```
+
+```mermaid
+flowchart BT
+  E["Enseignant (class)"] --> P["Personne (interface)"]
+  C["Chercheur (interface)"] --> P
+  EC["EnseignantChercheur (class)"] --> E
+  EC --> C
+```
+
+<p class="caption">Two paths lead from EnseignantChercheur up to Personne.</p>
+
+The course gives two reasons there is no conflict:
+
+- The fields of `Personne` are constants (`final`), so they are never copied twice with different values.
+- The methods of `Personne` get their body in **one** place, the class `Enseignant`, and `EnseignantChercheur` may override them. `Chercheur` is an interface, so it cannot give them a body.
+
+**When two default methods meet.** Default methods bring the old question back: two interfaces can both give a body to the same header. Java settles it with three rules. These rules come from Java itself, not from the slides, but they explain any exam trace on the subject.
+
+1. **A class wins.** If the parent class writes the method, its version beats any default. With `class Animal { public void bouger() { ... "marche" ... } }` and `class Oiseau extends Animal implements Volant`, `new Oiseau().bouger()` prints `marche`.
+2. **The more specific interface wins.** If `Rapide extends Volant` and both give `bouger()`, a class implementing both runs the `Rapide` version.
+3. **Otherwise, the class must choose.** Two unrelated interfaces with the same default do not compile until the class overrides the method. Inside, `Name.super.method()` calls one of the versions:
+
+```java
+interface Volant  { default void bouger() { System.out.println("vole"); } }
+interface Nageant { default void bouger() { System.out.println("nage"); } }
+
+class Canard implements Volant, Nageant {
+    @Override
+    public void bouger() {
+        Volant.super.bouger();
+        Nageant.super.bouger();
+    }
+}
+```
+
+`new Canard().bouger()` prints `vole`, then `nage`. Without the override, the compiler stops with `types Volant and Nageant are incompatible`.
 
 ### Worked example: employees and managers (TP 6)
 
@@ -421,6 +526,659 @@ System.out.println(total);             // 700.0
 ### In one sentence
 
 A subclass reuses its parent with `extends` and builds it first with `super(...)`, and the object's real type chooses which overridden method runs.
+
+## Learn (beginner)
+
+This version starts from zero. Inheritance and polymorphism are the chapter that exams test most, with "what does it print?" and "does it compile?" questions. Each step adds one idea, with a tiny example and its exact output. Take them in order: each one uses the step before.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. decide between "is a" (`extends`) and "has a" (a field);
+2. write a subclass with its constructor and `super(...)`;
+3. say in which order constructors run, and when a missing `super(...)` breaks the code;
+4. override a method and reuse the parent's version with `super.method()`;
+5. predict which method runs when a variable's type differs from the object's type;
+6. tell when a cast compiles, and when it crashes at run time;
+7. write an abstract class and an interface, including `default` and `static` methods.
+
+### Step 1: "is a" or "has a"?
+
+There are two ways to reuse a class. To choose, say a sentence out loud.
+
+| Sentence | True? | Java |
+| --- | --- | --- |
+| "A student **is a** person." | yes | `class Student extends Person` |
+| "A person **is a** date." | no | |
+| "A person **has a** birth date." | yes | a field `private Date birth;` in `Person` |
+
+- "Is a" is **inheritance**. The new class is a special kind of the old one.
+- "Has a" is **composition**. The new class keeps an object of the other class in a field.
+
+<details><summary>Try it: a Car and an Engine. Is it extends or a field?</summary>
+
+"A car is an engine" is false. "A car has an engine" is true. So `Car` gets a field of type `Engine`.
+
+</details>
+
+### Step 2: extends, what the child receives
+
+The child class names its parent with `extends`. The parent is also called the **superclass**, and the child the **subclass**.
+
+```java
+class Animal {
+    protected String nom;
+
+    void manger() {
+        System.out.println(nom + " mange");
+    }
+}
+
+class Chien extends Animal {
+    void aboyer() {
+        System.out.println(nom + " aboie");
+    }
+}
+```
+
+A `Chien` now has:
+
+| Member | Where it comes from |
+| --- | --- |
+| `nom` | inherited from `Animal` |
+| `manger()` | inherited from `Animal` |
+| `aboyer()` | written in `Chien` |
+
+Four rules:
+
+1. The child **gets** every field and method of the parent.
+2. The child can **add** new ones and **rewrite** methods.
+3. The child can **never remove** anything.
+4. The child cannot touch the parent's `private` members directly. That is why `nom` is `protected` here.
+
+Java allows **one** parent only. This is **single inheritance**. A class with no `extends` has `Object` as its parent. So every class ends up below `Object`.
+
+<details><summary>Try it: can a class write class C extends A, B?</summary>
+
+No. Java allows only one parent class. (A class can implement several interfaces, as Step 9 shows.)
+
+</details>
+
+### Step 3: constructors in a family
+
+A `Chien` object contains an `Animal` part inside it. Java builds that part **first**. So every child constructor starts by calling a parent constructor.
+
+- `super(...)` calls the parent constructor you choose. It must be the **first line**.
+- If you write no `super(...)`, Java secretly adds `super();` with no values.
+
+```java
+class Vehicule {
+    Vehicule() { System.out.print("1"); }
+}
+class Voiture extends Vehicule {
+    Voiture() { System.out.print("2"); }
+}
+class Taxi extends Voiture {
+    Taxi() { System.out.print("3"); }
+}
+```
+
+`new Taxi()` prints `123`. Here is why, in order:
+
+1. `Taxi()` starts. Its hidden first line `super();` calls `Voiture()`.
+2. `Voiture()` starts. Its hidden `super();` calls `Vehicule()`.
+3. `Vehicule()` prints `1`, then finishes.
+4. Back in `Voiture()`, which prints `2`.
+5. Back in `Taxi()`, which prints `3`.
+
+The parent is always finished before the child. Construction goes from the top down.
+
+**The trap.** The hidden `super();` needs a parent constructor **with no parameters**. If the parent only has one with parameters, the child does not compile:
+
+```java
+class A {
+    A(int x) { }
+}
+class B extends A {
+    B() { }      // error: hidden super() finds no A()
+}
+```
+
+The fix is to call it yourself: `B() { super(5); }`.
+
+| Parent has | Child has | Result |
+| --- | --- | --- |
+| no constructor | no constructor | OK |
+| `A()` and `A(int)` | no constructor | OK: the hidden `super()` finds `A()` |
+| only `A(int)` | no constructor, or no `super(...)` | **compile error** |
+| only `A(int)` | `B() { super(5); }` | OK |
+
+<details><summary>Try it: Personne has only Personne(String nom). Write the first line of the constructor Etudiant(String nom, int niveau).</summary>
+
+`super(nom);`. It passes the name up to the `Personne` constructor, and it must come first.
+
+</details>
+
+### Step 4: overriding, rewriting a parent's method
+
+A child can **override** a method: write it again with the **same name and the same parameters**. Then the child's version replaces the parent's for child objects.
+
+```java
+class Animal {
+    void parler() {
+        System.out.println("...");
+    }
+}
+
+class Chien extends Animal {
+    @Override
+    void parler() {
+        System.out.println("Ouaf");
+    }
+}
+```
+
+`new Animal().parler()` prints `...`. `new Chien().parler()` prints `Ouaf`.
+
+`@Override` is a note for the compiler: "check that this really rewrites a parent method". It catches typos, like `parlr()`.
+
+To **reuse** the parent's version inside the new one, write `super.method()`. The course's counter that never goes above a maximum:
+
+```java
+public class ControlledCounter extends Counter {
+    private int max;
+
+    public ControlledCounter(int max) {
+        this.max = max;
+    }
+
+    @Override
+    public void inc() {
+        if (get() < max) {
+            super.inc();      // the parent's inc() adds 1
+        }
+    }
+}
+```
+
+With `max = 2`, three calls to `inc()` leave the value at **2**. The third call is refused.
+
+Rules:
+
+- An override **cannot be less open**: a `public` method cannot become `private` in the child.
+- A `final` method cannot be overridden.
+
+Do not confuse overriding with **overloading**:
+
+| | Overriding | Overloading |
+| --- | --- | --- |
+| Where | in a child class | usually in the same class |
+| Parameters | the **same** | **different** |
+| Example | `parler()` in `Animal` and in `Chien` | `afficher()` and `afficher(int n)` |
+
+<details><summary>Try it: Animal has void parler(). Chien writes void parler(String mot). Is it overriding?</summary>
+
+No. The parameters differ, so it is overloading. A `Chien` now has both `parler()` and `parler(String)`.
+
+</details>
+
+### Step 5: the declared type and the real type
+
+A variable of type `Animal` may hold a `Chien`, because a dog is an animal:
+
+```java
+Animal x = new Chien();
+```
+
+This one line has **two types**:
+
+| Name | Here | Where you read it |
+| --- | --- | --- |
+| declared type | `Animal` | to the left, before the name |
+| real type | `Chien` | after `new` |
+
+Two different people look at it:
+
+1. The **compiler** only sees the declared type. It checks that the method exists in `Animal`.
+2. When the program **runs**, Java looks at the real object, a `Chien`, and runs **its** version.
+
+```java
+Animal x = new Chien();
+x.parler();       // Ouaf
+x.rapporter();    // compile error: Animal has no rapporter()
+```
+
+- `x.parler()` compiles, because `Animal` has `parler()`. It prints `Ouaf`, because the real object is a `Chien`.
+- `x.rapporter()` does not compile, even though the object is a dog. The compiler only looks at `Animal`.
+
+Choosing the method from the real object is called **dynamic binding**. It is the heart of **polymorphism**.
+
+**Fields are different.** If both classes have a field with the same name, the field follows the **declared** type:
+
+```java
+class Animal { String nom = "animal"; }
+class Chien extends Animal { String nom = "chien"; }
+
+Animal x = new Chien();
+System.out.println(x.nom);    // animal
+```
+
+Short rule: **methods follow the object, fields follow the variable.**
+
+<details><summary>Try it: Animal a = new Chat(); and Chat overrides manger(). Which manger() runs? Does a.griffer() compile if only Chat has griffer()?</summary>
+
+`Chat`'s `manger()` runs: the real object decides. `a.griffer()` does not compile: the declared type `Animal` has no `griffer()`.
+
+</details>
+
+### Step 6: one loop for every kind of object
+
+Polymorphism pays off with arrays. An array of the parent type can hold every kind of child:
+
+```java
+Animal[] zoo = { new Chien(), new Chat(), new Chien() };
+for (Animal a : zoo) {
+    a.parler();
+}
+```
+
+Each object runs its **own** `parler()`. The loop never asks "is this a dog?". If you add a `Vache` class later, the loop stays the same.
+
+The rule for storing an object: the real type must be the declared type **or one of its children**.
+
+| Line | Compiles? | Why |
+| --- | --- | --- |
+| `Animal a = new Chien();` | yes | a dog is an animal |
+| `Chien c = new Animal();` | no | an animal is not always a dog |
+
+<details><summary>Try it: Forme[] t = new Forme[3]; Can you put a Cercle and a Carre in it, if both extend Forme?</summary>
+
+Yes. Each place holds a `Forme`, and a circle and a square are both shapes.
+
+</details>
+
+### Step 7: casting down, and instanceof
+
+Going **up** (child to parent) is automatic, as in `Animal x = new Chien();`.
+
+Going **down** (parent to child) needs a **cast**: the child type in brackets.
+
+```java
+Animal x = new Chien();
+((Chien) x).rapporter();    // OK: the object really is a dog
+```
+
+A cast can go wrong in two different ways, and exams ask which one:
+
+| Case | When it fails | Example |
+| --- | --- | --- |
+| the two classes are not in the same family | **compile error** | `(Chat) unChien`, where `Chat` and `Chien` are both animals but not parent and child |
+| same family, but the object is not that type | **crash when it runs**: `ClassCastException` | `(Chien) new Animal()` |
+
+To avoid the crash, test first with `instanceof`. It answers "is this object of that class, or of one of its children?":
+
+```java
+Animal x = new Chien();
+System.out.println(x instanceof Chien);             // true
+System.out.println(new Animal() instanceof Chien);  // false
+
+if (x instanceof Chien) {
+    ((Chien) x).rapporter();
+}
+```
+
+<details><summary>Try it: B extends A, and C is unrelated. Which compile: A x = b; B x = a; B x = (B) a; C x = (C) b;</summary>
+
+- `A x = b;` compiles and runs: going up is automatic.
+- `B x = a;` does not compile: going down needs a cast.
+- `B x = (B) a;` compiles. If `a` holds a real `A`, it crashes with `ClassCastException`.
+- `C x = (C) b;` does not compile: `B` and `C` are not related.
+
+</details>
+
+### Step 8: abstract classes, a family plan with holes
+
+Sometimes the parent cannot write a method yet. Every shape has a surface, but a general "shape" has no formula. So the parent declares the method **abstract**: a header with no body, ending with `;`.
+
+```java
+abstract class Forme2D {
+    private String nom;
+
+    public Forme2D(String nom) {
+        this.nom = nom;
+    }
+
+    public abstract double surface();    // no body
+}
+```
+
+Think of it as a form with blank boxes. Each child must fill the blanks:
+
+```java
+class Rectangle extends Forme2D {
+    private double longueur;
+    private double largeur;
+
+    public Rectangle(String nom, double longueur, double largeur) {
+        super(nom);
+        this.longueur = longueur;
+        this.largeur = largeur;
+    }
+
+    @Override
+    public double surface() {
+        return longueur * largeur;
+    }
+}
+```
+
+The rules:
+
+| Rule | Example |
+| --- | --- |
+| a class with an abstract method must be marked `abstract` | `abstract class Forme2D` |
+| you cannot create an object of an abstract class | `new Forme2D("x")` does not compile |
+| it can still have fields, normal methods and constructors | children call the constructor with `super(nom)` |
+| a child that does not fill every blank must be abstract too | |
+| an abstract method cannot be `private`, `static` or `final` | each of these prevents overriding |
+
+<details><summary>Try it: true or false, "an abstract class cannot have a constructor"?</summary>
+
+False. It can, and its children call it with `super(...)`. You just cannot write `new` on the abstract class itself.
+
+</details>
+
+### Step 9: interfaces, a list of promises
+
+An **interface** is a list of method headers. A class that **implements** it promises to write all of them.
+
+```java
+interface Dessinable {
+    void dessiner();
+}
+
+class Cercle implements Dessinable {
+    @Override
+    public void dessiner() {
+        System.out.println("Je dessine un cercle");
+    }
+}
+```
+
+Rules to know:
+
+| Rule | Detail |
+| --- | --- |
+| interface methods are `public` | even without the word, so the class must write `public` too |
+| interface fields are constants | they are `public static final` |
+| a class can implement **several** interfaces | `class Canard extends Animal implements Volant, Nageant` |
+| an interface can extend **several** interfaces | `interface Z extends X, Y` |
+| no `new` on an interface | but `Dessinable d = new Cercle();` is fine |
+
+**Abstract class or interface?** Use an abstract class when the children share code or fields: every animal has a name. Use an interface for an ability that unrelated classes can have: a duck and a plane can both fly.
+
+<details><summary>Try it: Cercle writes void dessiner() without public. Why does it not compile?</summary>
+
+The interface method is `public`. Without `public`, the class's version would be less open, and an override can never be less open.
+
+</details>
+
+### Step 10: default and static methods in an interface
+
+Up to Java 7, an interface held only headers and constants. Since **Java 8**, it can also hold methods **with a body**.
+
+A **default** method gives a ready-made version. A class can use it as it is, or override it:
+
+```java
+interface Vehicule {
+    default void demarrer() {
+        System.out.println("Le véhicule démarre");
+    }
+}
+
+class Moto implements Vehicule { }       // keeps the default
+
+class Camion implements Vehicule {
+    @Override
+    public void demarrer() {
+        System.out.println("Le camion démarre lentement");
+    }
+}
+```
+
+`new Moto().demarrer()` prints `Le véhicule démarre`. `new Camion().demarrer()` prints `Le camion démarre lentement`.
+
+A **static** method belongs to the interface itself. Call it with the interface name:
+
+```java
+interface Outils {
+    static void afficherInfo() {
+        System.out.println("Interface d'outils");
+    }
+}
+
+Outils.afficherInfo();    // Interface d'outils
+```
+
+Since **Java 9**, an interface can also have `private` methods, which help its default methods share code.
+
+| Java version | An interface may contain |
+| --- | --- |
+| 7 and before | abstract methods and constants |
+| 8 | also `default` and `static` methods |
+| 9 and later | also `private` methods |
+
+<details><summary>Try it: an interface has default void saluer(). A class implements it and writes nothing. Can you call saluer() on its objects?</summary>
+
+Yes. The class receives the default version, so `obj.saluer()` runs the interface's body.
+
+</details>
+
+### Step 11: the diamond problem
+
+Why does Java refuse two parent classes? Imagine `Lion extends Carnivore, Animal`, and both parents write `manger()` differently. Which code should a lion run? Java cannot decide, so it allows one parent class only.
+
+The course shows how interfaces solve this "diamond" shape:
+
+```java
+interface Personne { }
+interface Chercheur extends Personne { }
+class Enseignant implements Personne { }
+class EnseignantChercheur extends Enseignant implements Chercheur { }
+```
+
+```mermaid
+flowchart BT
+  E["Enseignant (class)"] --> P["Personne (interface)"]
+  C["Chercheur (interface)"] --> P
+  EC["EnseignantChercheur (class)"] --> E
+  EC --> C
+```
+
+<p class="caption">Two paths lead from EnseignantChercheur up to Personne, which draws a diamond.</p>
+
+There is no clash, because the method bodies come from **one** place: the classes. `Enseignant` writes the methods of `Personne`, and `EnseignantChercheur` may rewrite them. `Chercheur` is an interface, so it adds no body. The fields of `Personne` are constants (`final`), so they are never copied twice.
+
+One more rule, from Java itself. If two interfaces give a **default** method with the same header, the class must override it. Inside, it can pick a version with `Name.super.method()`:
+
+```java
+interface Volant  { default void bouger() { System.out.println("vole"); } }
+interface Nageant { default void bouger() { System.out.println("nage"); } }
+
+class Canard implements Volant, Nageant {
+    @Override
+    public void bouger() {
+        Volant.super.bouger();
+        Nageant.super.bouger();
+    }
+}
+```
+
+`new Canard().bouger()` prints `vole`, then `nage`. Without the override, the compiler says `types Volant and Nageant are incompatible`.
+
+<details><summary>Try it: why does the diamond cause no trouble when Chercheur is an interface?</summary>
+
+An interface gives no method body to `Personne`'s methods. Only the class `Enseignant` writes them, so there is just one version to run.
+
+</details>
+
+### Exam recipe: what does it print?
+
+For a call `x.m()`:
+
+1. Find the **declared** type of `x`. Does it have `m()`? If not, compile error. Stop.
+2. Find the **real** type: the class after `new`.
+3. Start in the real class and go **up** the family until you find `m()`. That version runs.
+4. If that version calls `super.m()`, run the parent's version at that point.
+5. For a **field** `x.f`, use the declared type instead.
+
+For constructors: go to the top parent, and print from the top down. A `this(...)` line jumps to the other constructor first.
+
+### Exam recipe: does this cast compile?
+
+1. Up (child into parent variable): always fine, no cast needed.
+2. Down without a cast: compile error.
+3. Down with a cast, same family: compiles. Crashes when it runs if the real object is not that type.
+4. Cast between classes of different families: compile error.
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 5, exercise 3).** Model this hierarchy: `Forme2D` at the top, with one property `nom`. `Rectangle` and `Ellipse` extend `Forme2D`. `Carre` extends `Rectangle`, and `Cercle` extends `Ellipse`. Add constructors and `toString()`. Then store several shapes in an array of `Forme2D` and display them all.
+
+To practise abstract methods, we add one thing the TP does not ask: a `surface()` method.
+
+**Decision 1: is Forme2D abstract?** A general "shape" has no surface formula. So `surface()` is abstract, and so is the class.
+
+**Decision 2: the fields of each class.** A rectangle needs a length and a width. An ellipse needs its two half-axes, `a` and `b`. A square is a rectangle whose sides are equal, so it needs **no new field**. Same for a circle: an ellipse with `a = b = r`.
+
+**Decision 3: the constructors.** Each one calls its parent with `super(...)` on the first line. The square passes its side twice: `super(nom, cote, cote)`. The circle passes its radius twice: `super(nom, r, r)`.
+
+**Decision 4: toString.** `Forme2D` writes the name and the surface. `Rectangle` adds its size, then reuses the parent's text with `super.toString()`.
+
+```java
+abstract class Forme2D {
+    private String nom;
+
+    public Forme2D(String nom) {
+        this.nom = nom;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public abstract double surface();
+
+    @Override
+    public String toString() {
+        return nom + " (surface " + surface() + ")";
+    }
+}
+
+class Rectangle extends Forme2D {
+    private double longueur;
+    private double largeur;
+
+    public Rectangle(String nom, double longueur, double largeur) {
+        super(nom);
+        this.longueur = longueur;
+        this.largeur = largeur;
+    }
+
+    @Override
+    public double surface() {
+        return longueur * largeur;
+    }
+
+    @Override
+    public String toString() {
+        return "Rectangle " + longueur + " x " + largeur + " : " + super.toString();
+    }
+}
+
+class Carre extends Rectangle {
+    public Carre(String nom, double cote) {
+        super(nom, cote, cote);
+    }
+}
+
+class Ellipse extends Forme2D {
+    private double a;
+    private double b;
+
+    public Ellipse(String nom, double a, double b) {
+        super(nom);
+        this.a = a;
+        this.b = b;
+    }
+
+    @Override
+    public double surface() {
+        return Math.PI * a * b;
+    }
+}
+
+class Cercle extends Ellipse {
+    public Cercle(String nom, double r) {
+        super(nom, r, r);
+    }
+}
+```
+
+**Decision 5: the main program.** One array of `Forme2D` holds every kind of shape. One loop prints them. We also count the rectangles with `instanceof`.
+
+```java
+public class Formes {
+    public static void main(String[] args) {
+        Forme2D[] formes = new Forme2D[4];
+        formes[0] = new Rectangle("R1", 4, 2);
+        formes[1] = new Carre("C1", 3);
+        formes[2] = new Ellipse("E1", 2, 1);
+        formes[3] = new Cercle("Ce1", 1);
+
+        for (int i = 0; i < formes.length; i++) {
+            System.out.println(formes[i]);
+        }
+
+        int nbRect = 0;
+        for (Forme2D f : formes) {
+            if (f instanceof Rectangle) {
+                nbRect++;
+            }
+        }
+        System.out.println(nbRect);
+    }
+}
+```
+
+**Check the result.** The screen shows:
+
+```text
+Rectangle 4.0 x 2.0 : R1 (surface 8.0)
+Rectangle 3.0 x 3.0 : C1 (surface 9.0)
+E1 (surface 6.283185307179586)
+Ce1 (surface 3.141592653589793)
+2
+```
+
+Follow each line with the recipe:
+
+- `println(formes[i])` calls `toString()` by itself.
+- For the square `C1`, Java looks for `toString()` in `Carre`, finds none, and goes up to `Rectangle`. That is why it says "Rectangle 3.0 x 3.0".
+- For the circle, `Cercle` and `Ellipse` have no `toString()`, so `Forme2D`'s version runs. Its `surface()` call still runs the `Ellipse` formula: π × 1 × 1.
+- The count is 2: the rectangle and the square. A square **is a** rectangle, so `instanceof Rectangle` is true for it.
+
+### Remember this
+
+- "Is a" means `extends`. "Has a" means a field.
+- One parent class only. Every class ends up below `Object`.
+- A child constructor runs `super(...)` first. If you write none, Java adds `super()`, which needs a parent constructor with no parameters.
+- Overriding: same name, same parameters, never less open. `super.m()` reuses the parent's version.
+- The compiler checks the declared type. The real object picks the method. Fields follow the declared type.
+- Casting down: compile error between unrelated classes, `ClassCastException` if the object is the wrong type. Test with `instanceof`.
+- No `new` on an abstract class or an interface.
+- Interfaces: `public` methods, constant fields, several per class. Since Java 8, `default` and `static` methods with a body.
 
 ## Key points
 
@@ -642,5 +1400,73 @@ A: Since Java 8, `default` and `static` methods with a body. Since Java 9, also 
    ```
 
    In the main program, loop over a `Paiement[]` and write `if (p instanceof Securisable) ((Securisable) p).verifierIdentite();` before `p.effectuerPaiement();`.
+
+   </details>
+
+6. TP 5, exercise 4: write the classes this program needs, and only the methods it uses. It must print `Je suis Paul le Menuisier`, `Je suis Jean le Plombier`, `Je suis Andrien le Menuisier`.
+
+   ```java
+   Personne[] personnes = new Personne[3];
+   personnes[0] = new Menuisier("Paul");
+   personnes[1] = new Plombier("Jean");
+   personnes[2] = new Menuisier("Andrien");
+   for (int i = 0; i < personnes.length; i++)
+       personnes[i].afficher();
+   ```
+
+   <details><summary>Solution</summary>
+
+   ```java
+   public abstract class Personne {
+       protected String nom;
+
+       public Personne(String nom) {
+           this.nom = nom;
+       }
+
+       public abstract String metier();     // each job gives its own name
+
+       public void afficher() {
+           System.out.println("Je suis " + nom + " le " + metier());
+       }
+   }
+   ```
+
+   ```java
+   public class Menuisier extends Personne {
+       public Menuisier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Menuisier";
+       }
+   }
+   ```
+
+   ```java
+   public class Plombier extends Personne {
+       public Plombier(String nom) {
+           super(nom);
+       }
+
+       @Override
+       public String metier() {
+           return "Plombier";
+       }
+   }
+   ```
+
+   The array has type `Personne[]`, so `Menuisier` and `Plombier` must extend `Personne`, and `Personne` must have `afficher()`. The sentence is the same for every job except the job's name, so `afficher()` is written once and asks the abstract method `metier()` for the name. Dynamic binding runs the right `metier()` for each object.
+
+   The TP sheet declares `personne` and then uses `personnes`. That copy does not compile; use one name, as above.
+
+   </details>
+
+7. `interface Volant { default void bouger() { System.out.println("vole"); } }`, `class Animal { public void bouger() { System.out.println("marche"); } }` and `class Oiseau extends Animal implements Volant { }`. What does `new Oiseau().bouger()` print?
+   <details><summary>Solution</summary>
+
+   `marche`. When a parent class writes the method, its version wins over an interface's default method.
 
    </details>

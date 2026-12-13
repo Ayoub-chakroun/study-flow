@@ -244,6 +244,110 @@ String resultat = sb.toString();   // "0;1;2;"
 
 `sqrt` and `pow` return a `double`, even for whole results. `Math.sqrt(-1)` does not throw an exception: it returns `NaN`, "not a number".
 
+**A random whole number.** `Math.random()` returns a `double` that can be 0.0 but never 1.0. To get a die from 1 to 6, stretch, cut, then shift:
+
+```java
+int de = (int) (Math.random() * 6) + 1;
+```
+
+`Math.random() * 6` lies between 0.0 and 5.999..., the cast `(int)` cuts it to 0, 1, 2, 3, 4 or 5, and `+ 1` gives 1 to 6. Check both ends: 0.0 gives 1, and 0.999 gives `(int) 5.994 + 1 = 6`.
+
+The brackets matter. `(int) Math.random() * 6 + 1` always gives 1. The cast applies to `Math.random()` alone, which is below 1, so it becomes 0, and `0 * 6 + 1 = 1`.
+
+The general formula for a whole number from `min` to `max` is:
+
+```java
+int n = (int) (Math.random() * (max - min + 1)) + min;
+```
+
+TP 5 (exercise 1) uses this in a class `De` whose method `jeter()` stores a new face between 1 and 6.
+
+### Dates with LocalDate
+
+The class `LocalDate`, in the package `java.time`, holds a date with no time of day. It handles month lengths, leap years and the change of year for you.
+
+```java
+import java.time.LocalDate;
+
+LocalDate d = LocalDate.of(2026, 12, 28);
+LocalDate retour = d.plusDays(7);
+System.out.println(d);         // 2026-12-28
+System.out.println(retour);    // 2027-01-04
+```
+
+| Call | Meaning |
+| --- | --- |
+| `LocalDate.now()` | today's date, read from the computer's clock |
+| `LocalDate.of(year, month, day)` | a given date; months go from 1 to 12 |
+| `d.plusDays(n)` | a **new** date, `n` days later |
+| `d.getDayOfMonth()`, `d.getMonthValue()`, `d.getYear()` | the parts, as `int` |
+| `d.isBefore(e)`, `d.isAfter(e)`, `d.equals(e)` | compare two dates |
+
+Like a `String`, a `LocalDate` never changes. `d.plusDays(7);` on its own line computes a new date and throws it away. Keep the result: `d = d.plusDays(7);`.
+
+**A correction to the TP sheet.** TP 5 writes `of(int j, int m, int a)` and `plusDay(int nbDays)`. The real Java methods are `of(year, month, day)`, with the **year first**, and `plusDays` with an "s". With the TP's order, `LocalDate.of(28, 12, 2026)` asks for day 2026 of month 12 of year 28 and throws a `DateTimeException`.
+
+**The TP 5 Date class.** The TP asks for a class `Date` with three `int` fields, a "classic" constructor and an "automatic" one that takes today's date:
+
+```java
+import java.time.LocalDate;
+
+public class Date {
+    private int j;
+    private int m;
+    private int a;
+
+    public Date(int j, int m, int a) {      // classic
+        this.j = j;
+        this.m = m;
+        this.a = a;
+    }
+
+    public Date() {                         // automatic: today
+        LocalDate aujourdhui = LocalDate.now();
+        j = aujourdhui.getDayOfMonth();
+        m = aujourdhui.getMonthValue();
+        a = aujourdhui.getYear();
+    }
+
+    public Date ajouterJours(int n) {
+        LocalDate d = LocalDate.of(a, m, j).plusDays(n);   // year first
+        return new Date(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
+    @Override
+    public String toString() {
+        return j + "/" + m + "/" + a;
+    }
+}
+```
+
+`ajouterJours` converts the three fields into a `LocalDate`, lets it do the arithmetic, then copies the answer into a new `Date`. `new Date(28, 12, 2026).ajouterJours(7)` prints `4/1/2027`, and `new Date(27, 2, 2026).ajouterJours(2)` prints `1/3/2026`.
+
+With this class, the reader from the lesson on classes and objects can return the due date, as the TP asks:
+
+```java
+public Date emprunter(Livre l) {
+    if (!l.isDisponible() || nbEmpruntes == listeLivresEmpruntes.length) {
+        return null;                       // no loan, so no return date
+    }
+    listeLivresEmpruntes[nbEmpruntes] = l;
+    nbEmpruntes++;
+    l.preter(this);
+    return new Date().ajouterJours(7);     // due back in 7 days
+}
+
+public Livre[] livresEmpruntes() {
+    Livre[] res = new Livre[nbEmpruntes];  // exactly the filled places
+    for (int i = 0; i < nbEmpruntes; i++) {
+        res[i] = listeLivresEmpruntes[i];
+    }
+    return res;
+}
+```
+
+`livresEmpruntes` copies only the filled places, so the caller gets an array with no `null` at the end.
+
 ### Worked example: a class list
 
 **Task.** Keep the students of a class in a list. Each `Etudiant` has a name and an average. Print the list, compute the class average, check whether a student is in the list by name, then remove every student below 10.
@@ -332,6 +436,538 @@ System.out.println(classe);    // [Sami (12.0), Ines (15.5)]
 ### In one sentence
 
 Override `toString` and `equals` from `Object`, keep groups in an `ArrayList` or a `Set`, wrap primitives to store them, and compare strings with `equals`.
+
+## Learn (beginner)
+
+This version starts from zero. Java comes with ready-made classes that you use in every program: `Object`, `String`, `Math`, the wrappers like `Integer`, the lists, and the dates. You do not write these classes, you only call their methods. Each step shows one of them, with the few methods that exams and TPs use.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. write `toString()` and `equals()` for your own class;
+2. compare two strings correctly, and use the main `String` methods;
+3. get a random whole number from 1 to 6, like the TP 5 dice;
+4. store numbers and objects in an `ArrayList`, and walk through it;
+5. tell a `List` from a `Set`;
+6. build a date, add days to it, and read it back, like the TP 5 library.
+
+### Step 1: Object, the parent of every class
+
+Every class has a parent, even when you write no `extends`. At the very top is the class `Object`. So every object you create already has the methods of `Object`.
+
+Two of them matter most:
+
+| Method | What it does if you do not rewrite it |
+| --- | --- |
+| `toString()` | gives the class name, `@`, and a code, like `Voiture@15db9742` |
+| `equals(Object o)` | asks "same object?", exactly like `==` |
+
+Both defaults are almost useless. So you usually rewrite (override) them in your class.
+
+<details><summary>Try it: class Chat has no extends. Does it have a toString() method?</summary>
+
+Yes. With no `extends`, its parent is `Object`, and it inherits `toString()` from it.
+
+</details>
+
+### Step 2: toString, an object that describes itself
+
+Override `toString()` to return a readable text:
+
+```java
+public class Voiture {
+    private String marque;
+    private String modele;
+
+    public Voiture(String marque, String modele) {
+        this.marque = marque;
+        this.modele = modele;
+    }
+
+    @Override
+    public String toString() {
+        return "Voiture [Marque = " + marque + ", Modèle = " + modele + "]";
+    }
+}
+```
+
+You almost never call `toString()` by name. Java calls it for you in two places:
+
+| You write | Java does |
+| --- | --- |
+| `System.out.println(v);` | prints `v.toString()` |
+| `"Ma voiture : " + v` | glues `v.toString()` to the text |
+
+With `v = new Voiture("Peugeot", "208")`, both show `Voiture [Marque = Peugeot, Modèle = 208]`.
+
+<details><summary>Try it: without the toString() above, what would println(v) show?</summary>
+
+Something like `Voiture@15db9742`: the class name, `@`, and a code that changes from run to run.
+
+</details>
+
+### Step 3: equals, comparing what is inside
+
+`==` on two objects asks: "do both arrows lead to the **same object**?" Two objects built with the same values are still two objects.
+
+```java
+Personne p1 = new Personne("Ali", 22);
+Personne p2 = new Personne("Ali", 22);
+```
+
+| Test | Result | Why |
+| --- | --- | --- |
+| `p1 == p2` | `false` | two different objects |
+| `p1.equals(p2)` without an override | `false` | the default `equals` does the same as `==` |
+| `p1.equals(p2)` with the override below | `true` | it compares the name and the age |
+
+The course gives a safe recipe in four lines. Copy its shape for any class:
+
+```java
+@Override
+public boolean equals(Object o) {
+    if (this == o) return true;                                  // 1. the same object
+    if (o == null || getClass() != o.getClass()) return false;   // 2. nothing, or another class
+    Personne p = (Personne) o;                                   // 3. treat o as a Personne
+    return age == p.age && nom.equals(p.nom);                    // 4. compare the fields
+}
+```
+
+Line by line:
+
+1. If it is the very same object, it is equal to itself.
+2. If `o` is `null`, or a different class (a `Chien` is never equal to a `Personne`), the answer is no.
+3. The parameter is an `Object`, so we cast it to `Personne` to reach its fields.
+4. Compare each field: numbers with `==`, objects like `String` with `equals`.
+
+The parameter **must** be `Object o`. If you write `equals(Personne p)`, it is a new method with the same name (overloading), and lists will never use it.
+
+<details><summary>Try it: in line 4, why nom.equals(p.nom) and not nom == p.nom?</summary>
+
+`nom` is a `String`, which is an object. `==` would ask "same object?". `equals` asks "same letters?", which is what we want.
+
+</details>
+
+### Step 4: String, text that never changes
+
+A `String` is an object. Once created, it **never changes**. A method like `toUpperCase()` makes a **new** string and gives it back.
+
+```java
+String s = "Bonjour";
+s.toUpperCase();          // makes "BONJOUR", but nobody keeps it
+System.out.println(s);    // Bonjour
+s = s.toUpperCase();      // keep the new string
+System.out.println(s);    // BONJOUR
+```
+
+The methods you need, with `s = "Bonjour"`. Positions start at 0:
+
+| Call | Result | Meaning |
+| --- | --- | --- |
+| `s.length()` | `7` | how many characters |
+| `s.charAt(0)` | `'B'` | the character at position 0 |
+| `s.substring(3)` | `"jour"` | from position 3 to the end |
+| `s.substring(0, 3)` | `"Bon"` | from 0 up to 3, **without** position 3 |
+| `s.indexOf('j')` | `3` | where `'j'` first appears; `-1` if absent |
+| `s.equals("Bonjour")` | `true` | same letters |
+| `"abc".compareTo("abd")` | a negative number | `"abc"` comes before `"abd"` in alphabetical order |
+
+**Compare strings with `equals`, never with `==`.** `new String("oui") == "oui"` gives `false`: two different objects. `new String("oui").equals("oui")` gives `true`.
+
+To build a long text bit by bit, use a `StringBuilder`. It is a string you can change in place:
+
+```java
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 3; i++) {
+    sb.append(i).append(';');
+}
+String resultat = sb.toString();   // "0;1;2;"
+```
+
+<details><summary>Try it: s = "Monastir". What are s.length(), s.charAt(2) and s.substring(0, 4)?</summary>
+
+`8`, `'n'` and `"Mona"`. Positions go M=0, o=1, n=2, and `substring(0, 4)` stops before position 4.
+
+</details>
+
+### Step 5: Math, a toolbox of static methods
+
+`Math` holds only `static` methods and constants. You never write `new Math()`; you call `Math.method(...)`.
+
+| Call | Result |
+| --- | --- |
+| `Math.sqrt(16)` | `4.0` |
+| `Math.pow(2, 10)` | `1024.0` |
+| `Math.abs(-7)` | `7` |
+| `Math.max(3, 9)`, `Math.min(3, 9)` | `9`, `3` |
+| `Math.round(2.5)` | `3` |
+| `Math.floor(2.7)`, `Math.ceil(2.1)` | `2.0`, `3.0` |
+| `Math.PI` | `3.141592653589793` |
+
+`sqrt` and `pow` always give a `double`, even for whole answers: `4.0`, not `4`.
+
+<details><summary>Try it: what type is Math.pow(3, 2), and what does it print?</summary>
+
+It is a `double`, so it prints `9.0`.
+
+</details>
+
+### Step 6: Math.random, and a die from 1 to 6
+
+`Math.random()` gives a decimal number picked by chance, from 0.0 up to 1.0. It can be 0.0, but **never** 1.0. For example, 0.4172.
+
+A die needs a whole number from 1 to 6. Build it in three moves:
+
+| Move | Code | Possible values |
+| --- | --- | --- |
+| 1. stretch | `Math.random() * 6` | from 0.0 up to 5.999... |
+| 2. cut the decimals | `(int) (Math.random() * 6)` | 0, 1, 2, 3, 4 or 5 |
+| 3. shift by one | `(int) (Math.random() * 6) + 1` | 1, 2, 3, 4, 5 or 6 |
+
+Check the two ends. The smallest random value is 0.0, giving `(int) 0.0 + 1 = 1`. The largest is just under 1, like 0.999, giving `(int) 5.994 + 1 = 5 + 1 = 6`.
+
+**The trap is the brackets.** `(int) Math.random() * 6 + 1` always gives **1**. The cast acts first on `Math.random()` alone, which is below 1, so it becomes 0. Then 0 × 6 + 1 = 1.
+
+The general rule: a whole number from `min` to `max` is `(int) (Math.random() * (max - min + 1)) + min`.
+
+<details><summary>Try it: write the line for a whole number from 1 to 100.</summary>
+
+`(int) (Math.random() * 100) + 1`. The stretch gives 0 to 99.99..., the cast gives 0 to 99, and the shift gives 1 to 100.
+
+</details>
+
+### Step 7: wrappers, a box around a number
+
+Some tools, like lists, only hold **objects**. But `int` and `double` are not objects. So each simple type has an object twin, called its **wrapper**:
+
+| Simple type | Wrapper |
+| --- | --- |
+| `int` | `Integer` |
+| `double` | `Double` |
+| `boolean` | `Boolean` |
+| `char` | `Character` |
+
+Java puts the number in its box and takes it out for you. This is called **autoboxing**:
+
+```java
+Integer boite = 12;      // the int 12 goes into an Integer
+int n = boite + 1;       // and comes back out: n is 13
+```
+
+Wrappers also hold handy `static` methods:
+
+| Call | Result |
+| --- | --- |
+| `Integer.parseInt("12")` | the `int` 12 |
+| `Double.parseDouble("2.5")` | the `double` 2.5 |
+| `Integer.MAX_VALUE` | 2147483647, the largest `int` |
+
+`Integer.parseInt("abc")` throws a `NumberFormatException`: "abc" is not a number.
+
+<details><summary>Try it: what does Integer.parseInt("7") + 1 give? And "7" + 1?</summary>
+
+`8`: the text becomes the number 7, then 1 is added. `"7" + 1` gives the text `"71"`: with a `String`, `+` glues.
+
+</details>
+
+### Step 8: ArrayList, an array that grows by itself
+
+An array has a fixed size. An `ArrayList` grows and shrinks as you add and remove. It lives in `java.util`, so import it. The type it holds goes in angle brackets.
+
+```java
+import java.util.ArrayList;
+
+ArrayList<String> noms = new ArrayList<>();
+noms.add("Sami");
+noms.add(0, "Ines");
+noms.add("Sami");
+```
+
+Follow the list after each line:
+
+| Line | List after it |
+| --- | --- |
+| `noms.add("Sami");` | `[Sami]` |
+| `noms.add(0, "Ines");` | `[Ines, Sami]`: inserted at position 0 |
+| `noms.add("Sami");` | `[Ines, Sami, Sami]`: repeats are allowed |
+| `noms.set(0, "Lina");` | `[Lina, Sami, Sami]`: replaced |
+| `noms.remove("Sami");` | `[Lina, Sami]`: only the first match goes |
+
+Reading it: `noms.get(0)` gives `"Lina"`, `noms.size()` gives `2`, `noms.indexOf("Sami")` gives `1`, and `noms.contains("Ali")` gives `false`.
+
+Array and list side by side:
+
+| | Array | `ArrayList` |
+| --- | --- | --- |
+| create | `String[] t = new String[10];` | `ArrayList<String> l = new ArrayList<>();` |
+| size | `t.length` (fixed) | `l.size()` (changes) |
+| read | `t[i]` | `l.get(i)` |
+| write | `t[i] = x;` | `l.set(i, x);` |
+| add | impossible when full | `l.add(x);` |
+
+A list cannot hold `int`, only objects. So write `ArrayList<Integer>`, and autoboxing does the rest:
+
+```java
+ArrayList<Integer> notes = new ArrayList<>();
+notes.add(12);
+notes.add(15);
+int total = notes.get(0) + notes.get(1);    // 27
+```
+
+**One trap:** on a list of `Integer`, `notes.remove(1)` removes the item at **position** 1, not the value 1. To remove the value 1, write `notes.remove(Integer.valueOf(1))`.
+
+`contains` and `remove(object)` find items with `equals`. So for your own classes, they only work if you wrote `equals` (Step 3).
+
+<details><summary>Try it: list holds [10, 20, 30]. What does it hold after list.remove(1)?</summary>
+
+`[10, 30]`. The `1` is read as a position, so the second item, 20, is removed.
+
+</details>
+
+### Step 9: walking through a list
+
+The for-each loop reads every item in order:
+
+```java
+for (String n : noms) {
+    System.out.println(n);
+}
+```
+
+**Never remove items inside a for-each loop over the same list.** Java notices the list changed under it and throws a `ConcurrentModificationException`.
+
+To remove while walking, use an **iterator**. It walks the list one step at a time, and its own `remove()` is safe:
+
+```java
+Iterator<String> it = noms.iterator();
+while (it.hasNext()) {
+    String n = it.next();
+    if (n.startsWith("S")) {
+        it.remove();
+    }
+}
+```
+
+| Method | Meaning |
+| --- | --- |
+| `it.hasNext()` | is there another item? |
+| `it.next()` | give me the next item, and move on |
+| `it.remove()` | remove the item that `next()` just gave |
+
+<details><summary>Try it: why does the loop use it.remove() and not noms.remove(n)?</summary>
+
+`noms.remove(n)` would change the list behind the iterator's back, which throws a `ConcurrentModificationException`. `it.remove()` changes the list in a way the iterator knows about.
+
+</details>
+
+### Step 10: List or Set?
+
+`ArrayList` is one kind of **collection**: an object that holds a group of objects. Java has two main kinds:
+
+| | `List` | `Set` |
+| --- | --- | --- |
+| order | kept; each item has a position | no positions |
+| repeats | allowed | refused |
+| classes | `ArrayList`, `LinkedList`, `Vector` | `HashSet`, `TreeSet` (kept sorted) |
+
+```java
+HashSet<String> villes = new HashSet<>();
+villes.add("Sousse");   // true: added
+villes.add("Sousse");   // false: already there
+villes.size();          // 1
+```
+
+All collections share `add`, `remove`, `contains`, `size`, `isEmpty` and `clear`.
+
+Use a list when order or repeats matter, like the marks of one student. Use a set when each item must appear once, like the cities a student has visited.
+
+If you put your own objects in a `HashSet`, override `hashCode()` together with `equals()`. The course does not cover `hashCode()`. A simple version is `return nom.hashCode();`.
+
+<details><summary>Try it: you add 4, 7, 4, 9 to a HashSet of Integer. What is its size?</summary>
+
+3. The second 4 is refused, because a set keeps each value once.
+
+</details>
+
+### Step 11: LocalDate, working with dates
+
+TP 5 asks you to compute the return date of a borrowed book. Java's class `LocalDate`, in `java.time`, does the date arithmetic for you, including the end of months and years.
+
+```java
+import java.time.LocalDate;
+
+LocalDate d = LocalDate.of(2026, 12, 28);
+LocalDate retour = d.plusDays(7);
+System.out.println(d);         // 2026-12-28
+System.out.println(retour);    // 2027-01-04
+```
+
+| Call | Meaning |
+| --- | --- |
+| `LocalDate.now()` | today's date, from the computer's clock |
+| `LocalDate.of(year, month, day)` | a given date |
+| `d.plusDays(7)` | a **new** date, 7 days later |
+| `d.getDayOfMonth()`, `d.getMonthValue()`, `d.getYear()` | the day, month and year as `int` |
+| `d.isBefore(other)`, `d.isAfter(other)` | compare two dates |
+
+Two warnings:
+
+1. The TP sheet writes `of(int j, int m, int a)` and `plusDay`. Java's real names are `of(year, month, day)`, **year first**, and `plusDays` with an "s".
+2. Like a `String`, a `LocalDate` never changes. `d.plusDays(7);` alone does nothing useful: keep the result.
+
+TP 5 asks for its own `Date` class with three `int` fields, built on top of `LocalDate`:
+
+```java
+import java.time.LocalDate;
+
+public class Date {
+    private int j;
+    private int m;
+    private int a;
+
+    public Date(int j, int m, int a) {
+        this.j = j;
+        this.m = m;
+        this.a = a;
+    }
+
+    public Date() {
+        LocalDate aujourdhui = LocalDate.now();
+        j = aujourdhui.getDayOfMonth();
+        m = aujourdhui.getMonthValue();
+        a = aujourdhui.getYear();
+    }
+
+    public Date ajouterJours(int n) {
+        LocalDate d = LocalDate.of(a, m, j).plusDays(n);
+        return new Date(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
+    @Override
+    public String toString() {
+        return j + "/" + m + "/" + a;
+    }
+}
+```
+
+- The first constructor is the "classic" one: you give the day, month and year.
+- The second is the "automatic" one: it reads today's date.
+- `ajouterJours` turns the three fields into a `LocalDate` (year first!), adds the days, and copies the result back into a new `Date`.
+
+`new Date(28, 12, 2026).ajouterJours(7)` prints `4/1/2027`. The year changed by itself.
+
+<details><summary>Try it: what does LocalDate.of(2026, 2, 27).plusDays(2) give?</summary>
+
+`2026-03-01`. February 2026 has 28 days, so two days after the 27th is the 1st of March.
+
+</details>
+
+### Exam recipe: which "length" do I write?
+
+| Thing | Write |
+| --- | --- |
+| an array `t` | `t.length` (no brackets) |
+| a `String s` | `s.length()` |
+| a list or set `l` | `l.size()` |
+
+### Exam recipe: a random whole number
+
+1. Count how many values are possible: `n = max - min + 1`.
+2. Write `(int) (Math.random() * n) + min`.
+3. Check the brackets: the multiplication must be **inside** the cast's brackets.
+4. Check the two ends: random 0.0 gives `min`; random 0.999 gives `max`.
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 5, exercise 1).** Write a class `De` (a die). When it is created, it already has a value. `jeter()` throws it and stores the new value, using `Math.random()`. `getValue()` returns the value. Then write a program that throws two dice as many times as the user asks, shows both values each time, and says whether the player won: they win when both dice show the same value.
+
+**Decision 1: the field.** A die only needs to remember its current value: one `private int`.
+
+**Decision 2: the constructor.** "When it is created, it already has a value." The easiest way: the constructor throws the die once, by calling `jeter()`.
+
+**Decision 3: jeter.** Use the formula from Step 6, with 6 possible values starting at 1.
+
+```java
+public class De {
+    private int valeur;
+
+    public De() {
+        jeter();
+    }
+
+    public void jeter() {
+        valeur = (int) (Math.random() * 6) + 1;
+    }
+
+    public int getValue() {
+        return valeur;
+    }
+}
+```
+
+**Decision 4: the number of throws.** "As many times as the user asks" means reading a number from the keyboard, with a `Scanner` (seen in the Java basics lesson).
+
+**Decision 5: the loop.** For each turn, throw both dice, show both values, then compare them. The values are `int`, so `==` is the right comparison here. We also count the wins.
+
+```java
+import java.util.Scanner;
+
+public class JeuDeuxDes {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Combien de lancers ? ");
+        int n = sc.nextInt();
+
+        De d1 = new De();
+        De d2 = new De();
+        int gagnes = 0;
+
+        for (int i = 1; i <= n; i++) {
+            d1.jeter();
+            d2.jeter();
+            System.out.print("Lancer " + i + " : " + d1.getValue() + " et " + d2.getValue());
+            if (d1.getValue() == d2.getValue()) {
+                System.out.println(" -> gagné");
+                gagnes++;
+            } else {
+                System.out.println(" -> perdu");
+            }
+        }
+        System.out.println("Parties gagnées : " + gagnes + " sur " + n);
+    }
+}
+```
+
+**Check the result.** The values come from chance, so each run is different. One real run, where the user typed 4:
+
+```text
+Combien de lancers ? 4
+Lancer 1 : 4 et 4 -> gagné
+Lancer 2 : 2 et 1 -> perdu
+Lancer 3 : 5 et 4 -> perdu
+Lancer 4 : 3 et 6 -> perdu
+Parties gagnées : 1 sur 4
+```
+
+What you can check in any run:
+
+- every value is between 1 and 6;
+- "gagné" appears exactly when the two values are equal;
+- the last number matches how many "gagné" lines there are.
+
+There are 36 possible pairs and 6 of them are doubles, so a player wins about 1 time in 6.
+
+### Remember this
+
+- Every class inherits from `Object`. Override `toString()` to describe the object and `equals(Object o)` to compare content.
+- Compare strings and objects with `equals`, numbers with `==`.
+- A `String` never changes. Keep the result: `s = s.trim();`.
+- `Math` methods are static. `sqrt` and `pow` give a `double`.
+- A die: `(int) (Math.random() * 6) + 1`, with the multiplication inside the brackets.
+- Lists hold objects: use `Integer`, not `int`. `size()`, `get(i)`, `add(x)`.
+- Remove while walking a list only through an iterator.
+- `LocalDate.of(year, month, day)`, year first. `plusDays` gives a new date.
 
 ## Key points
 
@@ -548,5 +1184,37 @@ A: Each `+=` on a `String` creates a new string. A `StringBuilder` changes one o
    <details><summary>Solution</summary>
 
    `false`, then `[Ines, Omar, Sami] 3`. "Ines" is already in the set, so the second `add` refuses it and returns `false`. A `TreeSet` keeps its elements sorted.
+
+   </details>
+
+6. TP 5, exercise 1: write a class `De` for a die. A new die already has a value. `jeter()` throws the die and stores a value from 1 to 6, and `getValue()` returns it.
+   <details><summary>Solution</summary>
+
+   ```java
+   public class De {
+       private int valeur;
+
+       public De() {
+           jeter();                 // a new die already shows a face
+       }
+
+       public void jeter() {
+           valeur = (int) (Math.random() * 6) + 1;
+       }
+
+       public int getValue() {
+           return valeur;
+       }
+   }
+   ```
+
+   The constructor calls `jeter()`, so the "a new die has a value" rule and the dice formula live in one place. Thrown 10,000 times, the values stay between 1 and 6.
+
+   </details>
+
+7. What does this print? `LocalDate d = LocalDate.of(2026, 1, 31); d.plusDays(1); System.out.println(d);`
+   <details><summary>Solution</summary>
+
+   `2026-01-31`. A `LocalDate` never changes: `plusDays(1)` returns a new date, and this line throws it away. Write `d = d.plusDays(1);` to get `2026-02-01`.
 
    </details>
