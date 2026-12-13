@@ -1,116 +1,323 @@
 ---
 id: access-static-this
-title: Visibilité, static, this et paquetages
+title: Accès, static, this et paquetages
 lang: fr
 ---
 
 ## Learn
 
-### L'encapsulation
+Tu sais maintenant écrire une classe avec des attributs, des constructeurs et des méthodes. Cette leçon parle de **qui a le droit d'utiliser quoi**. Les mots clés d'accès décident quelles classes voient un attribut ou une méthode. `static` décide si un membre appartient à chaque objet ou à la classe entière. `this` désigne l'objet courant, et les paquetages rangent les classes dans des dossiers. Les examens testent les quatre, souvent avec des questions courtes « est-ce que ça compile ? ».
 
-Un objet est une boîte noire. Les utilisateurs ne voient que son **interface** (les méthodes publiques). L'intérieur est caché. Les attributs sont normalement `private`, et les méthodes `public`.
+### L'encapsulation : la boîte noire
 
-Cela protège les données. Un setter peut vérifier une valeur avant de la stocker, et l'intérieur peut changer sans casser le reste du code.
+Le cours décrit un objet comme une boîte noire. Les autres classes ne lui parlent que par messages, ses **méthodes publiques**. Ensemble, ces méthodes forment l'**interface** de l'objet. L'intérieur, les attributs et les méthodes utilitaires, reste caché.
 
-### Les modificateurs d'accès
+La règle habituelle est donc : **attributs `private`, méthodes `public`**. Le cours donne trois raisons :
 
-| Mot-clé | Même classe | Même paquetage | Sous-classe | Partout |
-| --- | --- | --- | --- | --- |
-| `private` | oui | non | non | non |
-| (aucun) | oui | oui | non | non |
-| `protected` | oui | oui | oui | non |
-| `public` | oui | oui | oui | oui |
-
-Pour une classe de premier niveau, seuls `public` ou l'absence de mot-clé sont permis. Une classe peut aussi être `abstract` ou `final`.
-
-### Les membres static
-
-- Une **variable de classe** (`static`) a une seule copie partagée par tous les objets.
-- Une **méthode de classe** (`static`) n'a pas besoin d'objet. On l'appelle avec `NomClasse.methode()`.
-- Une méthode static ne peut pas utiliser les attributs d'instance, car il n'y a peut-être aucun objet.
-- `public static final` sert pour les constantes.
+1. **Sécurité.** Les données privées ne peuvent être ni lues ni modifiées de l'extérieur.
+2. **Intégrité.** Chaque modification passe par une méthode, qui peut d'abord vérifier la valeur. Un setter peut refuser un âge négatif.
+3. **Travail en équipe.** Les autres développeurs n'ont besoin que des signatures des méthodes. Tu peux changer l'intérieur de ta classe sans casser leur code.
 
 ```java
-class Student {
-    private static int count = 0;
-    Student() { count++; }
-    public static int getCount() { return count; }
+public class Compte {
+    private double solde;                // caché
+
+    public void deposer(double montant) { // l'interface
+        if (montant > 0) {
+            solde += montant;
+        }
+    }
+    public double getSolde() {
+        return solde;
+    }
 }
 ```
 
-### this
+Personne à l'extérieur ne peut écrire `c.solde = -1000;`. La seule porte d'entrée est `deposer`, et elle refuse un montant négatif.
 
-`this` est l'objet courant.
+### Les quatre niveaux d'accès
+
+Java a quatre niveaux, du plus fermé au plus ouvert. « Aucun mot clé » est un niveau à part entière, souvent appelé accès **paquetage** (membre « ami »).
+
+| Mot clé | Même classe | Autre classe, même paquetage | Sous-classe, autre paquetage | N'importe quelle classe, autre paquetage |
+| --- | --- | --- | --- | --- |
+| `private` | oui | non | non | non |
+| (aucun) | oui | oui | non | non |
+| `protected` | oui | oui | oui, par héritage | non |
+| `public` | oui | oui | oui | oui |
+
+Lis le tableau ligne par ligne :
+
+- `private` : seulement la classe elle-même. Même ses sous-classes ne le voient pas.
+- aucun mot clé : toutes les classes du même paquetage, personne en dehors.
+- `protected` : comme aucun mot clé, plus les sous-classes des autres paquetages.
+- `public` : tout le monde.
+
+**Le détail de protected.** Une sous-classe d'un autre paquetage voit un attribut protégé `w` comme son propre attribut hérité, donc elle peut écrire `w`. Elle ne peut toujours pas écrire `a.w` sur un autre objet `new A()`, car cet objet n'est pas « elle-même ». L'exercice 5 du TP 4 teste exactement cela.
+
+**L'accès à une classe est distinct de l'accès à ses membres.** Une classe de premier niveau est soit `public` (utilisable partout, avec un `import`), soit sans mot clé (utilisable seulement dans son paquetage). L'exemple du cours :
 
 ```java
-Date(int j, int m, int a) { this.j = j; this.m = m; this.a = a; }
-Date() { this(1, 1, 1900); }   // appelle l'autre constructeur
+package pckg1;
+public class A {            // la classe est visible partout
+    void f1() { }           // mais f1 seulement dans pckg1
+    public void f2() { }
+}
+
+package pckg2;
+import pckg1.A;
+class B {
+    public void g() {
+        A a = new A();      // OK : A est public
+        a.f1();             // interdit : f1 n'est pas public dans A
+        a.f2();             // OK
+    }
+}
 ```
 
-Utilise `this.x = x` quand un paramètre masque un attribut. `this(...)` doit être la première ligne du constructeur.
+<details><summary>Vérifie-toi : au DS 2025, est-il vrai qu'« une classe dont tous les champs sont déclarés private ne peut pas être déclarée public » ?</summary>
 
-### Les paquetages
-
-Un paquetage (package) regroupe des classes liées dans un même dossier. `java.util.Vector` est le fichier `java/util/Vector.class`.
-
-- `package exemple;` en haut d'un fichier met sa classe dans ce paquetage.
-- `import java.util.*;` permet d'utiliser ses classes sans le nom complet.
-- `java.lang` (avec `String`, `Math`, `System`) est importé automatiquement.
-
-### Erreurs fréquentes
-
-- Rendre les attributs `public` juste pour éviter d'écrire des getters.
-- Appeler une méthode d'instance depuis `main` sans objet.
-
-## Learn (beginner)
-
-### Le distributeur automatique
-
-Un distributeur montre des boutons et cache le mécanisme. Tu appuies sur un bouton (une méthode publique). Tu ne peux pas passer la main dedans pour prendre les pièces (un attribut privé). C'est l'**encapsulation**.
-
-Si le fabricant change le mécanisme, tes boutons marchent toujours. C'est pour cela que cacher l'intérieur est utile.
-
-### Qui voit quoi
-
-Imagine des cercles autour d'une maison.
-
-- `private` : seulement à l'intérieur de la maison.
-- aucun mot-clé : toute la rue (le paquetage).
-- `protected` : la rue, plus les enfants qui héritent.
-- `public` : le monde entier.
-
-### static est le tableau d'affichage partagé
-
-Chaque étudiant a son propre nom. C'est un attribut d'instance. Mais le nombre d'étudiants est le même pour tout le monde. Il vit sur un tableau d'affichage partagé qui appartient à la classe : c'est `static`.
-
-Comme une méthode static appartient au tableau et non à un étudiant, elle ne peut pas lire le nom d'un étudiant.
-
-### this veut dire « moi »
-
-Dans une méthode, `this` désigne l'objet qui exécute la méthode. Il aide quand un paramètre et un attribut ont le même nom. `this.name = name` dit : « mon propre `name` reçoit la valeur du paramètre ».
-
-### Les paquetages sont des dossiers
-
-Un paquetage est un dossier de classes sur le même sujet, comme `java.io` pour les entrées et sorties. `import` dit à Java où chercher, pour ne pas écrire le nom long à chaque fois.
-
-### Erreurs des étudiants
-
-- Écrire `name = name;` dans un constructeur. Cela ne change rien, car les deux côtés désignent le paramètre.
-- Oublier `static` sur une méthode utilitaire appelée depuis `main`.
-
-### Vérifie-toi
-
-Visibilité d'un membre sans modificateur ?
-
-<details><summary>Réponse</summary>
-
-Visible par les classes du même paquetage.
+Faux. L'accès de la classe et celui de ses membres sont indépendants. Une classe `public` avec seulement des attributs `private`, c'est le cas normal, bien encapsulé.
 
 </details>
 
+### Les attributs static : un seul exemplaire pour toute la classe
+
+Un attribut normal est une **variable d'instance** : chaque objet a sa propre copie. Un attribut marqué `static` est une **variable de classe** : il n'en existe qu'un exemplaire, rangé avec la classe et partagé par tous les objets.
+
+L'exemple du cours utilise les deux sortes dans une même classe :
+
+```java
+class BankAccount {
+    int solde;              // un par compte
+    static int soldePrim;   // un pour tous les comptes
+
+    void deposit(int amount) {
+        solde += amount;
+        soldePrim += amount;
+    }
+}
+
+BankAccount c1 = new BankAccount();
+BankAccount c2 = new BankAccount();
+c1.deposit(100);
+c2.deposit(50);
+// c1.solde = 100, c2.solde = 50, BankAccount.soldePrim = 150
+```
+
+```mermaid
+flowchart TB
+  cls["classe BankAccount<br/>soldePrim = 150"]
+  o1["c1<br/>solde = 100"] --> cls
+  o2["c2<br/>solde = 50"] --> cls
+```
+<p class="caption">Chaque objet a son propre solde. Les deux partagent l'unique total static.</p>
+
+Un attribut static est créé et initialisé **une seule fois**, quand Java charge la classe, avant qu'aucun objet n'existe. On y accède par le nom de la classe, `BankAccount.soldePrim`. Java accepte aussi `c1.soldePrim`, mais cela cache le fait que la valeur est partagée : évite-le.
+
+L'usage classique est un compteur d'objets créés :
+
+```java
+public class Etudiant {
+    private static int leNombreEtudiants = 0;
+
+    public Etudiant() {
+        leNombreEtudiants++;       // chaque nouvel étudiant ajoute un
+    }
+    public static int nombreEtudiants() {
+        return leNombreEtudiants;
+    }
+}
+```
+
+### Les méthodes static : pas besoin d'objet
+
+Une **méthode de classe** est marquée `static` et s'exécute sans aucun objet. On l'appelle avec le nom de la classe : `Etudiant.nombreEtudiants()`, `Math.sqrt(16)`, `Math.max(3, 7)`.
+
+Comme il peut n'y avoir aucun objet, une méthode static n'a pas de `this`. Elle ne peut donc ni toucher aux attributs d'instance ni appeler directement les méthodes d'instance. Le compilateur refuse :
+
+```java
+public class S {
+    int x = 5;
+    void hello() { }
+
+    static int f() {
+        return x;    // erreur : non-static variable x cannot be referenced from a static context
+    }
+}
+```
+
+La règle du cours : ne rends une méthode static que si son action ne dépend pas d'un objet en particulier. Compter tous les étudiants s'y prête. Changer le nom d'un étudiant, non.
+
+Cela explique une surprise fréquente. `main` est static, donc dans `main` tu ne peux pas appeler directement une méthode d'instance de la même classe. Crée d'abord un objet, puis appelle la méthode dessus.
+
+### Les constantes et le mot clé final
+
+`final` veut dire « ne peut plus changer ». Il agit à trois niveaux :
+
+| `final` sur | Sens |
+| --- | --- |
+| une variable | une constante : elle ne peut être affectée qu'une fois |
+| une méthode | les sous-classes ne peuvent pas la redéfinir |
+| une classe | personne ne peut en hériter (`String` est final) |
+
+Une constante partagée combine les deux mots clés : `static` pour un seul exemplaire, `final` pour qu'il ne change jamais. Par convention, son nom est en majuscules.
+
+```java
+public static final String LE_NOM = "inconnu";
+
+String s = Etudiant.LE_NOM;   // utilisée depuis une autre classe
+```
+
+**`static` n'est pas `final`.** Les examens testent cette confusion. Un attribut `static` est partagé, mais il peut changer, comme le compteur ci-dessus. Un attribut `final` ne peut pas changer, mais sans `static` chaque objet a sa propre copie.
+
+<details><summary>Vérifie-toi : vrai ou faux, « un champ est marqué static lorsque sa valeur ne doit pas changer au cours de l'exécution du programme » ?</summary>
+
+Faux. Ça décrit `final`. `static` veut dire un seul exemplaire partagé par toute la classe, et sa valeur peut changer.
+
+</details>
+
+### this : l'objet courant
+
+Dans une méthode d'instance ou un constructeur, `this` est une référence vers l'objet qui exécute le code. Il a deux usages principaux.
+
+**1. Lever une ambiguïté.** Quand un paramètre porte le nom d'un attribut, le nom seul désigne le paramètre. `this.` atteint l'attribut :
+
+```java
+public Date(int j, int m, int a) {
+    this.j = j;
+    this.m = m;
+    this.a = a;
+}
+```
+
+**2. Appeler un autre constructeur.** `this(...)` exécute un autre constructeur de la même classe. Ce doit être la **première** instruction :
+
+```java
+public Date() {
+    this(1, 1, 1900);    // la date par défaut
+}
+```
+
+Si quelque chose vient avant, le compilateur dit « call to this must be first statement in constructor ». Et comme une méthode static n'a pas d'objet courant, `this` ne peut pas y apparaître.
+
+### Les paquetages
+
+Un **paquetage** (package) regroupe des classes qui traitent du même genre de travail, comme une bibliothèque. `java.io` regroupe les entrées-sorties, `java.util` les collections.
+
+- Chaque paquetage est un dossier, et chaque classe un fichier dedans. `java.awt.Point` est le fichier `java/awt/Point.class`.
+- La ligne `package exemple;` en haut d'un fichier place sa classe dans le paquetage `exemple`.
+- Un fichier sans ligne `package` appartient au **paquetage par défaut**, le dossier courant.
+- Les paquetages s'emboîtent : `pack.souspack.exemple` est le dossier `pack/souspack/exemple`.
+
+Pour utiliser une classe d'un autre paquetage, écris son nom complet, ou importe-la une fois :
+
+```java
+pckg1.Point p = new pckg1.Point(2, 5);   // nom complet à chaque fois
+
+import pckg1.Point;                      // ou importer une classe
+import pckg1.*;                          // ou toutes les classes du paquetage
+```
+
+Le paquetage `java.lang` est importé automatiquement. C'est pour cela que tu utilises `String`, `Math`, `System` et `Integer` sans aucun `import`.
+
+### Exemple résolu : le robot (TP 4)
+
+**Énoncé.** L'exercice 1 du TP 4 demande une classe `Robot` avec une position `(x, y)` et une orientation parmi nord, est, sud et ouest, codée de 1 à 4. Le robot tourne à droite ou à gauche et avance de `d` pas. On compte aussi combien de robots ont été créés.
+
+**Étape 1 : des constantes pour l'orientation.** Écrire `orientation == 3` dans le code ne dit rien. Des constantes nommées disent ce qu'elles veulent dire. Elles sont les mêmes pour tous les robots et ne changent jamais, donc elles sont `public static final`.
+
+**Étape 2 : les attributs.** La position et l'orientation appartiennent à chaque robot : ce sont des attributs d'instance privés. Le compteur appartient à la classe, donc il est `private static`.
+
+**Étape 3 : les constructeurs.** Un constructeur complet, et un sans paramètres qui le réutilise grâce à `this(...)`.
+
+**Étape 4 : tourner.** Tourner à droite fait 1 → 2 → 3 → 4 → 1, c'est-à-dire `orientation % 4 + 1`. Tourner à gauche fait 1 → 4 → 3 → 2 → 1, c'est-à-dire `(orientation + 2) % 4 + 1`. Essaie chaque valeur pour vérifier.
+
+```java
+public class Robot {
+    public static final int NORD = 1;
+    public static final int EST = 2;
+    public static final int SUD = 3;
+    public static final int OUEST = 4;
+
+    private static int nbRobots = 0;
+
+    private int x;
+    private int y;
+    private int orientation;
+
+    public Robot(int x, int y, int orientation) {
+        this.x = x;
+        this.y = y;
+        this.orientation = orientation;
+        nbRobots++;
+    }
+
+    public Robot() {
+        this(0, 0, NORD);
+    }
+
+    public void tournerADroite() {
+        orientation = orientation % 4 + 1;
+    }
+
+    public void tournerAGauche() {
+        orientation = (orientation + 2) % 4 + 1;
+    }
+
+    public void avancer(int d) {
+        switch (orientation) {
+            case NORD:  y += d; break;
+            case EST:   x += d; break;
+            case SUD:   y -= d; break;
+            case OUEST: x -= d; break;
+        }
+    }
+
+    public static int getNbRobots() {
+        return nbRobots;
+    }
+
+    public void afficher() {
+        String[] noms = {"", "Nord", "Est", "Sud", "Ouest"};
+        System.out.println("(" + x + ", " + y + ") " + noms[orientation]);
+    }
+}
+```
+
+**Étape 5 : tester.**
+
+```java
+Robot r = new Robot();      // (0, 0), vers le nord
+r.avancer(3);               // (0, 3)
+r.tournerADroite();         // vers l'est
+r.avancer(2);               // (2, 3)
+r.tournerAGauche();
+r.tournerAGauche();         // vers l'ouest
+r.avancer(5);               // (-3, 3)
+r.afficher();               // (-3, 3) Ouest
+
+Robot r2 = new Robot(1, 1, Robot.SUD);
+System.out.println(Robot.getNbRobots());   // 2
+```
+
+**Vérifier la conception.** Le code extérieur utilise `Robot.SUD`, jamais le nombre 3 tout seul. Le constructeur sans paramètres incrémente aussi le compteur, puisqu'il passe par `this(...)`. Personne à l'extérieur ne peut téléporter le robot, car `x` et `y` sont privés.
+
+La fiche du TP liste les codes avec une coquille (« 3 pour Est »). L'ordre voulu est nord 1, est 2, sud 3, ouest 4.
+
+### Erreurs fréquentes
+
+- **Rendre les attributs `public` pour éviter d'écrire des getters.** Ça casse l'encapsulation : plus personne ne peut vérifier les valeurs.
+- **Croire que « aucun mot clé » veut dire `public`.** Ça veut dire visible dans le même paquetage seulement.
+- **Utiliser un attribut d'instance ou `this` dans une méthode static.** Le compilateur refuse : il n'y a pas d'objet courant.
+- **Appeler une méthode d'instance depuis `main` sans objet.** Crée-en un avec `new` d'abord.
+- **Confondre `static` et `final`.** Partagé ne veut pas dire constant.
+- **Mettre `this(...)` après une autre instruction.** Ce doit être la première ligne du constructeur.
+- **Lire un attribut `protected` à travers un autre objet depuis un autre paquetage.** `w` marche dans la sous-classe, `new A().w` non.
+
 ### En une phrase
 
-Cache les attributs, montre les méthodes, partage avec `static`, et utilise `this` pour désigner l'objet courant.
+Les attributs sont privés et atteints par des méthodes publiques, les membres `static` appartiennent à la classe et sont partagés, `final` fige une valeur, et `this` est l'objet qui exécute le code.
 
 ## Key points
 
@@ -120,6 +327,11 @@ Cache les attributs, montre les méthodes, partage avec `static`, et utilise `th
 - Une méthode static ne peut pas utiliser les attributs d'instance.
 - `this` est l'objet courant. `this(...)` appelle un autre constructeur.
 - `java.lang` est importé automatiquement.
+- Aucun mot clé veut dire accès paquetage : même paquetage seulement.
+- Un attribut static est initialisé une fois, au chargement de la classe. On y accède par `NomClasse.attribut`.
+- Variable `final` : constante. Méthode `final` : pas de redéfinition. Classe `final` : pas de sous-classe.
+- Les constantes partagées sont `public static final`, avec un nom en majuscules.
+- Un paquetage est un dossier ; `package x;` y place une classe ; `import` évite le nom complet.
 
 ## Cards
 
@@ -147,6 +359,24 @@ A: Il appelle un autre constructeur de la même classe. Ce doit être la premiè
 Q: Quel paquetage est importé automatiquement ?
 A: `java.lang`.
 
+Q: Donne les trois raisons du cours pour des attributs privés.
+A: La sécurité des données, leur intégrité (chaque modification passe par une méthode qui peut la vérifier), et l'indépendance entre le code des développeurs.
+
+Q: Quelle différence entre `static` et `final` sur un attribut ?
+A: `static` veut dire un seul exemplaire partagé par la classe, qui peut encore changer. `final` veut dire que la valeur ne peut plus changer une fois fixée.
+
+Q: Que veut dire `final` sur une méthode ? Sur une classe ?
+A: Une méthode `final` ne peut pas être redéfinie. Une classe `final` ne peut pas être héritée.
+
+Q: Quand un attribut static est-il initialisé ?
+A: Une seule fois, quand Java charge la classe, avant la création de tout objet.
+
+Q: Une sous-classe d'un autre paquetage peut-elle écrire `new A().w` pour un attribut protégé `w` de `A` ?
+A: Non. Elle peut utiliser `w` comme son propre attribut hérité, mais pas à travers un autre objet `A`.
+
+Q: Où se trouve la classe `pack.util.Outil` sur le disque ?
+A: Dans le fichier `pack/util/Outil.class` : chaque paquetage est un dossier.
+
 ## Quiz
 
 ### Quel modificateur rend un attribut visible seulement dans sa classe ?
@@ -173,6 +403,25 @@ A: `java.lang`.
 - [ ] Personne
 > Les sous-classes et le même paquetage peuvent l'utiliser.
 
+### Que fait `class S { int x; static int f() { return x; } }` ?
+- [ ] Renvoie 0
+- [x] Ne compile pas
+- [ ] Renvoie `null`
+> Une méthode static n'a pas d'objet, donc elle ne peut pas lire l'attribut d'instance `x`.
+
+### Après `c1.deposit(100); c2.deposit(50);`, combien vaut l'attribut static `soldePrim` ?
+- [ ] 100
+- [ ] 50
+- [x] 150
+> Les deux objets ajoutent au même exemplaire partagé.
+
+### Quelle affirmation est vraie ?
+- [ ] Un attribut `static` ne peut jamais changer
+- [ ] Une classe dont tous les attributs sont privés ne peut pas être `public`
+- [x] Une méthode `final` ne peut pas être redéfinie dans une sous-classe
+- [ ] Un membre sans mot clé est visible partout
+> `final` sur une méthode bloque la redéfinition. Les trois autres sont des pièges d'examen classiques.
+
 ## Practice
 
 1. Ajoute un compteur à une classe `Car` pour savoir combien de voitures ont été créées.
@@ -196,5 +445,42 @@ A: `java.lang`.
        if (age >= 0) this.age = age;
    }
    ```
+
+   </details>
+
+3. TP 4, exercice 5 : la classe `A` du paquetage `p1` a `private int x`, `public int y`, `protected int w` et `int z`. Lesquels de ces attributs chaque classe peut-elle lire directement : `A` elle-même, une sous-classe `B` dans `p1`, une classe non héritière `C` dans `p1`, une sous-classe `D` dans `p2`, et une classe non héritière `E` dans `p2` ?
+   <details><summary>Solution</summary>
+
+   - `A` : `x`, `y`, `w`, `z`.
+   - `B` (sous-classe, même paquetage) : `y`, `w`, `z`. Jamais `x`.
+   - `C` (même paquetage, via `new A()`) : `y`, `w`, `z`.
+   - `D` (sous-classe, autre paquetage) : `y` et son `w` hérité. Pas `z`, et pas `new A().w`.
+   - `E` (autre paquetage) : seulement `y`.
+
+   </details>
+
+4. Type examen (DS 2025) : explique la différence entre `static` et `final`, avec un exemple de chacun.
+   <details><summary>Solution</summary>
+
+   `static` fait appartenir un membre à la classe : un seul exemplaire partagé par tous les objets, utilisable sans objet, par exemple `private static int count` qui compte les étudiants. `final` interdit le changement : une variable `final` est une constante, une méthode `final` ne peut pas être redéfinie, une classe `final` ne peut pas être héritée. Exemple : `public static final double TVA = 0.19;` est une constante partagée qui utilise les deux.
+
+   </details>
+
+5. Ce code compile-t-il ? Sinon, donne chaque erreur.
+
+   ```java
+   public class Counter {
+       private int n;
+       public static void main(String[] args) {
+           n = 5;
+           increment();
+       }
+       void increment() { n++; }
+   }
+   ```
+
+   <details><summary>Solution</summary>
+
+   Non. `main` est static, donc il ne peut ni utiliser l'attribut d'instance `n` ni appeler directement la méthode d'instance `increment()`. Corrige avec un objet : `Counter c = new Counter(); c.n = 5; c.increment();`. Dans `Counter`, `c.n` est permis même si `n` est privé.
 
    </details>
