@@ -146,7 +146,6 @@ export function ExamScreen() {
         <li>{t.n(e.exercises.length, 'exercise')}</li>
         {e.lang === 'fr' && <li>{t('Questions in French, solutions in English')}</li>}
       </ul>
-      <Sources meta={e.meta} />
 
       {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
 
@@ -180,6 +179,7 @@ export function ExamScreen() {
           </div>
         </section>
       ))}
+      <Sources meta={e.meta} quiet />
     </main>
   );
 }

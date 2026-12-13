@@ -3,14 +3,14 @@ import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
-import { checkKey, examDateOf, markOpened, setFocus, toggleCheck, useProgress } from '../../core/progress';
+import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { Sources } from '../../core/Sources';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
 import { useT } from '../../core/i18n';
-import { daysUntil, spine } from './util';
+import { daysUntil, shelfLink, spine } from './util';
 
 const NotFound = () => {
   const tr = useT();
@@ -24,14 +24,18 @@ export function ExamBadge({ date }: { date: string }) {
   return <span className={d >= 0 && d <= 14 ? 'badge badge-soon' : 'badge'}>{label}</span>;
 }
 
-function FocusButton({ id }: { id: string }) {
-  const { settings } = useProgress();
-  const on = settings.focus === id;
+/** The one main action on a course page: open the first lesson you haven't read yet. */
+function ContinueButton({ ids }: { ids: string[] }) {
+  const { opened } = useProgress();
   const tr = useT();
+  const next = ids.find((id) => !opened[id] && content.topics[id]);
+  if (!next) return null;
+  const started = ids.some((id) => opened[id]);
   return (
-    <button className={on ? 'pill-link pill-on' : 'pill-link'} aria-pressed={on} onClick={() => setFocus(on ? undefined : id)}>
-      {tr(on ? 'This is your focus (tap to clear)' : 'Make this my focus')}
-    </button>
+    <Link to={`/topic/${next}`} className="big-button continue-button">
+      <small>{tr(started ? 'Continue' : 'Start')}</small>
+      <span>{content.topics[next].title}</span>
+    </Link>
   );
 }
 
@@ -71,14 +75,13 @@ export function SubjectScreen() {
   const examDate = examDateOf(progress, s);
   return (
     <main className="page" style={spine(s.kind)}>
-      <Link to={s.kind === 'course' ? '/courses' : '/paths'} className="back">{tr(s.kind === 'course' ? 'Courses' : 'Paths')}</Link>
+      <Link to={shelfLink(s)} className="back">{tr('Courses')}</Link>
       <header className="subject-head">
         <span className="notebook-kind">{tr(kindOf(s.kind).label)}{s.semester ? `, ${s.semester}` : ''}</span>
         <h1 className="page-title">{s.title}</h1>
         {examDate && <ExamBadge date={examDate} />}
         <div className="head-actions">
-          <FocusButton id={s.id} />
-          <Sources meta={s.meta} />
+          <ContinueButton ids={s.topics} />
         </div>
       </header>
       {(() => {
@@ -94,11 +97,16 @@ export function SubjectScreen() {
           </>
         );
       })()}
-      {s.topics.some((t) => content.topics[t]?.quiz.length) && (
-        <div className="subject-actions">
-          <Link to={`/quiz?subject=${s.id}`} className="pill-link">{tr('Mixed quiz on the whole subject')}</Link>
-          <Link to={`/review?subject=${s.id}`} className="pill-link">{tr("Review this subject's cards")}</Link>
-        </div>
+      {s.topics.some((t) => content.topics[t]?.quiz.length || content.topics[t]?.cards.length) && (
+        <>
+          <h2 className="section-title">{tr('Practise the whole course')}</h2>
+          <ul className="topic-rows">
+            {s.topics.some((t) => content.topics[t]?.quiz.length) && (
+              <li><Link to={`/quiz?subject=${s.id}`} className="topic-row"><span className="topic-row-title">{tr('Mixed quiz')}</span><span className="topic-row-time">{tr('{n} questions', { n: 10 })}</span></Link></li>
+            )}
+            <li><Link to={`/review?subject=${s.id}`} className="topic-row"><span className="topic-row-title">{tr('Flashcards from every lesson')}</span></Link></li>
+          </ul>
+        </>
       )}
       {s.exams.length > 0 && (
         <>
@@ -118,6 +126,7 @@ export function SubjectScreen() {
           </ul>
         </>
       )}
+      <Sources meta={s.meta} quiet />
     </main>
   );
 }
@@ -167,7 +176,7 @@ export function RoadmapScreen() {
   const text = (key: string) => (typeof r.meta[key] === 'string' ? (r.meta[key] as string) : undefined);
   return (
     <main className="page" style={spine(r.kind)}>
-      <Link to="/paths" className="back">{tr('Paths')}</Link>
+      <Link to="/courses?shelf=beyond" className="back">{tr('Courses')}</Link>
       <header className="subject-head">
         <span className="notebook-kind">{tr(kindOf(r.kind).label)}</span>
         <h1 className="page-title">{r.title}</h1>
@@ -181,7 +190,6 @@ export function RoadmapScreen() {
             {hours > 0 && tr('about {n} hours of work', { n: hours })}
           </p>
         )}
-        <FocusButton id={r.id} />
       </header>
       <ol className="path">
         {r.stages.map((st, i) => (

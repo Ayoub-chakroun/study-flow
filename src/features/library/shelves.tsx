@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, useProgress } from '../../core/progress';
@@ -60,58 +59,66 @@ function Shelf({ items, showKind = false }: { items: Item[]; showKind?: boolean 
   return <ul className="shelf">{items.map((it) => <Card key={it.key} it={it} showKind={showKind} />)}</ul>;
 }
 
-/** Uni courses only: this year by semester first, last year and loose notes one tap away. */
+/** Segments on the Courses screen: this year's courses, last year's, and learning beyond class. */
+const BEYOND = 'beyond';
+
+/**
+ * Everything you can study, on one screen with one switch at the top.
+ * This year's courses come first; last year's courses and your own learning
+ * (roadmaps, languages, goals, loose notes) are one tap away, never in the way.
+ */
 export function CoursesScreen() {
   const t = useT();
-  const items = useItems().filter((x) => x.kind === 'course');
-  const years = groupItems(items);
-  const [pick, setPick] = useState<string>();
-  const year = years.find((y) => y.id === pick) ?? years[0];
-  if (!year)
+  const all = useItems();
+  const groups = groupItems(all);
+  const years = groups.filter((g) => g.id === 'l2' || g.id === 'l1');
+  const beyond = groups.filter((g) => !years.includes(g));
+  const tabs = [
+    ...years.map((y) => ({ id: y.id, label: y.short ?? y.label })),
+    ...(beyond.length ? [{ id: BEYOND, label: 'Beyond class' }] : []),
+  ];
+  const [params, setParams] = useSearchParams();
+  const pick = tabs.find((x) => x.id === params.get('shelf')) ?? tabs[0];
+  if (!pick)
     return (
       <main className="page">
         <h1 className="page-title">{t('Courses')}</h1>
         <div className="empty"><p>{t('No courses yet. Add a folder under content/subjects/ to start one.')}</p></div>
       </main>
     );
+  const year = years.find((y) => y.id === pick.id);
   return (
     <main className="page page-wide">
       <h1 className="page-title">{t('Courses')}</h1>
-      {years.length > 1 && (
-        <div className="segmented" role="tablist" aria-label={t('School year')}>
-          {years.map((y) => (
-            <button key={y.id} role="tab" aria-selected={y === year} className="segment" onClick={() => setPick(y.id)}>
-              {t(y.short ?? y.label)} <span className="segment-count">{y.items.length}</span>
+      {tabs.length > 1 && (
+        <div className="segmented" role="tablist" aria-label={t('Show')}>
+          {tabs.map((x) => (
+            <button key={x.id} role="tab" aria-selected={x === pick} className="segment"
+              onClick={() => setParams(x === tabs[0] ? {} : { shelf: x.id }, { replace: true })}>
+              {t(x.label)}
             </button>
           ))}
         </div>
       )}
-      <p className="group-note">{t(year.note)}</p>
-      {year.sections.map((sec) => (
-        <section key={sec.id} className="shelf-section">
-          {sec.label && <h2 className="section-title">{t(sec.label)}</h2>}
-          <Shelf items={sec.items} />
-        </section>
-      ))}
-    </main>
-  );
-}
-
-/** Your own learning: goals you want to build, roadmaps and languages. No exams here. */
-export function PathsScreen() {
-  const t = useT();
-  const groups = groupItems(useItems().filter((x) => x.kind !== 'course'));
-  return (
-    <main className="page page-wide">
-      <h1 className="page-title">{t('Paths')}</h1>
-      {groups.length === 0 && <div className="empty"><p>{t('Add a roadmap under content/roadmaps/ and it shows up here.')}</p></div>}
-      {groups.map((g) => (
-        <section key={g.id} className="shelf-section">
-          <h2 className="section-title">{t(g.label)}</h2>
-          <p className="group-note">{t(g.note)}</p>
-          <Shelf items={g.items} showKind={new Set(g.items.map((x) => x.kind)).size > 1} />
-        </section>
-      ))}
+      {year ? (
+        <>
+          <p className="group-note">{t(year.note)}</p>
+          {year.sections.map((sec) => (
+            <section key={sec.id} className="shelf-section">
+              {sec.label && <h2 className="section-title">{t(sec.label)}</h2>}
+              <Shelf items={sec.items} />
+            </section>
+          ))}
+        </>
+      ) : (
+        beyond.map((g) => (
+          <section key={g.id} className="shelf-section">
+            <h2 className="section-title">{t(g.label)}</h2>
+            <p className="group-note">{t(g.note)}</p>
+            <Shelf items={g.items} showKind={new Set(g.items.map((x) => x.kind)).size > 1} />
+          </section>
+        ))
+      )}
     </main>
   );
 }

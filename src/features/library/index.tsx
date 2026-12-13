@@ -3,7 +3,7 @@ import { icons } from '../../core/icons';
 import { RoadmapScreen, SubjectScreen, TopicScreen } from './screens';
 import { CoursesScreen } from './shelves';
 
-/** Uni courses, their lessons and the lesson reader. Roadmaps and goals live under Paths. */
+/** Courses (with roadmaps and goals under "Beyond class"), their lessons and the lesson reader. */
 export default {
   id: 'library',
   tab: { label: 'Courses', path: '/courses', order: 20, icon: icons.courses },
