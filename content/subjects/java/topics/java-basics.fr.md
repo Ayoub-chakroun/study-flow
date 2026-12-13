@@ -22,17 +22,35 @@ Chaque variable et chaque expression a un type, fixé à la compilation. Le comp
 
 Les types Java forment deux familles :
 
-```mermaid
-flowchart TD
-  T[Types Java] --> P[Types primitifs]
-  T --> R[Types référence]
-  P --> B[boolean]
-  P --> N[numériques]
-  N --> I["entiers : byte, short, int, long, char"]
-  N --> F["décimaux : float, double"]
-  R --> A[tableaux]
-  R --> C["classes, comme String"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 454" role="img" aria-label="Les deux familles de types Java">
+<rect class="f-box" x="0.5" y="2" width="339" height="42" rx="9"/>
+<text class="f-b f-l" x="14" y="28.6">Types Java</text>
+<rect class="f-g" x="24.5" y="54" width="315" height="42" rx="9"/>
+<text class="f-b f-l" x="38" y="80.6">Types primitifs</text>
+<path class="f-conn" d="M12,44 V75 H24.5"/>
+<rect class="f-box" x="48.5" y="106" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="131.6">boolean</text>
+<path class="f-conn" d="M36,96 V126.375 H48.5"/>
+<rect class="f-box" x="48.5" y="156.75" width="291" height="63.25" rx="9"/>
+<text class="f-s f-l" x="62" y="181.4">entiers</text>
+<text class="f-c f-l" x="62" y="204.9">byte, short, int, long, char</text>
+<path class="f-conn" d="M36,96 V188.375 H48.5"/>
+<rect class="f-box" x="48.5" y="230" width="291" height="63.25" rx="9"/>
+<text class="f-s f-l" x="62" y="254.7">décimaux</text>
+<text class="f-c f-l" x="62" y="278.1">float, double</text>
+<path class="f-conn" d="M36,96 V261.625 H48.5"/>
+<rect class="f-a" x="24.5" y="303.25" width="315" height="42" rx="9"/>
+<text class="f-b f-l" x="38" y="329.9">Types référence</text>
+<path class="f-conn" d="M12,44 V324.25 H24.5"/>
+<rect class="f-box" x="48.5" y="355.25" width="291" height="42" rx="9"/>
+<text class="f-l" x="62" y="381.9">tableaux</text>
+<path class="f-conn" d="M36,345.25 V376.25 H48.5"/>
+<rect class="f-box" x="48.5" y="407.25" width="291" height="42" rx="9"/>
+<text class="f-l" x="62" y="433.9">classes, comme String</text>
+<path class="f-conn" d="M36,345.25 V428.25 H48.5"/>
+</svg>
+</figure>
 
 <p class="caption">char compte comme un type entier : il stocke le numéro d'un caractère Unicode.</p>
 

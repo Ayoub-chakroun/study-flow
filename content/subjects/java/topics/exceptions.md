@@ -44,16 +44,41 @@ Without the `try`/`catch`, Java prints `Exception in thread "main" java.lang.Ari
 
 All exceptions are classes below `Throwable`:
 
-```mermaid
-flowchart TB
-  T["Throwable"] --> E["Error"]
-  T --> X["Exception"]
-  X --> R["RuntimeException"]
-  X --> IO["IOException"]
-  R --> A["ArithmeticException"]
-  R --> N["NullPointerException"]
-  R --> NF["NumberFormatException"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 533" role="img" aria-label="The family of Java exceptions">
+<rect class="f-box" x="0.5" y="2" width="339" height="40.75" rx="9"/>
+<text class="f-c f-b f-l" x="14" y="27.6">Throwable</text>
+<rect class="f-box" x="22.5" y="50.75" width="317" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="36" y="76.4">Error</text>
+<text class="f-xs f-l" x="36" y="98.2">serious, programs do not handle it</text>
+<path class="f-conn" d="M12,42.75 V81.75 H22.5"/>
+<rect class="f-p" x="22.5" y="120.75" width="317" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="36" y="146.4">Exception</text>
+<text class="f-xs f-l" x="36" y="168.2">checked</text>
+<path class="f-conn" d="M12,42.75 V151.75 H22.5"/>
+<rect class="f-p" x="44.5" y="190.75" width="295" height="62" rx="9"/>
+<text class="f-c f-l" x="58" y="216.4">IOException</text>
+<text class="f-xs f-l" x="58" y="238.2">checked</text>
+<path class="f-conn" d="M34,182.75 V221.75 H44.5"/>
+<rect class="f-g" x="44.5" y="260.75" width="295" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="58" y="286.4">RuntimeException</text>
+<text class="f-xs f-l" x="58" y="308.2">unchecked</text>
+<path class="f-conn" d="M34,182.75 V291.75 H44.5"/>
+<rect class="f-g" x="66.5" y="330.75" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="356.4">ArithmeticException</text>
+<path class="f-conn" d="M56,322.75 V351.125 H66.5"/>
+<rect class="f-g" x="66.5" y="379.5" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="405.1">NullPointerException</text>
+<path class="f-conn" d="M56,322.75 V399.875 H66.5"/>
+<rect class="f-g" x="66.5" y="428.25" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="453.9">NumberFormatException</text>
+<path class="f-conn" d="M56,322.75 V448.625 H66.5"/>
+<rect class="f-p" x="2" y="487" width="22" height="16" rx="4"/>
+<text class="f-xs f-l" x="32" y="499.6">checked: catch it or declare throws</text>
+<rect class="f-g" x="2" y="513" width="22" height="16" rx="4"/>
+<text class="f-xs f-l" x="32" y="525.5">unchecked: the compiler asks nothing</text>
+</svg>
+</figure>
 <p class="caption">RuntimeException is a subclass of Exception, not its neighbour.</p>
 
 - `Error`: serious problems in the JVM or its environment, such as running out of memory. A program does not normally handle them.
@@ -186,10 +211,35 @@ public static void main(String[] args) {
 }
 ```
 
-```mermaid
-flowchart LR
-  m3["methode3<br/>10 / 0"] --> m2["methode2"] --> m1["methode1"] --> main["main<br/>catch"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 324" role="img" aria-label="An exception climbs back up the calls">
+<rect class="f-g" x="30" y="2" width="220" height="65" rx="10"/>
+<text class="f-c f-b" x="140" y="28.6">main</text>
+<text class="f-xs" x="140" y="51.4">has the catch</text>
+<rect class="f-box" x="30" y="101" width="220" height="42.75" rx="10"/>
+<text class="f-c f-b" x="140" y="127.6">methode1</text>
+<rect class="f-box" x="30" y="177.75" width="220" height="42.75" rx="10"/>
+<text class="f-c f-b" x="140" y="204.4">methode2</text>
+<rect class="f-r" x="30" y="254.5" width="220" height="65" rx="10"/>
+<text class="f-c f-b" x="140" y="281.1">methode3</text>
+<text class="f-xs" x="140" y="303.9">10 / 0 throws here</text>
+<path class="f-line" d="M100,69 L100.0,92.0"/>
+<polygon class="f-head" points="100.0,100.0 94.0,89.0 106.0,89.0"/>
+<path class="f-line" d="M100,145.75 L100.0,168.8"/>
+<polygon class="f-head" points="100.0,176.8 94.0,165.8 106.0,165.8"/>
+<path class="f-line" d="M100,222.5 L100.0,245.5"/>
+<polygon class="f-head" points="100.0,253.5 94.0,242.5 106.0,242.5"/>
+<text class="f-xs f-e" x="88" y="88.5">calls</text>
+<path class="f-line-r" d="M180,252.5 L180.0,229.5"/>
+<polygon class="f-head-r" points="180.0,221.5 186.0,232.5 174.0,232.5"/>
+<path class="f-line-r" d="M180,175.75 L180.0,152.8"/>
+<polygon class="f-head-r" points="180.0,144.8 186.0,155.8 174.0,155.8"/>
+<path class="f-line-r" d="M180,99 L180.0,76.0"/>
+<polygon class="f-head-r" points="180.0,68.0 186.0,79.0 174.0,79.0"/>
+<text class="f-xs f-bad f-l" x="192" y="242.1">ArithmeticException</text>
+<text class="f-s f-b f-l" x="258" y="39.4">caught</text>
+</svg>
+</figure>
 <p class="caption">The exception climbs the calls until a catch matches.</p>
 
 So an exception can be thrown in one method and handled in another. This is useful: the method that finds the problem often does not know what to do about it, but its caller does.
@@ -540,16 +590,41 @@ Two cases surprise students:
 
 Exceptions are classes, arranged in a family tree:
 
-```mermaid
-flowchart TB
-  T["Throwable"] --> E["Error"]
-  T --> X["Exception"]
-  X --> R["RuntimeException"]
-  X --> IO["IOException"]
-  R --> A["ArithmeticException"]
-  R --> N["NullPointerException"]
-  R --> NF["NumberFormatException"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 533" role="img" aria-label="The family of Java exceptions">
+<rect class="f-box" x="0.5" y="2" width="339" height="40.75" rx="9"/>
+<text class="f-c f-b f-l" x="14" y="27.6">Throwable</text>
+<rect class="f-box" x="22.5" y="50.75" width="317" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="36" y="76.4">Error</text>
+<text class="f-xs f-l" x="36" y="98.2">serious, programs do not handle it</text>
+<path class="f-conn" d="M12,42.75 V81.75 H22.5"/>
+<rect class="f-p" x="22.5" y="120.75" width="317" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="36" y="146.4">Exception</text>
+<text class="f-xs f-l" x="36" y="168.2">checked</text>
+<path class="f-conn" d="M12,42.75 V151.75 H22.5"/>
+<rect class="f-p" x="44.5" y="190.75" width="295" height="62" rx="9"/>
+<text class="f-c f-l" x="58" y="216.4">IOException</text>
+<text class="f-xs f-l" x="58" y="238.2">checked</text>
+<path class="f-conn" d="M34,182.75 V221.75 H44.5"/>
+<rect class="f-g" x="44.5" y="260.75" width="295" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="58" y="286.4">RuntimeException</text>
+<text class="f-xs f-l" x="58" y="308.2">unchecked</text>
+<path class="f-conn" d="M34,182.75 V291.75 H44.5"/>
+<rect class="f-g" x="66.5" y="330.75" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="356.4">ArithmeticException</text>
+<path class="f-conn" d="M56,322.75 V351.125 H66.5"/>
+<rect class="f-g" x="66.5" y="379.5" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="405.1">NullPointerException</text>
+<path class="f-conn" d="M56,322.75 V399.875 H66.5"/>
+<rect class="f-g" x="66.5" y="428.25" width="273" height="40.75" rx="9"/>
+<text class="f-c f-l" x="80" y="453.9">NumberFormatException</text>
+<path class="f-conn" d="M56,322.75 V448.625 H66.5"/>
+<rect class="f-p" x="2" y="487" width="22" height="16" rx="4"/>
+<text class="f-xs f-l" x="32" y="499.6">checked: catch it or declare throws</text>
+<rect class="f-g" x="2" y="513" width="22" height="16" rx="4"/>
+<text class="f-xs f-l" x="32" y="525.5">unchecked: the compiler asks nothing</text>
+</svg>
+</figure>
 
 <p class="caption">RuntimeException sits below Exception. Everything below RuntimeException is unchecked.</p>
 
@@ -640,10 +715,35 @@ public static void main(String[] args) {
 }
 ```
 
-```mermaid
-flowchart LR
-  m3["methode3<br/>10 / 0"] --> m2["methode2"] --> m1["methode1"] --> main["main<br/>catch"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 324" role="img" aria-label="An exception climbs back up the calls">
+<rect class="f-g" x="30" y="2" width="220" height="65" rx="10"/>
+<text class="f-c f-b" x="140" y="28.6">main</text>
+<text class="f-xs" x="140" y="51.4">has the catch</text>
+<rect class="f-box" x="30" y="101" width="220" height="42.75" rx="10"/>
+<text class="f-c f-b" x="140" y="127.6">methode1</text>
+<rect class="f-box" x="30" y="177.75" width="220" height="42.75" rx="10"/>
+<text class="f-c f-b" x="140" y="204.4">methode2</text>
+<rect class="f-r" x="30" y="254.5" width="220" height="65" rx="10"/>
+<text class="f-c f-b" x="140" y="281.1">methode3</text>
+<text class="f-xs" x="140" y="303.9">10 / 0 throws here</text>
+<path class="f-line" d="M100,69 L100.0,92.0"/>
+<polygon class="f-head" points="100.0,100.0 94.0,89.0 106.0,89.0"/>
+<path class="f-line" d="M100,145.75 L100.0,168.8"/>
+<polygon class="f-head" points="100.0,176.8 94.0,165.8 106.0,165.8"/>
+<path class="f-line" d="M100,222.5 L100.0,245.5"/>
+<polygon class="f-head" points="100.0,253.5 94.0,242.5 106.0,242.5"/>
+<text class="f-xs f-e" x="88" y="88.5">calls</text>
+<path class="f-line-r" d="M180,252.5 L180.0,229.5"/>
+<polygon class="f-head-r" points="180.0,221.5 186.0,232.5 174.0,232.5"/>
+<path class="f-line-r" d="M180,175.75 L180.0,152.8"/>
+<polygon class="f-head-r" points="180.0,144.8 186.0,155.8 174.0,155.8"/>
+<path class="f-line-r" d="M180,99 L180.0,76.0"/>
+<polygon class="f-head-r" points="180.0,68.0 186.0,79.0 174.0,79.0"/>
+<text class="f-xs f-bad f-l" x="192" y="242.1">ArithmeticException</text>
+<text class="f-s f-b f-l" x="258" y="39.4">caught</text>
+</svg>
+</figure>
 
 <p class="caption">The exception climbs back up the calls until a catch matches.</p>
 

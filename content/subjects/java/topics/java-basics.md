@@ -30,17 +30,35 @@ Every variable and every expression has a type, fixed when the code compiles. Th
 
 Java types fall into two families:
 
-```mermaid
-flowchart TD
-  T[Java types] --> P[Primitive types]
-  T --> R[Reference types]
-  P --> B[boolean]
-  P --> N[numeric]
-  N --> I["integers: byte, short, int, long, char"]
-  N --> F["decimals: float, double"]
-  R --> A[arrays]
-  R --> C["classes, such as String"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 454" role="img" aria-label="The two families of Java types">
+<rect class="f-box" x="0.5" y="2" width="339" height="42" rx="9"/>
+<text class="f-b f-l" x="14" y="28.6">Java types</text>
+<rect class="f-g" x="24.5" y="54" width="315" height="42" rx="9"/>
+<text class="f-b f-l" x="38" y="80.6">Primitive types</text>
+<path class="f-conn" d="M12,44 V75 H24.5"/>
+<rect class="f-box" x="48.5" y="106" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="131.6">boolean</text>
+<path class="f-conn" d="M36,96 V126.375 H48.5"/>
+<rect class="f-box" x="48.5" y="156.75" width="291" height="63.25" rx="9"/>
+<text class="f-s f-l" x="62" y="181.4">integers</text>
+<text class="f-c f-l" x="62" y="204.9">byte, short, int, long, char</text>
+<path class="f-conn" d="M36,96 V188.375 H48.5"/>
+<rect class="f-box" x="48.5" y="230" width="291" height="63.25" rx="9"/>
+<text class="f-s f-l" x="62" y="254.7">decimals</text>
+<text class="f-c f-l" x="62" y="278.1">float, double</text>
+<path class="f-conn" d="M36,96 V261.625 H48.5"/>
+<rect class="f-a" x="24.5" y="303.25" width="315" height="42" rx="9"/>
+<text class="f-b f-l" x="38" y="329.9">Reference types</text>
+<path class="f-conn" d="M12,44 V324.25 H24.5"/>
+<rect class="f-box" x="48.5" y="355.25" width="291" height="42" rx="9"/>
+<text class="f-l" x="62" y="381.9">arrays</text>
+<path class="f-conn" d="M36,345.25 V376.25 H48.5"/>
+<rect class="f-box" x="48.5" y="407.25" width="291" height="42" rx="9"/>
+<text class="f-l" x="62" y="433.9">classes, such as String</text>
+<path class="f-conn" d="M36,345.25 V428.25 H48.5"/>
+</svg>
+</figure>
 
 <p class="caption">char counts as an integer type: it stores the number of a Unicode character.</p>
 

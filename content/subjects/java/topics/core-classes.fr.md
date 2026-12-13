@@ -85,16 +85,35 @@ Regarde le paramètre : c'est `Object o`, pas `Personne p`. Avec `Personne` comm
 
 Une **collection** est un objet qui contient un groupe d'autres objets. Contrairement à un tableau, elle grandit et rétrécit toute seule. Java définit les genres de collections comme des interfaces, avec des classes toutes prêtes derrière, dans le paquetage `java.util`.
 
-```mermaid
-flowchart TB
-  C["Collection"] --> L["List : ordonnée, doublons permis"]
-  C --> S["Set : pas de doublons"]
-  L --> AL["ArrayList"]
-  L --> V["Vector"]
-  L --> LL["LinkedList"]
-  S --> HS["HashSet"]
-  S --> TS["TreeSet"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 431" role="img" aria-label="Listes et ensembles de java.util">
+<rect class="f-box" x="0.5" y="2" width="339" height="40.75" rx="9"/>
+<text class="f-c f-b f-l" x="14" y="27.6">Collection</text>
+<rect class="f-a" x="24.5" y="50.75" width="315" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="38" y="76.4">List</text>
+<text class="f-xs f-l" x="38" y="98.2">ordonnée, doublons permis</text>
+<path class="f-conn" d="M12,42.75 V81.75 H24.5"/>
+<rect class="f-box" x="48.5" y="120.75" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="146.4">ArrayList</text>
+<path class="f-conn" d="M36,112.75 V141.125 H48.5"/>
+<rect class="f-box" x="48.5" y="169.5" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="195.1">Vector</text>
+<path class="f-conn" d="M36,112.75 V189.875 H48.5"/>
+<rect class="f-box" x="48.5" y="218.25" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="243.9">LinkedList</text>
+<path class="f-conn" d="M36,112.75 V238.625 H48.5"/>
+<rect class="f-g" x="24.5" y="267" width="315" height="62" rx="9"/>
+<text class="f-c f-b f-l" x="38" y="292.6">Set</text>
+<text class="f-xs f-l" x="38" y="314.4">pas de doublons</text>
+<path class="f-conn" d="M12,42.75 V298 H24.5"/>
+<rect class="f-box" x="48.5" y="337" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="362.6">HashSet</text>
+<path class="f-conn" d="M36,329 V357.375 H48.5"/>
+<rect class="f-box" x="48.5" y="385.75" width="291" height="40.75" rx="9"/>
+<text class="f-c f-l" x="62" y="411.4">TreeSet</text>
+<path class="f-conn" d="M36,329 V406.125 H48.5"/>
+</svg>
+</figure>
 <p class="caption">Choisis l'interface pour le comportement, puis la classe pour la vitesse.</p>
 
 | | `List` | `Set` |

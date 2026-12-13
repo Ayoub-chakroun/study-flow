@@ -400,13 +400,34 @@ class Enseignant implements Personne { }
 class EnseignantChercheur extends Enseignant implements Chercheur { }
 ```
 
-```mermaid
-flowchart BT
-  E["Enseignant (class)"] --> P["Personne (interface)"]
-  C["Chercheur (interface)"] --> P
-  EC["EnseignantChercheur (class)"] --> E
-  EC --> C
-```
+<figure class="fig">
+<svg viewBox="0 0 340 341" role="img" aria-label="EnseignantChercheur reaches Personne by two paths">
+<rect class="f-a" x="85" y="2" width="170" height="65" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">Personne</text>
+<text class="f-xs" x="170" y="51.4">interface</text>
+<rect class="f-box" x="6" y="137" width="156" height="65" rx="10"/>
+<text class="f-c f-b" x="84" y="163.6">Enseignant</text>
+<text class="f-xs" x="84" y="186.4">class</text>
+<rect class="f-a" x="178" y="137" width="156" height="65" rx="10"/>
+<text class="f-c f-b" x="256" y="163.6">Chercheur</text>
+<text class="f-xs" x="256" y="186.4">interface</text>
+<rect class="f-box" x="50" y="272" width="240" height="65" rx="10"/>
+<text class="f-c f-b" x="170" y="298.6">EnseignantChercheur</text>
+<text class="f-xs" x="170" y="321.4">class</text>
+<path class="f-line f-dash" d="M84,135 L134.8,75.1"/>
+<polygon class="f-head" points="140.0,69.0 137.5,81.3 128.3,73.5"/>
+<path class="f-line" d="M256,135 L205.2,75.1"/>
+<polygon class="f-head" points="200.0,69.0 211.7,73.5 202.5,81.3"/>
+<path class="f-line" d="M130,270 L88.6,210.6"/>
+<polygon class="f-head" points="84.0,204.0 95.2,209.6 85.4,216.5"/>
+<path class="f-line f-dash" d="M210,270 L251.4,210.6"/>
+<polygon class="f-head" points="256.0,204.0 254.6,216.5 244.8,209.6"/>
+<text class="f-xs f-halo f-e" x="98" y="106.5">implements</text>
+<text class="f-xs f-halo f-l" x="242" y="106.5">extends</text>
+<text class="f-xs f-halo f-e" x="94" y="241.6">extends</text>
+<text class="f-xs f-halo f-l" x="246" y="241.6">implements</text>
+</svg>
+</figure>
 
 <p class="caption">Two paths lead from EnseignantChercheur up to Personne.</p>
 
@@ -988,13 +1009,34 @@ class Enseignant implements Personne { }
 class EnseignantChercheur extends Enseignant implements Chercheur { }
 ```
 
-```mermaid
-flowchart BT
-  E["Enseignant (class)"] --> P["Personne (interface)"]
-  C["Chercheur (interface)"] --> P
-  EC["EnseignantChercheur (class)"] --> E
-  EC --> C
-```
+<figure class="fig">
+<svg viewBox="0 0 340 341" role="img" aria-label="EnseignantChercheur reaches Personne by two paths">
+<rect class="f-a" x="85" y="2" width="170" height="65" rx="10"/>
+<text class="f-c f-b" x="170" y="28.6">Personne</text>
+<text class="f-xs" x="170" y="51.4">interface</text>
+<rect class="f-box" x="6" y="137" width="156" height="65" rx="10"/>
+<text class="f-c f-b" x="84" y="163.6">Enseignant</text>
+<text class="f-xs" x="84" y="186.4">class</text>
+<rect class="f-a" x="178" y="137" width="156" height="65" rx="10"/>
+<text class="f-c f-b" x="256" y="163.6">Chercheur</text>
+<text class="f-xs" x="256" y="186.4">interface</text>
+<rect class="f-box" x="50" y="272" width="240" height="65" rx="10"/>
+<text class="f-c f-b" x="170" y="298.6">EnseignantChercheur</text>
+<text class="f-xs" x="170" y="321.4">class</text>
+<path class="f-line f-dash" d="M84,135 L134.8,75.1"/>
+<polygon class="f-head" points="140.0,69.0 137.5,81.3 128.3,73.5"/>
+<path class="f-line" d="M256,135 L205.2,75.1"/>
+<polygon class="f-head" points="200.0,69.0 211.7,73.5 202.5,81.3"/>
+<path class="f-line" d="M130,270 L88.6,210.6"/>
+<polygon class="f-head" points="84.0,204.0 95.2,209.6 85.4,216.5"/>
+<path class="f-line f-dash" d="M210,270 L251.4,210.6"/>
+<polygon class="f-head" points="256.0,204.0 254.6,216.5 244.8,209.6"/>
+<text class="f-xs f-halo f-e" x="98" y="106.5">implements</text>
+<text class="f-xs f-halo f-l" x="242" y="106.5">extends</text>
+<text class="f-xs f-halo f-e" x="94" y="241.6">extends</text>
+<text class="f-xs f-halo f-l" x="246" y="241.6">implements</text>
+</svg>
+</figure>
 
 <p class="caption">Two paths lead from EnseignantChercheur up to Personne, which draws a diamond.</p>
 

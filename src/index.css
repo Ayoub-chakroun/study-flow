@@ -221,6 +221,36 @@ code, pre { font-family: var(--font-code); }
 .diagram svg { max-width: 100%; height: auto; }
 .diagram-error { color: var(--danger); white-space: pre-wrap; }
 .lesson figcaption, .lesson .caption { color: var(--muted); font-size: 0.95rem; }
+.fig + .caption { margin-top: 0; text-align: center; }
+/* Lesson figures: hand-drawn SVG sized for a phone (see content/*.md) */
+.fig { margin: 1.4em auto 0.6em; max-width: 420px; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig text { font-family: var(--font-ui); font-size: 16px; fill: var(--ink); text-anchor: middle; }
+.fig .f-l { text-anchor: start; }
+.fig .f-e { text-anchor: end; }
+.fig .f-b { font-weight: 700; }
+.fig .f-c { font-family: var(--font-code); font-size: 15px; }
+.fig .f-s { font-size: 14px; fill: var(--muted); }
+.fig .f-xs { font-size: 13px; fill: var(--muted); }
+.fig .f-acc { fill: var(--blue); }
+.fig .f-bad { fill: var(--danger); }
+.fig .f-yt { fill: var(--highlight-ink); }
+.fig .f-halo { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.fig .f-box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+.fig .f-a { fill: color-mix(in srgb, var(--blue) 12%, var(--surface)); stroke: color-mix(in srgb, var(--blue) 45%, var(--surface)); stroke-width: 1.5; }
+.fig .f-g { fill: color-mix(in srgb, var(--success) 12%, var(--surface)); stroke: color-mix(in srgb, var(--success) 45%, var(--surface)); stroke-width: 1.5; }
+.fig .f-p { fill: color-mix(in srgb, var(--spine-stack) 12%, var(--surface)); stroke: color-mix(in srgb, var(--spine-stack) 45%, var(--surface)); stroke-width: 1.5; }
+.fig .f-r { fill: color-mix(in srgb, var(--danger) 12%, var(--surface)); stroke: color-mix(in srgb, var(--danger) 45%, var(--surface)); stroke-width: 1.5; }
+.fig .f-y { fill: var(--highlight); }
+.fig .f-dash { stroke-dasharray: 6 5; }
+.fig .f-line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fig .f-line-r { fill: none; stroke: var(--danger); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fig .f-conn { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; opacity: 0.7; }
+.fig .f-tree { fill: none; stroke: var(--rule); stroke-width: 2; stroke-linejoin: round; }
+.fig .f-head { fill: var(--muted); }
+.fig .f-head-r { fill: var(--danger); }
+.fig .f-ink { fill: var(--ink); }
+.fig .f-rule { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 
 /* Interactive visuals */
 .visual { margin: 1.4em 0; padding: 18px; background: var(--surface); border: 2px solid var(--rule); border-radius: 18px; font-size: 1rem; line-height: 1.45; }

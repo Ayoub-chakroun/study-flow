@@ -108,11 +108,25 @@ Oracle n'a pas non plus de liste de colonnes dans `REVOKE`. Pour reprendre `UPDA
 GRANT ALL PRIVILEGES ON Etudiant TO admin WITH GRANT OPTION;
 ```
 
-```mermaid
-flowchart LR
-  A[propriétaire] -- "GRANT ... WITH GRANT OPTION" --> B[admin]
-  B -- "peut le transmettre" --> C[profA]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 326" role="img" aria-label="Un privilège transmis avec WITH GRANT OPTION">
+<rect class="f-a" x="70" y="2" width="200" height="66.25" rx="10"/>
+<text class="f-b" x="170" y="29.6">propriétaire</text>
+<text class="f-xs" x="170" y="52.7">de la table</text>
+<path class="f-line" d="M170,70.25 L170.0,143.2"/>
+<polygon class="f-head" points="170.0,151.2 164.0,140.2 176.0,140.2"/>
+<rect class="f-y" x="40.7569" y="96.25" width="258.486" height="28" rx="14"/>
+<text class="f-c f-s f-yt" x="170" y="115.2">GRANT ... WITH GRANT OPTION</text>
+<rect class="f-box" x="70" y="152.25" width="200" height="42.75" rx="10"/>
+<text class="f-c f-b" x="170" y="178.9">admin</text>
+<path class="f-line" d="M170,197 L170.0,270.0"/>
+<polygon class="f-head" points="170.0,278.0 164.0,267.0 176.0,267.0"/>
+<rect class="f-y" x="77.8069" y="222" width="184.386" height="30" rx="15"/>
+<text class="f-yt" x="170" y="242.6">peut le transmettre</text>
+<rect class="f-box" x="70" y="279" width="200" height="42.75" rx="10"/>
+<text class="f-c f-b" x="170" y="305.6">profA</text>
+</svg>
+</figure>
 
 <p class="caption">Sans WITH GRANT OPTION, la chaîne s'arrête au premier utilisateur.</p>
 

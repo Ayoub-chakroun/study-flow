@@ -64,12 +64,24 @@ Its commands fall into three groups. The TPs follow them in order. TP 1 and TP 2
 | DML | Data Manipulation Language | LMD | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | the rows inside the tables |
 | DCL | Data Control Language | LCD | `GRANT`, `REVOKE` | who may do what |
 
-```mermaid
-flowchart LR
-  SQL[SQL] --> DDL["DDL: define the structure<br/>CREATE, ALTER, DROP"]
-  SQL --> DML["DML: handle the data<br/>SELECT, INSERT, UPDATE, DELETE"]
-  SQL --> DCL["DCL: control access<br/>GRANT, REVOKE"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 276" role="img" aria-label="The three families of SQL commands">
+<rect class="f-box" x="0.5" y="2" width="339" height="42" rx="9"/>
+<text class="f-b f-l" x="14" y="28.6">SQL</text>
+<rect class="f-a" x="24.5" y="54" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="80.6">DDL: define the structure</text>
+<text class="f-c f-l" x="38" y="104.6">CREATE, ALTER, DROP</text>
+<path class="f-conn" d="M12,44 V86.875 H24.5"/>
+<rect class="f-g" x="24.5" y="129.75" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="156.3">DML: handle the data</text>
+<text class="f-c f-l" x="38" y="180.4">SELECT, INSERT, UPDATE, DELETE</text>
+<path class="f-conn" d="M12,44 V162.625 H24.5"/>
+<rect class="f-p" x="24.5" y="205.5" width="315" height="65.75" rx="9"/>
+<text class="f-b f-l" x="38" y="232.1">DCL: control access</text>
+<text class="f-c f-l" x="38" y="256.1">GRANT, REVOKE</text>
+<path class="f-conn" d="M12,44 V238.375 H24.5"/>
+</svg>
+</figure>
 
 <p class="caption">DDL builds the shelves, DML puts things on them and reads them, DCL decides who has the key.</p>
 

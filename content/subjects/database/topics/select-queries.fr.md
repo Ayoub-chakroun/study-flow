@@ -141,10 +141,50 @@ HAVING   COUNT(*) >= 4;        -- groupes : on garde les départements de 4 ou p
 
 <visual name="group-count"></visual>
 
-```mermaid
-flowchart LR
-  F[FROM] --> W["WHERE<br/>filtre les lignes"] --> G["GROUP BY<br/>fait les groupes"] --> H["HAVING<br/>filtre les groupes"] --> S[SELECT] --> O[ORDER BY]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 458" role="img" aria-label="L'ordre dans lequel Oracle exécute un SELECT">
+<rect class="f-box" x="20" y="2" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="33.0" r="13"/>
+<text class="f-b f-yt" x="44" y="38.6">1</text>
+<text class="f-c f-b f-l" x="68" y="28.2">FROM</text>
+<text class="f-s f-l" x="68" y="49.9">prend les tables</text>
+<path class="f-line" d="M170,65 L170.0,71.0"/>
+<polygon class="f-head" points="170.0,79.0 164.0,68.0 176.0,68.0"/>
+<rect class="f-box" x="20" y="80" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="111.0" r="13"/>
+<text class="f-b f-yt" x="44" y="116.6">2</text>
+<text class="f-c f-b f-l" x="68" y="106.2">WHERE</text>
+<text class="f-s f-l" x="68" y="127.9">filtre les lignes</text>
+<path class="f-line" d="M170,143 L170.0,149.0"/>
+<polygon class="f-head" points="170.0,157.0 164.0,146.0 176.0,146.0"/>
+<rect class="f-box" x="20" y="158" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="189.0" r="13"/>
+<text class="f-b f-yt" x="44" y="194.6">3</text>
+<text class="f-c f-b f-l" x="68" y="184.2">GROUP BY</text>
+<text class="f-s f-l" x="68" y="205.9">fait les groupes</text>
+<path class="f-line" d="M170,221 L170.0,227.0"/>
+<polygon class="f-head" points="170.0,235.0 164.0,224.0 176.0,224.0"/>
+<rect class="f-box" x="20" y="236" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="267.0" r="13"/>
+<text class="f-b f-yt" x="44" y="272.6">4</text>
+<text class="f-c f-b f-l" x="68" y="262.2">HAVING</text>
+<text class="f-s f-l" x="68" y="283.9">filtre les groupes</text>
+<path class="f-line" d="M170,299 L170.0,305.0"/>
+<polygon class="f-head" points="170.0,313.0 164.0,302.0 176.0,302.0"/>
+<rect class="f-box" x="20" y="314" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="345.0" r="13"/>
+<text class="f-b f-yt" x="44" y="350.6">5</text>
+<text class="f-c f-b f-l" x="68" y="340.2">SELECT</text>
+<text class="f-s f-l" x="68" y="361.9">garde les colonnes demandées</text>
+<path class="f-line" d="M170,377 L170.0,383.0"/>
+<polygon class="f-head" points="170.0,391.0 164.0,380.0 176.0,380.0"/>
+<rect class="f-box" x="20" y="392" width="300" height="62" rx="10"/>
+<circle class="f-y" cx="44.0" cy="423.0" r="13"/>
+<text class="f-b f-yt" x="44" y="428.6">6</text>
+<text class="f-c f-b f-l" x="68" y="418.2">ORDER BY</text>
+<text class="f-s f-l" x="68" y="439.9">trie le résultat</text>
+</svg>
+</figure>
 
 <p class="caption">Oracle exécute les clauses dans cet ordre, pas dans l'ordre où tu les écris.</p>
 

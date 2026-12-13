@@ -35,10 +35,39 @@ Un `UPDATE` ou un `DELETE` qui ne touche aucune ligne n'est **pas** une erreur :
 
 ### Le curseur explicite : quatre étapes
 
-```mermaid
-flowchart LR
-  A["1. DECLARE<br/>CURSOR c IS SELECT ..."] --> B["2. OPEN c"] --> C["3. FETCH c INTO vars<br/>répéter"] --> D["4. CLOSE c"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 320" role="img" aria-label="Les quatre étapes d'un curseur explicite">
+<rect class="f-box" x="10" y="2" width="296" height="62" rx="10"/>
+<circle class="f-y" cx="34.0" cy="33.0" r="13"/>
+<text class="f-b f-yt" x="34" y="38.6">1</text>
+<text class="f-c f-b f-l" x="58" y="28.2">DECLARE</text>
+<text class="f-c f-s f-l" x="58" y="49.9">CURSOR c IS SELECT ...</text>
+<path class="f-line" d="M158,65 L158.0,77.0"/>
+<polygon class="f-head" points="158.0,85.0 152.0,74.0 164.0,74.0"/>
+<rect class="f-box" x="10" y="86" width="296" height="62" rx="10"/>
+<circle class="f-y" cx="34.0" cy="117.0" r="13"/>
+<text class="f-b f-yt" x="34" y="122.6">2</text>
+<text class="f-c f-b f-l" x="58" y="112.2">OPEN c</text>
+<text class="f-s f-l" x="58" y="133.9">exécute la requête</text>
+<path class="f-line" d="M158,149 L158.0,161.0"/>
+<polygon class="f-head" points="158.0,169.0 152.0,158.0 164.0,158.0"/>
+<rect class="f-box" x="10" y="170" width="296" height="62" rx="10"/>
+<circle class="f-y" cx="34.0" cy="201.0" r="13"/>
+<text class="f-b f-yt" x="34" y="206.6">3</text>
+<text class="f-c f-b f-l" x="58" y="196.2">FETCH c INTO ...</text>
+<text class="f-s f-l" x="58" y="217.9">lit une ligne</text>
+<path class="f-line" d="M158,233 L158.0,245.0"/>
+<polygon class="f-head" points="158.0,253.0 152.0,242.0 164.0,242.0"/>
+<rect class="f-box" x="10" y="254" width="296" height="62" rx="10"/>
+<circle class="f-y" cx="34.0" cy="285.0" r="13"/>
+<text class="f-b f-yt" x="34" y="290.6">4</text>
+<text class="f-c f-b f-l" x="58" y="280.2">CLOSE c</text>
+<text class="f-s f-l" x="58" y="301.9">libère le curseur</text>
+<path class="f-line" d="M306,218 L326,218 L326,184 L315.0,184.0"/>
+<polygon class="f-head" points="307.0,184.0 318.0,178.0 318.0,190.0"/>
+<text class="f-xs f-e" x="330" y="168.6">ligne suivante</text>
+</svg>
+</figure>
 
 <p class="caption">Comme parcourir une liste avec le doigt : chaque FETCH passe à la ligne suivante.</p>
 
