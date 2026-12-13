@@ -67,7 +67,7 @@ The TPs show three shapes of foreign key:
 | to the same table | `EMP.MGR` → `EMP.EMPNO` | the manager is also an employee |
 | two keys to one table | `FACTURATION (NOPA, NOPC, QUANTITE)`, both → `ARTICLE.NOP` | two different articles of the same table |
 
-The rule of **referential integrity**: a foreign key value must match an existing key, or be NULL. KING is the president and has no manager, so his `MGR` is NULL, which is allowed.
+The rule of **referential integrity**: a foreign key value must match an existing key, or be NULL. KING is the president and has no manager, so KING's `MGR` is NULL, which is allowed.
 
 This rule has consequences you meet in TP 3:
 
@@ -279,7 +279,7 @@ It points to the row of department 20 in DEPT: RESEARCH, DALLAS. So SMITH works 
 | 7566 | JONES | 7839 |
 | 7788 | SCOTT | 7566 |
 
-Read it like a chain: SCOTT's manager is 7566, JONES. JONES's manager is 7839, KING. KING has no manager: his `MGR` is NULL, which the rule allows.
+Read it like a chain: SCOTT's manager is 7566, JONES. JONES's manager is 7839, KING. KING has no manager: KING's `MGR` is NULL, which the rule allows.
 
 <details><summary>Try it: who is the manager of the manager of SCOTT?</summary>
 

@@ -202,7 +202,7 @@ Three words to learn:
 | row | one thing, fully described | goes **across**: everything about SMITH |
 | NULL | an empty cell: "no value" | SMITH's commission |
 
-**NULL is not zero.** It means "we do not know" or "it does not apply". SMITH earns no commission, so his `COMM` cell is empty: NULL.
+**NULL is not zero.** It means "we do not know" or "it does not apply". SMITH earns no commission, so SMITH's `COMM` cell is empty: NULL.
 
 <details><summary>Try it: in the grid, what is ALLEN's job, and what is KING's commission?</summary>
 
