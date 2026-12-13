@@ -9,7 +9,9 @@ prereqs: [select-queries]
 
 ## Learn
 
-**PL/SQL** is Oracle's programming language. It mixes SQL with variables, conditions and loops, and runs inside the database. It lets you automate tasks, store programs in the database and handle errors.
+**PL/SQL** is Oracle's programming language. SQL alone can ask one question at a time. PL/SQL adds variables, conditions and loops around SQL, and runs inside the database. It lets you automate a task, store a program in the database and handle errors.
+
+The examples use the `EMP` table of TP 3, so you can check every result against data you know.
 
 ### The block
 
@@ -21,7 +23,7 @@ DECLARE
 BEGIN
   -- required: the instructions
 EXCEPTION
-  -- optional: error handling
+  -- optional: error handling (next lesson)
 END;
 /
 ```
@@ -33,83 +35,131 @@ flowchart LR
 
 <p class="caption">Only BEGIN and END are required. The slash on its own line runs the block.</p>
 
-To print, use `DBMS_OUTPUT.PUT_LINE('text')`.
+Each instruction ends with `;`. The block ends with `END;`, and the `/` alone on the next line tells SQL*Plus to run it.
+
+### Printing
 
 ```sql
+SET SERVEROUTPUT ON
+
 BEGIN
   DBMS_OUTPUT.PUT_LINE('Hello');
 END;
 /
 ```
 
-### Variables
+`DBMS_OUTPUT.PUT_LINE` prints one line. `SET SERVEROUTPUT ON` is a SQL*Plus setting, run once per session. Without it, the block runs but nothing appears on the screen.
+
+### Variables and constants
 
 ```sql
 DECLARE
-  name VARCHAR2(20) := 'Ali';
-  age  NUMBER := 21;
+  v_name   VARCHAR2(20) := 'SMITH';
+  v_sal    NUMBER(7,2);
+  c_raise  CONSTANT NUMBER := 0.10;
+  v_count  NUMBER NOT NULL := 0;
 BEGIN
-  DBMS_OUTPUT.PUT_LINE(name || ' is ' || age);
+  v_sal := 800;
+  DBMS_OUTPUT.PUT_LINE(v_name || ' earns ' || v_sal);
 END;
 /
 ```
 
-`:=` assigns a value. You cannot declare several variables on one line (`i, j integer` is forbidden). `||` joins text.
+- `:=` puts a value in a variable, in `DECLARE` or in `BEGIN`. `=` only compares.
+- A variable with no value is NULL. `v_sal + 100` is NULL until `v_sal` gets a value.
+- `CONSTANT` must get its value at once and can never change.
+- `NOT NULL` must also get a value at once.
+- One variable per declaration: `i, j INTEGER;` is refused.
+- `||` joins text. Numbers are turned into text when joined.
 
-Two special types copy the type of the database:
+### Types copied from the table
 
 ```sql
-v_sal employee.salary%TYPE;   -- same type as one column
-v_emp employee%ROWTYPE;       -- a whole row
+v_sal EMP.SAL%TYPE;     -- the same type as the column SAL
+v_emp EMP%ROWTYPE;      -- a whole row of EMP
 ```
 
-With `%ROWTYPE`, use `v_emp.name` to read one field.
+`%TYPE` follows the table: if `SAL` is later changed to `NUMBER(9,2)`, the variable follows. With `%ROWTYPE`, each column becomes a field: `v_emp.ENAME`, `v_emp.SAL`.
 
 ### SELECT ... INTO
 
-Inside PL/SQL, a `SELECT` must put its result into variables.
+Inside a block, a `SELECT` must say where its result goes:
 
 ```sql
 DECLARE
-  v_name employee.name%TYPE;
+  v_emp EMP%ROWTYPE;
 BEGIN
-  SELECT name INTO v_name FROM employee WHERE id = 10;
-  DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+  SELECT * INTO v_emp FROM EMP WHERE ENAME = 'JONES';
+  DBMS_OUTPUT.PUT_LINE(v_emp.ENAME || ', ' || v_emp.JOB || ', ' || v_emp.SAL);
 END;
 /
 ```
 
-The query must return exactly one row. INSERT, UPDATE and DELETE are written as in SQL.
+This prints `JONES, MANAGER, 2975`. Several columns go into several variables, in the same order: `SELECT ENAME, SAL INTO v_name, v_sal FROM ...`.
 
-### Conditions
+`SELECT ... INTO` must return **exactly one row**:
+
+| The query returns | What happens |
+| --- | --- |
+| 1 row | the variables are filled |
+| 0 rows (`WHERE ENAME = 'NOBODY'`) | error `NO_DATA_FOUND` |
+| 2 rows or more (`WHERE DEPTNO = 10`) | error `TOO_MANY_ROWS` |
+
+An aggregate without `GROUP BY` always gives one row, so `SELECT COUNT(*) INTO v_n FROM EMP WHERE DEPTNO = 40;` is safe: it puts 0 in `v_n`. The next lesson shows how to catch the two errors, and how to read many rows with a cursor.
+
+`INSERT`, `UPDATE` and `DELETE` are written exactly as in SQL. They can use variables:
 
 ```sql
-IF age < 18 THEN
-  DBMS_OUTPUT.PUT_LINE('Minor');
-ELSIF age = 18 THEN
-  DBMS_OUTPUT.PUT_LINE('Just 18');
+UPDATE EMP SET SAL = SAL * (1 + c_raise) WHERE ENAME = v_name;
+```
+
+### Conditions: IF
+
+```sql
+IF v_sal < 1000 THEN
+  DBMS_OUTPUT.PUT_LINE('low');
+ELSIF v_sal < 3000 THEN
+  DBMS_OUTPUT.PUT_LINE('middle');
 ELSE
-  DBMS_OUTPUT.PUT_LINE('Adult');
+  DBMS_OUTPUT.PUT_LINE('high');
 END IF;
 ```
 
-Write `ELSIF` (not `ELSE IF`) and close with `END IF;`.
+The tests run from top to bottom, and only the first true branch runs. With `v_sal = 800` it prints `low`. With 2975 it prints `middle`, because the first test is false and the second is true.
 
-`CASE` tests one variable against several values:
+Write `ELSIF` (not `ELSE IF`), put `THEN` after each condition, and close with `END IF;`. If `v_sal` is NULL, both tests are unknown, so the `ELSE` branch runs.
+
+### Conditions: CASE
+
+`CASE` compares one value with a list:
 
 ```sql
-club := CASE city
-          WHEN 'Grenoble' THEN 'GF38'
-          WHEN 'Marseille' THEN 'OM'
-          ELSE 'Unknown'
-        END;
+v_label := CASE v_job
+             WHEN 'PRESIDENT' THEN 'top'
+             WHEN 'MANAGER'   THEN 'manager'
+             ELSE 'staff'
+           END;
+```
+
+A second form tests a full condition in each `WHEN`, like an `IF`:
+
+```sql
+v_label := CASE
+             WHEN v_sal < 1000 THEN 'low'
+             WHEN v_sal < 3000 THEN 'middle'
+             ELSE 'high'
+           END;
 ```
 
 ### Loops
 
 ```sql
-FOR i IN 1..5 LOOP
-  DBMS_OUTPUT.PUT_LINE('i = ' || i);
+FOR i IN 1..5 LOOP           -- 1, 2, 3, 4, 5
+  DBMS_OUTPUT.PUT_LINE(i);
+END LOOP;
+
+FOR i IN REVERSE 1..5 LOOP   -- 5, 4, 3, 2, 1
+  DBMS_OUTPUT.PUT_LINE(i);
 END LOOP;
 
 WHILE x <= 5 LOOP
@@ -122,148 +172,326 @@ LOOP
 END LOOP;
 ```
 
-`FOR` creates its counter by itself. `WHILE` checks the condition before each turn. A plain `LOOP` runs until an `EXIT`.
+| Loop | Use it when | Watch out |
+| --- | --- | --- |
+| `FOR i IN a..b` | you know how many turns | `i` is created by the loop; you cannot assign it |
+| `WHILE cond` | you repeat while something is true | change the variable inside, or it never stops |
+| `LOOP ... EXIT WHEN` | you stop from inside | the body runs at least once |
 
-<details><summary>Check yourself: print the numbers 1 to 3 with a FOR loop</summary>
+`FOR` counts by 1. To go through 10, 20, 30, count 1, 2, 3 and multiply by 10.
+
+### Worked example: employees per department
+
+**Task.** For departments 10, 20 and 30, print the department number and its number of employees.
+
+**Step 1: what repeats?** The same count, for 3 departments. A known number of turns, so `FOR`.
+
+**Step 2: how to get 10, 20, 30?** Loop `i` from 1 to 3, and compute `i * 10`.
+
+**Step 3: how to count?** `SELECT COUNT(*) INTO`. `COUNT` always returns one row, so `INTO` is safe.
 
 ```sql
+DECLARE
+  v_dept EMP.DEPTNO%TYPE;
+  v_nb   NUMBER;
 BEGIN
   FOR i IN 1..3 LOOP
-    DBMS_OUTPUT.PUT_LINE(i);
+    v_dept := i * 10;
+    SELECT COUNT(*) INTO v_nb FROM EMP WHERE DEPTNO = v_dept;
+    DBMS_OUTPUT.PUT_LINE('Department ' || v_dept || ': ' || v_nb);
   END LOOP;
 END;
 /
 ```
 
+**Step 4: check against the data.** `Department 10: 3`, `Department 20: 5`, `Department 30: 6`. These match the `GROUP BY DEPTNO` of the SELECT lesson.
+
+<details><summary>Check yourself: replace the SELECT with SELECT ENAME INTO v_name FROM EMP WHERE DEPTNO = v_dept;. What happens?</summary>
+
+The block stops with `TOO_MANY_ROWS` on the first turn: department 10 has 3 employees, and `INTO` takes exactly one row.
+
 </details>
 
 ### Common mistakes
 
-- Writing `=` instead of `:=` to assign.
+- `=` instead of `:=` to assign.
 - A `SELECT` without `INTO` inside a block.
-- `SELECT INTO` when zero or many rows come back. It raises an error.
+- `SELECT INTO` when zero or several rows can come back.
+- `ELSE IF` instead of `ELSIF`, or a missing `END IF;` or `END LOOP;`.
+- Two variables on one declaration line.
+- Forgetting `SET SERVEROUTPUT ON`, then thinking the block printed nothing.
+- Forgetting the `/` after `END;`, so the block never runs.
+
+### In one sentence
+
+A PL/SQL block declares variables in `DECLARE`, works in `BEGIN` with `:=`, `SELECT ... INTO` for exactly one row, `IF`, `CASE` and loops, and ends with `END;` and `/`.
 
 ## Learn (beginner)
 
-### Why a programming language in the database?
+This version starts from zero. SQL is good at asking one question. But SQL cannot say "do this 3 times" or "if the salary is low, raise it, otherwise leave it". PL/SQL can. It is Oracle's own programming language: SQL, plus boxes to keep values, decisions, and repetition. The examples use the `EMP` table of TP 3.
 
-SQL can ask for data. But it cannot say "repeat this ten times" or "if the balance is low, do something else". PL/SQL adds those abilities, and it runs next to the data, so it is fast.
+### What you will be able to do
 
-### Every program is a block
+- Write a block that Oracle can run, and see what it prints.
+- Keep values in variables.
+- Read one row of a table into variables.
+- Take a decision with `IF`.
+- Repeat with a loop.
+- Read a PL/SQL exercise and solve it step by step.
 
-A block is like a recipe with three parts.
-
-| Part | Recipe comparison | Needed? |
-| --- | --- | --- |
-| `DECLARE` | Ingredients: the variables | Optional |
-| `BEGIN` ... | Steps: the instructions | Required |
-| `EXCEPTION` | What to do if something goes wrong | Optional |
-
-It ends with `END;` and then `/` on its own line, which tells Oracle to run it.
+### Step 1: the smallest program
 
 ```sql
+SET SERVEROUTPUT ON
+
 BEGIN
   DBMS_OUTPUT.PUT_LINE('Hello');
 END;
 /
 ```
 
-`DBMS_OUTPUT.PUT_LINE` prints a line, like `print` in other languages.
+Line by line:
 
-### Variables are labelled boxes
+- `SET SERVEROUTPUT ON` switches the screen on. Do it once. Without it, nothing is printed.
+- `BEGIN` means "the instructions start here".
+- `DBMS_OUTPUT.PUT_LINE('Hello');` prints `Hello`. Every instruction ends with `;`.
+- `END;` means "the instructions stop here".
+- `/` alone on its line means "run it now".
 
-A variable is a box with a name and a type. You put a value in it with `:=`.
+<details><summary>Try it: print your first name.</summary>
 
 ```sql
-DECLARE
-  name VARCHAR2(20) := 'Ali';
-  age  NUMBER := 21;
 BEGIN
-  DBMS_OUTPUT.PUT_LINE(name || ' is ' || age);
+  DBMS_OUTPUT.PUT_LINE('Sara');
 END;
 /
 ```
 
-The `||` joins pieces of text. One declaration per line.
-
-### Borrowing types from a table
-
-What type should a salary variable have? Ask the table!
-
-`v_sal employee.salary%TYPE;` means "same type as the column salary".
-
-`v_emp employee%ROWTYPE;` is a box that holds a whole row. Read a field with `v_emp.name`.
-
-### Reading from a table
-
-A plain `SELECT` has nowhere to put its result inside a block. So you add `INTO`:
-
-```sql
-SELECT name INTO v_name FROM employee WHERE id = 10;
-```
-
-It works if the query returns exactly one row. Zero rows or two rows cause an error. We handle it in the next lesson.
-
-### Taking decisions
-
-```sql
-IF age < 18 THEN
-  DBMS_OUTPUT.PUT_LINE('Minor');
-ELSIF age = 18 THEN
-  DBMS_OUTPUT.PUT_LINE('Just 18');
-ELSE
-  DBMS_OUTPUT.PUT_LINE('Adult');
-END IF;
-```
-
-Notice three things. After the condition comes `THEN`. The middle branch is spelled `ELSIF`. And you close with `END IF;`.
-
-`CASE` is shorter when you compare one variable with many values.
-
-### Repeating
-
-Three loops, three situations.
-
-1. You know how many times: `FOR i IN 1..5 LOOP ... END LOOP;` The counter `i` is created for you.
-2. You repeat while something is true: `WHILE x <= 5 LOOP ... END LOOP;`
-3. You stop from inside: `LOOP ... EXIT WHEN val = 10; END LOOP;`
-
-### Worked example: raise the salary of one employee
-
-```sql
-DECLARE
-  v_sal employee.salary%TYPE;
-BEGIN
-  SELECT salary INTO v_sal FROM employee WHERE id = 1;
-  IF v_sal < 1500 THEN
-    UPDATE employee SET salary = salary * 1.20 WHERE id = 1;
-  ELSE
-    UPDATE employee SET salary = salary * 1.10 WHERE id = 1;
-  END IF;
-END;
-/
-```
-
-1. Declare a variable with the type of the salary column.
-2. Read the salary of employee 1 into it.
-3. If it is low, raise it by 20%. Otherwise raise it by 10%.
-
-<details><summary>Check yourself: why is the SELECT written with INTO?</summary>
-
-Inside a PL/SQL block, a query result has to be stored in variables. INTO says where.
+Any name between the quotes works.
 
 </details>
 
-### Mistakes students make
+### Step 2: the three parts of a block
 
-- Writing `=` when assigning. Use `:=`.
-- Writing `ELSE IF` instead of `ELSIF`.
-- Forgetting `END IF;` or `END LOOP;`.
-- Forgetting the `/` after `END;`.
+| Part | Holds | Needed? |
+| --- | --- | --- |
+| `DECLARE` | the boxes (variables) | only if you use variables |
+| `BEGIN` | the instructions | always |
+| `EXCEPTION` | what to do when an error happens | no (next lesson) |
 
-### In one sentence
+Then `END;` and `/`. Always in that order.
 
-A PL/SQL block has DECLARE, BEGIN and EXCEPTION parts, uses := for variables, SELECT INTO to read one row, and IF, CASE and loops to control the flow.
+<details><summary>Try it: which two words must every block have?</summary>
+
+`BEGIN` and `END;`. `DECLARE` and `EXCEPTION` are optional.
+
+</details>
+
+### Step 3: variables are boxes
+
+A variable is a box with a name and a type. You put a value in with `:=`.
+
+```sql
+DECLARE
+  v_name VARCHAR2(20) := 'SMITH';
+  v_sal  NUMBER := 800;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE(v_name || ' earns ' || v_sal);
+END;
+/
+```
+
+It prints `SMITH earns 800`.
+
+- `VARCHAR2(20)` is text, up to 20 letters. `NUMBER` is a number.
+- `:=` means "put into". `=` is only for comparing.
+- `||` glues pieces of text together.
+- One box per line. `v_a, v_b NUMBER;` is refused.
+- A box you never filled is empty (NULL).
+
+<details><summary>Try it: declare v_sal = 800, then change it to v_sal + 100 and print it.</summary>
+
+```sql
+DECLARE
+  v_sal NUMBER := 800;
+BEGIN
+  v_sal := v_sal + 100;
+  DBMS_OUTPUT.PUT_LINE(v_sal);
+END;
+/
+```
+
+It prints 900.
+
+</details>
+
+### Step 4: borrow the type from the table
+
+What type should the box for a salary have? Ask the table:
+
+```sql
+v_sal EMP.SAL%TYPE;     -- "the same type as the column SAL of EMP"
+v_emp EMP%ROWTYPE;      -- a big box for a whole row of EMP
+```
+
+With the big box, each column is a small box inside: `v_emp.ENAME`, `v_emp.SAL`, `v_emp.JOB`.
+
+<details><summary>Try it: declare a box for a department number, with the type of the table.</summary>
+
+```sql
+v_dept EMP.DEPTNO%TYPE;
+```
+
+</details>
+
+### Step 5: read one row with SELECT ... INTO
+
+Inside a block, a `SELECT` must say which box gets the answer. That is the job of `INTO`:
+
+```sql
+DECLARE
+  v_sal EMP.SAL%TYPE;
+BEGIN
+  SELECT SAL INTO v_sal FROM EMP WHERE ENAME = 'JONES';
+  DBMS_OUTPUT.PUT_LINE(v_sal);
+END;
+/
+```
+
+It prints 2975.
+
+The rule: the `SELECT` must find **exactly one row**. One box holds one value.
+
+- 0 rows (`WHERE ENAME = 'NOBODY'`): error `NO_DATA_FOUND`.
+- 2 rows or more (`WHERE DEPTNO = 10`): error `TOO_MANY_ROWS`.
+- `COUNT(*)`, `SUM`, `MAX`... without `GROUP BY` always give one row, so they are safe.
+
+<details><summary>Try it: put the number of employees of department 30 in v_nb.</summary>
+
+```sql
+SELECT COUNT(*) INTO v_nb FROM EMP WHERE DEPTNO = 30;
+```
+
+`v_nb` gets 6.
+
+</details>
+
+### Step 6: decide with IF
+
+```sql
+IF v_sal < 1000 THEN
+  DBMS_OUTPUT.PUT_LINE('low');
+ELSIF v_sal < 3000 THEN
+  DBMS_OUTPUT.PUT_LINE('middle');
+ELSE
+  DBMS_OUTPUT.PUT_LINE('high');
+END IF;
+```
+
+Oracle tests from the top. The **first** true test wins, and the others are skipped.
+
+- 800: the first test is true, so `low`.
+- 2975: the first test is false, the second is true, so `middle`.
+- 5000: both are false, so `else`: `high`.
+
+Four spelling rules: `THEN` after each test, `ELSIF` in one word with no E in the middle, `ELSE` with no test, and `END IF;` at the end.
+
+<details><summary>Try it: what does it print for 1250?</summary>
+
+`middle`. 1250 is not below 1000, but it is below 3000.
+
+</details>
+
+### Step 7: repeat with a loop
+
+When you know how many times, use `FOR`:
+
+```sql
+FOR i IN 1..3 LOOP
+  DBMS_OUTPUT.PUT_LINE(i);
+END LOOP;
+```
+
+It prints 1, then 2, then 3. The counter `i` is made by the loop. You do not declare it.
+
+Two other loops exist:
+
+- `WHILE x <= 5 LOOP ... END LOOP;` repeats while the test is true. Change `x` inside, or it never stops.
+- `LOOP ... EXIT WHEN x = 10; END LOOP;` repeats until the `EXIT WHEN` test is true.
+
+<details><summary>Try it: print 10, 20, 30 with a FOR loop.</summary>
+
+```sql
+FOR i IN 1..3 LOOP
+  DBMS_OUTPUT.PUT_LINE(i * 10);
+END LOOP;
+```
+
+`FOR` counts by 1, so multiply.
+
+</details>
+
+### Exam recipe: write a PL/SQL block
+
+1. Read the task. Underline each value you must keep: one variable each, with `%TYPE` when it comes from a column.
+2. Write the skeleton first: `DECLARE`, `BEGIN`, `END;`, `/`.
+3. To read **one** row or one total: `SELECT ... INTO`. Check that one row comes back.
+4. "If ... otherwise": `IF ... THEN ... ELSIF ... ELSE ... END IF;`.
+5. "For each", "n times": `FOR i IN 1..n LOOP ... END LOOP;`.
+6. To change the table: `UPDATE`, `INSERT`, `DELETE` as in SQL.
+7. To show a result: `DBMS_OUTPUT.PUT_LINE`.
+8. Check: every `IF` has its `END IF;`, every `LOOP` its `END LOOP;`, every assignment uses `:=`.
+
+### Exam-style exercise, solved slowly
+
+**Question.** Read SMITH's salary. If it is below 1000, raise it by 10%. Otherwise, raise it by 5%. Print the new salary.
+
+**1. Which boxes?** One for the salary: `v_sal EMP.SAL%TYPE`.
+
+**2. Skeleton.**
+
+```sql
+DECLARE
+  v_sal EMP.SAL%TYPE;
+BEGIN
+  -- steps 3 to 5 go here
+END;
+/
+```
+
+**3. Read the salary.** One employee called SMITH, so one row: `SELECT SAL INTO v_sal FROM EMP WHERE ENAME = 'SMITH';`.
+
+**4. Decide and change.** Two cases: `IF`, then `ELSE`. In each case, the box gets the new value. Then one `UPDATE` writes it into the table.
+
+**5. Print.**
+
+```sql
+DECLARE
+  v_sal EMP.SAL%TYPE;
+BEGIN
+  SELECT SAL INTO v_sal FROM EMP WHERE ENAME = 'SMITH';
+  IF v_sal < 1000 THEN
+    v_sal := v_sal * 1.10;
+  ELSE
+    v_sal := v_sal * 1.05;
+  END IF;
+  UPDATE EMP SET SAL = v_sal WHERE ENAME = 'SMITH';
+  DBMS_OUTPUT.PUT_LINE('New salary: ' || v_sal);
+END;
+/
+```
+
+**6. Check by hand.** SMITH earns 800. 800 is below 1000, so 800 × 1.10 = 880. It prints `New salary: 880`, and the table now holds 880.
+
+### Remember this
+
+- Block: `DECLARE` (boxes), `BEGIN` (work), `EXCEPTION` (errors), `END;` then `/`.
+- `SET SERVEROUTPUT ON` once, then `DBMS_OUTPUT.PUT_LINE` prints.
+- `:=` puts a value in a box. `=` compares.
+- `EMP.SAL%TYPE` copies a column's type. `EMP%ROWTYPE` holds a whole row.
+- `SELECT ... INTO` needs exactly one row.
+- `IF ... THEN ... ELSIF ... ELSE ... END IF;`
+- `FOR i IN 1..n LOOP ... END LOOP;` when you know how many times.
 
 ## Key points
 
@@ -357,5 +585,27 @@ A: `FOR i IN a..b`, `WHILE condition`, and a plain `LOOP` with `EXIT WHEN`.
    END;
    /
    ```
+
+   </details>
+3. Put the average salary of `EMP` in a variable. Then read JONES's salary and print `JONES is above the average` or `JONES is not above the average`.
+   <details><summary>Solution</summary>
+
+   ```sql
+   DECLARE
+     v_avg NUMBER;
+     v_sal EMP.SAL%TYPE;
+   BEGIN
+     SELECT AVG(SAL) INTO v_avg FROM EMP;
+     SELECT SAL INTO v_sal FROM EMP WHERE ENAME = 'JONES';
+     IF v_sal > v_avg THEN
+       DBMS_OUTPUT.PUT_LINE('JONES is above the average');
+     ELSE
+       DBMS_OUTPUT.PUT_LINE('JONES is not above the average');
+     END IF;
+   END;
+   /
+   ```
+
+   The average is 29025 / 14, about 2073.21. JONES earns 2975, so it prints `JONES is above the average`. Both `SELECT ... INTO` return exactly one row: `AVG` without `GROUP BY` always does, and only one employee is called JONES.
 
    </details>
