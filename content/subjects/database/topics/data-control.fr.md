@@ -6,186 +6,363 @@ lang: fr
 
 ## Learn
 
-Le LCD (langage de contrôle des données) décide qui peut faire quoi. Il ne change jamais les données. Il change les permissions.
+Le LCD (Langage de Contrôle de Données) décide **qui peut faire quoi**. Il ne change jamais les lignes d'une table. Il change les permissions.
 
-Pourquoi s'en soucier ? Pour protéger les données sensibles, limiter les erreurs des utilisateurs, respecter les droits, et donner à chaque rôle de l'entreprise seulement ce dont il a besoin.
+Pourquoi ? Pour protéger les données sensibles, limiter les dégâts d'une erreur d'un utilisateur, et donner à chaque personne seulement ce dont son travail a besoin. Le TP 5 fait tout cela sur les tables aériennes `PILOTE(idpilote, nom, ville)`, `AVION(idavion, type, capacite, marque)` et `VOL`, qui appartiennent à l'utilisateur `SYSTEM`.
 
-### GRANT
-
-```sql
-GRANT privilèges
-ON objet
-TO utilisateur;
-```
-
-Les privilèges sont `ALL` ou une liste parmi `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
-
-```sql
-GRANT SELECT ON Employee TO user1;
-GRANT INSERT, UPDATE ON Employee TO user2;
-GRANT ALL PRIVILEGES ON Employee TO admin;
-GRANT SELECT (name, salary) ON Employee TO user3;
-GRANT UPDATE (note) ON Registration TO profA;
-```
-
-Nommer des colonnes limite le droit à ces colonnes.
-
-### REVOKE
-
-```sql
-REVOKE UPDATE ON Employee FROM user2;
-REVOKE ALL PRIVILEGES ON Employee FROM user1;
-REVOKE UPDATE (note) ON Registration FROM profA;
-```
-
-### WITH GRANT OPTION
-
-`GRANT ... WITH GRANT OPTION` permet à l'utilisateur de transmettre le même privilège à d'autres. Cela convient à un administrateur.
-
-```sql
-GRANT ALL PRIVILEGES ON Student TO admin WITH GRANT OPTION;
-```
-
-```mermaid
-flowchart LR
-  A[admin] -- "GRANT ... WITH GRANT OPTION" --> B[profA]
-  B -- "peut transmettre" --> C[etuB]
-```
-
-<p class="caption">Sans WITH GRANT OPTION, la chaîne s'arrête au premier utilisateur.</p>
-
-<details><summary>Vérifie-toi : permets à profA de lire la table Student, et de modifier seulement la colonne note de Registration</summary>
-
-```sql
-GRANT SELECT ON Student TO profA;
-GRANT UPDATE (note) ON Registration TO profA;
-```
-
-</details>
-
-### Utilisateurs et rôles sous Oracle (TP 5)
-
-Les droits sont donnés à des **utilisateurs**. Un nouvel utilisateur ne peut même pas se connecter tant qu'il n'a pas `CREATE SESSION`.
+### Les utilisateurs et le droit de se connecter
 
 ```sql
 CREATE USER user1 IDENTIFIED BY password1;
 GRANT CREATE SESSION TO user1;
-GRANT ALL ON SYSTEM.avion TO user1;
-GRANT SELECT ON SYSTEM.pilote TO user1;
+```
+
+`CREATE USER` crée le compte et son mot de passe. Seul, le compte ne peut même pas se connecter. `CREATE SESSION` est un **privilège système** : le droit de se connecter. Chaque utilisateur du TP 5 le reçoit en premier.
+
+```sql
 CONNECT user1/password1
-SELECT * FROM SYSTEM.avion;
 ```
 
-La table appartient au schéma `SYSTEM`, donc les autres utilisateurs écrivent `SYSTEM.avion`.
+`CONNECT` est une commande SQL*Plus, pas du SQL. Elle change l'utilisateur pour les commandes suivantes. C'est très important dans le TP 5 : chaque commande s'exécute avec les droits de l'utilisateur connecté à ce moment-là.
 
-Un **rôle** est un ensemble nommé de privilèges. On remplit le rôle une fois, puis on le donne à plusieurs utilisateurs.
+### GRANT : donner un droit sur une table
 
 ```sql
-CREATE ROLE voir_base IDENTIFIED BY pass1;
-GRANT SELECT ON SYSTEM.pilote TO voir_base;
-GRANT SELECT ON SYSTEM.avion TO voir_base;
-CREATE USER user3 IDENTIFIED BY password3;
-GRANT CREATE SESSION TO user3;
-GRANT voir_base TO user3;
--- connecté en tant que user3 :
-SET ROLE voir_base IDENTIFIED BY pass1;
+GRANT privileges ON objet TO utilisateur_ou_role;
 ```
 
-Un rôle protégé par un mot de passe doit être activé avec `SET ROLE`.
+Les droits sur une table sont des **privilèges objet** : `SELECT`, `INSERT`, `UPDATE`, `DELETE`, ou `ALL` pour tous.
 
-Deux erreurs Oracle à reconnaître :
+```sql
+GRANT ALL    ON SYSTEM.avion  TO user1;   -- TP 5, Ex 1, Q2
+GRANT SELECT ON SYSTEM.pilote TO user1;   -- TP 5, Ex 1, Q3
+GRANT INSERT, UPDATE ON SYSTEM.vol TO user2;
+```
 
-| Erreur | Signification | Exemple |
+`SYSTEM.avion` veut dire « la table `avion` du schéma `SYSTEM` ». Les autres utilisateurs doivent aussi écrire le préfixe. Sans lui, Oracle cherche `avion` dans leur propre schéma, ne trouve rien, et répond `ORA-00942`.
+
+### REVOKE : reprendre un droit
+
+```sql
+REVOKE privileges ON objet FROM utilisateur_ou_role;
+```
+
+`REVOKE` utilise `FROM`, jamais `TO`. On peut reprendre un seul droit et laisser les autres :
+
+```sql
+REVOKE INSERT ON SYSTEM.avion FROM user1;   -- TP 5, Ex 1, Q9
+```
+
+user1 garde `SELECT`, `UPDATE` et `DELETE` sur `AVION`. Seul `INSERT` a disparu.
+
+**Qui peut reprendre un droit ?** L'utilisateur qui l'a donné, ici `SYSTEM`. user1 ne peut pas le faire, donc dans le TP 5 tu te reconnectes en `SYSTEM` pour la question 9, puis de nouveau en user1 pour la question 10.
+
+### L'exercice 1 comme une chronologie
+
+Suis qui est connecté, puis ce que donne chaque commande :
+
+| Q | Connecté en tant que | Commande | Résultat |
+| --- | --- | --- | --- |
+| 5 | user1 | `SELECT * FROM SYSTEM.avion;` | les avions sont affichés |
+| 6–8 | user1 | `INSERT`, `UPDATE`, `DELETE` de l'avion 10 | chacune marche : user1 a `ALL` |
+| 9 | SYSTEM | `REVOKE INSERT ON SYSTEM.avion FROM user1;` | accepté |
+| 10 | user1 | `INSERT INTO SYSTEM.avion VALUES (10, 'A321', 200, 'Airbus');` | **ORA-01031** privilèges insuffisants |
+| 11 | user1 | `SELECT * FROM SYSTEM.pilote;` | les pilotes sont affichés (droit de Q3) |
+| 13 | user2 | `SELECT * FROM SYSTEM.pilote;` | **ORA-00942** table ou vue inexistante |
+| 14 | user2 | `DELETE FROM SYSTEM.pilote WHERE UPPER(nom) = 'DUPONT';` | **ORA-00942**, même raison |
+
+Les `VALUES` suivent l'ordre des colonnes de `AVION` : idavion, type, capacite, marque.
+
+### Deux erreurs à distinguer
+
+| Erreur | Ce qu'elle veut dire | Quand |
 | --- | --- | --- |
-| **ORA-01031** insufficient privileges | L'utilisateur voit la table mais n'a pas ce droit | user1 insère après `REVOKE INSERT` |
-| **ORA-00942** table or view does not exist | L'utilisateur n'a aucun droit, donc la table est invisible | user2 fait un select sur `SYSTEM.pilote` |
+| **ORA-01031** privilèges insuffisants | Tu as un droit sur cette table, mais pas celui-là | user1 insère après le `REVOKE INSERT` |
+| **ORA-00942** table ou vue inexistante | Tu n'as aucun droit dessus, donc Oracle la cache | user2 lit `SYSTEM.pilote` |
 
-### Erreurs fréquentes
+ORA-00942 ne prouve pas que la table manque. Oracle donne le même message à un utilisateur qui n'a pas le droit de la voir, pour que cet utilisateur ne puisse même pas savoir qu'elle existe.
 
-- Utiliser `TO` dans un REVOKE. REVOKE utilise `FROM`.
-- Accorder `ALL PRIVILEGES` quand un seul droit suffit. Donne le minimum.
+<details><summary>Vérifie-toi : user2 lance SELECT * FROM avion; sans préfixe, et user2 a SELECT sur SYSTEM.avion. Que se passe-t-il ?</summary>
 
-## Learn (beginner)
-
-### Les clés d'un immeuble
-
-Imagine la base de données comme un immeuble avec beaucoup de pièces. Le LCD est le système de clés. `GRANT` donne une clé à quelqu'un. `REVOKE` la reprend.
-
-Les données dans les pièces ne changent pas. Seul change qui peut entrer.
-
-### Pourquoi en a-t-on besoin ?
-
-Dans la base d'une université, un étudiant doit voir ses notes mais pas les modifier. Un enseignant peut saisir des notes. L'administrateur peut tout faire. Sans clés, n'importe qui pourrait tout modifier.
-
-### GRANT : donner une clé
-
-```sql
-GRANT SELECT ON Employee TO user1;
-```
-
-Lis : « autorise user1 à lire la table Employee ». Le modèle est `GRANT quoi ON quelle table TO qui`.
-
-Que peut-on donner ?
-
-- `SELECT` : lire
-- `INSERT` : ajouter des lignes
-- `UPDATE` : modifier des lignes
-- `DELETE` : supprimer des lignes
-- `ALL PRIVILEGES` : tout
-
-On peut en donner plusieurs à la fois : `GRANT INSERT, UPDATE ON Employee TO user2;`
-
-### Une clé pour certaines colonnes seulement
-
-```sql
-GRANT SELECT (name, salary) ON Employee TO user3;
-```
-
-user3 peut maintenant voir les noms et les salaires, mais pas les autres colonnes.
-
-### REVOKE : reprendre la clé
-
-```sql
-REVOKE UPDATE ON Employee FROM user2;
-```
-
-Le modèle est `REVOKE quoi ON quelle table FROM qui`. Remarque `FROM`, pas `TO`.
-
-### Transmettre les clés
-
-Parfois, la personne qui a la clé peut en donner des copies. Ajoute `WITH GRANT OPTION`.
-
-```sql
-GRANT ALL PRIVILEGES ON Student TO admin WITH GRANT OPTION;
-```
-
-Maintenant, admin peut accorder les mêmes droits à d'autres.
-
-### Exemple complet : une université
-
-Utilisateurs : admin, profA (enseignant), etuB (étudiant). Tables : Student, Course, Registration(idStu, idCourse, note).
-
-1. Admin reçoit tout et peut le partager :
-   `GRANT ALL PRIVILEGES ON Registration TO admin WITH GRANT OPTION;`
-2. profA lit la table : `GRANT SELECT ON Registration TO profA;`
-3. profA ne peut modifier que la colonne note : `GRANT UPDATE (note) ON Registration TO profA;`
-4. Plus tard, on reprend le droit de modification : `REVOKE UPDATE (note) ON Registration FROM profA;`
-
-<details><summary>Vérifie-toi : qu'est-ce qui ne va pas dans REVOKE SELECT ON Employee TO user1 ?</summary>
-
-REVOKE utilise FROM, pas TO. La bonne commande est `REVOKE SELECT ON Employee FROM user1;`
+ORA-00942. Sans le préfixe, Oracle cherche `avion` dans le propre schéma de user2, où il n'y en a pas. Écris `SYSTEM.avion`, ou crée un synonyme comme au TP 2.
 
 </details>
 
-### Erreurs des étudiants
+### Des droits sur certaines colonnes seulement
 
-- Écrire `TO` dans un REVOKE.
-- Donner plus de droits que nécessaire.
-- Oublier qu'une liste de colonnes limite le droit à ces colonnes.
+Un droit peut être limité à certaines colonnes :
+
+```sql
+GRANT UPDATE (note) ON Inscription TO profA;
+```
+
+profA peut changer `note` et rien d'autre dans cette table. Le `GRANT` d'Oracle accepte une liste de colonnes seulement pour `INSERT`, `UPDATE` et `REFERENCES`. Donc `GRANT SELECT (nom, niveau) ON ...`, que montrent certains livres de SQL, est refusé. En Oracle, une vue qui montre seulement ces colonnes fait ce travail.
+
+Oracle n'a pas non plus de liste de colonnes dans `REVOKE`. Pour reprendre `UPDATE (note)`, reprends `UPDATE` sur toute la table : `REVOKE UPDATE ON Inscription FROM profA;`. Une liste de colonnes à cet endroit donne `ORA-01750`.
+
+### WITH GRANT OPTION
+
+`GRANT ... WITH GRANT OPTION` permet à l'utilisateur de transmettre le même droit à d'autres. Cela convient à un administrateur.
+
+```sql
+GRANT ALL PRIVILEGES ON Etudiant TO admin WITH GRANT OPTION;
+```
+
+```mermaid
+flowchart LR
+  A[propriétaire] -- "GRANT ... WITH GRANT OPTION" --> B[admin]
+  B -- "peut le transmettre" --> C[profA]
+```
+
+<p class="caption">Sans WITH GRANT OPTION, la chaîne s'arrête au premier utilisateur.</p>
+
+En Oracle, reprendre un privilège objet donné `WITH GRANT OPTION` le reprend aussi à tous ceux à qui cet utilisateur l'a transmis.
+
+### Les rôles : un paquet, beaucoup d'utilisateurs
+
+Avec 30 utilisateurs, donner les mêmes cinq droits 30 fois est long et source d'erreurs. Un **rôle** est un paquet de droits qui porte un nom. Tu le remplis une fois, puis tu le donnes à chaque utilisateur en une ligne.
+
+```sql
+-- TP 5, Exercice 2
+CREATE ROLE voir_base       IDENTIFIED BY pass1;
+CREATE ROLE modif_supp_base IDENTIFIED BY pass2;
+
+GRANT SELECT ON SYSTEM.pilote TO voir_base;
+GRANT SELECT ON SYSTEM.avion  TO voir_base;
+GRANT SELECT ON SYSTEM.vol    TO voir_base;
+
+GRANT UPDATE, DELETE ON SYSTEM.pilote TO modif_supp_base;
+GRANT UPDATE, DELETE ON SYSTEM.avion  TO modif_supp_base;
+GRANT UPDATE, DELETE ON SYSTEM.vol    TO modif_supp_base;
+
+CREATE USER user3 IDENTIFIED BY password3;
+GRANT CREATE SESSION TO user3;
+GRANT voir_base TO user3;
+```
+
+Un rôle se donne avec le même `GRANT`, sans `ON`. `IDENTIFIED BY` met un mot de passe sur le rôle. Dans le TP 5, user3 active le rôle avec ce mot de passe :
+
+```sql
+CONNECT user3/password3
+SET ROLE voir_base IDENTIFIED BY pass1;
+SELECT * FROM SYSTEM.avion;     -- marche : voir_base donne SELECT
+```
+
+### Exemple corrigé : TP 5, exercice 2, question 8
+
+**Question.** Connecté en user3, supprimer le pilote MARTIN. Donner le résultat et l'expliquer.
+
+**Étape 1 : qu'a user3 ?** `CREATE SESSION`, et le rôle `voir_base`, activé avec `SET ROLE`. `voir_base` contient `SELECT` sur `PILOTE`, `AVION` et `VOL`.
+
+**Étape 2 : de quoi la commande a-t-elle besoin ?** `DELETE FROM SYSTEM.pilote WHERE UPPER(nom) = 'MARTIN';` demande `DELETE` sur `PILOTE`.
+
+**Étape 3 : comparer.** `DELETE` est dans `modif_supp_base`, et ce rôle n'a jamais été donné à user3.
+
+**Étape 4 : quelle erreur ?** user3 voit `PILOTE` (grâce à `SELECT`), donc ce n'est pas ORA-00942. C'est **ORA-01031 : privilèges insuffisants**.
+
+**Correction, connecté en SYSTEM :** `GRANT modif_supp_base TO user3;`. Ensuite user3 l'active avec `SET ROLE modif_supp_base IDENTIFIED BY pass2;`.
+
+`UPPER(nom)` fait marcher le test que le nom soit stocké en `Martin` ou en `MARTIN`.
+
+### Erreurs fréquentes
+
+- Oublier `GRANT CREATE SESSION` : le nouvel utilisateur ne peut pas se connecter.
+- Écrire `REVOKE ... TO`. `REVOKE` utilise `FROM`.
+- Oublier le préfixe `SYSTEM.`, ce qui donne ORA-00942 même avec le droit.
+- Lancer un `REVOKE` en étant connecté avec l'utilisateur qui a reçu le droit.
+- Lire ORA-00942 comme « la table n'existe pas ». Souvent, l'utilisateur n'a juste aucun droit dessus.
+- Donner `ALL` quand un seul droit suffit. Donne le minimum.
 
 ### En une phrase
 
-GRANT donne des droits sur une table à un utilisateur, REVOKE les reprend, et aucun des deux ne modifie les données elles-mêmes.
+`CREATE USER` plus `CREATE SESSION` crée un compte qui peut se connecter, `GRANT ... ON ... TO` donne des droits et `REVOKE ... ON ... FROM` les reprend. Un rôle regroupe des droits pour les donner en une fois.
+
+## Learn (beginner)
+
+Cette version part de zéro. Imagine la base de données comme un bâtiment, et chaque table comme une pièce. Certaines personnes peuvent seulement regarder dans une pièce. D'autres peuvent aussi déplacer des choses. La plupart ne peuvent pas entrer du tout.
+
+Les commandes de cette leçon distribuent les clés et les reprennent. Le TP 5 le fait sur les tables aériennes `PILOTE`, `AVION` et `VOL`, qui appartiennent à l'utilisateur `SYSTEM`.
+
+### Ce que tu sauras faire
+
+- Créer un utilisateur qui peut se connecter.
+- Donner à un utilisateur un droit sur une table, et le reprendre.
+- Dire ce qui se passe, et quelle erreur apparaît, quand un utilisateur essaie quelque chose.
+- Mettre des droits dans un rôle, et donner le rôle à un utilisateur.
+- Répondre aux questions du TP 5 « précisez le résultat et justifiez ».
+
+### Étape 1 : créer un utilisateur
+
+```sql
+CREATE USER user1 IDENTIFIED BY password1;
+```
+
+Cela crée un compte appelé `user1` avec le mot de passe `password1`. Mais le compte ne peut pas encore se connecter. Il n'a aucune clé, même pas celle de la porte d'entrée.
+
+<details><summary>Essaie : crée user2 avec le mot de passe password2.</summary>
+
+```sql
+CREATE USER user2 IDENTIFIED BY password2;
+```
+
+</details>
+
+### Étape 2 : la clé de la porte d'entrée
+
+```sql
+GRANT CREATE SESSION TO user1;
+```
+
+`CREATE SESSION` est le droit de se connecter. Sans lui, l'utilisateur ne peut pas se connecter du tout. Dans le TP 5, chaque nouvel utilisateur le reçoit juste après `CREATE USER`.
+
+Ensuite, tu peux devenir cet utilisateur :
+
+```sql
+CONNECT user1/password1
+```
+
+À partir de là, chaque commande s'exécute **en tant que user1**, avec seulement les clés de user1. Sache toujours qui est connecté : la réponse à chaque question en dépend.
+
+<details><summary>Essaie : user2 a été créé mais n'a jamais reçu CREATE SESSION. Que se passe-t-il avec CONNECT user2/password2 ?</summary>
+
+La connexion est refusée. user2 n'a pas le droit de se connecter.
+
+</details>
+
+### Étape 3 : GRANT donne la clé d'une pièce
+
+```sql
+GRANT ALL    ON SYSTEM.avion  TO user1;
+GRANT SELECT ON SYSTEM.pilote TO user1;
+```
+
+Lis-le comme : « donne ce droit, sur cette table, à cet utilisateur ».
+
+| Droit | Permet à l'utilisateur de |
+| --- | --- |
+| `SELECT` | lire les lignes |
+| `INSERT` | ajouter des lignes |
+| `UPDATE` | modifier des lignes |
+| `DELETE` | supprimer des lignes |
+| `ALL` | les quatre |
+
+`SYSTEM.avion` veut dire « la table `avion` qui appartient à `SYSTEM` ». Les tables sont à SYSTEM, donc chaque autre utilisateur doit écrire `SYSTEM.` devant.
+
+<details><summary>Essaie : permets à user2 de lire et d'ajouter des vols, rien de plus.</summary>
+
+```sql
+GRANT SELECT, INSERT ON SYSTEM.vol TO user2;
+```
+
+</details>
+
+### Étape 4 : REVOKE reprend une clé
+
+```sql
+REVOKE INSERT ON SYSTEM.avion FROM user1;
+```
+
+Lis-le comme : « reprends ce droit, sur cette table, à cet utilisateur ». Remarque le mot **FROM**. `GRANT` donne **TO**, `REVOKE` reprend **FROM**.
+
+user1 avait `ALL`. Maintenant user1 a `SELECT`, `UPDATE` et `DELETE`, mais plus `INSERT`.
+
+Seul celui qui a donné la clé peut la reprendre. Ici, c'est `SYSTEM`. Donc dans le TP 5, tu te connectes en `SYSTEM` pour lancer ce `REVOKE`, puis de nouveau en user1 pour la question suivante.
+
+<details><summary>Essaie : écris la commande qui reprend DELETE sur SYSTEM.pilote à user2.</summary>
+
+```sql
+REVOKE DELETE ON SYSTEM.pilote FROM user2;
+```
+
+</details>
+
+### Étape 5 : les deux erreurs
+
+Quand un utilisateur essaie quelque chose sans la bonne clé, Oracle refuse avec l'une de deux erreurs. Apprends à les distinguer, car le TP 5 demande de justifier chaque résultat.
+
+| Erreur | En mots simples | Exemple |
+| --- | --- | --- |
+| **ORA-01031** privilèges insuffisants | « Tu vois cette pièce, mais tu n'as pas cette clé. » | user1 insère un avion après avoir perdu `INSERT` |
+| **ORA-00942** table ou vue inexistante | « Pour toi, cette pièce n'existe pas. » | user2, sans aucun droit sur `PILOTE`, la lit |
+
+La deuxième est un piège : la table existe. Oracle la cache à quelqu'un qui n'a aucun droit dessus.
+
+<details><summary>Essaie : user1 a SELECT sur SYSTEM.pilote, et rien d'autre dessus. user1 essaie DELETE FROM SYSTEM.pilote. Quelle erreur ?</summary>
+
+ORA-01031. user1 voit `PILOTE` (grâce à `SELECT`), mais n'a pas la clé `DELETE`.
+
+</details>
+
+### Étape 6 : les rôles, un trousseau de clés
+
+Donner les mêmes cinq clés à 30 utilisateurs, un par un, est long et source d'erreurs. Un **rôle** est un trousseau qui porte un nom. Tu mets les clés sur le trousseau une fois. Ensuite, tu donnes tout le trousseau à un utilisateur en une ligne.
+
+```sql
+CREATE ROLE voir_base IDENTIFIED BY pass1;      -- un trousseau vide, avec un mot de passe
+
+GRANT SELECT ON SYSTEM.pilote TO voir_base;     -- mettre des clés sur le trousseau
+GRANT SELECT ON SYSTEM.avion  TO voir_base;
+GRANT SELECT ON SYSTEM.vol    TO voir_base;
+
+CREATE USER user3 IDENTIFIED BY password3;
+GRANT CREATE SESSION TO user3;
+GRANT voir_base TO user3;                       -- donner le trousseau à user3
+```
+
+Donner un rôle utilise le même `GRANT`, mais sans `ON`, car un rôle n'est pas une table.
+
+Le rôle a un mot de passe, `pass1`. Dans le TP 5, user3 active le trousseau avec :
+
+```sql
+CONNECT user3/password3
+SET ROLE voir_base IDENTIFIED BY pass1;
+SELECT * FROM SYSTEM.avion;    -- marche
+```
+
+<details><summary>Essaie : voir_base contient seulement SELECT. user3 peut-il changer la ville d'un pilote ?</summary>
+
+Non. Modifier demande `UPDATE`, et le trousseau n'a que des clés `SELECT`. user3 reçoit ORA-01031.
+
+</details>
+
+### Méthode pour l'examen : « précisez le résultat et justifiez »
+
+1. Qui est connecté maintenant ? Regarde le dernier `CONNECT`.
+2. De quel droit la commande a-t-elle besoin ? `SELECT` pour lire, `INSERT` pour ajouter, `UPDATE` pour modifier, `DELETE` pour supprimer.
+3. Liste les droits de cet utilisateur, question par question : chaque `GRANT` ajoute, chaque `REVOKE` enlève, chaque rôle ajoute ce qu'il y a sur son trousseau.
+4. L'utilisateur a le droit ? La commande marche : dis ce qu'elle fait (« 1 ligne créée »).
+5. Non, mais un autre droit sur cette table ? **ORA-01031**, privilèges insuffisants.
+6. Aucun droit sur cette table ? **ORA-00942**, table ou vue inexistante.
+7. Écris une phrase de justification qui cite la question où le droit a été donné ou repris.
+
+### Exercice type examen, résolu lentement
+
+**Question (TP 5, exercice 1, questions 10 à 13).** Après la question 9, donne le résultat de chaque commande.
+
+- Q10, en user1 : `INSERT INTO SYSTEM.avion VALUES (10, 'A321', 200, 'Airbus');`
+- Q11, en user1 : `SELECT * FROM SYSTEM.pilote;`
+- Q12 et Q13 : `CONNECT user2/password2`, puis `SELECT * FROM SYSTEM.pilote;`
+
+**Liste les droits de user1.** Q2 a donné `ALL` sur `AVION`. Q3 a donné `SELECT` sur `PILOTE`. Q9 a repris `INSERT` sur `AVION`. Donc : `AVION` avec `SELECT`, `UPDATE`, `DELETE` ; `PILOTE` avec `SELECT`.
+
+**Q10.** Insérer demande `INSERT` sur `AVION`. user1 l'a perdu en Q9 mais a encore d'autres droits sur `AVION`. Résultat : **ORA-01031**, privilèges insuffisants, car le droit `INSERT` a été repris à la question 9.
+
+**Q11.** Lire demande `SELECT` sur `PILOTE`. user1 l'a depuis Q3. Résultat : les pilotes sont affichés.
+
+**Liste les droits de user2.** Q1 a donné `CREATE SESSION`. Rien d'autre.
+
+**Q12.** user2 peut se connecter. Résultat : connecté.
+
+**Q13.** Lire demande `SELECT` sur `PILOTE`. user2 n'a aucun droit dessus. Résultat : **ORA-00942**, table ou vue inexistante, car user2 n'a aucun droit sur `PILOTE`, donc la table est invisible pour user2.
+
+### À retenir
+
+- `CREATE USER ... IDENTIFIED BY ...`, puis `GRANT CREATE SESSION`, sinon l'utilisateur ne peut pas se connecter.
+- `GRANT droit ON table TO utilisateur`. `REVOKE droit ON table FROM utilisateur`.
+- Écris `SYSTEM.table` pour une table qui appartient à `SYSTEM`.
+- Seul celui qui a donné un droit peut le reprendre : reconnecte-toi en `SYSTEM`.
+- ORA-01031 : un droit sur la table, mais pas celui-là. ORA-00942 : aucun droit.
+- Un rôle est un trousseau : `CREATE ROLE`, remplis-le avec `GRANT`, donne-le avec `GRANT role TO utilisateur`, active-le avec `SET ROLE`.
 
 ## Key points
 
@@ -270,7 +447,24 @@ Utilisateurs : admin, profA, etuB. Tables : `Etudiant(idEtu, nom, niveau)`, `Cou
    GRANT SELECT ON Inscription TO profA;
    GRANT UPDATE (note) ON Inscription TO profA;
 
-   REVOKE UPDATE (note) ON Inscription FROM profA;
+   REVOKE UPDATE ON Inscription FROM profA;   -- Oracle n'accepte pas de liste de colonnes dans REVOKE
    ```
+
+   </details>
+3. Sur les tables du TP 5 qui appartiennent à `SYSTEM` : crée user4 (mot de passe `password4`), qui peut se connecter, lire `VOL` et modifier des lignes de `VOL`. Ensuite, connecté en user4, donne le résultat de `DELETE FROM SYSTEM.vol WHERE idvol = 1;` et de `SELECT * FROM SYSTEM.avion;`.
+   <details><summary>Solution</summary>
+
+   ```sql
+   -- connecté en SYSTEM
+   CREATE USER user4 IDENTIFIED BY password4;
+   GRANT CREATE SESSION TO user4;
+   GRANT SELECT, UPDATE ON SYSTEM.vol TO user4;
+
+   CONNECT user4/password4
+   DELETE FROM SYSTEM.vol WHERE idvol = 1;   -- ORA-01031
+   SELECT * FROM SYSTEM.avion;               -- ORA-00942
+   ```
+
+   Le `DELETE` donne ORA-01031 : user4 a des droits sur `VOL` (`SELECT`, `UPDATE`), mais pas `DELETE`. Le `SELECT` donne ORA-00942 : user4 n'a aucun droit sur `AVION`, donc la table est invisible pour user4.
 
    </details>
