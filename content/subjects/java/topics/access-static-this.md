@@ -16,7 +16,9 @@ sources:
 
 ## Learn
 
-You can now write a class with fields, constructors and methods. This lesson is about **who may use what**. Access keywords decide which classes see a field or a method. `static` decides whether a member belongs to each object or to the class as a whole. `this` names the current object, and packages group classes into folders. Exams test all four, often with short "does it compile?" questions.
+You can now write a class with fields, constructors and methods. This lesson is about **who may use what**. Access keywords decide which classes see a field or a method. `static` decides whether a member belongs to each object or to the class as a whole. `this` names the current object, and packages group classes into folders.
+
+Exams test all four, often with short "does it compile?" questions.
 
 ### Encapsulation: the black box
 
@@ -327,7 +329,7 @@ The TP sheet lists the codes with a typo ("3 pour Est"). The intended order is n
 
 ### In one sentence
 
-Fields are private and reached through public methods, `static` members belong to the class and are shared, `final` freezes a value, and `this` is the object currently running the code.
+Fields are private behind public methods, `static` members are shared by the class, `final` freezes a value, and `this` is the object running the code.
 
 ## Key points
 
