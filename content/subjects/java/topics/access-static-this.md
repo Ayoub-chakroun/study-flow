@@ -331,6 +331,481 @@ The TP sheet lists the codes with a typo ("3 pour Est"). The intended order is n
 
 Fields are private behind public methods, `static` members are shared by the class, `final` freezes a value, and `this` is the object running the code.
 
+## Learn (beginner)
+
+This version starts from zero. It answers three questions that exams ask again and again. Who may use this field or method? Does it belong to each object, or to the whole class? Can it still change? Each step answers one small part.
+
+### What you will be able to do
+
+After this lesson you can:
+
+1. say whether a line that uses a field or method of another class compiles;
+2. choose between `private`, no keyword, `protected` and `public`;
+3. tell when a field or method should be `static`;
+4. tell `static` and `final` apart, which exams test often;
+5. put a class in a package and use a class from another package;
+6. write the TP 4 robot, with constants and a counter.
+
+### Step 1: the object as a black box
+
+Think of a coffee machine. You press buttons: "espresso", "add water". You never open it to move the gears by hand. If you did, you could break it.
+
+An object works the same way:
+
+| Coffee machine | Java object |
+| --- | --- |
+| the buttons | its `public` methods |
+| the gears inside | its `private` fields |
+
+The list of buttons is the object's **interface**. Hiding the inside is called **encapsulation**. The course gives three reasons for it:
+
+1. **Security:** nobody outside can read or change the hidden data.
+2. **Integrity:** every change goes through a method, which can check the value first.
+3. **Teamwork:** others only need the method headers. You can change the inside without breaking their code.
+
+```java
+public class Account {
+    private double balance;
+
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+        }
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+```
+
+From another class, `acc.balance = -1000;` is refused by the compiler. `acc.deposit(-1000)` compiles, but the method ignores the bad amount. The money stays safe.
+
+<details><summary>Try it: why is a setter that checks its value safer than a public field?</summary>
+
+A public field can receive any value from anywhere, even nonsense. A setter runs your check first and can refuse a bad value.
+
+</details>
+
+### Step 2: packages, the folders of classes
+
+A **package** is a folder of classes that belong together. Java's own classes live in packages: `java.util` holds lists and dates, `java.io` holds files.
+
+| You write | It means |
+| --- | --- |
+| `package pckg1;` at the top of a file | this class goes in the folder `pckg1` |
+| no `package` line | the class is in the **default package**: the current folder |
+| `pack.souspack.exemple` | the folder `pack/souspack/exemple` |
+
+To use a class from another package, import it once at the top of the file:
+
+```java
+import pckg1.Point;    // one class
+import pckg1.*;        // every class of pckg1
+```
+
+Without `import`, you must write the full name each time: `pckg1.Point p = new pckg1.Point(2, 5);`.
+
+One package is imported automatically: `java.lang`. That is why `String`, `Math` and `System` need no `import`.
+
+<details><summary>Try it: a file starts with package geo; and declares class Cercle. In which folder is the file?</summary>
+
+In the folder `geo`, as `geo/Cercle.java`.
+
+</details>
+
+### Step 3: the four access levels
+
+Every field and method has an access level. It says **who** can use it. There are four, from the most closed to the most open:
+
+| Keyword | Who can use it |
+| --- | --- |
+| `private` | only the class itself |
+| no keyword | every class in the **same package** |
+| `protected` | the same package, **plus** subclasses in other packages |
+| `public` | everyone |
+
+The course shows the same thing as a table of yes and no:
+
+| Keyword | Same class | Same package | Subclass, other package | Other package |
+| --- | --- | --- | --- | --- |
+| `private` | yes | no | no | no |
+| (none) | yes | yes | no | no |
+| `protected` | yes | yes | yes | no |
+| `public` | yes | yes | yes | yes |
+
+The trap: **no keyword does not mean public**. It means "only my package".
+
+The class itself also has a level, separate from its members. A `public class` can be used everywhere (with an `import`). A class with no keyword can only be used in its own package.
+
+```java
+package pckg1;
+public class A {
+    void f1() { }           // no keyword: only inside pckg1
+    public void f2() { }    // everyone
+}
+```
+
+```java
+package pckg2;
+import pckg1.A;
+
+class B {
+    void g() {
+        A a = new A();      // OK: class A is public
+        a.f2();             // OK: f2 is public
+        a.f1();             // error: f1 has no keyword, and B is in another package
+    }
+}
+```
+
+<details><summary>Try it: true or false, "a class whose fields are all private cannot be public"?</summary>
+
+False. The class's level and its fields' levels are separate. A `public` class with `private` fields is the normal case.
+
+</details>
+
+### Step 4: the protected detail
+
+`protected` is for inheritance, which has its own lesson. Here is the one detail exams test.
+
+Say class `A` in package `p1` has `protected int w;`. Class `C` in package `p2` extends `A`.
+
+| Line inside C | Compiles? | Why |
+| --- | --- | --- |
+| `w = 5;` | yes | `C` uses its own inherited `w` |
+| `this.w = 5;` | yes | same thing |
+| `new A().w = 5;` | no | another object's `w`, seen from another package |
+
+So a subclass in another package can touch the protected field **of itself**, not of some other `A` object.
+
+<details><summary>Try it: in the same situation, does new C().w = 5; written inside C compile?</summary>
+
+Yes. The object is a `C`, the same kind as the class that holds the code, so it counts as access through inheritance.
+
+</details>
+
+### Step 5: static fields, one copy for everybody
+
+Picture a classroom. Every student has their own notebook. But there is only one board on the wall, and everybody sees the same board.
+
+| Classroom | Java |
+| --- | --- |
+| each student's notebook | a normal field: one per object |
+| the board on the wall | a `static` field: one for the whole class |
+
+A normal field is an **instance variable**. A `static` field is a **class variable**. The course's example puts both in one class:
+
+```java
+class BankAccount {
+    int solde;               // one per account
+    static int soldePrim;    // one for all accounts
+
+    void deposit(int amount) {
+        solde += amount;
+        soldePrim += amount;
+    }
+}
+```
+
+```java
+BankAccount c1 = new BankAccount();
+BankAccount c2 = new BankAccount();
+c1.deposit(100);
+c2.deposit(50);
+```
+
+After these lines:
+
+| Variable | Value | Why |
+| --- | --- | --- |
+| `c1.solde` | 100 | only `c1` received 100 |
+| `c2.solde` | 50 | only `c2` received 50 |
+| `BankAccount.soldePrim` | 150 | both deposits went to the same shared box |
+
+Use a static field with the **class name**: `BankAccount.soldePrim`. It exists as soon as Java loads the class, even before any object is created.
+
+The most common use is a counter of objects:
+
+```java
+public class Etudiant {
+    private static int leNombreEtudiants = 0;
+
+    public Etudiant() {
+        leNombreEtudiants++;
+    }
+}
+```
+
+Each `new Etudiant()` runs the constructor, which adds 1 to the one shared counter.
+
+<details><summary>Try it: three Etudiant objects are created. What is leNombreEtudiants? What would it be without static?</summary>
+
+With `static`, it is 3: one shared counter, raised three times. Without `static`, each student has its own counter, raised once, so each one holds 1.
+
+</details>
+
+### Step 6: static methods, no object needed
+
+A method marked `static` is a **class method**. You call it with the class name, without creating any object:
+
+```java
+public static int nombreEtudiants() {
+    return leNombreEtudiants;
+}
+
+int n = Etudiant.nombreEtudiants();
+```
+
+You already know some: `Math.sqrt(16)` gives 4.0, and `Math.max(3, 7)` gives 7. Nobody writes `new Math()`.
+
+Because there may be no object at all, a static method has **no `this`**. So it cannot use a normal field or call a normal method directly:
+
+```java
+public class S {
+    int x = 5;
+
+    static int f() {
+        return x;   // error: non-static variable x cannot be referenced from a static context
+    }
+}
+```
+
+The course's rule: make a method `static` only when its work does not depend on one particular object. "How many students exist?" fits. "Change this student's name" does not.
+
+This explains a common surprise: `main` is `static`. So inside `main`, create an object first, then call its methods.
+
+<details><summary>Try it: should a method that computes the average of two numbers given as parameters be static? And a method that returns one student's average?</summary>
+
+The first can be static: it needs only its parameters. The second cannot: it reads the marks of one particular student, so it needs an object.
+
+</details>
+
+### Step 7: final, the value that cannot change
+
+`final` means "fixed for good". It works in three places:
+
+| `final` on | Meaning |
+| --- | --- |
+| a variable | it gets a value once, then never changes |
+| a method | subclasses cannot rewrite it |
+| a class | nobody can extend it (`String` is final) |
+
+A shared constant uses **both** words: `static` for one copy, `final` so it never changes. Its name is written in capitals by habit.
+
+```java
+public static final String LE_NOM = "inconnu";
+
+String s = Etudiant.LE_NOM;    // from another class
+```
+
+Now the confusion that exams love:
+
+| Word | Question it answers | Can the value change? |
+| --- | --- | --- |
+| `static` | one copy or one per object? | yes |
+| `final` | fixed or not? | no |
+
+The student counter is `static` but not `final`: it is shared, and it grows.
+
+<details><summary>Try it: true or false, "a field is marked static when its value must not change"?</summary>
+
+False. That is `final`. `static` means one copy shared by the whole class, and its value can change.
+
+</details>
+
+### Step 8: this, a short reminder
+
+`this` means "the object running this code". It has two uses, already seen in the lesson on classes:
+
+```java
+public Date(int j, int m, int a) {
+    this.j = j;        // 1. field j = parameter j
+    this.m = m;
+    this.a = a;
+}
+
+public Date() {
+    this(1, 1, 1900);  // 2. call the other constructor, on the first line only
+}
+```
+
+Two rules:
+
+1. `this(...)` must be the **first** line of a constructor. (Java 25 relaxed this, but the course and its exams use this rule.)
+2. `this` cannot appear in a `static` method: there may be no current object.
+
+<details><summary>Try it: a constructor first prints a message, then calls this(0, 0). Does it compile?</summary>
+
+No. `this(...)` must be the first instruction. The compiler says the call to `this` must be the first statement.
+
+</details>
+
+### Exam recipe: does this access compile?
+
+For a line like `obj.member` written in class `K`:
+
+1. Find where `member` is declared, and its keyword.
+2. `public`: yes.
+3. `private`: only if `K` is that same class.
+4. No keyword: only if `K` is in the same package.
+5. `protected`: if same package, yes. If not, only when `K` is a subclass using its own inherited member.
+6. Also check the class: if the class itself has no keyword, other packages cannot even name it.
+
+### Exam recipe: static or not?
+
+Ask, for each field or method: "Does it depend on one particular object?"
+
+| Answer | Choose |
+| --- | --- |
+| yes: each object has its own value | normal (no `static`) |
+| no: one value for all, or a counter | `static` |
+| no, and it must never change | `static final`, name in capitals |
+
+### Exam-style exercise, solved slowly
+
+**Task (TP 4, exercise 1).** A robot has a position `x, y` (whole numbers) and an orientation from 1 to 4: 1 north, 2 east, 3 south, 4 west. It can turn right, turn left, and move forward by `d` steps. It can display itself. Also count how many robots were created.
+
+The TP sheet prints "3 pour Est" by mistake. The intended order is north 1, east 2, south 3, west 4.
+
+**Decision 1: constants for the four directions.** Writing `orientation == 3` tells a reader nothing. `orientation == SUD` does. These values are the same for every robot and never change, so they are `public static final`.
+
+**Decision 2: the fields.** Each robot has its own position and orientation: normal `private` fields. The counter is one for all robots: `private static`.
+
+**Decision 3: two constructors.** A full one, which also adds 1 to the counter. One with no parameters, which calls the full one with `this(0, 0, NORD)`. Because it goes through the full one, it adds to the counter too.
+
+**Decision 4: turning right.** North → east → south → west → north means 1 → 2 → 3 → 4 → 1. The formula `orientation % 4 + 1` does it. Check every value:
+
+| orientation | `% 4` | `+ 1` |
+| --- | --- | --- |
+| 1 | 1 | 2 |
+| 2 | 2 | 3 |
+| 3 | 3 | 4 |
+| 4 | 0 | 1 |
+
+**Decision 5: turning left.** 1 → 4 → 3 → 2 → 1. The formula `(orientation + 2) % 4 + 1` does it:
+
+| orientation | `+ 2` | `% 4` | `+ 1` |
+| --- | --- | --- | --- |
+| 1 | 3 | 3 | 4 |
+| 2 | 4 | 0 | 1 |
+| 3 | 5 | 1 | 2 |
+| 4 | 6 | 2 | 3 |
+
+If formulas scare you, a `switch` with four cases is also correct.
+
+**Decision 6: moving.** North adds to `y`, south removes from `y`, east adds to `x`, west removes from `x`.
+
+```java
+public class Robot {
+    public static final int NORD = 1;
+    public static final int EST = 2;
+    public static final int SUD = 3;
+    public static final int OUEST = 4;
+
+    private static int nbRobots = 0;
+
+    private int x;
+    private int y;
+    private int orientation;
+
+    public Robot(int x, int y, int orientation) {
+        this.x = x;
+        this.y = y;
+        this.orientation = orientation;
+        nbRobots++;
+    }
+
+    public Robot() {
+        this(0, 0, NORD);
+    }
+
+    public void tournerADroite() {
+        orientation = orientation % 4 + 1;
+    }
+
+    public void tournerAGauche() {
+        orientation = (orientation + 2) % 4 + 1;
+    }
+
+    public void avancer(int d) {
+        switch (orientation) {
+            case NORD:  y += d; break;
+            case EST:   x += d; break;
+            case SUD:   y -= d; break;
+            case OUEST: x -= d; break;
+        }
+    }
+
+    public static int getNbRobots() {
+        return nbRobots;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public void afficher() {
+        String[] noms = {"", "Nord", "Est", "Sud", "Ouest"};
+        System.out.println("(" + x + ", " + y + ") " + noms[orientation]);
+    }
+}
+```
+
+**Decision 7: test it, and follow it by hand.**
+
+```java
+public class TestRobot {
+    public static void main(String[] args) {
+        Robot r = new Robot();
+        r.avancer(3);
+        r.tournerADroite();
+        r.avancer(2);
+        r.tournerAGauche();
+        r.tournerAGauche();
+        r.avancer(5);
+        r.afficher();
+
+        Robot r2 = new Robot(1, 1, Robot.SUD);
+        r2.afficher();
+        System.out.println(Robot.getNbRobots());
+    }
+}
+```
+
+| Line | x | y | facing |
+| --- | --- | --- | --- |
+| `new Robot()` | 0 | 0 | Nord |
+| `avancer(3)` | 0 | 3 | Nord |
+| `tournerADroite()` | 0 | 3 | Est |
+| `avancer(2)` | 2 | 3 | Est |
+| `tournerAGauche()` twice | 2 | 3 | Ouest |
+| `avancer(5)` | -3 | 3 | Ouest |
+
+The screen shows:
+
+```text
+(-3, 3) Ouest
+(1, 1) Sud
+2
+```
+
+The last line is 2 because each `new Robot` added 1 to the one shared counter.
+
+### Remember this
+
+- Fields `private`, methods others need `public`.
+- No keyword means "same package only", not public.
+- `protected` adds subclasses in other packages, through their own inherited member.
+- `static` means one copy for the whole class. Call it with the class name.
+- A `static` method has no `this` and cannot use normal fields directly.
+- `final` means it cannot change. A constant is `public static final`, in capitals.
+- `this(...)` must be the first line of a constructor.
+
 ## Key points
 
 - Encapsulation: private fields, public methods.
