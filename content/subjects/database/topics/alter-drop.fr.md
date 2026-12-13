@@ -6,178 +6,513 @@ lang: fr
 
 ## Learn
 
-Une table reste rarement la même. `ALTER TABLE` modifie sa structure et `DROP TABLE` la supprime. Les deux font partie du LDD : ils changent la structure, pas les lignes.
+Une table reste rarement comme elle a été créée. `ALTER TABLE` change sa structure : colonnes, tailles, types, contraintes et son nom. `DROP TABLE` la supprime. Ce sont deux commandes LDD : elles changent la structure, pas les lignes. L'exercice 3 du TP 1 et la question 2 du TP 2 sont faits exactement de ces commandes.
 
 ```mermaid
 flowchart TD
-  A[ALTER TABLE] --> B[ADD une colonne]
-  A --> C[MODIFY type, taille ou null]
-  A --> D[RENAME COLUMN ou table]
-  A --> E[DROP COLUMN]
-  A --> F[ADD ou DROP CONSTRAINT]
+  A[ALTER TABLE t] --> B[ADD une colonne]
+  A --> C[MODIFY taille, type, défaut ou NOT NULL]
+  A --> D[DROP COLUMN]
+  A --> E[RENAME COLUMN, ou RENAME TO un nouveau nom de table]
+  A --> F[ADD ou DROP une contrainte]
+  A --> G[DISABLE ou ENABLE une contrainte]
 ```
 
-### Les colonnes
+### Ajouter une colonne
 
 ```sql
-ALTER TABLE Student ADD (birth_date DATE);
-ALTER TABLE Student ADD (sex CHAR(1) DEFAULT 'F' NOT NULL);
-ALTER TABLE Client  MODIFY (email VARCHAR2(100) NOT NULL);
-ALTER TABLE Employee RENAME COLUMN comm TO commission;
-ALTER TABLE Client  DROP COLUMN phone;
+ALTER TABLE SERVICES ADD (DIRECTEUR VARCHAR2(20));
+ALTER TABLE MACHINE  ADD (Etat VARCHAR2(10) DEFAULT 'VALIDE');
 ```
 
-### Le nom de la table
+La nouvelle colonne s'ajoute à la fin de la table. Les lignes existantes y reçoivent NULL, ou la valeur `DEFAULT` quand il y en a une.
+
+C'est pourquoi `ADD (col type NOT NULL)` sans `DEFAULT` échoue sur une table qui a déjà des lignes (`ORA-01758`) : les anciennes lignes violeraient la règle tout de suite. Donne un `DEFAULT`, ou ajoute d'abord la colonne, remplis-la, puis rends-la `NOT NULL`.
+
+### Changer une colonne avec MODIFY
+
+`MODIFY` donne à la colonne sa **nouvelle définition complète**. Il n'existe pas de forme « ajouter 10 caractères » : tu regardes la taille actuelle avec `DESC`, puis tu écris la nouvelle taille.
 
 ```sql
-ALTER TABLE client_temp RENAME TO client;
+DESC ARTICLE;                                        -- DESIGNATION est VARCHAR2(20)
+ALTER TABLE ARTICLE MODIFY (DESIGNATION VARCHAR2(30));  -- 20 + 10
+ALTER TABLE EMP     MODIFY (ENAME VARCHAR2(10) NOT NULL);
+```
+
+Ce qu'Oracle accepte dépend des données déjà présentes :
+
+| Changement | Colonne vide | Colonne avec des données |
+| --- | --- | --- |
+| l'agrandir | accepté | accepté |
+| la réduire | accepté | accepté seulement si chaque valeur tient encore, sinon `ORA-01441` |
+| ajouter `NOT NULL` | accepté | accepté seulement si aucune ligne n'est NULL, sinon `ORA-02296` |
+| changer le type | accepté | refusé en général (`ORA-01439`) |
+
+**Réduire sans risque (TP 1 : « prévoir le cas des troncatures »).** Oracle ne coupe jamais les valeurs à ta place. Coupe-les d'abord toi-même, puis réduis :
+
+```sql
+UPDATE SERVICES
+SET    LOCALISATION = SUBSTR(LOCALISATION, 1, 10)
+WHERE  LENGTH(LOCALISATION) > 10;
+
+ALTER TABLE SERVICES MODIFY (LOCALISATION VARCHAR2(10));
+```
+
+`SUBSTR(texte, 1, 10)` garde les 10 premiers caractères. Le `WHERE` ne touche que les valeurs trop longues. Tu peux aussi les regarder d'abord avec `SELECT ... WHERE LENGTH(LOCALISATION) > 10` et décider au cas par cas.
+
+**De VARCHAR2 à CHAR (TP 2, question c).** `CHAR` et `VARCHAR2` sont tous deux du texte, donc Oracle peut passer de l'un à l'autre. S'il refuse de changer le type et la taille d'un coup sur une colonne qui contient des données, fais-le en deux fois : d'abord `MODIFY (DesProd VARCHAR2(15))`, puis `MODIFY (DesProd CHAR(15))`. Les valeurs existantes sont alors complétées par des espaces jusqu'à 15.
+
+### Supprimer et renommer
+
+```sql
+ALTER TABLE SERVICES DROP COLUMN LOCALISATION;
+ALTER TABLE EMP      RENAME COLUMN COMM TO COMMISSION;
+ALTER TABLE PRODUIT  RENAME TO ARTICLE;     -- ou : RENAME PRODUIT TO ARTICLE;
+```
+
+Une colonne supprimée perd ses données pour de bon. Si la colonne est une clé vers laquelle pointent d'autres tables, ajoute `CASCADE CONSTRAINTS` : `DROP COLUMN NOP CASCADE CONSTRAINTS`.
+
+Renommer une table garde ses lignes, ses contraintes et les clés étrangères qui pointent vers elle. Seul le nom change. Les requêtes et synonymes qui utilisent l'ancien nom ne marchent plus.
+
+### Les contraintes après la création
+
+Pour ajouter, on utilise les mêmes mots que dans `CREATE TABLE`, après `ADD CONSTRAINT nom` :
+
+```sql
+ALTER TABLE ARTICLE  ADD CONSTRAINT pk_article PRIMARY KEY (NOP);
+ALTER TABLE COMMANDE ADD CONSTRAINT fk_cmd_serv
+  FOREIGN KEY (NOS) REFERENCES SERVICES(NOS);
+ALTER TABLE ARTICLE  ADD CONSTRAINT ck_couleur
+  CHECK (COULEUR IN ('ROUGE', 'VERTE', 'BLEUE', 'JAUNE'));
+ALTER TABLE EMPLOYE  MODIFY (Grade NOT NULL);   -- NOT NULL passe par MODIFY
+```
+
+**Les lignes existantes sont vérifiées.** Si l'une viole la nouvelle règle, toute la commande est refusée. C'est le but de l'exercice 2 du TP 1 : tu insères de mauvaises lignes, tu essaies d'ajouter les clés, tu es refusé, puis tu corriges ou supprimes les mauvaises lignes et tu recommences.
+
+| Erreur | Sens |
+| --- | --- |
+| `ORA-02437` | la clé primaire ne peut pas être ajoutée : il y a des doublons ou des NULL |
+| `ORA-02298` | la clé étrangère ne peut pas être ajoutée : une valeur n'a pas de parent |
+| `ORA-02293` | le check ne peut pas être ajouté : une ligne viole la condition |
+
+Supprimer une contrainte demande son **nom**, sauf la clé primaire, qui est unique par table :
+
+```sql
+ALTER TABLE ATELIER DROP CONSTRAINT fk_atel_resp;
+ALTER TABLE TACHE   DROP PRIMARY KEY;
+ALTER TABLE ARTICLE DROP PRIMARY KEY CASCADE;
+```
+
+Si des clés étrangères pointent vers la clé primaire, un simple `DROP PRIMARY KEY` est refusé (`ORA-02273`). `CASCADE` supprime aussi ces clés étrangères.
+
+Si tu n'as pas nommé une contrainte, retrouve son nom :
+
+```sql
+SELECT constraint_name, constraint_type
+FROM   user_constraints
+WHERE  table_name = 'ATELIER';      -- R = clé étrangère
+```
+
+**Couper une règle un moment.** `DISABLE` garde la contrainte mais arrête de la vérifier, `ENABLE` la rallume et revérifie toutes les lignes :
+
+```sql
+ALTER TABLE ARTICLE DISABLE CONSTRAINT ck_couleur;
+ALTER TABLE ARTICLE ENABLE  CONSTRAINT ck_couleur;
 ```
 
 ### Les synonymes
 
-Un **synonyme** est un deuxième nom pour une table. Il ne copie rien.
+Un **synonyme** est un deuxième nom pour une table. Il ne copie rien : lire `P1`, c'est lire `EMPLOYE`.
 
 ```sql
 CREATE SYNONYM P1 FOR EMPLOYE;
-SELECT * FROM P1;      -- lit EMPLOYE
+SELECT * FROM P1;
 DROP SYNONYM P1;
 ```
 
-### Les contraintes
+### DROP TABLE, TRUNCATE et DELETE
 
 ```sql
-ALTER TABLE Employee ADD CONSTRAINT pk_employee PRIMARY KEY (id_emp);
-ALTER TABLE Orders ADD CONSTRAINT fk_orders_client
-  FOREIGN KEY (id_client) REFERENCES Client(id_client);
-ALTER TABLE Employee ADD CONSTRAINT chk_salary CHECK (salary >= 0);
-
-ALTER TABLE Orders DROP CONSTRAINT fk_orders_client;
-ALTER TABLE Shop DROP PRIMARY KEY CASCADE;
+DROP TABLE FACTURATION;
+DROP TABLE COMMANDE CASCADE CONSTRAINTS;
 ```
 
-### DROP TABLE et CASCADE
+Un simple `DROP TABLE` est refusé quand une autre table a une clé étrangère qui pointe vers elle (`ORA-02449`). `CASCADE CONSTRAINTS` supprime d'abord ces clés étrangères dans les autres tables, puis supprime la table. Les autres tables gardent leurs lignes ; seul le lien disparaît.
+
+Quand rien ne pointe vers la table, `CASCADE CONSTRAINTS` ne change rien. C'est la réponse à la dernière question du TP 1 : `COMMANDE` est une fille, donc la supprimer laisse `ARTICLE` et `SERVICES` exactement comme elles étaient. Ses propres clés étrangères disparaissent avec elle.
+
+| Commande | Lignes | Structure | Annulable par ROLLBACK |
+| --- | --- | --- | --- |
+| `DELETE FROM t` | supprimées (toutes, ou celles d'un `WHERE`) | gardée | oui |
+| `TRUNCATE TABLE t` | toutes supprimées | gardée | non |
+| `DROP TABLE t` | supprimées | supprimée | non |
+
+### Exemple corrigé : TP 1, exercice 3
+
+**Point de départ.** Après l'exercice 2, les quatre tables ont leurs clés et le check sur la couleur. Supposons que `DESIGNATION` et `INTITULE` soient `VARCHAR2(20)` et `LOCALISATION` `VARCHAR2(20)`. `DESC` te donne les vraies tailles.
 
 ```sql
-DROP TABLE client_tunis;
-DROP TABLE client_tunis CASCADE CONSTRAINTS;
+-- 1. DESIGNATION et INTITULE : 10 caractères de plus
+ALTER TABLE ARTICLE  MODIFY (DESIGNATION VARCHAR2(30));
+ALTER TABLE SERVICES MODIFY (INTITULE    VARCHAR2(30));
+
+-- 2. LOCALISATION : 10 caractères de moins, en coupant d'abord les valeurs longues
+UPDATE SERVICES SET LOCALISATION = SUBSTR(LOCALISATION, 1, 10)
+WHERE  LENGTH(LOCALISATION) > 10;
+ALTER TABLE SERVICES MODIFY (LOCALISATION VARCHAR2(10));
+
+-- 3. une nouvelle colonne (le TP ne donne pas de type, on en choisit un)
+ALTER TABLE SERVICES ADD (DIRECTEUR VARCHAR2(20));
+
+-- 4. supprimer LOCALISATION
+ALTER TABLE SERVICES DROP COLUMN LOCALISATION;
+
+-- 5. supprimer la clé primaire d'ARTICLE : COMMANDE et FACTURATION pointent vers elle
+ALTER TABLE ARTICLE DROP PRIMARY KEY CASCADE;
+
+-- 6. supprimer le check sur la couleur
+ALTER TABLE ARTICLE DROP CONSTRAINT ck_couleur;
+
+-- 7. supprimer FACTURATION : rien ne pointe vers elle
+DROP TABLE FACTURATION;
+
+-- 8. supprimer COMMANDE avec CASCADE CONSTRAINTS
+DROP TABLE COMMANDE CASCADE CONSTRAINTS;
 ```
 
-Si une autre table a une clé étrangère vers celle-ci, un simple `DROP TABLE` échoue. `CASCADE CONSTRAINTS` supprime d'abord ces clés étrangères, puis la table. Les autres tables restent, seul le lien disparaît.
+La ligne 5 a besoin de `CASCADE` à cause des deux clés étrangères. Sans lui, Oracle répond `ORA-02273`. La ligne 8 n'a aucun effet sur `ARTICLE` et `SERVICES` : aucune table ne pointait vers `COMMANDE`.
 
-<details><summary>Vérifie-toi : renomme la colonne nom_emp en full_name dans Employee</summary>
+<details><summary>Vérifie-toi : le TP 2 demande d'ajouter Etat à MACHINE avec 'VALIDE' par défaut, puis de n'autoriser que 'VALIDE' ou 'NONVALIDE'. Écris les deux commandes.</summary>
 
-`ALTER TABLE Employee RENAME COLUMN nom_emp TO full_name;`
+```sql
+ALTER TABLE MACHINE ADD (Etat VARCHAR2(10) DEFAULT 'VALIDE');
+ALTER TABLE MACHINE ADD CONSTRAINT ck_etat CHECK (Etat IN ('VALIDE', 'NONVALIDE'));
+```
+
+Les machines existantes reçoivent 'VALIDE', donc le check est accepté tout de suite.
 
 </details>
 
 ### Erreurs fréquentes
 
-- Supprimer une table référencée par d'autres tables sans `CASCADE CONSTRAINTS`. La commande est refusée.
-- Confondre `DROP TABLE` (la table et ses lignes disparaissent) avec `DELETE` (seulement les lignes).
-- Oublier le nom de la contrainte. On ne peut faire `DROP CONSTRAINT` qu'avec le nom, donc nomme-les à la création.
-
-## Learn (beginner)
-
-### Pourquoi modifier une table ?
-
-Tu as construit une table Student. Plus tard, l'école veut aussi les dates de naissance. Tu ne reconstruis pas la table en perdant les données. Tu la modifies avec `ALTER TABLE`.
-
-`ALTER` veut dire « modifier ». C'est comme ajouter une colonne à un registre papier, au lieu d'acheter un nouveau registre.
-
-### Ajouter une colonne
-
-```sql
-ALTER TABLE Student ADD (birth_date DATE);
-```
-
-Lis : « dans la table Student, ajoute une colonne birth_date de type DATE ». Les étudiants déjà présents reçoivent une valeur vide dans la nouvelle colonne.
-
-Tu peux donner une valeur par défaut. Chaque ligne existante la reçoit alors.
-
-```sql
-ALTER TABLE Student ADD (sex CHAR(1) DEFAULT 'F' NOT NULL);
-```
-
-### Modifier une colonne
-
-`MODIFY` change le type, la taille ou la règle d'une colonne existante.
-
-```sql
-ALTER TABLE Client MODIFY (email VARCHAR2(100) NOT NULL);
-```
-
-Cela rend `email` plus long, jusqu'à 100 caractères, et obligatoire.
-
-### Renommer
-
-Renommer une colonne :
-
-```sql
-ALTER TABLE Employee RENAME COLUMN comm TO commission;
-```
-
-Renommer une table :
-
-```sql
-ALTER TABLE client_temp RENAME TO client;
-```
-
-### Supprimer une colonne
-
-```sql
-ALTER TABLE Client DROP COLUMN phone;
-```
-
-La colonne et tout ce qu'elle contenait disparaissent.
-
-### Ajouter et retirer des règles
-
-Imagine les contraintes comme des étiquettes nommées collées sur une table. En ajouter une, c'est `ADD CONSTRAINT`, avec son nom. En retirer une, c'est `DROP CONSTRAINT`, avec ce nom.
-
-```sql
-ALTER TABLE Orders ADD CONSTRAINT fk_orders_client
-  FOREIGN KEY (id_client) REFERENCES Client(id_client);
-
-ALTER TABLE Orders DROP CONSTRAINT fk_orders_client;
-```
-
-C'est pour cela qu'il faut toujours nommer ses contraintes.
-
-### Supprimer une table entière
-
-```sql
-DROP TABLE client_tunis;
-```
-
-Tout disparaît : la structure et les lignes.
-
-### L'option CASCADE
-
-Imagine qu'Orders pointe vers Client. Tu essaies de supprimer Client. La base refuse : « Orders en a encore besoin ».
-
-```sql
-DROP TABLE Client CASCADE CONSTRAINTS;
-```
-
-Maintenant la base supprime d'abord les liens qui pointent vers Client, puis la supprime. Orders existe toujours, mais sa clé étrangère vers Client a disparu.
-
-La même idée s'applique à une clé primaire : `ALTER TABLE Shop DROP PRIMARY KEY CASCADE;` supprime aussi les clés étrangères qui en dépendent.
-
-<details><summary>Vérifie-toi : que se passe-t-il si tu fais DROP sur une table référencée par une clé étrangère sans CASCADE CONSTRAINTS ?</summary>
-
-La base refuse la commande, parce qu'une autre table dépend encore d'elle.
-
-</details>
-
-### Erreurs des étudiants
-
-- Confondre `DROP TABLE` (toute la table) avec `DELETE` (seulement les lignes).
-- Supprimer une table référencée sans `CASCADE CONSTRAINTS`.
-- Ne pas nommer les contraintes, puis ne pas pouvoir les supprimer.
+- Écrire `MODIFY (DESIGNATION + 10)`. `MODIFY` prend le nouveau type complet, comme `VARCHAR2(30)`.
+- Réduire une colonne sans couper d'abord les valeurs longues. Oracle refuse avec `ORA-01441`.
+- Supprimer une clé primaire ou une table référencée sans `CASCADE` ou `CASCADE CONSTRAINTS`.
+- Ajouter une contrainte alors que de mauvaises lignes sont encore dans la table. Corrige d'abord les lignes.
+- Confondre `DROP TABLE` (la table disparaît) et `DELETE` (seules les lignes partent).
 
 ### En une phrase
 
-ALTER TABLE ajoute, modifie, renomme ou supprime des colonnes et des contraintes, et DROP TABLE supprime une table, avec CASCADE CONSTRAINTS pour supprimer les liens vers elle.
+`ALTER TABLE` ajoute, modifie, renomme ou supprime colonnes et contraintes, et Oracle vérifie les lignes déjà là avant d'accepter. `CASCADE` supprime les clés étrangères qui bloqueraient une suppression.
+
+## Learn (beginner)
+
+Cette version part de zéro. Une table est déjà construite, et maintenant tu la changes. Chaque étape enseigne un changement. À la fin, tu résoudras toute la question 2 du TP 2.
+
+### Ce que tu sauras faire
+
+- Ajouter, changer, renommer et supprimer une colonne.
+- Ajouter et supprimer une règle (une contrainte) sur une table qui existe déjà.
+- Supprimer une table entière, même quand d'autres tables pointent vers elle.
+- Savoir pourquoi Oracle dit parfois non, et quoi faire alors.
+
+### Étape 1 : le cadre de chaque changement
+
+Chaque changement commence par les deux mêmes mots et le nom de la table :
+
+```sql
+ALTER TABLE MACHINE ... ;
+```
+
+`ALTER` veut dire « changer ». Après le nom vient **ce que** tu changes : `ADD`, `MODIFY`, `DROP`, `RENAME`.
+
+Imagine la table comme une armoire. `CREATE TABLE` a construit l'armoire. `ALTER TABLE` ajoute une étagère, élargit une étagère, ou en enlève une. Les affaires dedans restent.
+
+<details><summary>Essaie : quels deux mots commencent un changement de la table EMPLOYE ?</summary>
+
+`ALTER TABLE EMPLOYE`
+
+</details>
+
+### Étape 2 : ADD, une nouvelle colonne
+
+```sql
+ALTER TABLE SERVICES ADD (DIRECTEUR VARCHAR2(20));
+```
+
+Lis-le : « change SERVICES, ajoute une colonne DIRECTEUR, texte de 20 lettres au plus ». La colonne va à la fin. Les lignes déjà dans la table y reçoivent une valeur **vide** (NULL).
+
+<details><summary>Essaie : ajoute une colonne Telephone, texte de 15 lettres au plus, à EMPLOYE.</summary>
+
+`ALTER TABLE EMPLOYE ADD (Telephone VARCHAR2(15));`
+
+</details>
+
+### Étape 3 : DEFAULT, une valeur donnée automatiquement
+
+Tu peux dire à Oracle quoi mettre dans la nouvelle colonne au lieu de NULL :
+
+```sql
+ALTER TABLE MACHINE ADD (Etat VARCHAR2(10) DEFAULT 'VALIDE');
+```
+
+Maintenant chaque machine, ancienne ou nouvelle, a `Etat = 'VALIDE'`, sauf si quelqu'un écrit une autre valeur. `DEFAULT` vient juste après le type.
+
+<details><summary>Essaie : ajoute une colonne Pays, texte de 20 lettres au plus, avec 'TUNISIE' par défaut, à SERVICES.</summary>
+
+`ALTER TABLE SERVICES ADD (Pays VARCHAR2(20) DEFAULT 'TUNISIE');`
+
+</details>
+
+### Étape 4 : MODIFY, agrandir une colonne
+
+`MODIFY` donne à la colonne son **nouveau type complet**. Tu ne peux pas écrire « +10 ». Regarde donc d'abord l'ancienne taille :
+
+```sql
+DESC ARTICLE;        -- affiche DESIGNATION VARCHAR2(20)
+```
+
+Puis écris la nouvelle taille, 20 + 10 = 30 :
+
+```sql
+ALTER TABLE ARTICLE MODIFY (DESIGNATION VARCHAR2(30));
+```
+
+Agrandir une colonne marche toujours. Rien de ce qu'elle contient n'est perdu.
+
+<details><summary>Essaie : INTITULE est VARCHAR2(25). Agrandis-le de 10 caractères.</summary>
+
+`ALTER TABLE SERVICES MODIFY (INTITULE VARCHAR2(35));`
+
+</details>
+
+### Étape 5 : MODIFY, réduire une colonne
+
+Réduire est dangereux. Supposons que `LOCALISATION` soit `VARCHAR2(20)` et contienne `'SIDI BOUZID CENTRE'` (18 lettres). Tu veux `VARCHAR2(10)`. La valeur ne tient pas.
+
+Oracle **refuse** de la couper à ta place (`ORA-01441`). Tu la coupes donc d'abord toi-même, puis tu réduis :
+
+```sql
+UPDATE SERVICES
+SET    LOCALISATION = SUBSTR(LOCALISATION, 1, 10)
+WHERE  LENGTH(LOCALISATION) > 10;
+
+ALTER TABLE SERVICES MODIFY (LOCALISATION VARCHAR2(10));
+```
+
+- `LENGTH(x)` compte les lettres.
+- `SUBSTR(x, 1, 10)` garde les lettres 1 à 10.
+- Donc `'SIDI BOUZID CENTRE'` devient `'SIDI BOUZI'`.
+
+C'est ce que le TP 1 appelle « prévoir le cas des troncatures » : penser aux valeurs qui seront coupées.
+
+<details><summary>Essaie : pourquoi le WHERE dans l'UPDATE ?</summary>
+
+Pour que seules les valeurs de plus de 10 lettres soient changées. Les courtes restent telles quelles. Sans le WHERE, la commande marche quand même, mais elle réécrit toutes les lignes pour rien.
+
+</details>
+
+### Étape 6 : DROP COLUMN, supprimer une colonne
+
+```sql
+ALTER TABLE EMPLOYE DROP COLUMN Grade;
+```
+
+La colonne et tout ce qui y était écrit disparaissent. Il n'y a pas de retour en arrière.
+
+<details><summary>Essaie : supprime LOCALISATION de SERVICES.</summary>
+
+`ALTER TABLE SERVICES DROP COLUMN LOCALISATION;`
+
+</details>
+
+### Étape 7 : RENAME, un nouveau nom
+
+Pour une colonne :
+
+```sql
+ALTER TABLE EMP RENAME COLUMN COMM TO COMMISSION;
+```
+
+Pour la table elle-même :
+
+```sql
+ALTER TABLE PRODUIT RENAME TO ARTICLE;
+```
+
+Les lignes et les règles restent. Seul le nom change.
+
+<details><summary>Essaie : renomme la colonne NomEmp en Nom dans EMPLOYE.</summary>
+
+`ALTER TABLE EMPLOYE RENAME COLUMN NomEmp TO Nom;`
+
+</details>
+
+### Étape 8 : ADD CONSTRAINT, une nouvelle règle
+
+Tu écris la règle exactement comme dans `CREATE TABLE`, après `ADD CONSTRAINT nom` :
+
+```sql
+ALTER TABLE MACHINE ADD CONSTRAINT ck_etat CHECK (Etat IN ('VALIDE', 'NONVALIDE'));
+ALTER TABLE TACHE   ADD CONSTRAINT pk_tache PRIMARY KEY (CodEmp, DateJour);
+```
+
+**Important :** Oracle vérifie les lignes déjà dans la table. Si une ligne viole la nouvelle règle, toute la commande est refusée. Tu corriges ou supprimes alors cette ligne, et tu recommences.
+
+`NOT NULL` est la seule exception. Il passe par `MODIFY` : `ALTER TABLE EMPLOYE MODIFY (Grade NOT NULL);`.
+
+<details><summary>Essaie : deux articles ont tous les deux NOP = 5. Tu ajoutes la clé primaire sur NOP. Que se passe-t-il ?</summary>
+
+Oracle refuse (`ORA-02437`), car une clé doit être unique. Supprime ou renumérote l'un des deux articles, puis ajoute la clé de nouveau.
+
+</details>
+
+### Étape 9 : DROP CONSTRAINT, supprimer une règle
+
+Tu supprimes une règle par son **nom**. C'est pour ça qu'on nomme les règles.
+
+```sql
+ALTER TABLE ATELIER DROP CONSTRAINT fk_atel_resp;
+```
+
+La clé primaire a un raccourci, car une table n'en a qu'une :
+
+```sql
+ALTER TABLE TACHE DROP PRIMARY KEY;
+```
+
+**Quand d'autres tables pointent vers cette clé**, Oracle dit non (`ORA-02273`). Ajoute `CASCADE` : il supprime aussi les clés étrangères qui pointaient vers elle.
+
+```sql
+ALTER TABLE ARTICLE DROP PRIMARY KEY CASCADE;
+```
+
+<details><summary>Essaie : tu as oublié le nom de la clé étrangère d'ATELIER. Comment le retrouver ?</summary>
+
+```sql
+SELECT constraint_name, constraint_type
+FROM   user_constraints
+WHERE  table_name = 'ATELIER';
+```
+
+La clé étrangère est la ligne de type `R`. Écris le nom de la table en majuscules.
+
+</details>
+
+### Étape 10 : DROP TABLE, supprimer une table entière
+
+```sql
+DROP TABLE FACTURATION;
+```
+
+La table, ses lignes et ses règles disparaissent.
+
+**Quand une autre table pointe vers elle**, Oracle dit non (`ORA-02449`). Ajoute `CASCADE CONSTRAINTS` : il coupe les flèches qui arrivent, puis supprime la table. Les autres tables gardent toutes leurs lignes.
+
+```sql
+DROP TABLE SERVICES CASCADE CONSTRAINTS;
+```
+
+**`DROP` ou `DELETE` ?** `DELETE FROM t` vide l'armoire. `DROP TABLE t` jette l'armoire.
+
+<details><summary>Essaie : tu supprimes COMMANDE avec CASCADE CONSTRAINTS. Qu'arrive-t-il à ARTICLE et SERVICES ?</summary>
+
+Rien. COMMANDE pointe vers elles, mais rien ne pointe vers COMMANDE, donc il n'y a aucune flèche à couper. Seules COMMANDE et ses propres clés étrangères disparaissent.
+
+</details>
+
+### Étape 11 : un synonyme, un surnom
+
+```sql
+CREATE SYNONYM P1 FOR EMPLOYE;
+SELECT * FROM P1;      -- affiche les lignes d'EMPLOYE
+```
+
+`P1` est un deuxième nom pour la même table, comme un surnom. Rien n'est copié. Supprime-le avec `DROP SYNONYM P1;`.
+
+<details><summary>Essaie : si tu insères une ligne par P1, dans quelle table arrive-t-elle ?</summary>
+
+Dans EMPLOYE. P1 et EMPLOYE sont la même table.
+
+</details>
+
+### Méthode pour l'examen : une liste de changements
+
+1. Lis chaque changement et trouve son mot-clé : ajouter → `ADD`, changer la taille ou le type → `MODIFY`, supprimer → `DROP`, nouveau nom → `RENAME`.
+2. Commence chaque ligne par `ALTER TABLE nom`, sauf `DROP TABLE` et `CREATE SYNONYM`.
+3. Pour « x caractères de plus » ou « de moins », trouve l'ancienne taille avec `DESC`, puis écris le nouveau type complet.
+4. Pour « plus petit », coupe d'abord les valeurs longues avec `UPDATE ... SUBSTR`.
+5. Pour une nouvelle règle, demande-toi : les lignes déjà là la respectent-elles ?
+6. Pour une suppression, demande-toi : quelque chose pointe-t-il vers ça ? Si oui, ajoute `CASCADE` ou `CASCADE CONSTRAINTS`.
+
+### Exercice type examen, résolu lentement
+
+**Question (TP 2, question 2).** Sur la base de confection : (a) ajoute Etat à MACHINE, texte de 10 au plus, 'VALIDE' par défaut ; (b) n'autorise que 'VALIDE' ou 'NONVALIDE' dans Etat ; (c) DesProd devient un texte d'exactement 15 ; (d) supprime la clé primaire de TACHE ; (e) remets TACHE dans son état initial ; (f) renomme PRODUIT en ARTICLE ; (g) supprime la clé étrangère d'ATELIER ; (h) crée un synonyme P1 pour EMPLOYE ; (i) supprime la colonne Grade d'EMPLOYE.
+
+**a. Une nouvelle colonne avec un défaut.** Mot-clé `ADD`, avec `DEFAULT`.
+
+```sql
+ALTER TABLE MACHINE ADD (Etat VARCHAR2(10) DEFAULT 'VALIDE');
+```
+
+**b. Une règle sur cette colonne.** Mot-clé `ADD CONSTRAINT`. Toutes les machines ont 'VALIDE' maintenant, donc les lignes respectent la règle.
+
+```sql
+ALTER TABLE MACHINE ADD CONSTRAINT ck_etat CHECK (Etat IN ('VALIDE', 'NONVALIDE'));
+```
+
+**c. Un nouveau type.** « Texte d'exactement 15 », c'est `CHAR(15)`. Mot-clé `MODIFY`.
+
+```sql
+ALTER TABLE PRODUIT MODIFY (DesProd CHAR(15));
+```
+
+Si Oracle refuse de changer le type et la taille d'un coup, fais-le en deux fois : d'abord `MODIFY (DesProd VARCHAR2(15))`, puis `MODIFY (DesProd CHAR(15))`.
+
+**d. Supprimer la clé de TACHE.** Rien ne pointe vers TACHE, donc pas besoin de `CASCADE`.
+
+```sql
+ALTER TABLE TACHE DROP PRIMARY KEY;
+```
+
+**e. La remettre.** « État initial » veut dire la même clé qu'avant.
+
+```sql
+ALTER TABLE TACHE ADD CONSTRAINT pk_tache PRIMARY KEY (CodEmp, DateJour);
+```
+
+**f. Un nouveau nom.** Les lignes, les règles et la clé étrangère de TACHE suivent la table.
+
+```sql
+ALTER TABLE PRODUIT RENAME TO ARTICLE;
+```
+
+**g. Supprimer une règle par son nom.** Dans la leçon 3, on l'a appelée `fk_atel_resp`. Si tu ne l'as pas nommée, cherche-la dans `user_constraints`.
+
+```sql
+ALTER TABLE ATELIER DROP CONSTRAINT fk_atel_resp;
+```
+
+**h. Un surnom.**
+
+```sql
+CREATE SYNONYM P1 FOR EMPLOYE;
+```
+
+**i. Supprimer une colonne.** Grade n'avait qu'une règle `NOT NULL`, qui part avec elle.
+
+```sql
+ALTER TABLE EMPLOYE DROP COLUMN Grade;
+```
+
+### À retenir
+
+- Chaque changement : `ALTER TABLE nom` + `ADD`, `MODIFY`, `DROP` ou `RENAME`.
+- `MODIFY` prend le nouveau type complet. Plus grand marche toujours ; plus petit demande `SUBSTR` d'abord.
+- Nouvelle règle : `ADD CONSTRAINT nom ...`. Les lignes déjà là doivent la respecter.
+- Supprime une règle par son nom, ou avec `DROP PRIMARY KEY`.
+- Quelque chose pointe vers elle ? Ajoute `CASCADE` (pour une clé) ou `CASCADE CONSTRAINTS` (pour une table).
+- `DELETE` vide une table, `DROP TABLE` la supprime.
 
 ## Key points
 
@@ -262,5 +597,20 @@ A: DROP TABLE supprime la structure et les lignes. DELETE supprime seulement des
 
    ALTER TABLE Orders DROP CONSTRAINT fk_orders_clients;
    ```
+
+   </details>
+3. Dans le TP 2, `PrenEmp` d'EMPLOYE est `VARCHAR2(20)`. Raccourcis-la de 5 caractères pour que la commande ne puisse pas échouer, puis rends `NomEmp` obligatoire.
+   <details><summary>Solution</summary>
+
+   ```sql
+   UPDATE EMPLOYE SET PrenEmp = SUBSTR(PrenEmp, 1, 15)
+   WHERE  LENGTH(PrenEmp) > 15;
+   ALTER TABLE EMPLOYE MODIFY (PrenEmp VARCHAR2(15));
+
+   UPDATE EMPLOYE SET NomEmp = 'INCONNU' WHERE NomEmp IS NULL;
+   ALTER TABLE EMPLOYE MODIFY (NomEmp NOT NULL);
+   ```
+
+   Le premier `UPDATE` coupe les prénoms qui ne tiendraient pas en 15. Le deuxième `UPDATE` remplit d'abord les noms vides, sinon `NOT NULL` est refusé.
 
    </details>
