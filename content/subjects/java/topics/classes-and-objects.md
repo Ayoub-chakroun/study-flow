@@ -14,7 +14,9 @@ sources:
 
 ## Learn
 
-The first lesson said that a class describes what its objects share. This lesson shows how to write one in Java, line by line. You will see what goes inside a class, how `new` builds an object, how constructors set it up, and what really happens when you pass an object to a method. These are the tools for every exercise in TP 3 and TP 4.
+The first lesson said that a class describes what its objects share. This lesson shows how to write one in Java, line by line.
+
+You will see what goes inside a class, how `new` builds an object and how constructors set it up. You will also see what really happens when you pass an object to a method. These are the tools for every exercise in TP 3 and TP 4.
 
 ### What a class is made of
 
