@@ -178,7 +178,7 @@ The `CHECK` on `SALGRADE` compares two columns, so it is a table constraint. Eac
 
 ### In one sentence
 
-`CREATE TABLE` lists each column with its type and rules, and puts rules on several columns at the end; create the parents before the tables that point to them.
+`CREATE TABLE` lists each column with its type and rules, with rules on several columns at the end. Create the parents before the tables that point to them.
 
 ## Learn (beginner)
 
