@@ -1,8 +1,10 @@
-import { content } from '../../core/content';
+import { content, loadAllLessonText } from '../../core/content';
+import type { LessonText } from '../../types';
 import { examName } from '../exams/names';
 
 /**
- * Everything you can search, built once from the content bundle.
+ * Everything you can search, built from the content bundle. Lessons are first searched by their
+ * title, tags and key points; their full text joins once the lesson files have loaded.
  * To make a new kind of content searchable, add a loop that pushes its entries here.
  */
 export type Entry = {
@@ -35,10 +37,11 @@ export const plain = (md: string) =>
 
 const subjectOf = (topicId: string) => content.subjects.find((s) => s.topics.includes(topicId))?.title;
 
-function build(): Entry[] {
+function build(lessons: Record<string, LessonText> = {}): Entry[] {
   const out: Entry[] = [];
   for (const t of Object.values(content.topics)) {
-    const body = [t.levels.standard ?? Object.values(t.levels)[0] ?? '', ...t.keyPoints].join(' ');
+    const levels = lessons[t.id]?.levels ?? {};
+    const body = [levels.standard ?? Object.values(levels)[0] ?? '', ...t.keyPoints].join(' ');
     out.push({ kind: 'Lesson', title: t.title, text: plain(`${t.tags.join(' ')} ${body}`), to: `/topic/${t.id}`, where: subjectOf(t.id) });
     for (const c of t.cards)
       out.push({ kind: 'Flashcard', title: plain(c.front), text: plain(c.back), to: `/topic/${t.id}`, where: t.title, md: { title: c.front, text: c.back } });
@@ -55,7 +58,17 @@ function build(): Entry[] {
   return out.filter((x) => x.kind !== 'French word' || (!seen.has(fold(x.title)) && !!seen.add(fold(x.title))));
 }
 
-const entries = build().map((e) => ({ ...e, ft: fold(e.title), fx: fold(e.text) }));
+const prepare = (list: Entry[]) => list.map((e) => ({ ...e, ft: fold(e.title), fx: fold(e.text) }));
+let entries = prepare(build());
+
+let full: Promise<boolean> | undefined;
+/** Adds every lesson's full text to the search. Resolves true once it is in (done once). */
+export function loadFullText() {
+  return (full ??= loadAllLessonText().then((lessons) => {
+    entries = prepare(build(lessons));
+    return true;
+  }));
+}
 
 const weight: Record<Entry['kind'], number> = { Lesson: 3, 'French word': 2.5, Flashcard: 2, Exam: 1 };
 

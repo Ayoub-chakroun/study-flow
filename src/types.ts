@@ -100,3 +100,21 @@ export type ContentBundle = {
   topics: Record<string, Topic>;
   exams: Record<string, Exam>;
 };
+
+/** A topic's lesson text: loaded only when you open a lesson of its course. */
+export type LessonText = Pick<Topic, 'sections' | 'levels'>;
+
+/**
+ * Everything about a topic except its lesson text; loaded when the app opens.
+ * `chunk` names the file its lesson text is in (one file per course and language).
+ */
+export type TopicInfo = Omit<Topic, 'sections' | 'levels' | 'fr'> & {
+  chunk: string;
+  fr?: Omit<NonNullable<Topic['fr']>, 'sections' | 'levels'>;
+};
+
+/** What the app loads when it opens: the bundle without the lesson text. */
+export type ContentIndex = Omit<ContentBundle, 'topics'> & { topics: Record<string, TopicInfo> };
+
+/** A topic with its lesson text loaded. */
+export type Lesson = TopicInfo & LessonText;

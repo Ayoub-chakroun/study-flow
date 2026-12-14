@@ -1,5 +1,8 @@
-// Reads every file in content/, checks it, and writes one JSON bundle
-// to src/generated/content.json that the app ships with (so it works offline).
+// Reads every file in content/, checks it, and writes what the app ships with (so it works offline):
+// - src/generated/content.json: courses, roadmaps, exams, and every lesson's title, cards and quiz.
+//   The app loads this when it opens.
+// - src/generated/lessons/<course>.<lang>.json: the lesson text of one course in one language.
+//   The app loads it when you open a lesson of that course, so the first load stays small.
 // Run: npm run content
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,9 +10,10 @@ import matter from 'gray-matter';
 import { load as loadYaml } from 'js-yaml';
 import type {
   Card,
-  ContentBundle,
+  ContentIndex,
   Exam,
   Exercise,
+  LessonText,
   QuizQuestion,
   Roadmap,
   Subject,
@@ -19,6 +23,7 @@ import type {
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CONTENT = path.join(ROOT, 'content');
 const OUT = path.join(ROOT, 'src', 'generated', 'content.json');
+const LESSONS = path.join(ROOT, 'src', 'generated', 'lessons');
 
 const errors: string[] = [];
 const rel = (f: string) => path.relative(ROOT, f);
@@ -305,9 +310,38 @@ if (errors.length) {
   process.exit(1);
 }
 
-const bundle: ContentBundle = { builtAt: new Date().toISOString(), subjects, roadmaps, topics, exams };
+// Lesson text (every "## Learn" level and the other raw sections) goes into one file per course
+// and language; the rest stays in content.json. A lesson's course is the folder it sits in,
+// e.g. content/subjects/database/topics/x.md -> subjects-database.
+const builtAt = new Date().toISOString();
+const chunkOf = (t: Topic) => {
+  const parts = t.file.split(/[\\/]/);
+  return `${parts[1]}-${parts[2]}`;
+};
+const index: ContentIndex = { builtAt, subjects, roadmaps, exams, topics: {} };
+const lessons: Record<string, Record<string, LessonText>> = {};
+for (const t of Object.values(topics)) {
+  const { sections, levels, fr, ...info } = t;
+  const chunk = chunkOf(t);
+  index.topics[t.id] = {
+    ...info,
+    chunk,
+    ...(fr ? { fr: { title: fr.title, keyPoints: fr.keyPoints, cards: fr.cards, quiz: fr.quiz, file: fr.file } } : {}),
+  };
+  // The "## Learn" sections are already in `levels`, so they are left out of `sections` to halve the file.
+  const text = (x: LessonText): LessonText => ({
+    sections: Object.fromEntries(Object.entries(x.sections).filter(([h]) => !/^Learn(\s*\(.+\))?$/i.test(h))),
+    levels: x.levels,
+  });
+  // A topic with no French version shows its English text in French too.
+  (lessons[`${chunk}.en`] ??= {})[t.id] = text({ sections, levels });
+  (lessons[`${chunk}.fr`] ??= {})[t.id] = text(fr ?? { sections, levels });
+}
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify(bundle, null, 2));
+fs.writeFileSync(OUT, JSON.stringify(index));
+fs.rmSync(LESSONS, { recursive: true, force: true });
+fs.mkdirSync(LESSONS, { recursive: true });
+for (const [name, data] of Object.entries(lessons)) fs.writeFileSync(path.join(LESSONS, `${name}.json`), JSON.stringify(data));
 const cardCount = Object.values(topics).reduce((n, t) => n + t.cards.length, 0);
 console.log(
   `Content OK: ${subjects.length} subject(s), ${roadmaps.length} roadmap(s), ` +
