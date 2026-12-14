@@ -24,15 +24,24 @@ An **object** has an identity, a state (attribute values) and a behaviour (opera
 
 A rectangle with compartments: name, attributes, operations. Optional compartments hold responsibilities and exceptions.
 
-```mermaid
-classDiagram
-  class Person {
-    -name : String
-    -birthDate : Date
-    /age : int
-    +getName() String
-  }
-```
+<figure class="fig">
+<svg viewBox="0 0 340 215" role="img" aria-label="The Person class in UML">
+<rect class="f-a" x="30" y="2" width="280" height="176" rx="4"/>
+<text class="f-b" x="170" y="27.6">Person</text>
+<path class="f-tree" d="M30,42 H310"/>
+<text class="f-c f-l" x="42" y="68.2">- name : String</text>
+<text class="f-c f-l" x="42" y="94.2">- birthDate : Date</text>
+<text class="f-c f-l" x="42" y="120.2">/ age : int</text>
+<path class="f-tree" d="M30,136 H310"/>
+<text class="f-c f-l" x="42" y="162.2">+ getName() : String</text>
+<text class="f-c f-b f-l" x="34" y="207.2">-</text>
+<text class="f-s f-l" x="50" y="206.9">private</text>
+<text class="f-c f-b f-l" x="132" y="207.2">+</text>
+<text class="f-s f-l" x="148" y="206.9">public</text>
+<text class="f-c f-b f-l" x="230" y="207.2">/</text>
+<text class="f-s f-l" x="246" y="206.9">derived</text>
+</svg>
+</figure>
 
 <p class="caption">The slash before age marks a derived attribute, computed from birthDate.</p>
 
@@ -52,11 +61,29 @@ An association is a lasting relation between two classes. It is bidirectional by
 - **Association class**: when the relation itself has attributes (a grade linking Student and Course).
 - **Qualified association**: a qualifier attribute reduces "many" to "one".
 
-```mermaid
-classDiagram
-  Person "1" --> "*" Car : owns
-  Student "*" -- "*" Course : enrols
-```
+<figure class="fig">
+<svg viewBox="0 0 340 170" role="img" aria-label="Two associations with their multiplicities">
+<rect class="f-a" x="4" y="2" width="112" height="44" rx="4"/>
+<text class="f-b" x="60" y="29.6">Person</text>
+<rect class="f-a" x="224" y="2" width="112" height="44" rx="4"/>
+<text class="f-b" x="280" y="29.6">Car</text>
+<path class="f-line" d="M116,24.0 H224"/>
+<path class="f-line" d="M212,17.0 L223,24.0 L212,31.0"/>
+<text class="f-c f-b f-l" x="124" y="17.2">1</text>
+<text class="f-c f-b f-e" x="214" y="17.2">*</text>
+<text class="f-s" x="170" y="43.9">owns</text>
+<text class="f-xs" x="170" y="70.5">1 person, many cars</text>
+<rect class="f-a" x="4" y="94" width="112" height="44" rx="4"/>
+<text class="f-b" x="60" y="121.6">Student</text>
+<rect class="f-a" x="224" y="94" width="112" height="44" rx="4"/>
+<text class="f-b" x="280" y="121.6">Course</text>
+<path class="f-line" d="M116,116.0 H224"/>
+<text class="f-c f-b f-l" x="124" y="109.2">*</text>
+<text class="f-c f-b f-e" x="214" y="109.2">*</text>
+<text class="f-s" x="170" y="135.9">enrols</text>
+<text class="f-xs" x="170" y="162.6">many students, many courses</text>
+</svg>
+</figure>
 
 ### Aggregation and composition
 
@@ -67,13 +94,21 @@ classDiagram
 
 A subclass **inherits** the attributes and operations of its superclass and may add its own.
 
-```mermaid
-classDiagram
-  class Transport
-  Transport <|-- Car
-  Transport <|-- Boat
-  Transport <|-- Plane
-```
+<figure class="fig">
+<svg viewBox="0 0 340 188" role="img" aria-label="Car, Boat and Plane inherit from Transport">
+<rect class="f-a" x="105" y="2" width="130" height="44" rx="4"/>
+<text class="f-b" x="170" y="29.6">Transport</text>
+<path class="f-hol" d="M170,47 L180,64 L160,64 Z"/>
+<path class="f-line" d="M170,64 V86 M57,86 H283 M57,86 V108 M170,86 V108 M283,86 V108"/>
+<rect class="f-box" x="7" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="57" y="135.6">Car</text>
+<rect class="f-box" x="120" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="170" y="135.6">Boat</text>
+<rect class="f-box" x="233" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="283" y="135.6">Plane</text>
+<text class="f-xs" x="170" y="180.6">the hollow triangle points to the parent class</text>
+</svg>
+</figure>
 
 - By default, a generalisation is complete and disjoint (an object is in only one subclass).
 - `{overlapping}` allows an object in several subclasses. `{incomplete}` says more subclasses may exist.

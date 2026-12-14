@@ -42,16 +42,49 @@ A **class diagram** models the **rules**. An **object diagram** models **facts**
 
 The library has "Robin Hood", "Histoire de la 2e guerre mondiale" and two copies of "Harry Potter". Alain borrowed Robin Hood. Félix borrowed the war history book and one copy of Harry Potter.
 
-```mermaid
-flowchart LR
-  A["<u>alain : Abonne</u><br/>nom = Alain"] --- R["<u>ex1 : Exemplaire</u>"]
-  R --- RH["<u>robin : Livre</u><br/>titre = Les Aventures de Robin Hood"]
-  F["<u>felix : Abonne</u><br/>nom = Felix"] --- G["<u>ex2 : Exemplaire</u>"]
-  G --- GM["<u>guerre : Livre</u><br/>titre = Histoire de la 2e guerre mondiale"]
-  F --- H1["<u>ex3 : Exemplaire</u>"]
-  H1 --- HP["<u>hp : Livre</u><br/>titre = Harry Potter"]
-  H4["<u>ex4 : Exemplaire</u>"] --- HP
-```
+<figure class="fig">
+<svg viewBox="0 0 340 574" role="img" aria-label="Library objects and their links">
+<rect class="f-box" x="20" y="2" width="300" height="66" rx="4"/>
+<text class="f-b" x="170" y="27.6">alain : Abonne</text>
+<path class="f-rule" d="M102.4,30.8 H237.6"/>
+<text class="f-s" x="170" y="50.9">name = Alain</text>
+<path class="f-line" d="M170,68 V90"/>
+<rect class="f-box" x="85" y="90" width="170" height="40" rx="4"/>
+<text class="f-m f-b" x="170" y="114.9">ex1 : Exemplaire</text>
+<path class="f-rule" d="M101.5,117.7 H238.5"/>
+<path class="f-line" d="M170,130 V152"/>
+<rect class="f-box" x="20" y="152" width="300" height="66" rx="4"/>
+<text class="f-b" x="170" y="177.6">robin : Livre</text>
+<path class="f-rule" d="M113.0,180.8 H227.0"/>
+<text class="f-s" x="170" y="200.9">title = Les Aventures de Robin Hood</text>
+<rect class="f-box" x="20" y="248" width="300" height="66" rx="4"/>
+<text class="f-b" x="170" y="273.6">felix : Abonne</text>
+<path class="f-rule" d="M104.9,276.8 H235.1"/>
+<text class="f-s" x="170" y="296.9">name = Felix</text>
+<path class="f-line" d="M120,314 L87,342 M220,314 L253,342"/>
+<rect class="f-box" x="8" y="342" width="158" height="40" rx="4"/>
+<text class="f-m f-b" x="87" y="366.9">ex2 : Exemplaire</text>
+<path class="f-rule" d="M18.5,369.7 H155.5"/>
+<rect class="f-box" x="174" y="342" width="158" height="40" rx="4"/>
+<text class="f-m f-b" x="253" y="366.9">ex3 : Exemplaire</text>
+<path class="f-rule" d="M184.5,369.7 H321.5"/>
+<path class="f-line" d="M87,382 V408 M253,382 V408"/>
+<rect class="f-box" x="8" y="408" width="158" height="86" rx="4"/>
+<text class="f-m f-b" x="87" y="432.9">guerre : Livre</text>
+<path class="f-rule" d="M31.2,435.7 H142.8"/>
+<text class="f-xs" x="87" y="456.6">title = Histoire de la</text>
+<text class="f-xs" x="87" y="476.6">2e guerre mondiale</text>
+<rect class="f-box" x="174" y="408" width="158" height="66" rx="4"/>
+<text class="f-m f-b" x="253" y="432.9">hp : Livre</text>
+<path class="f-rule" d="M214.2,435.7 H291.8"/>
+<text class="f-xs" x="253" y="456.6">title = Harry Potter</text>
+<path class="f-line" d="M253,474 V500"/>
+<rect class="f-box" x="174" y="500" width="158" height="40" rx="4"/>
+<text class="f-m f-b" x="253" y="524.9">ex4 : Exemplaire</text>
+<path class="f-rule" d="M184.5,527.7 H321.5"/>
+<text class="f-xs" x="170" y="566.5">ex3 and ex4: two copies of the same book</text>
+</svg>
+</figure>
 <p class="caption">Two copies point to the same Harry Potter book: the class diagram needs a Livre class and an Exemplaire class.</p>
 
 The story forces the class diagram: since one title has two copies, you need **Livre** (the title) and **Exemplaire** (a physical copy), with Livre 1 — 1..* Exemplaire, and Abonné 0..1 — 0..* Exemplaire for the loans.
