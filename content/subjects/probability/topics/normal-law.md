@@ -78,6 +78,37 @@ Means combine like $E$, variances like $V$ for independent variables.
 
 **Example (2025 exam, Ex. 3).** $X \sim \mathcal{N}(7, 1)$ and $Y \sim \mathcal{N}(6, 3)$, independent: $X + Y \sim \mathcal{N}(13, 4)$.
 
+### Between two limits
+
+For a chance between two values, subtract two table readings:
+
+$$
+P(a < X < b) = \Phi\left(\frac{b - m}{\sigma}\right) - \Phi\left(\frac{a - m}{\sigma}\right)
+$$
+
+With $X \sim \mathcal{N}(50, 10^2)$: $P(40 < X < 65) = \Phi(1.5) - \Phi(-1) = 0.9332 - 0.1587 = 0.7745$.
+
+### Finding an unknown from a chance
+
+Some questions give the chance and ask for a limit, a mean or a variance. Read the table backwards to get $z = \Phi^{-1}(\alpha)$, then solve $\frac{t - m}{\sigma} = z$ for the unknown.
+
+- **A limit $t$:** $t = m + z\sigma$. In the 2025 final, $t = 13 + 1.2816 \times 3 \approx 16.84$ minutes.
+- **A mean $m$:** see the worked example above.
+- **A variance:** in the 2025 final, $T \sim \mathcal{N}(13, 1 + \sigma^2)$ and $P(T > 9.5) = 0.95$. So $\frac{3.5}{\sqrt{1 + \sigma^2}} = 1.645$, which gives $1 + \sigma^2 \approx 4.53$ and $\sigma^2 \approx 3.53$.
+
+### Several independent events
+
+The 2025 final also mixed normal laws with event rules. Each normal law gives the chance of one event. The usual rules then combine them.
+
+- **Both happen:** multiply, because the trips are independent. The secretary is on time if the train is on time **and** the bus is fast enough: $\Phi(1) \times \Phi(1) \approx 0.7078$.
+- **At least one happens:** go through the opposite. "At least one on time" is the opposite of "both late": $1 - 0.2514 \times 0.2922 \approx 0.9265$.
+
+<details><summary>Check yourself: two independent trips are on time with chances 0.75 and 0.6. What is the chance that at least one is on time?</summary>
+
+Both late has chance $0.25 \times 0.4 = 0.1$. So at least one on time is $1 - 0.1 = 0.9$.
+
+</details>
+
 ### Central limit theorem
 
 Let $X_1, \dots, X_n$ be independent with the same law, mean $m$ and variance $\sigma^2$. Let $S_n = \frac{1}{n}\sum X_i$, so $E(S_n) = m$ and $V(S_n) = \frac{\sigma^2}{n}$. Then for every $t$:
@@ -96,13 +127,26 @@ $\Phi\left(\frac{24 - 20}{4}\right) = \Phi(1) \approx 0.8413$.
 
 ### Common mistakes
 
-- Dividing by the variance instead of the standard deviation. In $\mathcal{N}(16, 4)$, divide by 2.
-- Looking up a negative value. Use $\Phi(-t) = 1 - \Phi(t)$.
-- Adding standard deviations. Add **variances**, and only for independent variables.
+- **Dividing by the variance instead of the standard deviation.** In $\mathcal{N}(16, 4)$, divide by 2.
+- **Looking up a negative value.** The table has none. Use $\Phi(-t) = 1 - \Phi(t)$.
+- **Adding standard deviations.** Add **variances**, and only for independent variables.
+- **Forgetting the "1 −" for "more than".** The table gives $P(X \le t)$. For $P(X > t)$, take $1 - \Phi(z)$.
+- **Adding chances for "at least one".** Use the opposite: $1 - P(\text{all fail})$.
+
+### In one sentence
+
+Turn every limit into $z = \frac{t - m}{\sigma}$, read $\Phi(z)$ in the table, and for a sum of independent normal laws add the means and the variances.
 
 ## Learn (beginner)
 
-### The bell
+### What you will be able to do
+
+- Compute the chance that a normal quantity is below, above or between limits.
+- Find a limit, a mean or a variance from a given chance.
+- Find the law of a sum of two independent normal quantities.
+- Combine two independent events: "both" and "at least one".
+
+### Step 1: the bell
 
 Measure the trip time of the same bus every day for a year. Most days it takes about 13 minutes. Some days 11 or 15. Very rarely 5 or 21. Draw how often each time happens and you get a **bell**.
 
@@ -113,7 +157,13 @@ That bell is the normal law. Two numbers describe it:
 
 We write $\mathcal{N}(m, \sigma^2)$. Careful: the second number is $\sigma^2$, the square. $\mathcal{N}(13, 9)$ means a spread of 3.
 
-### Chances are areas under the bell
+<details><summary>Try it: X ~ N(16, 4). What are the average and the spread?</summary>
+
+The average is 16. The second number is the variance 4, so the spread is $\sqrt{4} = 2$.
+
+</details>
+
+### Step 2: chances are areas under the bell
 
 Like any density, probabilities are areas. "Late" means the trip takes longer than the time you have. That is the area to the right of your limit.
 
@@ -121,7 +171,13 @@ Play with it. Move the limit and watch the pink area grow and shrink.
 
 <visual name="bell-area"></visual>
 
-### One table for every bell
+<details><summary>Try it: the whole area under the bell is 1. What is the area to the left of the middle?</summary>
+
+One half. The bell is symmetric around $m$, so $P(X \le m) = 0.5$.
+
+</details>
+
+### Step 3: one table for every bell
 
 Every exam bell has a different $m$ and $\sigma$. But there is only one table: the one for $\mathcal{N}(0, 1)$, the bell centred at 0 with spread 1. Its areas are written $\Phi(t) = P(U \le t)$.
 
@@ -133,7 +189,13 @@ $$
 
 Then $P(X \le \text{limit}) = \Phi(z)$.
 
-### Worked example, step by step
+<details><summary>Try it: X ~ N(20, 4²). How many spreads from the middle is 28?</summary>
+
+$z = \frac{28 - 20}{4} = 2$. So $P(X \le 28) = \Phi(2) \approx 0.9772$.
+
+</details>
+
+### Step 4: a full example
 
 A trip takes $\mathcal{N}(13, 3^2)$ minutes. You leave at 8:45 and must arrive by 9:00, so you have 15 minutes. Chance of being late?
 
@@ -144,7 +206,13 @@ A trip takes $\mathcal{N}(13, 3^2)$ minutes. You leave at 8:45 and must arrive b
 
 That is Exercise 4 of the 2025 exam.
 
-### Negative z? Flip it
+<details><summary>Try it: grades follow N(12, 2²). Chance of more than 14?</summary>
+
+$z = \frac{14 - 12}{2} = 1$, so $1 - \Phi(1) \approx 0.1587$, about 16%.
+
+</details>
+
+### Step 5: negative z? Flip it
 
 The table only shows positive $z$. The bell is symmetric, so the area left of $-z$ equals the area right of $+z$:
 
@@ -152,7 +220,13 @@ $$
 \Phi(-z) = 1 - \Phi(z)
 $$
 
-### Going backwards: "with 90% chance"
+<details><summary>Try it: what is Φ(−1)?</summary>
+
+$1 - \Phi(1) = 1 - 0.8413 = 0.1587$.
+
+</details>
+
+### Step 6: going backwards, "with 90% chance"
 
 Sometimes you know the chance and want the limit. "When should he leave to be on time 90% of the time?"
 
@@ -160,26 +234,77 @@ Sometimes you know the chance and want the limit. "When should he leave to be on
 2. Undo the standardising: limit $= m + z\sigma = 13 + 1.2816 \times 3 \approx 16.84$ minutes.
 3. He must leave about 17 minutes before 9:00, so by 8:43.
 
-### Adding two independent trips
+<details><summary>Try it: X ~ N(100, 10²). Which value t has P(X ≤ t) = 0.95?</summary>
+
+$\Phi(z) = 0.95$ gives $z = 1.645$. So $t = 100 + 1.645 \times 10 \approx 116.5$.
+
+</details>
+
+### Step 7: two independent trips
 
 Train then bus, independent: the total is normal too. Add the averages, and add the **variances** (not the spreads).
 
 $\mathcal{N}(16, 4) + \mathcal{N}(9, 1) = \mathcal{N}(25, 5)$, so the spread of the total is $\sqrt{5}$.
 
+When the question is about two separate events, use the event rules. "Both" means multiply the chances. "At least one" means 1 minus the chance that all fail.
+
+<details><summary>Try it: two independent trips are each late with chance 0.2. What is the chance that at least one is late?</summary>
+
+Both on time: $0.8 \times 0.8 = 0.64$. At least one late: $1 - 0.64 = 0.36$.
+
+</details>
+
 ### Mistakes students make
 
 - Dividing by $\sigma^2$ instead of $\sigma$.
 - Adding spreads: $2 + 1 = 3$ is wrong; it is $\sqrt{4 + 1}$.
+- Forgetting "1 −" when the question says "more than" or "late".
 
-### In one sentence
+### Exam recipe: a chance from a normal law
 
-Turn your limit into "how many spreads from the middle", $z = \frac{t - m}{\sigma}$, and read $\Phi(z)$ in the table.
+1. Write $m$ and $\sigma$. If the law says $\mathcal{N}(m, v)$, then $\sigma = \sqrt{v}$.
+2. Write the event with the limit: "late" is $X > t$, "on time" is $X \le t$.
+3. Compute $z = \frac{t - m}{\sigma}$, rounded to 2 decimals.
+4. Read $\Phi(|z|)$ in the table. If $z < 0$, use $\Phi(z) = 1 - \Phi(-z)$.
+5. For $X > t$ take $1 - \Phi(z)$. For $a < X < b$ take $\Phi(z_b) - \Phi(z_a)$.
 
-<details><summary>Check yourself: grades follow N(12, 2²). Chance of more than 14?</summary>
+### Exam recipe: find an unknown from a chance
 
-$z = \frac{14 - 12}{2} = 1$, so $1 - \Phi(1) \approx 0.1587$, about 16%.
+1. Turn the sentence into $P(X \le t) = \alpha$. If it says $P(X > t) = \alpha$, use $1 - \alpha$.
+2. Read $z = \Phi^{-1}(\alpha)$ in the second table. If $\alpha < 0.5$, $z$ is negative.
+3. Write $\frac{t - m}{\sigma} = z$ and solve for the unknown $t$, $m$ or $\sigma$.
 
-</details>
+### Exam recipe: two independent quantities
+
+1. **Their sum:** $\mathcal{N}(m_1 + m_2, \sigma_1^2 + \sigma_2^2)$, then use the first recipe.
+2. **Both events:** multiply the two chances.
+3. **At least one event:** $1 - P(\text{first fails}) \times P(\text{second fails})$.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** A student takes the bus, then walks. The bus trip $B \sim \mathcal{N}(20, 3^2)$ and the walk $W \sim \mathcal{N}(8, 2^2)$, in minutes, are independent. Class starts at 8:30 and the student leaves at 8:00.
+
+1. Give the law of the total time $T = B + W$.
+2. What is the chance of being late?
+3. At what time must the student leave to be on time with 95% chance?
+4. Days are independent. What is the chance of being late at least once in two days?
+
+**Question 1.** The trips are independent normal laws, so the total is normal. Add the means: $20 + 8 = 28$. Add the variances: $9 + 4 = 13$. So $T \sim \mathcal{N}(28, 13)$, and the spread is $\sqrt{13} \approx 3.606$.
+
+**Question 2.** From 8:00 to 8:30 is 30 minutes. Late means $T > 30$. Then $z = \frac{30 - 28}{3.606} \approx 0.55$. The table gives $\Phi(0.55) = 0.7088$. Late is $1 - 0.7088 = 0.2912$, about 29%.
+
+**Question 3.** We want $P(T \le t) = 0.95$. The table gives $z = 1.6449$. So $t = 28 + 1.6449 \times 3.606 \approx 33.93$ minutes. The student must leave 34 minutes before 8:30, so by 7:56.
+
+**Question 4.** On time on one day has chance 0.7088. On time both days: $0.7088^2 \approx 0.5024$. Late at least once is the opposite: $1 - 0.5024 = 0.4976$, about 50%.
+
+### Remember this
+
+- $\mathcal{N}(m, \sigma^2)$: the second number is the variance. Divide by $\sigma$.
+- $z = \frac{t - m}{\sigma}$, then $P(X \le t) = \Phi(z)$.
+- $\Phi(-z) = 1 - \Phi(z)$.
+- Backwards: $t = m + z\sigma$ with $z = \Phi^{-1}(\alpha)$.
+- Independent sum: add the means, add the variances.
+- At least one: $1 - P(\text{all fail})$.
 
 ## Key points
 
@@ -188,6 +313,9 @@ $z = \frac{14 - 12}{2} = 1$, so $1 - \Phi(1) \approx 0.1587$, about 16%.
 - $\Phi(-t) = 1 - \Phi(t)$ and $\Phi^{-1}(\alpha) = -\Phi^{-1}(1-\alpha)$.
 - Independent: $aX + bY \sim \mathcal{N}(am_1 + bm_2, a^2\sigma_1^2 + b^2\sigma_2^2)$.
 - Central limit theorem: averages of many independent pieces are approximately normal.
+- Between two limits: $P(a < X < b) = \Phi(z_b) - \Phi(z_a)$.
+- Backwards: $z = \Phi^{-1}(\alpha)$, then solve $\frac{t - m}{\sigma} = z$ for the unknown.
+- Independent events: "both" multiplies, "at least one" is $1 - P(\text{all fail})$.
 
 ## Cards
 
@@ -210,6 +338,9 @@ Q: Law of $aX + b$ when $X \sim \mathcal{N}(m, \sigma^2)$?
 A: $\mathcal{N}(am + b, a^2\sigma^2)$
 
 loi normale centrée réduite :: standard normal law $\mathcal{N}(0, 1)$, distribution function $\Phi$
+
+Q: Two independent events have chances $p_1$ and $p_2$. Chance that at least one happens?
+A: $1 - (1 - p_1)(1 - p_2)$
 
 ## Quiz
 
@@ -243,5 +374,15 @@ loi normale centrée réduite :: standard normal law $\mathcal{N}(0, 1)$, distri
    <details><summary>Solution</summary>
 
    $\Phi\left(\frac{500 - m}{2}\right) = 0.05$, so $\frac{500 - m}{2} = -1.6449$ and $m \approx 503.3$ ml.
+
+   </details>
+3. Exam style. A trip takes $\mathcal{N}(30, 4^2)$ minutes. (a) What is the chance it takes more than 36 minutes? (b) Which time $t$ is beaten 90% of the time, so that $P(X \le t) = 0.90$? (c) Two such trips on different days are independent. What is the chance that at least one takes more than 36 minutes?
+   <details><summary>Solution</summary>
+
+   (a) $z = \frac{36 - 30}{4} = 1.5$, so $1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$.
+
+   (b) $t = 30 + 1.2816 \times 4 \approx 35.13$ minutes.
+
+   (c) Both trips at most 36 minutes: $0.9332^2 \approx 0.8709$. At least one longer: $1 - 0.8709 = 0.1291$.
 
    </details>

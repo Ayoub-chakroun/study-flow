@@ -75,6 +75,37 @@ Les moyennes se combinent comme $E$, les variances comme $V$ pour des variables 
 
 **Exemple (examen 2025, ex. 3).** $X \sim \mathcal{N}(7, 1)$ et $Y \sim \mathcal{N}(6, 3)$, indépendantes : $X + Y \sim \mathcal{N}(13, 4)$.
 
+### Entre deux bornes
+
+Pour une probabilité entre deux valeurs, on soustrait deux lectures de la table :
+
+$$
+P(a < X < b) = \Phi\left(\frac{b - m}{\sigma}\right) - \Phi\left(\frac{a - m}{\sigma}\right)
+$$
+
+Avec $X \sim \mathcal{N}(50, 10^2)$ : $P(40 < X < 65) = \Phi(1.5) - \Phi(-1) = 0.9332 - 0.1587 = 0.7745$.
+
+### Trouver une inconnue à partir d'une probabilité
+
+Certaines questions donnent la probabilité et demandent une borne, une moyenne ou une variance. On lit la table à l'envers pour avoir $z = \Phi^{-1}(\alpha)$, puis on résout $\frac{t - m}{\sigma} = z$.
+
+- **Une borne $t$ :** $t = m + z\sigma$. À l'examen 2025, $t = 13 + 1.2816 \times 3 \approx 16.84$ minutes.
+- **Une moyenne $m$ :** voir l'exemple complet plus haut.
+- **Une variance :** à l'examen 2025, $T \sim \mathcal{N}(13, 1 + \sigma^2)$ et $P(T > 9.5) = 0.95$. Donc $\frac{3.5}{\sqrt{1 + \sigma^2}} = 1.645$, ce qui donne $1 + \sigma^2 \approx 4.53$ et $\sigma^2 \approx 3.53$.
+
+### Plusieurs événements indépendants
+
+L'examen 2025 mélangeait aussi lois normales et règles sur les événements. Chaque loi normale donne la probabilité d'un événement. Les règles habituelles les combinent ensuite.
+
+- **Les deux arrivent :** on multiplie, car les trajets sont indépendants. La secrétaire est à l'heure si le train est à l'heure **et** si le bus est assez rapide : $\Phi(1) \times \Phi(1) \approx 0.7078$.
+- **Au moins un arrive :** on passe par le contraire. « Au moins un à l'heure » est le contraire de « les deux en retard » : $1 - 0.2514 \times 0.2922 \approx 0.9265$.
+
+<details><summary>Vérifie-toi : deux trajets indépendants sont à l'heure avec les probabilités 0.75 et 0.6. Quelle est la probabilité qu'au moins un soit à l'heure ?</summary>
+
+Les deux en retard : $0.25 \times 0.4 = 0.1$. Donc au moins un à l'heure : $1 - 0.1 = 0.9$.
+
+</details>
+
 ### Le théorème central limite
 
 Soient $X_1, \dots, X_n$ indépendantes de même loi, d'espérance $m$ et de variance $\sigma^2$. Soit $S_n = \frac{1}{n}\sum X_i$, donc $E(S_n) = m$ et $V(S_n) = \frac{\sigma^2}{n}$. Alors, pour tout $t$ :
@@ -93,90 +124,184 @@ $\Phi\left(\frac{24 - 20}{4}\right) = \Phi(1) \approx 0.8413$.
 
 ### Erreurs fréquentes
 
-- Diviser par la variance au lieu de l'écart-type. Dans $\mathcal{N}(16, 4)$, on divise par 2.
-- Chercher une valeur négative dans la table. Utilise $\Phi(-t) = 1 - \Phi(t)$.
-- Additionner les écarts-types. On additionne les **variances**, et seulement pour des variables indépendantes.
+- **Diviser par la variance au lieu de l'écart-type.** Dans $\mathcal{N}(16, 4)$, on divise par 2.
+- **Chercher une valeur négative dans la table.** Elle n'en a pas. Utilise $\Phi(-t) = 1 - \Phi(t)$.
+- **Additionner les écarts-types.** On additionne les **variances**, et seulement pour des variables indépendantes.
+- **Oublier le « 1 − » pour « plus que ».** La table donne $P(X \le t)$. Pour $P(X > t)$, prends $1 - \Phi(z)$.
+- **Additionner les probabilités pour « au moins un ».** Passe par le contraire : $1 - P(\text{tous échouent})$.
+
+### En une phrase
+
+Transforme chaque borne en $z = \frac{t - m}{\sigma}$, lis $\Phi(z)$ dans la table, et pour une somme de lois normales indépendantes additionne les moyennes et les variances.
 
 ## Learn (beginner)
 
-### La cloche
+### Ce que tu sauras faire
 
-Mesure le temps de trajet du même bus chaque jour pendant un an. La plupart des jours, il met environ 13 minutes. Certains jours 11 ou 15. Très rarement 5 ou 21. Dessine combien de fois chaque temps arrive et tu obtiens une **cloche**.
+- Calculer la probabilité qu'une grandeur normale soit en dessous, au-dessus ou entre deux bornes.
+- Trouver une borne, une moyenne ou une variance à partir d'une probabilité donnée.
+- Trouver la loi d'une somme de deux grandeurs normales indépendantes.
+- Combiner deux événements indépendants : « les deux » et « au moins un ».
 
-Cette cloche est la loi normale. Deux nombres la décrivent :
+### Étape 1 : la cloche
+
+Mesure la durée du même trajet en bus chaque jour pendant un an. La plupart des jours, il prend environ 13 minutes. Certains jours 11 ou 15. Très rarement 5 ou 21. Dessine combien de fois chaque durée apparaît et tu obtiens une **cloche**.
+
+Cette cloche, c'est la loi normale. Deux nombres la décrivent :
 
 - $m$, le milieu de la cloche (la moyenne) ;
 - $\sigma$, sa largeur (l'écart-type).
 
 On écrit $\mathcal{N}(m, \sigma^2)$. Attention : le second nombre est $\sigma^2$, le carré. $\mathcal{N}(13, 9)$ veut dire un écart-type de 3.
 
-### Les chances sont des aires sous la cloche
+<details><summary>Essaie : X ~ N(16, 4). Quels sont la moyenne et l'écart-type ?</summary>
 
-Comme pour toute densité, les probabilités sont des aires. « En retard » veut dire que le trajet dure plus que le temps dont tu disposes. C'est l'aire à droite de ta limite.
+La moyenne est 16. Le second nombre est la variance 4, donc l'écart-type vaut $\sqrt{4} = 2$.
 
-Joue avec. Déplace la limite et regarde l'aire colorée grandir et rétrécir.
+</details>
+
+### Étape 2 : les probabilités sont des aires sous la cloche
+
+Comme pour toute densité, les probabilités sont des aires. « En retard » veut dire que le trajet dure plus que le temps dont tu disposes. C'est l'aire à droite de ta borne.
+
+Joue avec. Déplace la borne et regarde l'aire rose grandir et rétrécir.
 
 <visual name="bell-area"></visual>
 
-### Une seule table pour toutes les cloches
+<details><summary>Essaie : l'aire totale sous la cloche vaut 1. Que vaut l'aire à gauche du milieu ?</summary>
 
-Chaque cloche d'examen a un $m$ et un $\sigma$ différents. Mais il n'y a qu'une table : celle de $\mathcal{N}(0, 1)$, la cloche centrée en 0 d'écart-type 1. Ses aires se notent $\Phi(t) = P(U \le t)$.
+Une moitié. La cloche est symétrique autour de $m$, donc $P(X \le m) = 0.5$.
 
-L'astuce est de transformer ta cloche en celle-là. Demande-toi : **à combien d'écarts-types du milieu se trouve ma limite ?**
+</details>
+
+### Étape 3 : une seule table pour toutes les cloches
+
+Chaque cloche d'examen a ses propres $m$ et $\sigma$. Mais il n'y a qu'une table : celle de $\mathcal{N}(0, 1)$, la cloche centrée en 0 d'écart-type 1. Ses aires s'écrivent $\Phi(t) = P(U \le t)$.
+
+L'astuce est de transformer ta cloche en celle-là. Demande-toi : **à combien d'écarts-types du milieu se trouve ma borne ?**
 
 $$
-z = \frac{\text{limite} - m}{\sigma}
+z = \frac{\text{borne} - m}{\sigma}
 $$
 
-Alors $P(X \le \text{limite}) = \Phi(z)$.
+Alors $P(X \le \text{borne}) = \Phi(z)$.
 
-### Exemple complet, pas à pas
+<details><summary>Essaie : X ~ N(20, 4²). À combien d'écarts-types du milieu se trouve 28 ?</summary>
 
-Un trajet dure $\mathcal{N}(13, 3^2)$ minutes. Tu pars à 8h45 et tu dois arriver avant 9h00, donc tu as 15 minutes. Chance d'être en retard ?
+$z = \frac{28 - 20}{4} = 2$. Donc $P(X \le 28) = \Phi(2) \approx 0.9772$.
+
+</details>
+
+### Étape 4 : un exemple complet
+
+Un trajet dure $\mathcal{N}(13, 3^2)$ minutes. Tu pars à 8h45 et tu dois arriver avant 9h00 : tu as 15 minutes. Probabilité d'être en retard ?
 
 1. Écart-type : $\sigma = 3$.
-2. À quelle distance est 15 ? $z = \frac{15 - 13}{3} \approx 0.67$ écart-type.
-3. À l'heure, c'est $\Phi(0.67) \approx 0.7486$ (d'après la table).
+2. Où est 15 ? $z = \frac{15 - 13}{3} \approx 0.67$ écarts-types.
+3. À l'heure : $\Phi(0.67) \approx 0.7486$ (dans la table).
 4. En retard, c'est le reste : $1 - 0.7486 = 0.2514$, environ 25 %.
 
-C'est l'exercice 4 de l'examen de 2025.
+C'est l'exercice 4 de l'examen 2025.
 
-### z négatif ? Retourne-le
+<details><summary>Essaie : les notes suivent N(12, 2²). Probabilité d'avoir plus de 14 ?</summary>
 
-La table ne montre que les $z$ positifs. La cloche est symétrique, donc l'aire à gauche de $-z$ est égale à l'aire à droite de $+z$ :
+$z = \frac{14 - 12}{2} = 1$, donc $1 - \Phi(1) \approx 0.1587$, environ 16 %.
+
+</details>
+
+### Étape 5 : z négatif ? Retourne-le
+
+La table ne montre que des $z$ positifs. La cloche est symétrique, donc l'aire à gauche de $-z$ vaut l'aire à droite de $+z$ :
 
 $$
 \Phi(-z) = 1 - \Phi(z)
 $$
 
-### Revenir en arrière : « avec 90 % de chance »
+<details><summary>Essaie : que vaut Φ(−1) ?</summary>
 
-Parfois, on connaît la chance et on veut la limite. « À quelle heure doit-il partir pour être à l'heure 90 % du temps ? »
+$1 - \Phi(1) = 1 - 0.8413 = 0.1587$.
 
-1. Trouve $z$ tel que $\Phi(z) = 0.90$. La seconde table donne $z = 1.2816$.
-2. Annule le centrage-réduction : limite $= m + z\sigma = 13 + 1.2816 \times 3 \approx 16.84$ minutes.
-3. Il doit partir environ 17 minutes avant 9h00, donc à 8h43.
+</details>
 
-### Additionner deux trajets indépendants
+### Étape 6 : revenir en arrière, « avec 90 % de chance »
+
+Parfois tu connais la probabilité et tu veux la borne. « À quelle heure doit-il partir pour être à l'heure 90 % du temps ? »
+
+1. Trouve $z$ avec $\Phi(z) = 0.90$. La deuxième table donne $z = 1.2816$.
+2. Défais le centrer-réduire : borne $= m + z\sigma = 13 + 1.2816 \times 3 \approx 16.84$ minutes.
+3. Il doit partir environ 17 minutes avant 9h00, donc au plus tard à 8h43.
+
+<details><summary>Essaie : X ~ N(100, 10²). Quelle valeur t donne P(X ≤ t) = 0.95 ?</summary>
+
+$\Phi(z) = 0.95$ donne $z = 1.645$. Donc $t = 100 + 1.645 \times 10 \approx 116.5$.
+
+</details>
+
+### Étape 7 : deux trajets indépendants
 
 Train puis bus, indépendants : le total est aussi normal. On additionne les moyennes, et on additionne les **variances** (pas les écarts-types).
 
-$\mathcal{N}(16, 4) + \mathcal{N}(9, 1) = \mathcal{N}(25, 5)$, donc l'écart-type du total vaut $\sqrt{5}$.
+$\mathcal{N}(16, 4) + \mathcal{N}(9, 1) = \mathcal{N}(25, 5)$, donc l'écart-type du total est $\sqrt{5}$.
+
+Quand la question porte sur deux événements séparés, utilise les règles sur les événements. « Les deux » veut dire qu'on multiplie les probabilités. « Au moins un » veut dire 1 moins la probabilité que tous échouent.
+
+<details><summary>Essaie : deux trajets indépendants sont chacun en retard avec la probabilité 0.2. Quelle est la probabilité qu'au moins un soit en retard ?</summary>
+
+Les deux à l'heure : $0.8 \times 0.8 = 0.64$. Au moins un en retard : $1 - 0.64 = 0.36$.
+
+</details>
 
 ### Erreurs des étudiants
 
 - Diviser par $\sigma^2$ au lieu de $\sigma$.
-- Additionner les écarts-types : $2 + 1 = 3$ est faux ; c'est $\sqrt{4 + 1}$.
+- Additionner les écarts-types : $2 + 1 = 3$ est faux, c'est $\sqrt{4 + 1}$.
+- Oublier le « 1 − » quand la question dit « plus que » ou « en retard ».
 
-### En une phrase
+### Méthode pour l'examen : une probabilité avec une loi normale
 
-Transforme ta limite en « combien d'écarts-types depuis le milieu », $z = \frac{t - m}{\sigma}$, et lis $\Phi(z)$ dans la table.
+1. Écris $m$ et $\sigma$. Si la loi est $\mathcal{N}(m, v)$, alors $\sigma = \sqrt{v}$.
+2. Écris l'événement avec la borne : « en retard » c'est $X > t$, « à l'heure » c'est $X \le t$.
+3. Calcule $z = \frac{t - m}{\sigma}$, arrondi à 2 décimales.
+4. Lis $\Phi(|z|)$ dans la table. Si $z < 0$, utilise $\Phi(z) = 1 - \Phi(-z)$.
+5. Pour $X > t$, prends $1 - \Phi(z)$. Pour $a < X < b$, prends $\Phi(z_b) - \Phi(z_a)$.
 
-<details><summary>Vérifie-toi : les notes suivent N(12, 2²). Chance d'avoir plus de 14 ?</summary>
+### Méthode pour l'examen : trouver une inconnue à partir d'une probabilité
 
-$z = \frac{14 - 12}{2} = 1$, donc $1 - \Phi(1) \approx 0.1587$, environ 16 %.
+1. Traduis la phrase en $P(X \le t) = \alpha$. Si elle dit $P(X > t) = \alpha$, utilise $1 - \alpha$.
+2. Lis $z = \Phi^{-1}(\alpha)$ dans la deuxième table. Si $\alpha < 0.5$, $z$ est négatif.
+3. Écris $\frac{t - m}{\sigma} = z$ et résous pour l'inconnue $t$, $m$ ou $\sigma$.
 
-</details>
+### Méthode pour l'examen : deux grandeurs indépendantes
+
+1. **Leur somme :** $\mathcal{N}(m_1 + m_2, \sigma_1^2 + \sigma_2^2)$, puis la première méthode.
+2. **Les deux événements :** multiplie les deux probabilités.
+3. **Au moins un événement :** $1 - P(\text{le premier échoue}) \times P(\text{le second échoue})$.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un étudiant prend le bus, puis marche. La durée du bus $B \sim \mathcal{N}(20, 3^2)$ et celle de la marche $W \sim \mathcal{N}(8, 2^2)$, en minutes, sont indépendantes. Le cours commence à 8h30 et l'étudiant part à 8h00.
+
+1. Donne la loi de la durée totale $T = B + W$.
+2. Quelle est la probabilité d'être en retard ?
+3. À quelle heure doit-il partir pour être à l'heure avec 95 % de chance ?
+4. Les jours sont indépendants. Quelle est la probabilité d'être en retard au moins une fois en deux jours ?
+
+**Question 1.** Les trajets sont des lois normales indépendantes, donc le total est normal. On additionne les moyennes : $20 + 8 = 28$. On additionne les variances : $9 + 4 = 13$. Donc $T \sim \mathcal{N}(28, 13)$, et l'écart-type vaut $\sqrt{13} \approx 3.606$.
+
+**Question 2.** De 8h00 à 8h30, il y a 30 minutes. En retard veut dire $T > 30$. Alors $z = \frac{30 - 28}{3.606} \approx 0.55$. La table donne $\Phi(0.55) = 0.7088$. En retard : $1 - 0.7088 = 0.2912$, environ 29 %.
+
+**Question 3.** On veut $P(T \le t) = 0.95$. La table donne $z = 1.6449$. Donc $t = 28 + 1.6449 \times 3.606 \approx 33.93$ minutes. Il doit partir 34 minutes avant 8h30, donc au plus tard à 7h56.
+
+**Question 4.** À l'heure un jour : 0.7088. À l'heure les deux jours : $0.7088^2 \approx 0.5024$. En retard au moins une fois, c'est le contraire : $1 - 0.5024 = 0.4976$, environ 50 %.
+
+### À retenir
+
+- $\mathcal{N}(m, \sigma^2)$ : le second nombre est la variance. On divise par $\sigma$.
+- $z = \frac{t - m}{\sigma}$, puis $P(X \le t) = \Phi(z)$.
+- $\Phi(-z) = 1 - \Phi(z)$.
+- À l'envers : $t = m + z\sigma$ avec $z = \Phi^{-1}(\alpha)$.
+- Somme indépendante : on additionne les moyennes et les variances.
+- Au moins un : $1 - P(\text{tous échouent})$.
 
 ## Key points
 
@@ -185,6 +310,9 @@ $z = \frac{14 - 12}{2} = 1$, donc $1 - \Phi(1) \approx 0.1587$, environ 16 %.
 - $\Phi(-t) = 1 - \Phi(t)$ et $\Phi^{-1}(\alpha) = -\Phi^{-1}(1-\alpha)$.
 - Indépendantes : $aX + bY \sim \mathcal{N}(am_1 + bm_2, a^2\sigma_1^2 + b^2\sigma_2^2)$.
 - Théorème central limite : les moyennes de nombreux morceaux indépendants sont approximativement normales.
+- Entre deux bornes : $P(a < X < b) = \Phi(z_b) - \Phi(z_a)$.
+- À l'envers : $z = \Phi^{-1}(\alpha)$, puis on résout $\frac{t - m}{\sigma} = z$ pour l'inconnue.
+- Événements indépendants : « les deux » se multiplient, « au moins un » vaut $1 - P(\text{tous échouent})$.
 
 ## Cards
 
@@ -207,6 +335,9 @@ Q: Loi de $aX + b$ quand $X \sim \mathcal{N}(m, \sigma^2)$ ?
 A: $\mathcal{N}(am + b, a^2\sigma^2)$
 
 loi normale centrée réduite :: la loi $\mathcal{N}(0, 1)$, de fonction de répartition $\Phi$
+
+Q: Deux événements indépendants ont les probabilités $p_1$ et $p_2$. Probabilité qu'au moins un arrive ?
+A: $1 - (1 - p_1)(1 - p_2)$
 
 ## Quiz
 
@@ -240,5 +371,15 @@ loi normale centrée réduite :: la loi $\mathcal{N}(0, 1)$, de fonction de rép
    <details><summary>Solution</summary>
 
    $\Phi\left(\frac{500 - m}{2}\right) = 0.05$, donc $\frac{500 - m}{2} = -1.6449$ et $m \approx 503.3$ ml.
+
+   </details>
+3. Type examen. Un trajet dure $\mathcal{N}(30, 4^2)$ minutes. (a) Quelle est la probabilité qu'il dure plus de 36 minutes ? (b) Quelle durée $t$ vérifie $P(X \le t) = 0.90$ ? (c) Deux trajets de ce type, sur des jours différents, sont indépendants. Quelle est la probabilité qu'au moins un dure plus de 36 minutes ?
+   <details><summary>Solution</summary>
+
+   (a) $z = \frac{36 - 30}{4} = 1.5$, donc $1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$.
+
+   (b) $t = 30 + 1.2816 \times 4 \approx 35.13$ minutes.
+
+   (c) Les deux trajets durent au plus 36 minutes : $0.9332^2 \approx 0.8709$. Au moins un plus long : $1 - 0.8709 = 0.1291$.
 
    </details>
