@@ -173,6 +173,233 @@ The O flag: `ipv6 nd other-config-flag`, plus a stateless DHCPv6 pool with `dns-
 
 </details>
 
+### Worked example: a PC behind R2 gets no address
+
+**Task** (exam style): the DHCP server is on R1. PC-B is on R2's LAN, 192.168.1.96/28. `ipconfig` on PC-B shows `169.254.20.7`. Find the cause and fix it.
+
+**Step 1: read the symptom.** An address in 169.254.0.0/16 is one Windows gives itself when no DHCP server answers. So PC-B's Discover got no Offer.
+
+**Step 2: where does the Discover stop?** Discover is a broadcast. R2 does not forward broadcasts, so it never reaches R1.
+
+**Step 3: is there a relay?** `show running-config` on R2 shows no `ip helper-address` on G0/0/1, the LAN interface. **This is the cause.**
+
+**Step 4: fix it** on the interface that faces PC-B:
+
+```
+R2(config)# interface g0/0/1
+R2(config-if)# ip helper-address 10.0.0.1
+```
+
+**Step 5: check the rest.** R1 has a pool for 192.168.1.96/28, and both routers have routes to each other's LANs, so the Offer can come back.
+
+**Check the result.** `ipconfig /renew` on PC-B gives an address between .102 and .110 (.97 to .101 are excluded). `show ip dhcp binding` on R1 lists it with PC-B's MAC.
+
+### Common mistakes
+
+- **Putting `ip helper-address` on the wrong interface.** It goes on the interface that faces the **clients**, where their broadcast arrives.
+- **Using the wrong mask in `network`.** A /26 pool needs 255.255.255.192, not 255.255.255.0.
+- **Forgetting to exclude the gateway.** Exclude the router's address, as the TP does, so it is never offered to a PC.
+- **Sorting VLSM from smallest to largest.** Start with the biggest need, or the blocks will not line up.
+- **Forgetting the − 2.** A /27 gives 30 usable addresses, not 32.
+- **Mixing up the O and M flags.** O ("other"): only DNS and domain from DHCPv6. M ("managed"): the address too.
+- **Forgetting `ipv6 unicast-routing`.** Without it the router sends no RA, so SLAAC cannot start.
+
+### In one sentence
+
+Give each VLSM subnet a pool with exclusions and a gateway, relay across routers with `ip helper-address`, and pick SLAAC, O or M in IPv6.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Say what DHCP gives a host and name the four DORA messages.
+- Split an address block with VLSM.
+- Write a DHCPv4 pool with exclusions on a Cisco router.
+- Explain why a remote LAN needs a relay, and configure it.
+- Choose between SLAAC, stateless DHCPv6 and stateful DHCPv6 from the router flags.
+
+### Step 1: what DHCP does
+
+A new PC knows nothing: no IP address, no gateway, no DNS. **DHCP** gives it all of them automatically, for a while: a **lease**. It is like a hotel desk that hands you a room key until checkout.
+
+It takes four messages, **DORA**, over UDP (server port 67, client port 68):
+
+1. **Discover**: the PC shouts "is there a DHCP server?" (broadcast).
+2. **Offer**: a server proposes an address.
+3. **Request**: the PC says "I take this one".
+4. **Ack**: the server confirms.
+
+<details><summary>Try it: why is Discover a broadcast?</summary>
+
+The PC has no address yet and does not know the server's, so it can only ask everyone.
+
+</details>
+
+### Step 2: cut the block into subnets (VLSM)
+
+Before configuring DHCP, each LAN needs a subnet. **VLSM** gives each LAN a block of the right size.
+
+1. Sort the LANs from **most** hosts to **fewest**.
+2. For each, find the smallest block with enough usable addresses: 2^(host bits) − 2.
+3. Place the blocks one after the other.
+
+| Prefix | Mask | Usable hosts |
+| --- | --- | --- |
+| /25 | 255.255.255.128 | 126 |
+| /26 | 255.255.255.192 | 62 |
+| /27 | 255.255.255.224 | 30 |
+| /28 | 255.255.255.240 | 14 |
+
+The **first usable address** of each subnet usually goes to the router: the gateway.
+
+<details><summary>Try it: a LAN needs 40 hosts. Which prefix?</summary>
+
+/26: 62 usable. A /27 gives only 30.
+
+</details>
+
+### Step 3: keep some addresses for yourself (exclusions)
+
+Some devices have fixed addresses: the router, a printer, a server. Tell the DHCP server never to give them out:
+
+```
+R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.5
+```
+
+This keeps .1 to .5 out of every pool.
+
+<details><summary>Try it: why exclude the gateway's address?</summary>
+
+So no PC gets the router's address, which would cause an address conflict.
+
+</details>
+
+### Step 4: write the pool
+
+```
+R1(config)# ip dhcp pool R1_Client_LAN
+R1(dhcp-config)# network 192.168.1.0 255.255.255.192
+R1(dhcp-config)# default-router 192.168.1.1
+R1(dhcp-config)# domain-name ccna-lab.com
+```
+
+Line by line: create a pool with a unique name; give the subnet it serves (network address and mask); give the gateway; give the domain name. `dns-server` adds a DNS server the same way.
+
+<details><summary>Try it: which line tells PCs their gateway?</summary>
+
+`default-router 192.168.1.1`.
+
+</details>
+
+### Step 5: a LAN behind another router (relay)
+
+Routers do **not** forward broadcasts. If the server is on R1 and the PC is behind R2, the Discover stops at R2.
+
+The fix: on R2, on the interface that faces the PCs, add a **relay**. R2 catches the broadcast and sends it as a **unicast** to the server:
+
+```
+R2(config)# interface g0/0/1
+R2(config-if)# ip helper-address 10.0.0.1
+```
+
+10.0.0.1 is R1's address. Both routers also need routes to each other's networks, so the answer can come back.
+
+<details><summary>Try it: on which R2 interface does `ip helper-address` go?</summary>
+
+The one facing the clients, where their broadcast arrives (G0/0/1 here).
+
+</details>
+
+### Step 6: check it works
+
+| Where | Command | Shows |
+| --- | --- | --- |
+| Router | `show ip dhcp pool` | Pools and how many addresses are leased |
+| Router | `show ip dhcp binding` | Each leased IP with the client's MAC |
+| PC | `ipconfig /renew` | Asks for a new lease |
+| PC | `ipconfig` | The address received |
+
+A PC showing **169.254.x.x** got no answer from any server.
+
+### Step 7: IPv6, three ways
+
+An IPv6 router sends **Router Advertisements (RA)** with a prefix and two flags.
+
+| Flags | Method | Address from | DNS from |
+| --- | --- | --- | --- |
+| None | **SLAAC** | The PC builds it from the prefix | Nobody |
+| O | **Stateless DHCPv6** | SLAAC | DHCPv6 server |
+| M | **Stateful DHCPv6** | DHCPv6 server | DHCPv6 server |
+
+"Stateless": the server does not remember who has which address. "Stateful": it does, like DHCPv4.
+
+The router sends RAs only after `ipv6 unicast-routing`. The O flag is `ipv6 nd other-config-flag`. The M flag is `ipv6 nd managed-config-flag`. A relay in IPv6 is `ipv6 dhcp relay destination <server address>` on the client side.
+
+<details><summary>Try it: the PC must get its address from the server. Which flag?</summary>
+
+M, with `ipv6 nd managed-config-flag`.
+
+</details>
+
+### Exam recipe: plan the subnets
+
+1. Sort the needs from largest to smallest.
+2. For each, take the smallest prefix whose 2^(32 − prefix) − 2 is enough.
+3. Start the first block at the network address. Each next block starts right after the previous broadcast address.
+4. For each block, write network, mask, first usable (gateway), last usable, broadcast.
+
+### Exam recipe: write a DHCPv4 server
+
+1. `ip dhcp excluded-address first last` for fixed addresses.
+2. `ip dhcp pool NAME`.
+3. `network address mask`, with the subnet's own mask.
+4. `default-router gateway`, then `dns-server` and `domain-name` if asked.
+5. One pool per subnet. For a subnet behind another router, add `ip helper-address` on that router.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** You have 192.168.20.0/24. LAN1, on R1, needs 100 hosts. LAN2, behind R2, needs 25 hosts. The DHCP server is R1. R1 and R2 are linked by 10.0.0.0/30 (R1 10.0.0.1, R2 10.0.0.2). Plan the subnets, exclude the first ten addresses of LAN1 and the first five of LAN2, and write the configuration.
+
+1. **Sort.** LAN1 (100), then LAN2 (25).
+2. **LAN1.** 100 hosts need 7 host bits: 2⁷ − 2 = 126. **/25**, mask 255.255.255.128. Network 192.168.20.0, usable .1 to .126, broadcast .127. Gateway .1.
+3. **LAN2.** 25 hosts need 5 host bits: 2⁵ − 2 = 30. **/27**, mask 255.255.255.224. It starts after .127: network 192.168.20.128, usable .129 to .158, broadcast .159. Gateway .129.
+4. **Exclusions on R1.**
+
+   ```
+   R1(config)# ip dhcp excluded-address 192.168.20.1 192.168.20.10
+   R1(config)# ip dhcp excluded-address 192.168.20.129 192.168.20.133
+   ```
+
+5. **Pools on R1.**
+
+   ```
+   R1(config)# ip dhcp pool LAN1
+   R1(dhcp-config)# network 192.168.20.0 255.255.255.128
+   R1(dhcp-config)# default-router 192.168.20.1
+   R1(dhcp-config)# ip dhcp pool LAN2
+   R1(dhcp-config)# network 192.168.20.128 255.255.255.224
+   R1(dhcp-config)# default-router 192.168.20.129
+   ```
+
+6. **Relay on R2**, on the LAN2 interface:
+
+   ```
+   R2(config)# interface g0/0/1
+   R2(config-if)# ip helper-address 10.0.0.1
+   ```
+
+7. **Routes.** R1 needs a route to 192.168.20.128/27 through 10.0.0.2, and R2 a route back through 10.0.0.1, so the Offer can reach R2.
+
+**Answer:** LAN1 is 192.168.20.0/25 (PCs get .11 to .126), LAN2 is 192.168.20.128/27 (PCs get .134 to .158), two pools on R1 and `ip helper-address 10.0.0.1` on R2's LAN interface.
+
+### Remember this
+
+- DHCP gives address, mask, gateway and DNS with DORA over UDP 67/68.
+- VLSM: biggest need first, usable = 2^(host bits) − 2.
+- `ip dhcp excluded-address`, then `ip dhcp pool` with `network` and `default-router`.
+- Routers stop broadcasts: `ip helper-address` on the clients' side of every other router.
+- IPv6: no flag SLAAC, O flag stateless, M flag stateful. `ipv6 unicast-routing` first.
+
 ## Key points
 
 - Split the block with VLSM, largest need first. The gateway takes the first usable address.

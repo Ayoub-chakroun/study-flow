@@ -194,6 +194,177 @@ Q's. Priority is compared before the MAC, and 4096 < 32768.
 
 </details>
 
+### Common mistakes
+
+- **Making the highest priority the root.** The **lowest** Bridge ID wins.
+- **Comparing MACs before priorities.** Priority comes first. The MAC only breaks a tie.
+- **Giving the root switch a root port.** The root has none: all its ports are designated.
+- **Taking the cost of one link only.** A root port uses the **sum** of the costs along the whole path to the root.
+- **Choosing the designated port by Bridge ID first.** First compare the two switches' costs to the root. The Bridge ID only breaks a tie.
+- **Thinking a blocked port is deaf.** It still receives BPDUs, which is how it knows when to take over.
+- **Giving 30 s for classic convergence from blocking.** Count max age too: 20 + 15 + 15 = 50 s.
+- **Putting PortFast between switches.** PortFast is for user ports. UplinkFast is for links between switches.
+
+### In one sentence
+
+STP elects the lowest Bridge ID as root, keeps each switch's cheapest path to it and one designated port per segment, and blocks the rest.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Explain why redundant links cause loops.
+- Elect the root switch from priorities and MAC addresses.
+- Find the root port of each switch by adding link costs.
+- Find the designated port of each segment and the blocked ports.
+- Give the port states and the convergence time of STP and RSTP.
+
+### Step 1: why a spare cable is a problem
+
+Switches are linked with **extra cables**, so one broken cable does not cut the network. But extra cables make a **loop**.
+
+Take three switches in a triangle. A switch floods a broadcast on all its other ports. Each neighbour floods it again, and it comes back, round and round, forever. Ethernet frames have no counter that stops them. The copies pile up until the network is full: a **broadcast storm**.
+
+The fix is to keep one link **switched off logically**, and turn it on only if another link breaks. That is the job of the **Spanning Tree Protocol** (STP, IEEE 802.1D). It runs by itself on every switch.
+
+<details><summary>Try it: why not just remove the spare cable?</summary>
+
+Then one broken cable cuts the network. STP keeps the spare ready and turns it on when needed.
+
+</details>
+
+### Step 2: elect the boss (the root switch)
+
+Every switch has a **Bridge ID** = **priority** + **MAC address**. The default priority is **32768**.
+
+The switch with the **lowest** Bridge ID becomes the **root**. Compare like this:
+
+1. Lowest **priority** wins.
+2. If priorities are equal, the lowest **MAC** wins.
+
+Switches compare IDs by sending each other **BPDUs**, small messages in Ethernet frames. PCs ignore them.
+
+<details><summary>Try it: S1 has priority 32768 and MAC 00-05. S2 has priority 28672 and MAC 00-09. Who is root?</summary>
+
+S2. Priority is compared first, and 28672 < 32768. The MAC does not matter here.
+
+</details>
+
+### Step 3: each switch picks its way to the boss (root port)
+
+Each link has a **cost** that depends on its speed:
+
+| Speed | Cost |
+| --- | --- |
+| 10 Mb/s | 100 |
+| 100 Mb/s | 19 |
+| 1 Gb/s | 4 |
+
+Faster link, lower cost. The cost of a path is the **sum** of its links. Every switch except the root picks **one root port (RP)**: the port with the cheapest path to the root. It is like taking the fastest route home, not the shortest-looking one.
+
+If two paths cost the same, take the one through the neighbour with the lowest Bridge ID.
+
+<details><summary>Try it: S3 reaches the root directly over 100 Mb/s, or through S4 over two 1 Gb/s links. Which is its root port?</summary>
+
+The port to S4. Direct costs 19. Through S4 costs 4 + 4 = 8.
+
+</details>
+
+### Step 4: one guard per cable (designated port), block the rest
+
+A **segment** is one cable between two switches (or a hub with everything on it). On each segment, exactly one port is **designated (DP)**: the port of the switch that is closer to the root.
+
+- All ports of the root are designated (their cost is 0).
+- If both switches on a segment have the same cost to the root, the lower Bridge ID wins.
+- A port to a PC is designated too.
+
+Every port between switches that is neither a root port nor a designated port is **blocked**.
+
+Root ports and designated ports **forward**. Blocked ports do not, but they keep listening to BPDUs.
+
+<details><summary>Try it: on the cable between S2 (cost 19 to the root) and S3 (cost 8), which port is designated?</summary>
+
+S3's, because 8 < 19.
+
+</details>
+
+### Step 5: how a port wakes up (states and timers)
+
+A port goes through states:
+
+| State | Sends data | Learns MACs |
+| --- | --- | --- |
+| Blocking | No | No |
+| Listening | No | No |
+| Learning | No | Yes |
+| Forwarding | Yes | Yes |
+
+The root sends a BPDU every **2 s** (hello). If a blocked port hears nothing for **20 s** (max age), it moves on: **15 s** listening, **15 s** learning, then forwarding. Total: **20 + 15 + 15 = 50 s**.
+
+<details><summary>Try it: in which state does a port fill the MAC table without sending data?</summary>
+
+Learning.
+
+</details>
+
+### Step 6: going faster
+
+- **PortFast**: on a port to a PC, skip the waiting and forward at once.
+- **BPDU guard**: if a BPDU arrives on a PC port, block it. It stops someone plugging in a switch that claims to be root.
+- **UplinkFast**: between switches, recovery in under 6 s.
+- **RSTP** (Rapid STP): max age is 3 × hello = 6 s, states are discarding, learning, forwarding, and convergence takes up to **21 s**. An **alternate** port is a ready spare for the root port.
+
+<details><summary>Try it: which feature belongs on the port of a classroom PC?</summary>
+
+PortFast, ideally with BPDU guard.
+
+</details>
+
+### Exam recipe: elect the spanning tree
+
+1. **Root**: lowest priority, then lowest MAC. Write it down.
+2. **Root ports**: for every other switch, list each path to the root and add the costs. The cheapest path gives the RP. Tie: neighbour with the lowest Bridge ID.
+3. **Designated ports**: for every segment between switches, compare the two switches' costs to the root. Lower cost gets the DP. Tie: lower Bridge ID. All root ports are DP.
+4. **Blocked ports**: every switch-to-switch port that is neither RP nor DP.
+5. Check: there should be exactly one blocked port per loop.
+
+### Exam recipe: timer questions
+
+1. Classic STP, from blocking: 20 (max age) + 15 (listening) + 15 (learning) = **50 s**.
+2. Classic STP, from listening only: 15 + 15 = **30 s**.
+3. RSTP: 6 (max age) + 15 = **21 s** at most.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Four switches form a square: S2–S1, S1–S4, S4–S3, S3–S2.
+
+| Switch | Priority | MAC |
+| --- | --- | --- |
+| S1 | 32768 | 00-0A |
+| S2 | 4096 | 00-0C |
+| S3 | 32768 | 00-01 |
+| S4 | 32768 | 00-0B |
+
+S2–S1 and S1–S4 are 1 Gb/s (cost 4). S3–S2 and S4–S3 are 100 Mb/s (cost 19). Find the root, the root ports, the designated ports and the blocked port.
+
+1. **Root.** S2 has the lowest priority, 4096. S3 has the lowest MAC, but priority comes first. **S2 is root.**
+2. **S1's root port.** Directly to S2: 4. Through S4 and S3: 4 + 19 + 19 = 42. **RP: towards S2** (cost 4).
+3. **S3's root port.** Directly to S2: 19. Through S4 and S1: 19 + 4 + 4 = 27. **RP: towards S2** (cost 19).
+4. **S4's root port.** Through S1: 4 + 4 = 8. Through S3: 19 + 19 = 38. **RP: towards S1** (cost 8).
+5. **Segments S2–S1 and S3–S2.** S2 is root, so S2's ports are **DP**.
+6. **Segment S1–S4.** S1 costs 4, S4 costs 8. **S1's port is DP.** S4's port is its RP.
+7. **Segment S4–S3.** S4 costs 8, S3 costs 19. **S4's port is DP.** S3's port there is neither RP nor DP: **blocked**.
+
+**Answer:** root S2; RPs S1 → S2, S3 → S2, S4 → S1; S3's port towards S4 is blocked. One loop, one blocked port.
+
+### Remember this
+
+- Extra cables make loops and broadcast storms. STP blocks the spare.
+- Bridge ID = priority (32768 by default) + MAC. Lowest is root. Priority first.
+- Costs 100, 19, 4 for 10 Mb/s, 100 Mb/s, 1 Gb/s, added along the path.
+- One RP per non-root switch, one DP per segment, block the rest.
+- Classic STP 50 s, RSTP up to 21 s. PortFast for PCs.
+
 ## Key points
 
 - Redundant links make loops and broadcast storms. STP (802.1D) blocks spare ports.

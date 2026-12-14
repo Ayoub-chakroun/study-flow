@@ -124,6 +124,174 @@ Quatre domaines de collision : le segment du hub et les ports 2, 3, 4. Un seul d
 
 </details>
 
+### Exemple résolu : compter les domaines de collision et de broadcast
+
+**Énoncé** (type examen) : le routeur R a deux interfaces. G0/0 va au switch SW. Sur SW se trouvent PC1, PC2 et le hub H1, avec PC3 et PC4 sur H1. G0/1 va au hub H2, avec PC5 et PC6 dessus. Compte les domaines de collision et de broadcast.
+
+**Étape 1 : domaines de collision sur le switch.** Chaque port de switch utilisé est un domaine : le port vers R, PC1, PC2 et le port vers H1. Cela fait **4**. PC3 et PC4 partagent le domaine de H1, donc ils n'ajoutent rien.
+
+**Étape 2 : domaines de collision de l'autre côté.** H2 ne coupe rien, donc G0/1 de R, PC5 et PC6 forment **1** domaine.
+
+**Étape 3 : total des domaines de collision.** 4 + 1 = **5**.
+
+**Étape 4 : domaines de broadcast.** Seul le routeur les coupe, un par interface utilisée : **2**. Les hubs et les switchs ne les coupent pas.
+
+**Vérification.** Un broadcast de PC3 atteint PC1, PC2, PC4 et G0/0 de R, mais jamais PC5 ni PC6.
+
+### Erreurs fréquentes
+
+- **Dire que le switch apprend la MAC de destination.** Il apprend la MAC **source**, sur le port d'entrée de la trame.
+- **Renvoyer une destination inconnue par le port d'entrée.** L'inondation va vers tous les ports **sauf** celui d'entrée.
+- **Dire qu'un switch coupe les domaines de broadcast.** Sans VLAN, tous ses ports en partagent un seul. Seuls un routeur ou des VLAN les coupent.
+- **Compter un domaine de collision par PC derrière un hub.** Tous les équipements d'un hub en partagent un seul.
+- **Lire 0x0800 comme une longueur.** 0x0800 vaut 2048, plus que 1500, donc c'est un type : IPv4 dans une trame Ethernet II.
+- **Dire que le cut-through vérifie le FCS.** Il commence à envoyer avant la fin de la trame, donc il ne peut pas.
+
+### En une phrase
+
+Un switch apprend les MAC sources, envoie une destination connue vers un seul port et inonde les inconnues, donne à chaque port son propre domaine de collision et garde un seul domaine de broadcast.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Nommer les trois couches d'un réseau commuté et le rôle de chacune.
+- Remplir la table MAC d'un switch trame par trame.
+- Choisir entre store and forward et cut-through.
+- Distinguer une trame Ethernet II d'une trame 802.3 et calculer le bourrage.
+- Compter les domaines de collision et de broadcast.
+
+### Étape 1 : services et réseaux convergents
+
+On relie des équipements pour que certains **offrent des services** aux autres : partage de fichiers, impression, résolution de noms (DNS), adresses (DHCP). La machine qui offre est le **serveur**, celle qui demande est le **client**. Le même ordinateur peut être serveur pour un service et client pour un autre.
+
+Un réseau **convergent** transporte la voix, les données et la vidéo sur un seul réseau partagé. Un réseau au lieu de trois coûte moins cher à installer et à exploiter.
+
+<details><summary>Essaie : ton PC partage un dossier et navigue aussi sur le web. Serveur ou client ?</summary>
+
+Les deux : serveur pour le dossier partagé, client du serveur web.
+
+</details>
+
+### Étape 2 : trois couches, comme des routes
+
+Un grand réseau commuté se construit en trois couches. Pense aux routes.
+
+- **Accès** : les petites rues. Les utilisateurs s'y branchent.
+- **Distribution** : les grands axes. Les règles s'appliquent ici : sécurité, limites des broadcasts, **routage inter-VLAN**.
+- **Cœur** : l'autoroute. Elle fait seulement passer le trafic le plus vite possible et ne regarde jamais l'intérieur des paquets.
+
+Un **bloc de commutation** est la distribution plus ses switchs d'accès. Dès qu'il y a deux blocs ou plus, un **cœur** les relie.
+
+<details><summary>Essaie : dans quelle couche se fait le routage entre VLAN ?</summary>
+
+La distribution.
+
+</details>
+
+### Étape 3 : comment un switch apprend (la table MAC)
+
+Un switch tient une **table MAC** (aussi appelée table **CAM**) : quelle adresse MAC se trouve derrière quel port. Elle commence vide. Pour chaque trame, il fait trois choses :
+
+1. **Apprendre** : écrire la MAC **source** de la trame à côté du port d'entrée.
+2. **Destination connue** : envoyer la trame par ce seul port.
+3. **Destination inconnue** : l'**inonder** sur tous les ports sauf celui d'entrée.
+
+Une trame de broadcast (`FF:FF:FF:FF:FF:FF`) est toujours inondée.
+
+C'est comme un nouveau réceptionniste. Quand quelqu'un dépose une lettre, il note de quel bureau vient cette personne. Les lettres suivantes pour elle vont directement là. Une lettre pour un nom inconnu part vers tous les bureaux.
+
+<details><summary>Essaie : la table est vide et PC-A (port 1) envoie à PC-B. Qu'écrit le switch, et où va la trame ?</summary>
+
+Il écrit A sur le port 1. B est inconnu, donc la trame part vers tous les ports sauf le port 1.
+
+</details>
+
+### Étape 4 : deux façons de transmettre
+
+- **Store and forward** : le switch reçoit toute la trame, vérifie son **FCS** (le code d'erreur à la fin) et la jette si elle est abîmée. Plus sûr, un peu plus lent.
+- **Cut-through** : le switch commence à envoyer dès qu'il a lu la MAC de destination. Plus rapide, mais une trame abîmée passe car le FCS n'est pas vérifié.
+
+<details><summary>Essaie : quelle méthode peut jeter une trame abîmée ?</summary>
+
+Store and forward, car elle lit le FCS avant d'envoyer.
+
+</details>
+
+### Étape 5 : à l'intérieur d'une trame Ethernet
+
+Une trame contient, dans l'ordre : préambule, délimiteur de début, **MAC de destination**, **MAC source**, un champ de 2 octets, les données, et le **FCS**.
+
+Ce champ de 2 octets a deux sens :
+
+- valeur **≤ 1500** : c'est la **longueur** des données, donc la trame est **IEEE 802.3** ;
+- valeur **> 1500** : c'est le **type** de ce qu'elle contient, donc la trame est **Ethernet II**. `0x0800` veut dire IPv4.
+
+Une trame fait au moins **64 octets** : 6 (destination) + 6 (source) + 2 (champ) + 46 (données) + 4 (FCS). Avec moins de 46 octets de données, des zéros appelés **bourrage** (padding) comblent le manque.
+
+<details><summary>Essaie : une trame transporte 20 octets de données. Combien d'octets de bourrage ?</summary>
+
+46 − 20 = 26 octets.
+
+</details>
+
+### Étape 6 : domaines de collision et domaines de broadcast
+
+Un **domaine de collision** est une partie du réseau où les équipements peuvent parler en même temps et se brouiller, comme des personnes qui partagent un seul canal de talkie-walkie.
+
+- Un **hub** met tous ses ports dans **un seul** domaine de collision.
+- Un **switch** donne à **chaque port** son propre domaine de collision.
+
+Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, comme tous ceux qui entendent une annonce dans un bâtiment.
+
+- Un hub et un switch laissent tous les deux passer les broadcasts : **un seul** domaine de broadcast.
+- Un **routeur** arrête les broadcasts : chaque interface de routeur commence un nouveau domaine de broadcast. Les VLAN les coupent aussi.
+
+| Équipement | Coupe les domaines de collision | Coupe les domaines de broadcast |
+| --- | --- | --- |
+| Hub | Non | Non |
+| Switch | Oui, un par port | Non |
+| Routeur | Oui | Oui |
+
+<details><summary>Essaie : un switch a 12 PC branchés et aucun VLAN. Combien de domaines de chaque sorte ?</summary>
+
+12 domaines de collision, 1 domaine de broadcast.
+
+</details>
+
+### Méthode pour l'examen : remplir la table MAC
+
+1. Pars de la table donnée (souvent vide).
+2. Pour chaque trame, dans l'ordre : écris MAC source → port d'entrée, sauf si elle y est déjà.
+3. Cherche la destination. Connue : un seul port. Inconnue ou broadcast : tous les ports sauf celui d'entrée.
+4. Écris la table après chaque trame. N'utilise pas une trame suivante pour répondre à une précédente.
+
+### Méthode pour l'examen : compter les domaines
+
+1. **Collision** : compte les ports de switch utilisés et les interfaces de routeur utilisées. Un hub et tout ce qui y est branché comptent pour un.
+2. Un hub relié à un port de switch partage le domaine de ce port : compte-le une seule fois.
+3. **Broadcast** : compte les interfaces de routeur utilisées (et les VLAN, s'il y en a). Les hubs et les switchs n'ajoutent rien.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un switch a PC-A sur le port 1, PC-B sur le port 2, PC-C sur le port 3 et PC-D sur le port 4. Sa table MAC est vide. Ces trames sont envoyées dans l'ordre : A → D, D → A, B → broadcast, C → B. Pour chacune, donne ce que le switch apprend, où va la trame, et la table après.
+
+1. **A → D.** Apprend A sur le port 1. D est inconnu : inondation vers les ports 2, 3, 4. Table : A-1.
+2. **D → A.** Apprend D sur le port 4. A est connu : port 1 seulement. Table : A-1, D-4.
+3. **B → broadcast.** Apprend B sur le port 2. Un broadcast est toujours inondé : ports 1, 3, 4. Table : A-1, D-4, B-2.
+4. **C → B.** Apprend C sur le port 3. B est connu : port 2 seulement. Table : A-1, D-4, B-2, C-3.
+
+**Réponse :** après quatre trames, le switch connaît les quatre PC, et seules la première et la troisième trames ont été inondées.
+
+### À retenir
+
+- Le cœur va vite, la distribution applique les règles, l'accès relie les utilisateurs.
+- Le switch apprend les MAC **sources** et inonde les destinations inconnues et les broadcasts.
+- Store and forward vérifie le FCS. Cut-through non.
+- Champ de 2 octets ≤ 1500 : longueur 802.3. Au-dessus de 1500 : type Ethernet II.
+- Trame minimale de 64 octets, avec bourrage jusqu'à 46 octets de données.
+- Switch : un domaine de collision par port, un domaine de broadcast. Le routeur coupe les deux.
+
 ## Key points
 
 - Hiérarchie : cœur (vitesse), distribution (politiques, routage inter-VLAN), accès (utilisateurs).

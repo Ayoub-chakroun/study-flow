@@ -173,6 +173,249 @@ L'interface G0/0/1 du routeur est encore éteinte, donc le lien est down. Un tru
 
 </details>
 
+### Exemple résolu : pourquoi les deux PC ne se pinguent-ils pas ?
+
+**Énoncé** (type examen) : PC-A (192.168.10.3/24) est sur S1 F0/6, PC-B (192.168.10.4/24) sur S2 F0/18. Les deux ports sont des ports d'accès du VLAN 10. S1 F0/1 et S2 F0/1 sont reliés. PC-A ne peut pas pinguer PC-B. Trouve la cause.
+
+**Étape 1 : même VLAN et même sous-réseau ?** Les deux dans le VLAN 10, les deux dans 192.168.10.0/24. Aucun routeur n'est nécessaire.
+
+**Étape 2 : le VLAN 10 existe-t-il sur les deux switchs ?** `show vlan brief` sur chacun liste le VLAN 10 avec le bon port. Oui.
+
+**Étape 3 : le lien est-il un trunk ?** `show interfaces trunk` sur S1 liste F0/1, mode on, 802.1q, VLAN natif 1. Oui.
+
+**Étape 4 : le VLAN 10 est-il autorisé sur le trunk ?** La même sortie indique « Vlans allowed on trunk: 20,99 ». Le VLAN 10 manque : **c'est la cause**.
+
+**Étape 5 : corriger**, sur les deux extrémités :
+
+```
+S1(config)# interface f0/1
+S1(config-if)# switchport trunk allowed vlan add 10
+```
+
+**Vérification.** `show interfaces trunk` liste maintenant 10,20,99 et le ping fonctionne.
+
+### Erreurs fréquentes
+
+- **Croire que deux VLAN peuvent communiquer sans routeur.** Chaque VLAN est son propre domaine de broadcast. Il faut un routage inter-VLAN.
+- **Mettre une adresse IP sur la sous-interface du VLAN natif.** Dans le TP, elle n'en a pas : seulement `encapsulation dot1Q 8 native`.
+- **Oublier `no shutdown` sur le port physique du routeur.** Les sous-interfaces restent down tant que le port physique n'est pas up.
+- **Utiliser des VLAN natifs différents aux deux extrémités.** Ils doivent être identiques.
+- **Donner aux PC la mauvaise passerelle.** La passerelle de chaque PC est l'adresse de la sous-interface de son propre VLAN.
+- **Prendre la SVI pour un routeur.** Sur un switch de couche 2, l'interface VLAN 99 sert seulement à administrer le switch.
+- **Essayer de supprimer le VLAN 1.** C'est le VLAN par défaut, il ne peut pas être supprimé.
+
+### En une phrase
+
+Les VLAN coupent un switch en domaines de broadcast séparés, les trunks transportent plusieurs VLAN sur un lien avec des étiquettes 802.1Q, et un routeur avec une sous-interface par VLAN les fait communiquer.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Dire ce qu'est un VLAN et ce qu'il améliore.
+- Distinguer un port d'accès d'un port trunk, et dire ce qu'est le VLAN natif.
+- Écrire les commandes qui créent des VLAN, affectent des ports et montent un trunk.
+- Configurer router-on-a-stick et donner à chaque PC sa passerelle.
+- Vérifier étape par étape pourquoi deux PC ne se pinguent pas.
+
+### Étape 1 : un switch, plusieurs réseaux séparés
+
+Sans VLAN, chaque PC d'un switch entend chaque broadcast. Un **VLAN** coupe un switch physique en plusieurs réseaux **logiques**. Chaque VLAN est son propre **domaine de broadcast**.
+
+Imagine un immeuble avec plusieurs entreprises. Elles partagent les murs et les câbles, mais chacune a son propre étage fermé à clé. Ce qu'on crie à un étage reste à cet étage.
+
+Deux gains : **moins de trafic de broadcast** (performance) et **des groupes séparés** (sécurité). Deux PC dans des VLAN différents ne peuvent pas communiquer directement, même sur le même switch.
+
+<details><summary>Essaie : PC1 est dans le VLAN 10 et PC2 dans le VLAN 20, sur le même switch. PC2 entend-il le broadcast de PC1 ?</summary>
+
+Non. Chaque VLAN est son propre domaine de broadcast.
+
+</details>
+
+### Étape 2 : le VLAN par défaut
+
+Sur un switch Cisco neuf, tous les ports sont dans le **VLAN 1**, le VLAN par défaut. Les VLAN **1002 à 1005** sont réservés. La liste des VLAN est enregistrée en flash, dans le fichier **`vlan.dat`**.
+
+<details><summary>Essaie : tu effaces la configuration de démarrage, mais tes VLAN reviennent après un redémarrage. Pourquoi ?</summary>
+
+Ils sont dans `vlan.dat`, pas dans la configuration de démarrage. `delete vlan.dat` les supprime.
+
+</details>
+
+### Étape 3 : ports d'accès et ports trunk
+
+- Un **port d'accès** appartient à **un seul VLAN**. Un PC ou une imprimante s'y branche.
+- Un **port trunk** transporte **plusieurs VLAN** sur un seul câble, entre deux switchs ou vers un routeur.
+
+Sur un trunk, le switch ajoute à chaque trame une petite **étiquette 802.1Q** avec son numéro de VLAN, comme une gommette de couleur sur un colis. L'autre switch lit la gommette et garde les VLAN séparés. Un VLAN circule **sans** étiquette : le **VLAN natif**. Les deux extrémités doivent être d'accord sur lui.
+
+<details><summary>Essaie : quelle sorte de port relie un PC ?</summary>
+
+Un port d'accès.
+
+</details>
+
+### Étape 4 : créer des VLAN et y mettre des ports
+
+```
+S1(config)# vlan 10
+S1(config-vlan)# name Operations
+S1(config-vlan)# exit
+S1(config)# interface f0/6
+S1(config-if)# switchport mode access
+S1(config-if)# switchport access vlan 10
+```
+
+Lis-le ainsi : créer le VLAN 10 et le nommer, puis faire de F0/6 un port d'accès du VLAN 10. `interface range f0/2-5` fait la même chose pour plusieurs ports à la fois. Les ports inutilisés vont dans un VLAN de côté et reçoivent `shutdown`.
+
+<details><summary>Essaie : quelle commande met le port dans le VLAN 10 ?</summary>
+
+`switchport access vlan 10`.
+
+</details>
+
+### Étape 5 : monter un trunk
+
+Sur les **deux** switchs, sur le port du lien entre eux :
+
+```
+S1(config)# interface f0/1
+S1(config-if)# switchport mode trunk
+S1(config-if)# switchport trunk native vlan 8
+S1(config-if)# switchport trunk allowed vlan 3,4,8
+```
+
+`native vlan` fixe le VLAN sans étiquette. `allowed vlan` liste les VLAN qui ont le droit de passer. Un VLAN absent de cette liste ne passe pas, même s'il existe sur les deux switchs.
+
+<details><summary>Essaie : le trunk autorise les VLAN 3,4,8. Un PC du VLAN 10 sur S1 pingue un PC du VLAN 10 sur S2. Ça marche ?</summary>
+
+Non. Le VLAN 10 n'est pas autorisé sur le trunk.
+
+</details>
+
+### Étape 6 : une adresse pour administrer le switch (SVI)
+
+Pour joindre le switch en Telnet ou SSH, donne-lui une adresse IP sur une interface VLAN virtuelle, la **SVI** :
+
+```
+S1(config)# interface vlan 99
+S1(config-if)# ip address 192.168.1.11 255.255.255.0
+S1(config-if)# no shutdown
+```
+
+Elle reste **up/down** tant qu'aucun port actif du VLAN 99 n'existe. La SVI sert seulement à l'administration.
+
+<details><summary>Essaie : `show ip interface brief` affiche Vlan99 up, protocole down. Que manque-t-il ?</summary>
+
+Un port actif (d'accès ou trunk) qui transporte le VLAN 99.
+
+</details>
+
+### Étape 7 : faire communiquer les VLAN (router-on-a-stick)
+
+Un port du routeur est relié à un port **trunk** du switch. Le routeur coupe son port en **sous-interfaces**, une par VLAN. Chaque sous-interface lit l'étiquette de son VLAN et sert de **passerelle par défaut** à ce VLAN.
+
+```
+R1(config)# interface g0/0/1
+R1(config-if)# no shutdown
+R1(config)# interface g0/0/1.3
+R1(config-subif)# encapsulation dot1Q 3
+R1(config-subif)# ip address 192.168.3.1 255.255.255.0
+```
+
+Un paquet du VLAN 4 vers le VLAN 3 monte sur le trunk avec l'étiquette 4, est routé par R1, et redescend avec l'étiquette 3. Un câble, deux trajets.
+
+<details><summary>Essaie : quelle passerelle utilise un PC du VLAN 3 ?</summary>
+
+192.168.3.1, l'adresse de la sous-interface g0/0/1.3.
+
+</details>
+
+### Étape 8 : vérifier ton travail
+
+| Commande | Ce qu'elle t'apprend |
+| --- | --- |
+| `show vlan brief` | Quels VLAN existent et quels ports d'accès sont dans chacun |
+| `show interfaces trunk` | Quels ports sont des trunks, le VLAN natif et les VLAN autorisés |
+| `show ip interface brief` | Interfaces, adresses IP, up ou down |
+
+### Méthode pour l'examen : « PC-X peut-il pinguer PC-Y ? »
+
+1. Même VLAN ? Sinon, y a-t-il un routeur (ou un switch de couche 3) avec une passerelle pour chaque VLAN, et la passerelle de chaque PC est-elle juste ?
+2. Même VLAN sur deux switchs : le VLAN existe-t-il sur les deux (`show vlan brief`) ?
+3. Le lien entre eux est-il un trunk aux deux extrémités (`show interfaces trunk`) ?
+4. Le VLAN est-il dans la liste autorisée, et les VLAN natifs sont-ils identiques ?
+5. Les adresses IP sont-elles dans le bon sous-réseau ?
+
+### Méthode pour l'examen : écrire router-on-a-stick
+
+1. Sur le switch : créer les VLAN, affecter les ports d'accès, mettre le port vers le routeur en trunk.
+2. Sur le routeur : `no shutdown` sur le port physique.
+3. Pour chaque VLAN : `interface g0/0/1.N`, `encapsulation dot1Q N`, `ip address` (la passerelle).
+4. Donner à chaque PC comme passerelle l'adresse de la sous-interface de son VLAN.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Sur le switch S1, le VLAN 10 (Ventes, 192.168.10.0/24) utilise les ports F0/2 et F0/3. Le VLAN 20 (Info, 192.168.20.0/24) utilise le port F0/4. Le port G0/0/1 du routeur R1 est relié à F0/1 de S1. Écris la configuration pour que les deux VLAN communiquent, et donne la passerelle de chaque PC.
+
+1. **Créer les VLAN sur S1.**
+
+   ```
+   S1(config)# vlan 10
+   S1(config-vlan)# name Ventes
+   S1(config-vlan)# vlan 20
+   S1(config-vlan)# name Info
+   S1(config-vlan)# exit
+   ```
+
+2. **Affecter les ports d'accès.**
+
+   ```
+   S1(config)# interface range f0/2-3
+   S1(config-if-range)# switchport mode access
+   S1(config-if-range)# switchport access vlan 10
+   S1(config-if-range)# interface f0/4
+   S1(config-if)# switchport mode access
+   S1(config-if)# switchport access vlan 20
+   ```
+
+3. **Mettre le port vers le routeur en trunk.** Il doit transporter les deux VLAN.
+
+   ```
+   S1(config)# interface f0/1
+   S1(config-if)# switchport mode trunk
+   ```
+
+4. **Réveiller le port du routeur.**
+
+   ```
+   R1(config)# interface g0/0/1
+   R1(config-if)# no shutdown
+   ```
+
+5. **Une sous-interface par VLAN**, chacune avec la première adresse de son sous-réseau.
+
+   ```
+   R1(config)# interface g0/0/1.10
+   R1(config-subif)# encapsulation dot1Q 10
+   R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+   R1(config-subif)# interface g0/0/1.20
+   R1(config-subif)# encapsulation dot1Q 20
+   R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+   ```
+
+6. **Passerelles.** Les PC des Ventes utilisent 192.168.10.1. Le PC Info utilise 192.168.20.1.
+
+**Réponse :** VLAN et ports d'accès sur S1, F0/1 en trunk, `no shutdown` sur G0/0/1, sous-interfaces .10 et .20 avec `encapsulation dot1Q`, et passerelles .10.1 et .20.1.
+
+### À retenir
+
+- Un VLAN est un domaine de broadcast. Des VLAN différents ont besoin d'un routeur.
+- Tous les ports commencent dans le VLAN 1. Les VLAN sont enregistrés dans `vlan.dat`.
+- Port d'accès : un VLAN, pour un PC. Trunk : plusieurs VLAN, étiquetés en 802.1Q, VLAN natif sans étiquette.
+- Un VLAN ne traverse un trunk que s'il y est autorisé.
+- Router-on-a-stick : lien trunk, une sous-interface `encapsulation dot1Q` par VLAN, chacune passerelle de son VLAN.
+
 ## Key points
 
 - Un VLAN est un domaine de broadcast. Des VLAN différents ont besoin de routage pour communiquer.
