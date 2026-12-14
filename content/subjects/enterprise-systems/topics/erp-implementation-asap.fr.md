@@ -49,10 +49,29 @@ Stratégies classiques : **big bang** (tout d'un coup), **incrémentale** (« pa
 
 ASAP s'inscrit dans un cycle de vie d'analyse, d'implémentation et d'amélioration continue.
 
-```mermaid
-flowchart LR
-  P1[1. Préparation<br/>du projet] --> P2[2. Conception<br/>générale] --> P3[3. Réalisation] --> P4[4. Préparation<br/>du démarrage] --> P5[5. Démarrage<br/>et support]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 322" role="img" aria-label="Les cinq phases ASAP">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">1. Préparation du projet</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">2. Conception générale</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="35" rx="6"/>
+<text class="" x="170" y="157.1">3. Réalisation</text>
+<path class="f-line" d="M170.0,169.0 L170.0,190.0"/>
+<polygon class="f-head" points="170.0,199.0 164.0,188.0 176.0,188.0"/>
+<rect class="f-a" x="50" y="199" width="240" height="54" rx="6"/>
+<text class="" x="170" y="222.1">4. Préparation du</text>
+<text class="" x="170" y="241.1">démarrage</text>
+<path class="f-line" d="M170.0,253.0 L170.0,274.0"/>
+<polygon class="f-head" points="170.0,283.0 164.0,272.0 176.0,272.0"/>
+<rect class="f-a" x="50" y="283" width="240" height="35" rx="6"/>
+<text class="" x="170" y="306.1">5. Démarrage et support</text>
+</svg>
+</figure>
 <p class="caption">Les cinq phases ASAP dans l'ordre.</p>
 
 | Phase | Travail principal | Livrables |

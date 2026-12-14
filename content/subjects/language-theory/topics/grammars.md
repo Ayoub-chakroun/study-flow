@@ -45,12 +45,27 @@ So $L(G) = \{a^n b^n \mid n \ge 0\}$. One grammar gives one language, but one la
 
 Each type is included in the one below it: type 3 is inside type 2, which is inside type 1, which is inside type 0.
 
-```mermaid
-flowchart TD
-  T0["Type 0: anything"] --> T1["Type 1: rules never shrink"]
-  T1 --> T2["Type 2: left side is one variable"]
-  T2 --> T3["Type 3: regular, one variable at one end"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 295" role="img" aria-label="The four grammar types of the Chomsky hierarchy">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Type 0: anything</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="54" rx="6"/>
+<text class="" x="170" y="92.1">Type 1: rules never</text>
+<text class="" x="170" y="111.1">shrink</text>
+<path class="f-line" d="M170.0,123.0 L170.0,144.0"/>
+<polygon class="f-head" points="170.0,153.0 164.0,142.0 176.0,142.0"/>
+<rect class="f-a" x="50" y="153" width="240" height="54" rx="6"/>
+<text class="" x="170" y="176.1">Type 2: left side is one</text>
+<text class="" x="170" y="195.1">variable</text>
+<path class="f-line" d="M170.0,207.0 L170.0,228.0"/>
+<polygon class="f-head" points="170.0,237.0 164.0,226.0 176.0,226.0"/>
+<rect class="f-a" x="50" y="237" width="240" height="54" rx="6"/>
+<text class="" x="170" y="260.1">Type 3: regular, one</text>
+<text class="" x="170" y="279.1">variable at one end</text>
+</svg>
+</figure>
 
 <p class="caption">Each box adds a restriction. Type 3 is the simplest and the easiest to recognise.</p>
 
@@ -136,12 +151,26 @@ Noam Chomsky sorted grammars by how restricted their rules are. More restriction
 | 1 | Context-sensitive | Left side never longer than the right side |
 | 0 | Unrestricted | Anything |
 
-```mermaid
-flowchart TD
-  T0["Type 0: anything"] --> T1["Type 1: rules never shrink"]
-  T1 --> T2["Type 2: left side is one variable"]
-  T2 --> T3["Type 3: regular"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 276" role="img" aria-label="Grammar types from most to least general">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Type 0: anything</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="54" rx="6"/>
+<text class="" x="170" y="92.1">Type 1: rules never</text>
+<text class="" x="170" y="111.1">shrink</text>
+<path class="f-line" d="M170.0,123.0 L170.0,144.0"/>
+<polygon class="f-head" points="170.0,153.0 164.0,142.0 176.0,142.0"/>
+<rect class="f-a" x="50" y="153" width="240" height="54" rx="6"/>
+<text class="" x="170" y="176.1">Type 2: left side is one</text>
+<text class="" x="170" y="195.1">variable</text>
+<path class="f-line" d="M170.0,207.0 L170.0,228.0"/>
+<polygon class="f-head" points="170.0,237.0 164.0,226.0 176.0,226.0"/>
+<rect class="f-a" x="50" y="237" width="240" height="35" rx="6"/>
+<text class="" x="170" y="260.1">Type 3: regular</text>
+</svg>
+</figure>
 
 Every regular grammar is also context-free, and so on up the chain.
 

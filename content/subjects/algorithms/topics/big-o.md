@@ -41,15 +41,41 @@ for i in range(n):        # runs n times
 
 ### How to find the Big-O of code
 
-```mermaid
-flowchart TD
-  A[Look at each loop] --> B{Is a loop inside another loop?}
-  B -- yes --> C[Multiply: n × n = n²]
-  B -- no --> D[Add: n + n = 2n]
-  C --> E[Keep the biggest term]
-  D --> E
-  E --> F[Drop constants: 2n becomes n]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 401" role="img" aria-label="Finding the big O of nested and sequential loops">
+<rect class="f-a" x="6" y="4" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">Look at each loop</text>
+<path class="f-line" d="M92.0,37.0 L92.0,68.0"/>
+<polygon class="f-head" points="92.0,77.0 86.0,66.0 98.0,66.0"/>
+<rect class="f-p" x="6" y="77" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="98.4">Is a loop inside</text>
+<text class="f-s f-ink" x="92" y="115.4">another loop?</text>
+<rect class="f-a" x="212" y="77" width="124" height="50" rx="6"/>
+<text class="f-s f-ink" x="274" y="98.4">Add: n + n =</text>
+<text class="f-s f-ink" x="274" y="115.4">2n</text>
+<path class="f-line" d="M178.0,102.0 L203.0,102.0"/>
+<polygon class="f-head" points="212.0,102.0 201.0,108.0 201.0,96.0"/>
+<text class="f-xs f-halo" x="195" y="95.0">no</text>
+<path class="f-line" d="M92.0,127.0 L92.0,158.0"/>
+<polygon class="f-head" points="92.0,167.0 86.0,156.0 98.0,156.0"/>
+<text class="f-xs f-halo" x="100" y="152.0">yes</text>
+<rect class="f-a" x="6" y="167" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="188.4">Multiply: n × n =</text>
+<text class="f-s f-ink" x="92" y="205.4">n²</text>
+<path class="f-line" d="M92.0,217.0 L92.0,248.0"/>
+<polygon class="f-head" points="92.0,257.0 86.0,246.0 98.0,246.0"/>
+<rect class="f-a" x="6" y="257" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="278.4">Keep the biggest</text>
+<text class="f-s f-ink" x="92" y="295.4">term</text>
+<path class="f-line" d="M92.0,307.0 L92.0,338.0"/>
+<polygon class="f-head" points="92.0,347.0 86.0,336.0 98.0,336.0"/>
+<rect class="f-g" x="6" y="347" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="368.4">Drop constants: 2n</text>
+<text class="f-s f-ink" x="92" y="385.4">becomes n</text>
+<path class="f-line" d="M274.0,127.0 L274.0,282.0 L187.0,282.0"/>
+<polygon class="f-head" points="178.0,282.0 189.0,276.0 189.0,288.0"/>
+</svg>
+</figure>
 
 ### Rules
 

@@ -76,13 +76,26 @@ The IS is the memory, the ears and the voice of the organisation.
 
 In many companies each department had its own application and its own database. That caused manual communication between departments, the same data typed twice, errors and inconsistencies. The ERP was the answer, and the next lesson explains how.
 
-```mermaid
-flowchart LR
-  D[Decision system<br/>the brain] -- decisions --> O[Operating system<br/>the organs]
-  O -- state of operations --> D
-  I{{Information system<br/>the nerves}} --- D
-  I --- O
-```
+<figure class="fig">
+<svg viewBox="0 0 340 258" role="img" aria-label="Decision, information and operating systems">
+<path class="f-line" d="M170,54 V104 M170,154 V204"/>
+<path class="f-line" d="M60.0,29.0 L34.0,29.0 L34.0,229.0 L51.0,229.0"/>
+<polygon class="f-head" points="60.0,229.0 49.0,235.0 49.0,223.0"/>
+<path class="f-line" d="M280.0,229.0 L306.0,229.0 L306.0,29.0 L289.0,29.0"/>
+<polygon class="f-head" points="280.0,29.0 291.0,23.0 291.0,35.0"/>
+<text class="f-s f-ink f-halo" x="44" y="84.0">decisions</text>
+<text class="f-s f-ink f-halo" x="296" y="184.0">state of operations</text>
+<rect class="f-a" x="60" y="4" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="25.4">Decision system</text>
+<text class="f-s f-ink" x="170" y="42.4">the brain</text>
+<rect class="f-p" x="60" y="104" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="125.4">Information system</text>
+<text class="f-s f-ink" x="170" y="142.4">the nerves</text>
+<rect class="f-a" x="60" y="204" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="225.4">Operating system</text>
+<text class="f-s f-ink" x="170" y="242.4">the organs</text>
+</svg>
+</figure>
 
 ## Learn (beginner)
 

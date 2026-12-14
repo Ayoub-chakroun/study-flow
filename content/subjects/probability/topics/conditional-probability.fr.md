@@ -52,13 +52,34 @@ $$
 
 On découpe $A$ en morceaux $A \cap H_i$ et on les additionne. Un arbre le montre bien :
 
-```mermaid
-flowchart LR
-  S((Départ)) -- "r/(r+v)" --> R1[R1 : rouge d'abord]
-  S -- "v/(r+v)" --> G1[non R1 : verte d'abord]
-  R1 -- "(r-1)/(r+v-1)" --> RR[rouge ensuite]
-  G1 -- "r/(r+v-1)" --> GR[rouge ensuite]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 277" role="img" aria-label="Arbre pour deux tirages sans remise">
+<circle class="f-p" cx="170" cy="30" r="28"/>
+<text class="f-s f-ink f-b" x="170" y="34.9">Départ</text>
+<rect class="f-a" x="6" y="112" width="160" height="50" rx="6"/>
+<text class="f-s f-ink" x="86" y="133.4">R1 : rouge</text>
+<text class="f-s f-ink" x="86" y="150.4">d'abord</text>
+<rect class="f-a" x="174" y="112" width="160" height="50" rx="6"/>
+<text class="f-s f-ink" x="254" y="133.4">non R1 : verte</text>
+<text class="f-s f-ink" x="254" y="150.4">d'abord</text>
+<path class="f-line" d="M150.0,50.0 L105.6,105.0"/>
+<polygon class="f-head" points="100.0,112.0 102.2,99.7 111.6,107.2"/>
+<path class="f-line" d="M190.0,50.0 L234.4,105.0"/>
+<polygon class="f-head" points="240.0,112.0 228.4,107.2 237.8,99.7"/>
+<text class="f-c f-acc f-halo" x="112" y="86.0">r/(r+v)</text>
+<text class="f-c f-acc f-halo" x="228" y="86.0">v/(r+v)</text>
+<rect class="f-g" x="6" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="261.4">rouge ensuite</text>
+<rect class="f-g" x="174" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="261.4">rouge ensuite</text>
+<path class="f-line" d="M86.0,162.0 L86.0,231.0"/>
+<polygon class="f-head" points="86.0,240.0 80.0,229.0 92.0,229.0"/>
+<path class="f-line" d="M254.0,162.0 L254.0,231.0"/>
+<polygon class="f-head" points="254.0,240.0 248.0,229.0 260.0,229.0"/>
+<text class="f-c f-acc f-halo" x="86" y="206.0">(r-1)/(r+v-1)</text>
+<text class="f-c f-acc f-halo" x="254" y="206.0">r/(r+v-1)</text>
+</svg>
+</figure>
 
 On multiplie le long de chaque branche, puis on additionne les branches qui finissent par « rouge ensuite » :
 
@@ -147,13 +168,32 @@ C'est la formule des probabilités composées : $P(A \cap H) = P(A \mid H) \time
 
 Quand la première étape peut partir de plusieurs façons, dessine un arbre.
 
-```mermaid
-flowchart LR
-  S((Départ)) -- "3/5" --> R[Rouge d'abord]
-  S -- "2/5" --> G[Verte d'abord]
-  R -- "2/4" --> RR[Rouge ensuite]
-  G -- "3/4" --> GR[Rouge ensuite]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 277" role="img" aria-label="Arbre avec 3 boules rouges et 2 vertes">
+<circle class="f-p" cx="170" cy="30" r="28"/>
+<text class="f-s f-ink f-b" x="170" y="34.9">Départ</text>
+<rect class="f-a" x="6" y="112" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="133.4">Rouge d'abord</text>
+<rect class="f-a" x="174" y="112" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="133.4">Verte d'abord</text>
+<path class="f-line" d="M150.0,50.0 L105.6,105.0"/>
+<polygon class="f-head" points="100.0,112.0 102.2,99.7 111.6,107.2"/>
+<path class="f-line" d="M190.0,50.0 L234.4,105.0"/>
+<polygon class="f-head" points="240.0,112.0 228.4,107.2 237.8,99.7"/>
+<text class="f-c f-acc f-halo" x="112" y="86.0">3/5</text>
+<text class="f-c f-acc f-halo" x="228" y="86.0">2/5</text>
+<rect class="f-g" x="6" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="261.4">Rouge ensuite</text>
+<rect class="f-g" x="174" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="261.4">Rouge ensuite</text>
+<path class="f-line" d="M86.0,145.0 L86.0,231.0"/>
+<polygon class="f-head" points="86.0,240.0 80.0,229.0 92.0,229.0"/>
+<path class="f-line" d="M254.0,145.0 L254.0,231.0"/>
+<polygon class="f-head" points="254.0,240.0 248.0,229.0 260.0,229.0"/>
+<text class="f-c f-acc f-halo" x="86" y="197.5">2/4</text>
+<text class="f-c f-acc f-halo" x="254" y="197.5">3/4</text>
+</svg>
+</figure>
 
 Quelle est la chance que la **deuxième** boule soit rouge ? Deux chemins y mènent. Multiplie le long de chaque chemin, puis additionne les chemins :
 

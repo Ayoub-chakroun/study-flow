@@ -90,10 +90,33 @@ Une **équipe projet** est constituée **spécifiquement** pour le projet et dir
 5. **Accompagnement et transfert** : accompagner les utilisateurs et transmettre le résultat.
 6. **Bilan** : évaluation finale.
 
-```mermaid
-flowchart LR
-  A[Avant-projet<br/>programmation] --> B[Lancement] --> C[Réalisation] --> D[Mise en œuvre] --> E[Accompagnement<br/>transfert] --> F[Bilan]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 387" role="img" aria-label="Les phases d'un projet">
+<rect class="f-a" x="50" y="4" width="240" height="54" rx="6"/>
+<text class="" x="170" y="27.1">Avant-projet</text>
+<text class="" x="170" y="46.1">programmation</text>
+<path class="f-line" d="M170.0,58.0 L170.0,79.0"/>
+<polygon class="f-head" points="170.0,88.0 164.0,77.0 176.0,77.0"/>
+<rect class="f-a" x="50" y="88" width="240" height="35" rx="6"/>
+<text class="" x="170" y="111.1">Lancement</text>
+<path class="f-line" d="M170.0,123.0 L170.0,144.0"/>
+<polygon class="f-head" points="170.0,153.0 164.0,142.0 176.0,142.0"/>
+<rect class="f-a" x="50" y="153" width="240" height="35" rx="6"/>
+<text class="" x="170" y="176.1">Réalisation</text>
+<path class="f-line" d="M170.0,188.0 L170.0,209.0"/>
+<polygon class="f-head" points="170.0,218.0 164.0,207.0 176.0,207.0"/>
+<rect class="f-a" x="50" y="218" width="240" height="35" rx="6"/>
+<text class="" x="170" y="241.1">Mise en œuvre</text>
+<path class="f-line" d="M170.0,253.0 L170.0,274.0"/>
+<polygon class="f-head" points="170.0,283.0 164.0,272.0 176.0,272.0"/>
+<rect class="f-a" x="50" y="283" width="240" height="35" rx="6"/>
+<text class="" x="170" y="306.1">Accompagnement transfert</text>
+<path class="f-line" d="M170.0,318.0 L170.0,339.0"/>
+<polygon class="f-head" points="170.0,348.0 164.0,337.0 176.0,337.0"/>
+<rect class="f-a" x="50" y="348" width="240" height="35" rx="6"/>
+<text class="" x="170" y="371.1">Bilan</text>
+</svg>
+</figure>
 <p class="caption">La chronologie d'un projet, de la demande au bilan final.</p>
 
 <details><summary>Vérifie-toi</summary>

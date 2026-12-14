@@ -82,13 +82,31 @@ Its technical architecture has three components:
 | **odoo-client** | The client installed on the user's terminal |
 | **odoo-web** | The web server, for use from a browser |
 
-```mermaid
-flowchart LR
-  B[Web browser] -- HTTP/HTTPS --> W[odoo-web]
-  G[odoo-client] -- XML-RPC --> S[odoo-server<br/>ORM]
-  W --> S
-  S --> D[(PostgreSQL)]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 311" role="img" aria-label="How the Odoo parts talk to each other">
+<path class="f-line" d="M86.0,37.0 L86.0,88.0"/>
+<polygon class="f-head" points="86.0,97.0 80.0,86.0 92.0,86.0"/>
+<path class="f-line" d="M254.0,37.0 L222.1,171.2"/>
+<polygon class="f-head" points="220.0,180.0 216.7,167.9 228.4,170.7"/>
+<path class="f-line" d="M86.0,130.0 L124.1,173.2"/>
+<polygon class="f-head" points="130.0,180.0 118.2,175.7 127.2,167.8"/>
+<path class="f-line" d="M170.0,230.0 L170.0,265.0"/>
+<polygon class="f-head" points="170.0,274.0 164.0,263.0 176.0,263.0"/>
+<text class="f-c f-halo" x="94" y="72.0">HTTP/HTTPS</text>
+<text class="f-c f-halo" x="250" y="97.0">XML-RPC</text>
+<rect class="f-box" x="11" y="4" width="150" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="25.4">Web browser</text>
+<rect class="f-box" x="179" y="4" width="150" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="25.4">odoo-client</text>
+<rect class="f-a" x="11" y="97" width="150" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="118.4">odoo-web</text>
+<rect class="f-a" x="85" y="180" width="170" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="201.4">odoo-server</text>
+<text class="f-s f-ink" x="170" y="218.4">ORM</text>
+<rect class="f-g" x="85" y="274" width="170" height="33" rx="18"/>
+<text class="f-s f-ink" x="170" y="295.4">PostgreSQL</text>
+</svg>
+</figure>
 <p class="caption">Clients talk to the server, which stores everything in PostgreSQL through an ORM.</p>
 
 A **module** is a folder with a predefined structure. It holds **Python code** (business objects, the ORM, workflows, wizards, reports) and **XML files** (views, menus, actions, data, demo). Views can be form, tree (list), graph, calendar, Gantt or diagram.
@@ -104,10 +122,36 @@ A **module** is a folder with a predefined structure. It holds **Python code** (
 
 ### The sales and purchase flows
 
-```mermaid
-flowchart LR
-  A[CRM<br/>opportunity] --> B[Quotation<br/>devis] --> C[Sales order] --> D[Delivery order] --> E[Invoice] --> F[Payment] --> G[Accounting entry]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 433" role="img" aria-label="From opportunity to accounting entry in Odoo">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">CRM opportunity</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">Quotation (devis)</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="35" rx="6"/>
+<text class="" x="170" y="157.1">Sales order</text>
+<path class="f-line" d="M170.0,169.0 L170.0,190.0"/>
+<polygon class="f-head" points="170.0,199.0 164.0,188.0 176.0,188.0"/>
+<rect class="f-a" x="50" y="199" width="240" height="35" rx="6"/>
+<text class="" x="170" y="222.1">Delivery order</text>
+<path class="f-line" d="M170.0,234.0 L170.0,255.0"/>
+<polygon class="f-head" points="170.0,264.0 164.0,253.0 176.0,253.0"/>
+<rect class="f-a" x="50" y="264" width="240" height="35" rx="6"/>
+<text class="" x="170" y="287.1">Invoice</text>
+<path class="f-line" d="M170.0,299.0 L170.0,320.0"/>
+<polygon class="f-head" points="170.0,329.0 164.0,318.0 176.0,318.0"/>
+<rect class="f-a" x="50" y="329" width="240" height="35" rx="6"/>
+<text class="" x="170" y="352.1">Payment</text>
+<path class="f-line" d="M170.0,364.0 L170.0,385.0"/>
+<polygon class="f-head" points="170.0,394.0 164.0,383.0 176.0,383.0"/>
+<rect class="f-a" x="50" y="394" width="240" height="35" rx="6"/>
+<text class="" x="170" y="417.1">Accounting entry</text>
+</svg>
+</figure>
 <p class="caption">Sales: from the CRM opportunity to the accounting entry.</p>
 
 - A **quotation** is made when a commercial proposal is accepted. It is emailed to the client, then confirmed into a sales order, which allows delivery.

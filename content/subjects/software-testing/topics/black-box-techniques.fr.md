@@ -88,17 +88,42 @@ Critères de couverture, du plus faible au plus fort :
 3. **N-switch** : des suites de n+1 transitions consécutives (1-switch = deux transitions à la suite).
 4. **Transitions invalides** : essayer un événement non autorisé dans un état, une transition invalide par test.
 
-```mermaid
-stateDiagram-v2
-    [*] --> S0
-    S0 --> S3: E1
-    S0 --> S3: E2
-    S0 --> S1: E3
-    S1 --> S1: E1
-    S1 --> S2: E2
-    S2 --> S1: E1 [cond]
-    S2 --> S3: E3
-```
+<figure class="fig">
+<svg viewBox="0 0 340 342" role="img" aria-label="Machine à états avec les états S0 à S3 et les événements E1 à E3">
+<circle class="f-ink" cx="170" cy="12" r="8"/>
+<path class="f-line" d="M170.0,20.0 L170.0,39.0"/>
+<polygon class="f-head" points="170.0,48.0 164.0,37.0 176.0,37.0"/>
+<path class="f-line" d="M186.0,84.0 L247.4,291.4"/>
+<polygon class="f-head" points="250.0,300.0 241.1,291.2 252.6,287.7"/>
+<path class="f-line" d="M204.0,84.0 L265.4,291.4"/>
+<polygon class="f-head" points="268.0,300.0 259.1,291.2 270.6,287.7"/>
+<text class="f-c f-acc f-halo" x="206" y="196.0">E1</text>
+<text class="f-c f-acc f-halo" x="244" y="190.0">E2</text>
+<path class="f-line" d="M150.0,84.0 L100.8,162.4"/>
+<polygon class="f-head" points="96.0,170.0 96.8,157.5 106.9,163.9"/>
+<text class="f-c f-acc f-halo" x="112" y="124.0">E3</text>
+<path class="f-line" d="M40.0,178.0 C2.0,168.0 2.0,204.0 31.1,199.4"/>
+<polygon class="f-head" points="40.0,198.0 30.1,205.6 28.2,193.8"/>
+<text class="f-c f-acc f-halo" x="16" y="160.0">E1</text>
+<path class="f-line" d="M66.0,206.0 L66.0,291.0"/>
+<polygon class="f-head" points="66.0,300.0 60.0,289.0 72.0,289.0"/>
+<text class="f-c f-acc f-halo" x="58" y="258.0">E2</text>
+<path class="f-line" d="M96.0,300.0 L96.0,215.0"/>
+<polygon class="f-head" points="96.0,206.0 102.0,217.0 90.0,217.0"/>
+<text class="f-c f-acc f-halo" x="104" y="258.0">E1 [cond]</text>
+<path class="f-line" d="M120.0,318.0 L221.0,318.0"/>
+<polygon class="f-head" points="230.0,318.0 219.0,324.0 219.0,312.0"/>
+<text class="f-c f-acc f-halo" x="175" y="310.0">E3</text>
+<rect class="f-a" x="130" y="48" width="80" height="36" rx="14"/>
+<text class="f-b" x="170" y="71.6">S0</text>
+<rect class="f-a" x="40" y="170" width="80" height="36" rx="14"/>
+<text class="f-b" x="80" y="193.6">S1</text>
+<rect class="f-a" x="40" y="300" width="80" height="36" rx="14"/>
+<text class="f-b" x="80" y="323.6">S2</text>
+<rect class="f-a" x="230" y="300" width="80" height="36" rx="14"/>
+<text class="f-b" x="270" y="323.6">S3</text>
+</svg>
+</figure>
 
 Ce diagramme a 7 transitions valides, donc la couverture 0-switch demande les 7.
 

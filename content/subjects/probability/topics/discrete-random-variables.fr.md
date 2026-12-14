@@ -134,17 +134,58 @@ $$
 
 ### Comment reconnaître la loi dans un exercice
 
-```mermaid
-flowchart TD
-  A[Que compte X ?] --> B{Seulement 0 ou 1 ?}
-  B -- oui --> C[Bernoulli]
-  B -- non --> D{Des succès sur un nombre fixé d'essais indépendants ?}
-  D -- oui --> E[Binomiale]
-  D -- non --> F{L'essai où arrive le premier succès ?}
-  F -- oui --> G[Géométrique]
-  F -- non --> H{Événements rares, ou beaucoup d'essais avec un p minuscule ?}
-  H -- oui --> I[Poisson]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 452" role="img" aria-label="Choisir la bonne loi discrète">
+<rect class="f-a" x="6" y="4" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">Que compte X ?</text>
+<path class="f-line" d="M92.0,37.0 L92.0,68.0"/>
+<polygon class="f-head" points="92.0,77.0 86.0,66.0 98.0,66.0"/>
+<rect class="f-p" x="6" y="77" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="98.4">Seulement 0 ou 1 ?</text>
+<rect class="f-g" x="212" y="77" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="98.4">Bernoulli</text>
+<path class="f-line" d="M178.0,93.5 L203.0,93.5"/>
+<polygon class="f-head" points="212.0,93.5 201.0,99.5 201.0,87.5"/>
+<text class="f-xs f-halo" x="195" y="86.5">oui</text>
+<path class="f-line" d="M92.0,110.0 L92.0,141.0"/>
+<polygon class="f-head" points="92.0,150.0 86.0,139.0 98.0,139.0"/>
+<text class="f-xs f-halo" x="100" y="135.0">non</text>
+<rect class="f-p" x="6" y="150" width="172" height="84" rx="6"/>
+<text class="f-s f-ink" x="92" y="171.4">Des succès sur un</text>
+<text class="f-s f-ink" x="92" y="188.4">nombre fixé</text>
+<text class="f-s f-ink" x="92" y="205.4">d'essais</text>
+<text class="f-s f-ink" x="92" y="222.4">indépendants ?</text>
+<rect class="f-g" x="212" y="150" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="171.4">Binomiale</text>
+<path class="f-line" d="M178.0,166.5 L203.0,166.5"/>
+<polygon class="f-head" points="212.0,166.5 201.0,172.5 201.0,160.5"/>
+<text class="f-xs f-halo" x="195" y="159.5">oui</text>
+<path class="f-line" d="M92.0,234.0 L92.0,265.0"/>
+<polygon class="f-head" points="92.0,274.0 86.0,263.0 98.0,263.0"/>
+<text class="f-xs f-halo" x="100" y="259.0">non</text>
+<rect class="f-p" x="6" y="274" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="295.4">L'essai où arrive</text>
+<text class="f-s f-ink" x="92" y="312.4">le premier succès ?</text>
+<rect class="f-g" x="212" y="274" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="295.4">Géométrique</text>
+<path class="f-line" d="M178.0,290.5 L203.0,290.5"/>
+<polygon class="f-head" points="212.0,290.5 201.0,296.5 201.0,284.5"/>
+<text class="f-xs f-halo" x="195" y="283.5">oui</text>
+<path class="f-line" d="M92.0,324.0 L92.0,355.0"/>
+<polygon class="f-head" points="92.0,364.0 86.0,353.0 98.0,353.0"/>
+<text class="f-xs f-halo" x="100" y="349.0">non</text>
+<rect class="f-p" x="6" y="364" width="172" height="84" rx="6"/>
+<text class="f-s f-ink" x="92" y="385.4">Événements rares,</text>
+<text class="f-s f-ink" x="92" y="402.4">ou beaucoup</text>
+<text class="f-s f-ink" x="92" y="419.4">d'essais avec un p</text>
+<text class="f-s f-ink" x="92" y="436.4">minuscule ?</text>
+<rect class="f-g" x="212" y="364" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="385.4">Poisson</text>
+<path class="f-line" d="M178.0,380.5 L203.0,380.5"/>
+<polygon class="f-head" points="212.0,380.5 201.0,386.5 201.0,374.5"/>
+<text class="f-xs f-halo" x="195" y="373.5">oui</text>
+</svg>
+</figure>
 
 ### Un raccourci : Poisson au lieu de la binomiale
 

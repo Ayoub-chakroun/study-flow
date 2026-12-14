@@ -38,15 +38,43 @@ for i in range(n):        # s'exécute n fois
 
 ### Comment trouver le grand O d'un code
 
-```mermaid
-flowchart TD
-  A[Regarder chaque boucle] --> B{Une boucle est-elle dans une autre ?}
-  B -- oui --> C[Multiplier : n × n = n²]
-  B -- non --> D[Additionner : n + n = 2n]
-  C --> E[Garder le plus grand terme]
-  D --> E
-  E --> F[Supprimer les constantes : 2n devient n]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 435" role="img" aria-label="Trouver le grand O de boucles imbriquées ou successives">
+<rect class="f-a" x="6" y="4" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">Regarder chaque</text>
+<text class="f-s f-ink" x="92" y="42.4">boucle</text>
+<path class="f-line" d="M92.0,54.0 L92.0,85.0"/>
+<polygon class="f-head" points="92.0,94.0 86.0,83.0 98.0,83.0"/>
+<rect class="f-p" x="6" y="94" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="115.4">Une boucle est-elle</text>
+<text class="f-s f-ink" x="92" y="132.4">dans une autre ?</text>
+<rect class="f-a" x="212" y="94" width="124" height="50" rx="6"/>
+<text class="f-s f-ink" x="274" y="115.4">Additionner :</text>
+<text class="f-s f-ink" x="274" y="132.4">n + n = 2n</text>
+<path class="f-line" d="M178.0,119.0 L203.0,119.0"/>
+<polygon class="f-head" points="212.0,119.0 201.0,125.0 201.0,113.0"/>
+<text class="f-xs f-halo" x="195" y="112.0">non</text>
+<path class="f-line" d="M92.0,144.0 L92.0,175.0"/>
+<polygon class="f-head" points="92.0,184.0 86.0,173.0 98.0,173.0"/>
+<text class="f-xs f-halo" x="100" y="169.0">oui</text>
+<rect class="f-a" x="6" y="184" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="205.4">Multiplier : n × n</text>
+<text class="f-s f-ink" x="92" y="222.4">= n²</text>
+<path class="f-line" d="M92.0,234.0 L92.0,265.0"/>
+<polygon class="f-head" points="92.0,274.0 86.0,263.0 98.0,263.0"/>
+<rect class="f-a" x="6" y="274" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="295.4">Garder le plus</text>
+<text class="f-s f-ink" x="92" y="312.4">grand terme</text>
+<path class="f-line" d="M92.0,324.0 L92.0,355.0"/>
+<polygon class="f-head" points="92.0,364.0 86.0,353.0 98.0,353.0"/>
+<rect class="f-g" x="6" y="364" width="172" height="67" rx="6"/>
+<text class="f-s f-ink" x="92" y="385.4">Supprimer les</text>
+<text class="f-s f-ink" x="92" y="402.4">constantes : 2n</text>
+<text class="f-s f-ink" x="92" y="419.4">devient n</text>
+<path class="f-line" d="M274.0,144.0 L274.0,299.0 L187.0,299.0"/>
+<polygon class="f-head" points="178.0,299.0 189.0,293.0 189.0,305.0"/>
+</svg>
+</figure>
 
 ### Règles
 

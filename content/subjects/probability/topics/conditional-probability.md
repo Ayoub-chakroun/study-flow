@@ -55,13 +55,33 @@ $$
 
 You split $A$ into the pieces $A \cap H_i$ and add them. A tree shows it well:
 
-```mermaid
-flowchart LR
-  S((Start)) -- "r/(r+v)" --> R1[R1: red first]
-  S -- "v/(r+v)" --> G1[not R1: green first]
-  R1 -- "(r-1)/(r+v-1)" --> RR[red second]
-  G1 -- "r/(r+v-1)" --> GR[red second]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 277" role="img" aria-label="Tree for drawing two balls without replacement">
+<circle class="f-p" cx="170" cy="30" r="28"/>
+<text class="f-s f-ink f-b" x="170" y="34.9">Start</text>
+<rect class="f-a" x="6" y="112" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="133.4">R1: red first</text>
+<rect class="f-a" x="174" y="112" width="160" height="50" rx="6"/>
+<text class="f-s f-ink" x="254" y="133.4">not R1: green</text>
+<text class="f-s f-ink" x="254" y="150.4">first</text>
+<path class="f-line" d="M150.0,50.0 L105.6,105.0"/>
+<polygon class="f-head" points="100.0,112.0 102.2,99.7 111.6,107.2"/>
+<path class="f-line" d="M190.0,50.0 L234.4,105.0"/>
+<polygon class="f-head" points="240.0,112.0 228.4,107.2 237.8,99.7"/>
+<text class="f-c f-acc f-halo" x="112" y="86.0">r/(r+v)</text>
+<text class="f-c f-acc f-halo" x="228" y="86.0">v/(r+v)</text>
+<rect class="f-g" x="6" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="261.4">red second</text>
+<rect class="f-g" x="174" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="261.4">red second</text>
+<path class="f-line" d="M86.0,145.0 L86.0,231.0"/>
+<polygon class="f-head" points="86.0,240.0 80.0,229.0 92.0,229.0"/>
+<path class="f-line" d="M254.0,162.0 L254.0,231.0"/>
+<polygon class="f-head" points="254.0,240.0 248.0,229.0 260.0,229.0"/>
+<text class="f-c f-acc f-halo" x="86" y="206.0">(r-1)/(r+v-1)</text>
+<text class="f-c f-acc f-halo" x="254" y="206.0">r/(r+v-1)</text>
+</svg>
+</figure>
 
 Multiply along each branch, then add the branches that end in "red second":
 
@@ -150,13 +170,32 @@ This is the multiplication rule: $P(A \cap H) = P(A \mid H) \times P(H)$.
 
 When the first step can go several ways, draw a tree.
 
-```mermaid
-flowchart LR
-  S((Start)) -- "3/5" --> R[Red first]
-  S -- "2/5" --> G[Green first]
-  R -- "2/4" --> RR[Red second]
-  G -- "3/4" --> GR[Red second]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 277" role="img" aria-label="Tree with 3 red and 2 green balls">
+<circle class="f-p" cx="170" cy="30" r="28"/>
+<text class="f-s f-ink f-b" x="170" y="34.9">Start</text>
+<rect class="f-a" x="6" y="112" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="133.4">Red first</text>
+<rect class="f-a" x="174" y="112" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="133.4">Green first</text>
+<path class="f-line" d="M150.0,50.0 L105.6,105.0"/>
+<polygon class="f-head" points="100.0,112.0 102.2,99.7 111.6,107.2"/>
+<path class="f-line" d="M190.0,50.0 L234.4,105.0"/>
+<polygon class="f-head" points="240.0,112.0 228.4,107.2 237.8,99.7"/>
+<text class="f-c f-acc f-halo" x="112" y="86.0">3/5</text>
+<text class="f-c f-acc f-halo" x="228" y="86.0">2/5</text>
+<rect class="f-g" x="6" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="86" y="261.4">Red second</text>
+<rect class="f-g" x="174" y="240" width="160" height="33" rx="6"/>
+<text class="f-s f-ink" x="254" y="261.4">Red second</text>
+<path class="f-line" d="M86.0,145.0 L86.0,231.0"/>
+<polygon class="f-head" points="86.0,240.0 80.0,229.0 92.0,229.0"/>
+<path class="f-line" d="M254.0,145.0 L254.0,231.0"/>
+<polygon class="f-head" points="254.0,240.0 248.0,229.0 260.0,229.0"/>
+<text class="f-c f-acc f-halo" x="86" y="197.5">2/4</text>
+<text class="f-c f-acc f-halo" x="254" y="197.5">3/4</text>
+</svg>
+</figure>
 
 What is the chance the **second** ball is red? Two paths end there. Multiply along each path, then add the paths:
 

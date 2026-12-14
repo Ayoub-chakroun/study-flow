@@ -233,10 +233,19 @@ if (fork() == 0) {          /* child reads */
 }
 ```
 
-```mermaid
-flowchart LR
-  Pere["Parent: write(fd[1])"] -->|pipe, FIFO| Fils["Child: read(fd[0])"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 172" role="img" aria-label="A pipe from parent to child">
+<rect class="f-a" x="6" y="4" width="180" height="54" rx="6"/>
+<text class="" x="96" y="27.1">Parent</text>
+<text class="" x="96" y="46.1">write(fd[1])</text>
+<path class="f-line" d="M96.0,58.0 L96.0,105.0"/>
+<polygon class="f-head" points="96.0,114.0 90.0,103.0 102.0,103.0"/>
+<text class="f-s f-ink f-halo" x="110" y="91.0">pipe, FIFO</text>
+<rect class="f-a" x="6" y="114" width="180" height="54" rx="6"/>
+<text class="" x="96" y="137.1">Child</text>
+<text class="" x="96" y="156.1">read(fd[0])</text>
+</svg>
+</figure>
 
 The pipe must be created **before** `fork()`, so that the child inherits both descriptors.
 

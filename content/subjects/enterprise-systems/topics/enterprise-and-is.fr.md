@@ -69,13 +69,26 @@ Le SI est la mémoire, les oreilles et la voix de l'organisation.
 
 Dans beaucoup d'entreprises, chaque service avait sa propre application et sa propre base de données. Cela entraînait une communication manuelle entre services, les mêmes données saisies deux fois, des erreurs et des incohérences. L'ERP a été la réponse, et la leçon suivante explique comment.
 
-```mermaid
-flowchart LR
-  D[Système de décision<br/>le cerveau] -- décisions --> O[Système opérant<br/>les organes]
-  O -- état des opérations --> D
-  I{{Système d'information<br/>les nerfs}} --- D
-  I --- O
-```
+<figure class="fig">
+<svg viewBox="0 0 340 258" role="img" aria-label="Systèmes de décision, d'information et opérant">
+<path class="f-line" d="M170,54 V104 M170,154 V204"/>
+<path class="f-line" d="M60.0,29.0 L34.0,29.0 L34.0,229.0 L51.0,229.0"/>
+<polygon class="f-head" points="60.0,229.0 49.0,235.0 49.0,223.0"/>
+<path class="f-line" d="M280.0,229.0 L306.0,229.0 L306.0,29.0 L289.0,29.0"/>
+<polygon class="f-head" points="280.0,29.0 291.0,23.0 291.0,35.0"/>
+<text class="f-s f-ink f-halo" x="44" y="84.0">décisions</text>
+<text class="f-s f-ink f-halo" x="296" y="184.0">état des opérations</text>
+<rect class="f-a" x="60" y="4" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="25.4">Système de décision</text>
+<text class="f-s f-ink" x="170" y="42.4">le cerveau</text>
+<rect class="f-p" x="60" y="104" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="125.4">Système d'information</text>
+<text class="f-s f-ink" x="170" y="142.4">les nerfs</text>
+<rect class="f-a" x="60" y="204" width="220" height="50" rx="6"/>
+<text class="f-s f-ink f-b" x="170" y="225.4">Système opérant</text>
+<text class="f-s f-ink" x="170" y="242.4">les organes</text>
+</svg>
+</figure>
 
 ## Learn (beginner)
 

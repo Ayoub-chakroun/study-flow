@@ -74,17 +74,47 @@ Exemple du cours, départ en $a$, listes triées. Arcs : $a\to b$, $b \to c$, $b
 
 La visite va $a \to b \to c \to e \to f \to d$, puis remonte. Les intervalles $[dec, fin]$ sont soit **emboîtés**, soit **disjoints** (propriété des parenthèses). Emboîtés signifie qu'un sommet est descendant de l'autre.
 
-```mermaid
-flowchart LR
-  a((a 1/12)) --> b((b 2/11))
-  b --> c((c 3/10))
-  c --> e((e 4/9))
-  e --> f((f 5/8))
-  f --> d((d 6/7))
-  c -. arc retour .-> a
-  d -. arc retour .-> e
-  b -. arc avant .-> d
-```
+<figure class="fig">
+<svg viewBox="0 0 340 433" role="img" aria-label="Arborescence du parcours en profondeur avec arcs retour et avant">
+<path class="f-line" d="M160.0,57.0 L160.0,72.0"/>
+<polygon class="f-head" points="160.0,81.0 154.0,70.0 166.0,70.0"/>
+<path class="f-line" d="M160.0,131.0 L160.0,146.0"/>
+<polygon class="f-head" points="160.0,155.0 154.0,144.0 166.0,144.0"/>
+<path class="f-line" d="M160.0,205.0 L160.0,220.0"/>
+<polygon class="f-head" points="160.0,229.0 154.0,218.0 166.0,218.0"/>
+<path class="f-line" d="M160.0,279.0 L160.0,294.0"/>
+<polygon class="f-head" points="160.0,303.0 154.0,292.0 166.0,292.0"/>
+<path class="f-line" d="M160.0,353.0 L160.0,368.0"/>
+<polygon class="f-head" points="160.0,377.0 154.0,366.0 166.0,366.0"/>
+<path class="f-line f-dash" d="M135.0,180.0 C40.0,180.0 40.0,32.0 126.0,32.0"/>
+<polygon class="f-head" points="135.0,32.0 124.0,38.0 124.0,26.0"/>
+<path class="f-line f-dash" d="M135.0,402.0 C40.0,402.0 40.0,254.0 126.0,254.0"/>
+<polygon class="f-head" points="135.0,254.0 124.0,260.0 124.0,248.0"/>
+<path class="f-line f-dash" d="M185.0,106.0 C290.0,106.0 290.0,402.0 194.0,402.0"/>
+<polygon class="f-head" points="185.0,402.0 196.0,396.0 196.0,408.0"/>
+<text class="f-xs f-halo" x="62" y="111.0">arc retour</text>
+<text class="f-xs f-halo" x="62" y="333.0">arc retour</text>
+<text class="f-xs f-halo" x="246" y="259.0">arc avant</text>
+<circle class="f-a" cx="160" cy="32" r="25"/>
+<text class="f-b" x="160" y="32.6">a</text>
+<text class="f-xs" x="160" y="48.0">1/12</text>
+<circle class="f-a" cx="160" cy="106" r="25"/>
+<text class="f-b" x="160" y="106.6">b</text>
+<text class="f-xs" x="160" y="122.0">2/11</text>
+<circle class="f-a" cx="160" cy="180" r="25"/>
+<text class="f-b" x="160" y="180.6">c</text>
+<text class="f-xs" x="160" y="196.0">3/10</text>
+<circle class="f-a" cx="160" cy="254" r="25"/>
+<text class="f-b" x="160" y="254.6">e</text>
+<text class="f-xs" x="160" y="270.0">4/9</text>
+<circle class="f-a" cx="160" cy="328" r="25"/>
+<text class="f-b" x="160" y="328.6">f</text>
+<text class="f-xs" x="160" y="344.0">5/8</text>
+<circle class="f-a" cx="160" cy="402" r="25"/>
+<text class="f-b" x="160" y="402.6">d</text>
+<text class="f-xs" x="160" y="418.0">6/7</text>
+</svg>
+</figure>
 <p class="caption">Les flèches pleines forment l'arborescence du DFS. Les flèches pointillées sont les arcs qui atteignent un sommet déjà découvert.</p>
 
 **Types d'arcs pendant un DFS :** arc d'arborescence (vers un sommet blanc), **arc retour** (vers un sommet **gris**, un ancêtre), arc avant ou transverse (vers un sommet noir, comme $b \to d$).
