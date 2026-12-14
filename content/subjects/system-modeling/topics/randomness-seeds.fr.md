@@ -282,6 +282,211 @@ Il a écrit `expovariate(4)` au lieu de `expovariate(1 / 4)`. La fonction prend 
 
 </details>
 
+### Exemple résolu : une matinée avec la graine 2
+
+**Énoncé** (type examen) : lance le guichet de ce chapitre avec la graine 2. Écarts exponentiels de moyenne 4 min, services uniformes sur [1 ; 5], H = 30 min, un guichetier. Donne les clients admis, le tableau FIFO et les mesures, puis compare avec la prévision.
+
+**Étape 1 : des écarts aux dates.** Le générateur des écarts (graine 2) donne 12,50 ; 11,81 ; 0,23 ; 0,35 ; 7,22. La somme cumulée donne les dates 12,50 ; 24,31 ; 24,54 ; 24,89 et 32,11.
+
+32,11 n'est pas inférieur à 30, donc ce client est refusé. **4 clients sont admis.**
+
+**Étape 2 : tirer les services.** Le deuxième générateur (graine 2 + 1 = 3) donne un service par client admis : 1,95 ; 3,18 ; 2,48 ; 3,42.
+
+**Étape 3 : appliquer le moteur FIFO du chapitre 2.**
+
+| Client | Arrivée | Service | Début | Départ | Attente |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 12,50 | 1,95 | 12,50 | 14,45 | 0,00 |
+| 2 | 24,31 | 3,18 | 24,31 | 27,49 | 0,00 |
+| 3 | 24,54 | 2,48 | 27,49 | 29,97 | 2,95 |
+| 4 | 24,89 | 3,42 | 29,97 | 33,39 | 5,08 |
+
+**Étape 4 : mesurer, avec population et fenêtre.**
+
+- Attente moyenne = 8,03 / 4 ≈ **2,01 min**, sur les 4 clients admis. Attente maximale : 5,08 min (client 4).
+- Occupation sur [0 ; 30] : 1,95 + 3,18 + 2,48 + 0,03 = 7,64 min, donc 7,64 / 30 ≈ **25,5 %**. Le client 4 commence à 29,97, donc seulement 0,03 min de son service tombe dans la fenêtre.
+- File moyenne = 8,03 / 30 ≈ **0,27 client**. Les deux attentes finissent avant 30.
+- Dernier départ : 33,39, après la fermeture. Un client admis est servi jusqu'au bout.
+
+**Étape 5 : comparer avec la prévision.** La prévision était 7,5 clients et 75 %. Cette matinée a eu 4 clients et 25,5 %, pourtant son attente moyenne (2,01 min) dépasse celle de la graine 1 (0,52 min à 80,5 %). Trois clients sont arrivés en 0,58 min. Une matinée calme peut quand même avoir un groupe.
+
+**Vérification.** `mesurer(simuler(*generer(2)))` renvoie 2.0075 et 0.2547.
+
+### Erreurs fréquentes
+
+- **Écrire `expovariate(4)` pour une moyenne de 4 min.** La fonction prend le taux : `expovariate(1 / 4)`.
+- **Tirer le nombre de clients.** Seuls les écarts et les services sont tirés. Le nombre de clients découle des dates et de H.
+- **Lire un écart comme une date.** Un écart de 7,52 veut dire 7,52 min après l'arrivée précédente.
+- **Admettre un client exactement à H.** La règle est date strictement inférieure à H.
+- **Couper les services à H.** H arrête les arrivées. Un client admis est servi jusqu'au bout.
+- **Compter le service après H dans l'occupation.** Seul le temps occupé dans [0 ; H] compte.
+- **Partager un seul générateur pour les écarts et les services.** Changer H décale alors tous les services. Utilise graine et graine + 1.
+- **Comparer deux organisations avec des graines différentes.** L'écart peut venir des clients, pas de l'organisation.
+- **Garder la graine qui montre ce que tu veux.** Annonce les graines avant de regarder, ou montre-les toutes.
+- **Renvoyer 0 quand personne n'est venu.** La moyenne n'est pas définie : renvoie `None`.
+- **Conclure à partir d'une seule matinée.** Une exécution est une réalisation.
+
+### En une phrase
+
+Tire les écarts avec `expovariate(1 / moyenne)`, donne à chaque source son propre générateur avec graine, lance le même moteur FIFO, et annonce la graine avec chaque résultat.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Nommer les deux sources de hasard d'un guichet.
+- Choisir une loi (constante, uniforme ou exponentielle) et écrire son appel Python.
+- Transformer des écarts tirés en dates d'arrivée et appliquer la règle d'admission.
+- Expliquer ce qu'est une graine et pourquoi on la fixe.
+- Faire « générer, simuler, mesurer » à la main à partir de tirages donnés.
+
+### Étape 1 : ce qui est aléatoire à un guichet
+
+Personne ne sait à l'avance quand le prochain étudiant viendra, ni combien de temps il restera au guichet. Le programme **tire** donc deux choses :
+
+- l'**écart** entre deux arrivées ;
+- la **durée de service** de chaque client.
+
+Le **nombre de clients** n'est pas tiré. Il découle des écarts et de l'heure de fermeture H.
+
+<details><summary>Essaie : pourquoi le nombre de clients n'est-il jamais tiré ?</summary>
+
+C'est une conséquence : on additionne les écarts jusqu'à H et on compte les clients arrivés avant la fermeture.
+
+</details>
+
+### Étape 2 : une exécution est une matinée possible
+
+Chaque exécution du programme est une **réalisation** : une matinée qui aurait pu se produire. Sa liste de clients, avec dates et durées, est sa **trace**.
+
+Le réglage « 4 min entre deux arrivées en moyenne » décrit beaucoup de matinées, pas chacune. Une matinée peut avoir 4 clients et une autre 16.
+
+<details><summary>Essaie : avec un écart moyen de 4 min et H = 30, une exécution donne seulement 4 clients. Le programme est-il faux ?</summary>
+
+Pas forcément. 7,5 est la moyenne sur beaucoup de matinées. Une exécution n'est qu'une réalisation.
+
+</details>
+
+### Étape 3 : choisir une loi
+
+| Ce que tu sais | Loi | Python |
+| --- | --- | --- |
+| La durée ne change jamais | **Constante** | `3.0` |
+| Elle reste entre un min et un max, sans valeur privilégiée | **Uniforme [a ; b]** | `rng.uniform(a, b)` |
+| Elle sépare des événements indépendants (arrivées) | **Exponentielle**, moyenne m | `rng.expovariate(1 / m)` |
+
+L'exponentielle donne beaucoup d'écarts courts et quelques longs. Cela crée des **groupes**, et les groupes créent des files.
+
+<details><summary>Essaie : un service dure toujours entre 2 et 4 min, sans valeur privilégiée.</summary>
+
+Uniforme sur [2 ; 4] : `rng.uniform(2, 4)`.
+
+</details>
+
+### Étape 4 : le piège du taux
+
+`expovariate` ne prend pas la moyenne. Elle prend le **taux**, le nombre d'arrivées par minute : **taux = 1 / moyenne**.
+
+Un écart moyen de 4 min est un taux de 0,25 par minute, donc `expovariate(1 / 4)`. Écrire `expovariate(4)` demande 4 arrivées par minute : environ 120 clients en 30 min.
+
+<details><summary>Essaie : l'écart moyen vaut 5 min. Quel appel ?</summary>
+
+`expovariate(1 / 5)`, un taux de 0,2 arrivée par minute.
+
+</details>
+
+### Étape 5 : des écarts aux dates
+
+1. Commence à t = 0.
+2. Ajoute chaque écart pour obtenir la date suivante : date = date précédente + écart.
+3. Un client est **admis seulement si sa date est strictement inférieure à H**.
+4. Arrête-toi à la première date qui atteint H.
+
+<details><summary>Essaie : écarts 2, 3, 6 avec H = 11. Combien de clients ?</summary>
+
+Dates 2, 5, 11. 11 n'est pas inférieur à 11, donc seulement 2 clients sont admis.
+
+</details>
+
+### Étape 6 : la graine
+
+Un ordinateur ne lance pas de dés. Il calcule une suite de nombres entre 0 et 1 qui ont l'air aléatoires : des **nombres pseudo-aléatoires**. Le nombre de départ est la **graine**.
+
+Même graine, même suite, à chaque fois. La graine 1 commence toujours par 0,1344.
+
+Pourquoi la fixer :
+
+- **Reproduire** : n'importe qui peut refaire l'exécution et obtenir les mêmes nombres.
+- **Déboguer** : rejouer exactement la trace qui a causé un bug.
+- **Comparer équitablement** : donner les mêmes clients à deux organisations.
+
+Utilise un générateur pour les écarts (graine) et un autre pour les services (graine + 1). Ainsi, changer H ne change pas les services.
+
+<details><summary>Essaie : 1 guichetier est lancé avec la graine 1 et 2 guichetiers avec la graine 4. La comparaison est-elle équitable ?</summary>
+
+Non. Les deux exécutions ont des clients différents. Lance les deux organisations avec la même graine.
+
+</details>
+
+### Étape 7 : générer, simuler, mesurer
+
+1. **Générer** : les dates à partir des écarts, puis un service par client admis.
+2. **Simuler** : la récurrence FIFO du chapitre 2, inchangée.
+3. **Mesurer** : l'attente moyenne sur les clients admis, l'occupation sur [0 ; H].
+
+Prévois d'abord pour repérer les erreurs : clients ≈ H / écart moyen, occupation ≈ clients × service moyen / H.
+
+<details><summary>Essaie : écart moyen 4 min, service moyen 3 min, H = 30. Prévision ?</summary>
+
+30 / 4 = 7,5 clients. 7,5 × 3 = 22,5 min de travail. 22,5 / 30 = 75 %.
+
+</details>
+
+### Méthode pour l'examen : des tirages aux mesures
+
+1. Écris les dates comme la somme cumulée des écarts.
+2. Garde les clients dont la date est strictement inférieure à H. Compte-les : n.
+3. Donne à chaque client admis son service, dans l'ordre.
+4. FIFO : début = max(arrivée, départ précédent), départ = début + service, attente = début − arrivée.
+5. Attente moyenne = somme des attentes / n. Occupation = temps occupé dans [0 ; H] / H. File moyenne = temps d'attente dans [0 ; H] / H.
+6. Écris la graine, les lois, H et n à côté du résultat.
+
+### Méthode pour l'examen : tester un générateur
+
+1. Même graine deux fois : la trace doit être identique.
+2. Une autre graine : la trace doit changer.
+3. La moyenne de nombreux écarts tirés doit être proche de la moyenne réglée, pas de 1 / moyenne.
+4. Compare avec la prévision : un résultat de 20 % ou 150 % au lieu de 75 % signale une erreur d'unité ou de taux.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un guichet ouvre pendant H = 15 min avec un guichetier. Les écarts sont exponentiels de moyenne 3 min. Les services sont uniformes sur [1 ; 3]. (1) Écris les deux appels Python. (2) Prévois le nombre de clients et l'occupation. (3) Le générateur donne les écarts 1,50 ; 3,20 ; 0,40 ; 6,10 ; 2,30 ; 3,00 et les services 2,50 ; 1,80 ; 3,00 ; 2,20 ; 1,00. Construis les dates et le tableau FIFO. (4) Donne l'attente moyenne, l'occupation et la file moyenne. (5) Un ami compare 1 guichetier avec la graine 3 et 2 guichetiers avec la graine 7. Qu'est-ce qui ne va pas ?
+
+1. **Appels.** Écarts : `arr.expovariate(1 / 3)`. Services : `srv.uniform(1, 3)`.
+2. **Prévision.** 15 / 3 = **5 clients**. Service moyen (1 + 3) / 2 = 2 min, donc 10 min de travail. Occupation ≈ 10 / 15 ≈ **66,7 %**.
+3. **Dates.** 1,50 ; 4,70 ; 5,10 ; 11,20 ; 13,50, puis 16,50. 16,50 n'est pas inférieur à 15, donc **5 clients** sont admis.
+
+   | Client | Arrivée | Service | Début | Départ | Attente |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 | 1,50 | 2,50 | 1,50 | 4,00 | 0,00 |
+   | 2 | 4,70 | 1,80 | 4,70 | 6,50 | 0,00 |
+   | 3 | 5,10 | 3,00 | 6,50 | 9,50 | 1,40 |
+   | 4 | 11,20 | 2,20 | 11,20 | 13,40 | 0,00 |
+   | 5 | 13,50 | 1,00 | 13,50 | 14,50 | 0,00 |
+
+4. **Mesures.** Attente moyenne = 1,40 / 5 = **0,28 min**, sur les 5 clients admis. Tous les services finissent avant 15, donc occupation = 10,50 / 15 = **70 %** sur [0 ; 15]. File moyenne = 1,40 / 15 ≈ **0,09 client**. Les 70 % sont proches des 66,7 % prévus, donc l'exécution est plausible.
+5. **Comparaison.** Des graines différentes donnent des clients différents. L'écart entre les deux résultats peut venir des clients, pas du nombre de guichetiers. Lance les deux avec la même graine.
+
+**Réponse :** 5 clients admis, attente moyenne 0,28 min, occupation 70 % sur [0 ; 15], file moyenne d'environ 0,09 client. Une comparaison équitable utilise une graine commune.
+
+### À retenir
+
+- Deux sources de hasard : les écarts et les services. Le nombre de clients en découle.
+- Constante : aucune dispersion. Uniforme : entre a et b. Exponentielle : des groupes, `expovariate(1 / moyenne)`.
+- Les dates sont des sommes cumulées d'écarts. Admis seulement si date < H. Les services ne sont pas coupés à H.
+- Graine : même graine, même trace. Un générateur par source. Même graine pour comparer.
+- Prévois d'abord, puis annonce la graine, la fenêtre et la population avec chaque résultat.
+
 ## Key points
 
 - Deux sources de hasard : les écarts entre arrivées et les durées de service. Le nombre de clients est déduit.
