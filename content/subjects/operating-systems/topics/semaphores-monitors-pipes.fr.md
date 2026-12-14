@@ -243,6 +243,288 @@ if (fork() == 0) {          /* le fils lit */
 
 Le tube doit être créé **avant** `fork()`, pour que le fils hérite des deux descripteurs.
 
+<details><summary>Vérifie-toi : S.E = −2. Combien de processus sont bloqués sur S ?</summary>
+
+Deux. Un compteur négatif −k veut dire que k processus attendent dans la file.
+
+</details>
+
+### Exemple résolu : imposer un ordre avec un sémaphore
+
+**Énoncé** (style examen) : le processus A affiche « 1 » et le processus B affiche « 2 ». Fais en sorte que « 1 » sorte toujours en premier, quel que soit le processus qui démarre.
+
+**Étape 1 : choisir le sémaphore.** B doit attendre un événement que A crée. Prends un sémaphore `S` qui compte « A a fini d'afficher ».
+
+**Étape 2 : choisir sa valeur initiale.** Au départ l'événement n'a pas eu lieu, donc `S = 0`. Un P dessus bloquera.
+
+**Étape 3 : placer P et V.**
+
+```text
+Var S : SHARED semaphore (:= 0)
+A : print("1")    V(S)
+B : P(S)          print("2")
+```
+
+**Étape 4 : suivre le cas où B démarre en premier.** B fait P(S) : S.E devient −1, qui est < 0, donc B est bloqué. A affiche « 1 », puis V(S) : S.E devient 0, qui est ≤ 0, donc B est réveillé. B affiche « 2 ».
+
+**Vérifie le résultat.** Si A démarre en premier, A affiche « 1 » et V(S) met S à 1. Ensuite le P(S) de B le ramène à 0, qui n'est pas < 0, donc B passe et affiche « 2 ». Les deux ordres de départ donnent « 1 » puis « 2 ».
+
+### Erreurs fréquentes
+
+- **Initialiser à 0 un sémaphore d'exclusion mutuelle.** Le premier P bloque alors et personne n'entre jamais. Mets 1.
+- **Initialiser à 1 un sémaphore d'ordre.** Le processus qui doit attendre passe tout de suite. Mets 0 quand l'événement n'a pas encore eu lieu.
+- **Inverser P(vide) et P(mutex) dans le producteur.** Avec un tampon plein, le producteur garde le mutex en dormant, et le consommateur ne peut jamais entrer : les deux attendent pour toujours.
+- **Lire un compteur négatif comme une erreur.** −k veut juste dire que k processus sont bloqués.
+- **Écrire P et V dans un moniteur.** Le moniteur assure l'exclusion mutuelle tout seul ; tu utilises seulement `wait()` et `signal()` sur les variables condition.
+- **Confondre les bouts du tube.** `fd[0]` lit et `fd[1]` écrit. Crée le tube avant `fork()`, et ferme le bout que tu n'utilises pas.
+
+### En une phrase
+
+Un sémaphore est un compteur avec une file : P prend un jeton ou s'endort, et V en rend un et réveille un dormeur.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Suivre la valeur d'un sémaphore et dire qui est bloqué après chaque P et V.
+- Choisir la valeur initiale d'un sémaphore pour l'exclusion mutuelle et pour l'ordre.
+- Expliquer les trois sémaphores du producteur-consommateur et pourquoi leur ordre compte.
+- Dire ce qu'un moniteur fait pour toi que les sémaphores ne font pas.
+- Écrire un tube entre un père et son fils.
+
+### Étape 1 : attendre sans boucler
+
+Dans la leçon précédente, un processus qui ne pouvait pas entrer en section critique bouclait en testant une variable. Ça gaspille le processeur. Mieux vaut **dormir** : le système retire le processus du processeur et le réveille quand la section est libre.
+
+Deux opérations de base font ça : `SLEEP` bloque l'appelant, et `WAKEUP(p)` réveille le processus `p`. Pense à une salle d'attente chez le médecin : les patients s'assoient et on les appelle, au lieu de frapper à la porte encore et encore.
+
+<details><summary>Essaie : un processus endormi utilise-t-il le processeur ?</summary>
+
+Non. Il reste bloqué et n'utilise aucun temps processeur tant qu'un autre processus ne le réveille pas.
+
+</details>
+
+### Étape 2 : un sémaphore, c'est un compteur et une file
+
+Un **sémaphore** contient deux choses : un compteur entier `E` et une file `F` de processus bloqués. Pense à une boîte de jetons à l'entrée d'un parking. `E` commence au nombre de places libres.
+
+Deux opérations, chacune faite d'un seul coup sans rien au milieu (**atomiques**) :
+
+- **P** (aussi appelée Wait) : prendre un jeton. On retire 1 à `E`. Si `E` est maintenant sous 0, le processus est bloqué dans la file.
+- **V** (aussi appelée Signal) : rendre un jeton. On ajoute 1 à `E`. Si `E` vaut maintenant 0 ou moins, quelqu'un attendait, donc un processus sort de la file et continue.
+
+Comment lire `E` :
+
+| Valeur de E | Sens |
+|---|---|
+| E > 0 | E jetons sont libres |
+| E = 0 | aucun jeton libre, personne n'attend |
+| E < 0 | −E processus sont bloqués |
+
+<details><summary>Essaie : E = 0 et un processus fait P. Que se passe-t-il ?</summary>
+
+E devient −1, qui est sous 0, donc le processus est bloqué. Un processus attend maintenant dans la file.
+
+</details>
+
+### Étape 3 : suivre P et V
+
+Les examens demandent de suivre un sémaphore pas à pas. Commence avec S = 1 et trois processus :
+
+| Opération | S.E après | Règle utilisée | Qui est bloqué |
+|---|---|---|---|
+| P1 fait P | 0 | pas < 0, passe | personne |
+| P2 fait P | −1 | < 0, bloque | P2 |
+| P3 fait P | −2 | < 0, bloque | P2, P3 |
+| P1 fait V | −1 | ≤ 0, réveille P2 | P3 |
+| P2 fait V | 0 | ≤ 0, réveille P3 | personne |
+| P3 fait V | 1 | > 0, personne à réveiller | personne |
+
+Ligne par ligne, applique la règle : P retire et bloque sous 0, V ajoute et réveille à 0 ou moins. Le compteur finit là où il a commencé.
+
+<details><summary>Essaie : S = 2. A, B et C font P dans cet ordre. Qui est bloqué ?</summary>
+
+A donne 1, B donne 0, C donne −1. Seul C est bloqué.
+
+</details>
+
+### Étape 4 : l'exclusion mutuelle avec S = 1
+
+Pour protéger une section critique, donne-lui un sémaphore avec **un** jeton, donc `S = 1`. Chaque processus fait P avant la section et V après.
+
+```text
+Var S : SHARED semaphore (:= 1)
+Pi : P(S)   section critique   V(S)
+```
+
+Le premier processus prend le seul jeton et entre. Tout autre processus qui fait P ne trouve pas de jeton et dort. En sortant, V passe le jeton au suivant. C'est la trace de l'étape 3.
+
+<details><summary>Essaie : que se passe-t-il si S commence à 2 ?</summary>
+
+Deux processus peuvent entrer en même temps, donc la section n'est plus protégée.
+
+</details>
+
+### Étape 5 : imposer un ordre avec S = 0
+
+Parfois, le processus B doit attendre que le processus A ait fait quelque chose. Prends un sémaphore qui commence à **0**, car l'événement n'a pas encore eu lieu.
+
+```text
+Var S : SHARED semaphore (:= 0)
+A : action_A   V(S)
+B : P(S)       action_B
+```
+
+Si B arrive en premier, P met S = −1 et B dort. Quand A a fini, V met S = 0 et réveille B. Si A arrive en premier, V met S = 1, et le P de B passe ensuite tout de suite.
+
+```mermaid
+sequenceDiagram
+  participant B
+  participant S as Sémaphore S
+  participant A
+  B->>S: P(S), S = -1, B dort
+  A->>A: action_A
+  A->>S: V(S), S = 0
+  S->>B: réveille B
+  B->>B: action_B
+```
+<p class="caption">S commence à 0. B démarre en premier mais ne peut faire action_B qu'après le V de A.</p>
+
+<details><summary>Essaie : pour protéger une section on part de 1 ; pour imposer un ordre, on part de combien ?</summary>
+
+0. Le processus qui attend doit bloquer jusqu'à ce que l'autre fasse V.
+
+</details>
+
+### Étape 6 : producteur et consommateur
+
+Un producteur dépose des articles dans un tampon de N places ; un consommateur les retire. Trois règles : le producteur attend quand le tampon est plein, le consommateur attend quand il est vide, et un seul touche au tampon à la fois. Un sémaphore par règle :
+
+| Sémaphore | Départ | Compte |
+|---|---|---|
+| `vide` | N | les places libres |
+| `plein` | 0 | les articles dans le tampon |
+| `mutex` | 1 | le droit de toucher au tampon |
+
+```text
+producteur : P(vide)  P(mutex)  déposer  V(mutex)  V(plein)
+consommateur : P(plein)  P(mutex)  retirer  V(mutex)  V(vide)
+```
+
+Ligne par ligne, pour le producteur : attendre une place libre, verrouiller le tampon, déposer l'article, déverrouiller, annoncer un article de plus. Le consommateur fait l'image miroir.
+
+L'ordre compte : prends le sémaphore qui compte (`vide` ou `plein`) **avant** `mutex`. Sinon, un producteur avec un tampon plein dormirait en gardant `mutex`, et le consommateur ne pourrait jamais entrer pour libérer une place.
+
+<details><summary>Essaie : N = 3 et le producteur a fait 3 articles. Combien valent vide et plein ?</summary>
+
+vide = 0 et plein = 3. Un quatrième P(vide) bloquerait le producteur.
+
+</details>
+
+### Étape 7 : lecteurs et rédacteurs
+
+Plusieurs lecteurs peuvent lire ensemble, mais un rédacteur doit être seul. Le premier lecteur qui arrive bloque les rédacteurs, et le dernier lecteur qui part les laisse revenir. Un compteur `nb_lecteurs`, protégé par son propre sémaphore `mutex_l`, dit qui est le premier et qui est le dernier.
+
+<details><summary>Essaie : trois lecteurs lisent. Un rédacteur peut-il entrer ?</summary>
+
+Non. Le premier lecteur a pris `mutex_r`, et seul le dernier lecteur qui sort le rend.
+
+</details>
+
+### Étape 8 : les moniteurs
+
+Avec les sémaphores, un seul V oublié bloque tout. Un **moniteur** évite ça. C'est une boîte qui contient les variables partagées et les procédures qui les utilisent, et un seul processus peut être dedans à la fois. Le système fait le verrouillage pour toi, donc tu n'écris jamais P ou V.
+
+Pour attendre une condition dans un moniteur, tu utilises une **variable condition** : `x.wait()` fait dormir le processus, et `x.signal()` réveille un processus qui attend sur `x`. Dans l'exemple du cours, `retirer` attend sur `soldeSuffisant` tant que le solde est trop bas, et `deposer` appelle `soldeSuffisant.signal()`.
+
+<details><summary>Essaie : qui gère l'exclusion mutuelle dans un moniteur ?</summary>
+
+Le système, automatiquement. Le programmeur écrit seulement `wait()` et `signal()` sur les variables condition.
+
+</details>
+
+### Étape 9 : les tubes transportent des données entre processus
+
+Les sémaphores ne font que synchroniser. Pour envoyer des données, les processus utilisent l'**IPC** (communication inter-processus). La plus simple est le **tube** : un conduit à sens unique où un processus écrit à un bout et un autre lit à l'autre bout, dans le même ordre.
+
+```c
+int fd[2];
+char buf[20];
+pipe(fd);
+if (fork() == 0) {
+    close(fd[1]);
+    int n = read(fd[0], buf, sizeof(buf) - 1);
+    buf[n] = '\0';
+    printf("child read: %s\n", buf);
+    close(fd[0]);
+} else {
+    close(fd[0]);
+    write(fd[1], "salut", 5);
+    close(fd[1]);
+    wait(NULL);
+    printf("parent: done\n");
+}
+```
+
+Ligne par ligne : `pipe(fd)` crée le tube, avec `fd[0]` pour lire et `fd[1]` pour écrire. Il est créé **avant** `fork()`, pour que le fils hérite des deux bouts. Le fils ferme le bout d'écriture et lit. Le père ferme le bout de lecture, écrit 5 octets, ferme, puis attend. Vraie sortie :
+
+```text
+child read: salut
+parent: done
+```
+
+Un tube fonctionne **par copie**. La mémoire partagée fonctionne **par référence** : elle est plus rapide pour de grosses données mais demande des sémaphores pour rester sûre.
+
+<details><summary>Essaie : et si le tube est créé après fork() ?</summary>
+
+Le père et le fils créent chacun leur propre tube séparé, donc ils ne peuvent pas se parler.
+
+</details>
+
+### Méthode pour l'examen : suivre un sémaphore
+
+1. Écris la valeur de départ de E.
+2. Pour chaque P : E = E − 1. Si E < 0, le processus est bloqué ; ajoute-le à la file.
+3. Pour chaque V : E = E + 1. Si E ≤ 0, réveille le premier processus de la file.
+4. Après chaque ligne, écris E et la liste des processus bloqués dans un tableau.
+
+### Méthode pour l'examen : synchroniser avec des sémaphores
+
+1. Liste les règles : « un seul à la fois », « B après A », « attendre si plein », « attendre si vide ».
+2. Donne un sémaphore à chaque règle.
+3. Choisis la valeur de départ : 1 pour « un seul à la fois », 0 pour « attendre un événement », N pour « N places ».
+4. Mets P là où un processus doit attendre, et V là où il libère ou annonce quelque chose.
+5. Prends les sémaphores qui comptent avant le mutex.
+6. Vérifie avec une trace qui commence par le « mauvais » processus.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Trois processus : A affiche « a », B affiche « b », C affiche « c ». La sortie doit toujours être « abc », quel que soit l'ordre de départ. Écris la solution avec des sémaphores.
+
+1. **Règles.** B doit attendre A. C doit attendre B. Deux règles, donc deux sémaphores : `SAB` et `SBC`.
+2. **Valeurs de départ.** Au départ aucun des deux événements n'a eu lieu, donc les deux commencent à 0.
+3. **A.** A n'attend rien : `print("a")`, puis `V(SAB)` pour libérer B.
+4. **B.** `P(SAB)` pour attendre A, puis `print("b")`, puis `V(SBC)` pour libérer C.
+5. **C.** `P(SBC)` pour attendre B, puis `print("c")`.
+
+```text
+Var SAB, SBC : SHARED semaphore (:= 0)
+A : print("a")   V(SAB)
+B : P(SAB)       print("b")   V(SBC)
+C : P(SBC)       print("c")
+```
+
+6. **Vérifie avec C en premier.** C fait P(SBC) : −1, C dort. B fait P(SAB) : −1, B dort. A affiche « a », V(SAB) réveille B. B affiche « b », V(SBC) réveille C. C affiche « c ». La sortie est « abc ».
+
+### À retenir
+
+- P : E − 1, bloque si E < 0. V : E + 1, réveille un processus si E ≤ 0.
+- E = −k veut dire que k processus sont bloqués.
+- Départ à 1 pour l'exclusion mutuelle, 0 pour attendre un événement, N pour N places.
+- Producteur-consommateur : vide = N, plein = 0, mutex = 1 ; le sémaphore qui compte avant le mutex.
+- Un moniteur verrouille pour toi ; tu utilises seulement wait() et signal().
+- Tube : fd[0] lit, fd[1] écrit, créé avant fork().
+
 ## Key points
 
 - Attente non active : SLEEP bloque, WAKEUP réveille. Les sémaphores et les moniteurs l'utilisent.
