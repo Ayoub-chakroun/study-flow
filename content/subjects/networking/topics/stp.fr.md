@@ -182,6 +182,177 @@ Celui de Q. La priorité est comparée avant la MAC, et 4096 < 32768.
 
 </details>
 
+### Erreurs fréquentes
+
+- **Faire de la plus grande priorité la racine.** C'est le **plus petit** Bridge ID qui gagne.
+- **Comparer les MAC avant les priorités.** La priorité passe d'abord. La MAC ne sert qu'à départager une égalité.
+- **Donner un port racine au switch racine.** La racine n'en a pas : tous ses ports sont désignés.
+- **Prendre le coût d'un seul lien.** Un port racine utilise la **somme** des coûts sur tout le chemin jusqu'à la racine.
+- **Choisir le port désigné d'abord par le Bridge ID.** Compare d'abord les coûts des deux switchs vers la racine. Le Bridge ID ne sert qu'en cas d'égalité.
+- **Croire qu'un port bloqué n'entend rien.** Il reçoit toujours les BPDU, c'est ainsi qu'il sait quand prendre le relais.
+- **Donner 30 s pour la convergence classique depuis blocking.** Compte aussi max age : 20 + 15 + 15 = 50 s.
+- **Mettre PortFast entre switchs.** PortFast est pour les ports utilisateurs. UplinkFast est pour les liens entre switchs.
+
+### En une phrase
+
+STP élit comme racine le plus petit Bridge ID, garde le chemin le moins cher de chaque switch vers elle et un port désigné par segment, et bloque le reste.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Expliquer pourquoi des liens redondants créent des boucles.
+- Élire le switch racine à partir des priorités et des adresses MAC.
+- Trouver le port racine de chaque switch en additionnant les coûts des liens.
+- Trouver le port désigné de chaque segment et les ports bloqués.
+- Donner les états des ports et le temps de convergence de STP et de RSTP.
+
+### Étape 1 : pourquoi un câble de secours pose problème
+
+On relie les switchs avec des **câbles en plus**, pour qu'un câble coupé ne coupe pas le réseau. Mais ces câbles en plus créent une **boucle**.
+
+Prends trois switchs en triangle. Un switch inonde un broadcast sur tous ses autres ports. Chaque voisin l'inonde à nouveau, et il revient, encore et encore, sans fin. Les trames Ethernet n'ont aucun compteur qui les arrête. Les copies s'accumulent jusqu'à saturer le réseau : une **tempête de broadcast**.
+
+La solution est de garder un lien **éteint logiquement**, et de ne l'allumer que si un autre lien casse. C'est le rôle du **Spanning Tree Protocol** (STP, IEEE 802.1D). Il tourne tout seul sur chaque switch.
+
+<details><summary>Essaie : pourquoi ne pas simplement retirer le câble de secours ?</summary>
+
+Alors un seul câble coupé couperait le réseau. STP garde le secours prêt et l'allume quand il le faut.
+
+</details>
+
+### Étape 2 : élire le chef (le switch racine)
+
+Chaque switch a un **Bridge ID** = **priorité** + **adresse MAC**. La priorité par défaut est **32768**.
+
+Le switch de **plus petit** Bridge ID devient la **racine**. Compare ainsi :
+
+1. La plus petite **priorité** gagne.
+2. Si les priorités sont égales, la plus petite **MAC** gagne.
+
+Les switchs comparent leurs ID en s'envoyant des **BPDU**, de petits messages dans des trames Ethernet. Les PC les ignorent.
+
+<details><summary>Essaie : S1 a la priorité 32768 et la MAC 00-05. S2 a la priorité 28672 et la MAC 00-09. Qui est racine ?</summary>
+
+S2. La priorité est comparée d'abord, et 28672 < 32768. La MAC ne compte pas ici.
+
+</details>
+
+### Étape 3 : chaque switch choisit son chemin vers le chef (port racine)
+
+Chaque lien a un **coût** qui dépend de son débit :
+
+| Débit | Coût |
+| --- | --- |
+| 10 Mb/s | 100 |
+| 100 Mb/s | 19 |
+| 1 Gb/s | 4 |
+
+Lien plus rapide, coût plus faible. Le coût d'un chemin est la **somme** de ses liens. Chaque switch sauf la racine choisit **un port racine (RP)** : le port du chemin le moins cher vers la racine. C'est comme prendre la route la plus rapide pour rentrer, pas celle qui a l'air la plus courte.
+
+Si deux chemins coûtent pareil, prends celui qui passe par le voisin de plus petit Bridge ID.
+
+<details><summary>Essaie : S3 atteint la racine directement en 100 Mb/s, ou par S4 sur deux liens à 1 Gb/s. Quel est son port racine ?</summary>
+
+Le port vers S4. En direct, cela coûte 19. Par S4, cela coûte 4 + 4 = 8.
+
+</details>
+
+### Étape 4 : un gardien par câble (port désigné), bloquer le reste
+
+Un **segment** est un câble entre deux switchs (ou un hub avec tout ce qui y est branché). Sur chaque segment, exactement un port est **désigné (DP)** : le port du switch le plus proche de la racine.
+
+- Tous les ports de la racine sont désignés (leur coût est 0).
+- Si les deux switchs d'un segment ont le même coût vers la racine, le plus petit Bridge ID gagne.
+- Un port vers un PC est aussi désigné.
+
+Tout port entre switchs qui n'est ni port racine ni port désigné est **bloqué**.
+
+Les ports racines et les ports désignés **transmettent**. Les ports bloqués non, mais ils continuent d'écouter les BPDU.
+
+<details><summary>Essaie : sur le câble entre S2 (coût 19 vers la racine) et S3 (coût 8), quel port est désigné ?</summary>
+
+Celui de S3, car 8 < 19.
+
+</details>
+
+### Étape 5 : comment un port se réveille (états et temporisateurs)
+
+Un port passe par des états :
+
+| État | Envoie des données | Apprend les MAC |
+| --- | --- | --- |
+| Blocking | Non | Non |
+| Listening | Non | Non |
+| Learning | Non | Oui |
+| Forwarding | Oui | Oui |
+
+La racine envoie une BPDU toutes les **2 s** (hello). Si un port bloqué n'entend rien pendant **20 s** (max age), il avance : **15 s** en listening, **15 s** en learning, puis forwarding. Total : **20 + 15 + 15 = 50 s**.
+
+<details><summary>Essaie : dans quel état un port remplit-il la table MAC sans envoyer de données ?</summary>
+
+Learning.
+
+</details>
+
+### Étape 6 : aller plus vite
+
+- **PortFast** : sur un port vers un PC, on saute l'attente et on transmet tout de suite.
+- **BPDU guard** : si une BPDU arrive sur un port de PC, on le bloque. Cela empêche de brancher un switch qui se déclare racine.
+- **UplinkFast** : entre switchs, reprise en moins de 6 s.
+- **RSTP** (Rapid STP) : max age vaut 3 × hello = 6 s, les états sont discarding, learning, forwarding, et la convergence prend au plus **21 s**. Un port **alternate** est un secours prêt pour le port racine.
+
+<details><summary>Essaie : quelle fonctionnalité va sur le port d'un PC de salle de TP ?</summary>
+
+PortFast, idéalement avec BPDU guard.
+
+</details>
+
+### Méthode pour l'examen : élire l'arbre recouvrant
+
+1. **Racine** : plus petite priorité, puis plus petite MAC. Écris-la.
+2. **Ports racines** : pour chaque autre switch, liste chaque chemin vers la racine et additionne les coûts. Le chemin le moins cher donne le RP. Égalité : voisin de plus petit Bridge ID.
+3. **Ports désignés** : pour chaque segment entre switchs, compare les coûts des deux switchs vers la racine. Le plus petit coût obtient le DP. Égalité : plus petit Bridge ID. Tous les ports de la racine sont DP.
+4. **Ports bloqués** : tout port switch-switch qui n'est ni RP ni DP.
+5. Vérifie : il doit y avoir exactement un port bloqué par boucle.
+
+### Méthode pour l'examen : questions sur les temporisateurs
+
+1. STP classique, depuis blocking : 20 (max age) + 15 (listening) + 15 (learning) = **50 s**.
+2. STP classique, depuis listening seulement : 15 + 15 = **30 s**.
+3. RSTP : 6 (max age) + 15 = **21 s** au plus.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Quatre switchs forment un carré : S2–S1, S1–S4, S4–S3, S3–S2.
+
+| Switch | Priorité | MAC |
+| --- | --- | --- |
+| S1 | 32768 | 00-0A |
+| S2 | 4096 | 00-0C |
+| S3 | 32768 | 00-01 |
+| S4 | 32768 | 00-0B |
+
+S2–S1 et S1–S4 sont à 1 Gb/s (coût 4). S3–S2 et S4–S3 sont à 100 Mb/s (coût 19). Trouve la racine, les ports racines, les ports désignés et le port bloqué.
+
+1. **Racine.** S2 a la plus petite priorité, 4096. S3 a la plus petite MAC, mais la priorité passe d'abord. **S2 est racine.**
+2. **Port racine de S1.** Directement vers S2 : 4. Par S4 et S3 : 4 + 19 + 19 = 42. **RP : vers S2** (coût 4).
+3. **Port racine de S3.** Directement vers S2 : 19. Par S4 et S1 : 19 + 4 + 4 = 27. **RP : vers S2** (coût 19).
+4. **Port racine de S4.** Par S1 : 4 + 4 = 8. Par S3 : 19 + 19 = 38. **RP : vers S1** (coût 8).
+5. **Segments S2–S1 et S3–S2.** S2 est racine, donc les ports de S2 sont **DP**.
+6. **Segment S1–S4.** S1 coûte 4, S4 coûte 8. **Le port de S1 est DP.** Le port de S4 est son RP.
+7. **Segment S4–S3.** S4 coûte 8, S3 coûte 19. **Le port de S4 est DP.** Le port de S3 sur ce segment n'est ni RP ni DP : **bloqué**.
+
+**Réponse :** racine S2 ; RP S1 → S2, S3 → S2, S4 → S1 ; le port de S3 vers S4 est bloqué. Une boucle, un port bloqué.
+
+### À retenir
+
+- Les câbles en plus créent des boucles et des tempêtes de broadcast. STP bloque le secours.
+- Bridge ID = priorité (32768 par défaut) + MAC. Le plus petit est racine. La priorité d'abord.
+- Coûts 100, 19, 4 pour 10 Mb/s, 100 Mb/s, 1 Gb/s, additionnés le long du chemin.
+- Un RP par switch non racine, un DP par segment, on bloque le reste.
+- STP classique 50 s, RSTP au plus 21 s. PortFast pour les PC.
+
 ## Key points
 
 - Les liens redondants créent des boucles et des tempêtes de broadcast. STP (802.1D) bloque les ports de secours.
