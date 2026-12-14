@@ -168,6 +168,211 @@ Because it is what lets data be entered once and shared everywhere in real time,
 
 </details>
 
+### Worked example: follow one sale through Odoo
+
+**Task** (exam style): Café Atlas is interested in 10 coffee machines at 1,200 DT each. Trace the sale in Odoo from the first contact to the accounting entry. The client pays a 30% down payment. Say how much it is, and what remains on the final invoice.
+
+**Step 1: the CRM.** The first contact is a **lead** (piste). Once the sales rep checks the interest is real, it becomes a **qualified lead** (prospect). It moves through the pipeline stages: New, Qualified, Proposition.
+
+**Step 2: the quotation.** The commercial proposal is accepted, so the rep makes a **quotation** (devis) for 10 × 1,200 = **12,000 DT** and emails it to the client.
+
+**Step 3: the sales order.** The client agrees. The quotation is **confirmed** and becomes a **sales order**. That allows the delivery.
+
+**Step 4: the down payment.** From the confirmed quotation, the rep invoices a **down payment** of 30%: 12,000 × 0.30 = **3,600 DT**.
+
+**Step 5: delivery, invoice, payment.** The machines are delivered. The final invoice shows 12,000 − 3,600 = **8,400 DT** still to pay. It is confirmed and posted after delivery and payment.
+
+**Step 6: the accounting entry.** The payment produces the **accounting entry**, and the opportunity is marked won.
+
+Every step reads and writes the **same database**. The client typed in the CRM is the client on the invoice. Nobody types it twice.
+
+**Answer:** opportunity, quotation (12,000 DT), sales order, down payment (3,600 DT), delivery, final invoice (8,400 DT), payment, accounting entry.
+
+### Common mistakes
+
+- **Defining an ERP as "many modules".** The key is the **single database** shared by the modules.
+- **Forgetting the workflow engine.** It is the second principle: a recorded piece of data is propagated to the other modules automatically.
+- **Mixing up the three tiers and Odoo's three components.** The tiers are presentation, applications, database. Odoo's components are odoo-server, odoo-client and odoo-web.
+- **Naming the wrong database for Odoo.** odoo-server stores its data in PostgreSQL.
+- **Saying open source means free.** There is no licence cost, but maintenance and support still cost money.
+- **Swapping quotation and sales order.** The quotation comes first. Once confirmed, it becomes the sales order.
+- **Putting the receipt in the sales flow.** Receipt belongs to purchases. Sales have a delivery.
+
+### In one sentence
+
+An ERP is compatible modules on one shared database with a workflow engine that spreads each entry, and Odoo is an open-source ERP built on PostgreSQL.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Define an ERP and give its two founding principles.
+- Explain why one shared database matters.
+- Tell the three tiers from Odoo's three components.
+- Give examples of proprietary and open-source ERPs.
+- Write the sales and purchase flows of Odoo in order.
+
+### Step 1: one database for the whole company
+
+Imagine a school where the secretary, the accountant and the library each keep their own list of students. A student changes address and only one list is updated. Now the lists disagree.
+
+An **ERP** (Enterprise Resource Planning, **PGI** in French) fixes this. It is **a group of functional modules linked to a single database**. Sales, stock, accounting and payroll all read and write the same data. It is the **backbone** of the company.
+
+<details><summary>Try it: what is the French name of an ERP?</summary>
+
+PGI, Progiciel de Gestion Intégré.
+
+</details>
+
+### Step 2: the two principles
+
+1. **Independent but fully compatible modules** on **one shared database**.
+2. A **workflow engine**: when data is recorded, it is sent automatically to the modules that need it, following set rules.
+
+Example: a confirmed sale tells the stock module to prepare a delivery, without anyone typing it again.
+
+<details><summary>Try it: which part of an ERP spreads new data to the other modules?</summary>
+
+The workflow engine.
+
+</details>
+
+### Step 3: what you gain
+
+Data is entered **once** and shared everywhere in **real time**. Everyone sees the same version. From that come the advantages:
+
+- **integrity and uniqueness**: no duplicate data;
+- **consistency**: everyone uses the same information;
+- **better coordination** between departments;
+- **lower costs**: one system to maintain and to learn;
+- **stock control** and **financial follow-up**;
+- **security**: central rules, every transaction traceable.
+
+<details><summary>Try it: name the advantage that means "no duplicate information".</summary>
+
+Integrity and uniqueness of the information system.
+
+</details>
+
+### Step 4: three tiers
+
+An ERP is client-server on three levels:
+
+- **Presentation**: the screens the user sees.
+- **Applications**: the processing.
+- **Database**: the stored data.
+
+<details><summary>Try it: which tier depends on the user's operating system?</summary>
+
+Presentation, the user interface.
+
+</details>
+
+### Step 5: proprietary or open source
+
+| Type | Cost | Examples |
+| --- | --- | --- |
+| **Proprietary** | Buy a licence | SAP, Oracle, Sage, Microsoft Dynamics NAV |
+| **Open source** | No licence, but pay for maintenance and support | Odoo, Compiere, Openbravo, ERP5 |
+
+<details><summary>Try it: is Sage proprietary or open source?</summary>
+
+Proprietary.
+
+</details>
+
+### Step 6: meet Odoo
+
+**Odoo** was founded in **2005** in **Belgium** by **Fabien Pinckaers**. Its old names are **Tiny ERP** and **OpenERP**. It is open source and used through a **web interface**.
+
+Its three components:
+
+- **odoo-server**: the server, which stores the data in **PostgreSQL**;
+- **odoo-client**: the client on the user's machine;
+- **odoo-web**: the web server, for use from a browser.
+
+A **module** is a folder with **Python** code (business objects, ORM, workflows, reports) and **XML** files (views, menus, actions, data).
+
+<details><summary>Try it: which database does Odoo use?</summary>
+
+PostgreSQL.
+
+</details>
+
+### Step 7: using Odoo
+
+- **Install an app**: home menu, Applications, pick the app, Install, Confirm.
+- **Import**: in the app, Favourites, Import records. **Export**: list view, select, Export all.
+- **Add a contact**: Create, choose Individual or Company, fill in, Save.
+
+The **CRM** keeps every contact with clients. A **lead** becomes a **qualified lead** (prospect), then moves through the **pipeline** stages until it is won.
+
+<details><summary>Try it: what is a qualified lead called in French?</summary>
+
+Un prospect.
+
+</details>
+
+### Step 8: the sales and purchase flows
+
+**Sales:** CRM opportunity → quotation → sales order → delivery → invoice → payment → accounting entry.
+
+**Purchases**, the mirror: request for quotation → purchase order → receipt → invoice → payment → accounting entry.
+
+A **down payment** can be invoiced from the confirmed quotation, as a percentage or a fixed amount, before the final invoice.
+
+<details><summary>Try it: what comes right after a confirmed quotation in the sales flow?</summary>
+
+The sales order, which allows the delivery.
+
+</details>
+
+### Exam recipe: "define an ERP and its principles"
+
+1. Definition: functional modules linked to a single database, the backbone of the company. Give the French name PGI.
+2. Principle 1: compatible modules on one shared database.
+3. Principle 2: a workflow engine that propagates data.
+4. Add the result: data entered once, shared in real time, no redundancy.
+
+### Exam recipe: "write the flow"
+
+1. Sales or purchases? Sales has a delivery, purchases have a receipt.
+2. Start from the first document: opportunity (sales) or request for quotation (purchases).
+3. Write the chain with arrows, and end with payment and the accounting entry.
+4. If there is a down payment, compute it from the confirmed quotation's total.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** A small company keeps sales in one program, stock in a spreadsheet and accounting in another program. It plans to move to Odoo.
+
+1. Give two problems of the current situation and how an ERP solves them.
+2. Define an ERP and give its two principles.
+3. Is Odoo proprietary or open source? What should the company still budget for?
+4. Name Odoo's three components and its database.
+5. The company buys 200 boxes from a supplier. Write the purchase flow in Odoo.
+
+**Solution.**
+
+1. **Problems.** The same product is typed in three places, which wastes time and causes typing errors. The three copies end up different, so the figures cannot be analysed. With an ERP, each piece of data is entered once in a single database and shared in real time.
+
+2. **Definition.** An ERP (PGI) is a group of functional modules linked to a single database. Principle 1: independent but compatible modules on one shared database. Principle 2: a workflow engine propagates each recorded piece of data to the modules that need it.
+
+3. **Type.** Odoo is open source, so there is no licence to buy. The company should still budget for maintenance and technical support.
+
+4. **Components.** odoo-server, odoo-client and odoo-web. The data is stored in PostgreSQL.
+
+5. **Purchase flow.** Request for quotation → purchase order → receipt of the 200 boxes → invoice → payment → accounting entry.
+
+**Answer:** duplicate typing and inconsistent data are solved by one shared database. Odoo is open source but needs a support budget, and the purchase goes from request for quotation to accounting entry.
+
+### Remember this
+
+- ERP = PGI = functional modules on one single database.
+- Two principles: compatible modules on a shared database, and a workflow engine.
+- Three tiers: presentation, applications, database.
+- Odoo: 2005, Belgium, Fabien Pinckaers, open source. odoo-server, odoo-client, odoo-web, PostgreSQL.
+- Sales: opportunity, quotation, order, delivery, invoice, payment, accounting entry. Purchases: request for quotation, order, receipt, invoice, payment, entry.
+
 ## Key points
 
 - ERP = PGI = functional modules on one single database. The backbone of the company.

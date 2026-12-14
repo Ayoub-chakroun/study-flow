@@ -106,6 +106,202 @@ The project charter comes from phase 1, project preparation. The cutover plan co
 
 </details>
 
+### Worked example: place deliverables and ARICE items
+
+**Task** (exam style): a textile company implements SAP with ASAP. (a) Place each deliverable in its phase: cutover plan, project charter, BPML, performance report, operating mode per transaction (MOT). (b) Classify each piece of work under one ARICE letter.
+
+**Part (a).** Go through the phases in order and ask what each one produces.
+
+| Deliverable | Phase | Why |
+| --- | --- | --- |
+| Project charter | 1. Project preparation | It fixes goals, resources, schedule, budget, KPIs and committees before anything else |
+| BPML | 2. Business blueprint | It lists the business processes, one of the blueprint worksheets |
+| MOT | 3. Realisation | It describes how each configured transaction is used |
+| Cutover plan | 4. Final preparation | It plans the switch to production |
+| Performance report | 5. Go live and support | It measures the system once it runs in production |
+
+**Part (b).** Read each letter of ARICE and match the work to it.
+
+| Work | ARICE |
+| --- | --- |
+| Decide who may approve a purchase order | **A**uthorization |
+| A monthly sales report per region | **R**eports |
+| Link SAP with the bank's system | **I**nterfaces |
+| Move 5,000 client records from the old software | **C**onversions |
+| Add a field that standard SAP does not have | **E**xtensions |
+
+**Answer:** charter 1, BPML 2, MOT 3, cutover plan 4, performance report 5. The five pieces of work are A, R, I, C and E in that order.
+
+### Common mistakes
+
+- **Swapping phases 4 and 5.** Phase 4, final preparation, plans the switch (cutover plan, load tests). Phase 5 is the live system and its performance report.
+- **Putting ARICE in realisation.** ARICE is a tool of phase 2, the business blueprint. The specific developments it lists are built in phase 3.
+- **Reading the C of ARICE as "configuration".** It means conversions, moving data from the old system.
+- **Writing "zero specific development" as a goal you can reach.** The course calls it an illusion: data transition, reports, interfaces and personalisation always need some work.
+- **Mixing the two approaches.** Needs-driven is high level, global and wanted by the business actors. ERP-driven is low level, local and pushed by the vendor and integrators.
+- **Calling ASAP a strategy.** ASAP is a method by SAP. Big bang and incremental are strategies.
+
+### In one sentence
+
+An ERP project closes the gap between needs and standard functions, and ASAP runs it in five phases, with ARICE listing the specific work.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Say why installing an ERP is hard, and why "zero specific" never happens.
+- Compare the needs-driven and the ERP-driven approaches.
+- Name the implementation methods and the strategies.
+- Give the five ASAP phases in order, with their main deliverables.
+- Expand ARICE, OSL, BPML, DL and AL.
+
+### Step 1: why an ERP project is hard
+
+An ERP project touches **10 to 20% of the staff**. People change their habits, occasional users must cope, there are more transactions, and new interfaces are needed.
+
+The biggest problem is **fit**. Picture two circles: what the company needs, and what the ERP offers. They only **partly overlap**. The project is the work of closing that gap.
+
+<details><summary>Try it: what share of the staff does an ERP project touch?</summary>
+
+10 to 20%.
+
+</details>
+
+### Step 2: four engineering problems
+
+To close the gap, the course lists four problems, in order:
+
+1. Grasp the **conceptual mismatch** between the levels.
+2. Analyse the **correlation** between the needs and the ERP's functions.
+3. **Model the fitness** of the planned solution.
+4. **Refine** that fit and **evaluate** its quality.
+
+Read them as: see the gap, compare, model, improve.
+
+<details><summary>Try it: which problem comes right after "grasp the conceptual mismatch"?</summary>
+
+Analyse the correlation between the organisation's needs and the ERP's functions.
+
+</details>
+
+### Step 3: start from the needs or from the ERP?
+
+| | Needs-driven | ERP-driven |
+| --- | --- | --- |
+| Level | High | Low |
+| Looks at | Goals and strategy | The tool's functions |
+| Vision | Global | Local |
+| Wanted by | The business actors | The vendor and integrators |
+| Gives | A system that fits the needs exactly | The ERP's standard functions, by configuration only |
+
+The ERP-driven way is cheaper, because it only sets parameters. The needs-driven way fits better.
+
+<details><summary>Try it: which approach has a local vision?</summary>
+
+The ERP-driven approach.
+
+</details>
+
+### Step 4: "zero specific" is an illusion
+
+Two things break the dream of a pure standard ERP:
+
+- **The scope drifts.** It is fuzzy at the start, so a module is added, another company joins, or a better function appears.
+- **Some development is unavoidable**: moving the old data, reports, interfaces, personalisation, and adapting the organisation.
+
+<details><summary>Try it: give two kinds of unavoidable specific work.</summary>
+
+Any two of: data transition, reporting, interfaces, personalisation.
+
+</details>
+
+### Step 5: methods and strategies
+
+A **method** is a firm's way of running the project. **ASAP** belongs to SAP. Others: Implex (Intentia), Rapid RE (Gateway Consulting), Fast Track (Deloitte & Touche), Total Solution and Accelerated Migration (Ernst & Young).
+
+A **strategy** says how much goes live at once: **big bang** (everything together), **incremental** (by batches), or optimising the existing version.
+
+<details><summary>Try it: is big bang a method or a strategy?</summary>
+
+A strategy.
+
+</details>
+
+### Step 6: the five ASAP phases
+
+Think of moving house: plan the move, draw the new layout, set up the rooms, pack and test the truck, then live there.
+
+1. **Project preparation**: plan, set the scope, organise the team, hold the kick-off meeting. Gives the **project charter** and the **change management charter**.
+2. **Business blueprint**: describe the company structure and the business processes. Tools: Q&Adb and **ARICE**. Gives the **blueprint** and the worksheets OSL, BPML, DL, AL.
+3. **Realisation**: configure the system, build the specific developments (ABAP, interfaces), run integration tests. Gives the configuration and test plan, the MOT and training material.
+4. **Final preparation**: plan the switch to production. Gives **load and volume tests**, the **cutover plan**, end-user training material and the **operations manual**.
+5. **Go live and support**: support the live system and close the project. Gives the **performance report**.
+
+<details><summary>Try it: in which phase is the kick-off meeting held?</summary>
+
+Phase 1, project preparation.
+
+</details>
+
+### Step 7: the abbreviations
+
+- **ARICE**: Authorization, Reports, Interfaces, Conversions, Extensions. It lists the specific work, in phase 2.
+- **OSL**: Organisational Structure List.
+- **BPML**: Business Process Master List.
+- **DL**: Development List.
+- **AL**: Authorization List.
+
+<details><summary>Try it: what does the C of ARICE stand for?</summary>
+
+Conversions: moving data from the old system into the ERP.
+
+</details>
+
+### Exam recipe: "give the ASAP phases"
+
+1. Write the five names in order: preparation, blueprint, realisation, final preparation, go live and support.
+2. Under each, put its key deliverable: charter, blueprint, configuration and tests, cutover plan, performance report.
+3. Mention ARICE in phase 2 if there is room.
+
+### Exam recipe: "what are the difficulties of an ERP project?"
+
+1. Fit to the needs: needs and functions only partly overlap.
+2. The four engineering problems: mismatch, correlation, model, refine.
+3. Scope drift.
+4. Unavoidable specific developments, so "zero specific" is an illusion.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** A food company chooses SAP. The integrator promises "standard SAP, zero specific development, live in six months".
+
+1. Give the five ASAP phases in order.
+2. In which phase is ARICE used, and what does it stand for?
+3. Name two deliverables of phase 1 and two of phase 4.
+4. Comment on the promise "zero specific development".
+5. Which approach does the integrator follow: needs-driven or ERP-driven? Give two features of it.
+
+**Solution.**
+
+1. **Phases.** Project preparation, business blueprint, realisation, final preparation, go live and support.
+
+2. **ARICE.** In phase 2, the business blueprint. It stands for Authorization, Reports, Interfaces, Conversions, Extensions.
+
+3. **Deliverables.** Phase 1: the project charter and the change management charter. Phase 4: the cutover plan and the load and volume tests (also the training material and the operations manual).
+
+4. **The promise.** It is an illusion. The scope will drift, for example when a module is added. The company's old data must be converted, and reports and interfaces are almost always needed.
+
+5. **Approach.** ERP-driven: only parameter setting and configuration. It is low level and local, and it is the approach the vendor and integrators want.
+
+**Answer:** five phases from preparation to go live, ARICE in the blueprint, charter and change charter in phase 1, cutover plan and load tests in phase 4, and an ERP-driven promise that ignores scope drift and unavoidable specific work.
+
+### Remember this
+
+- Fit to needs is the core problem: needs and ERP functions only partly overlap.
+- Needs-driven: high level, global. ERP-driven: low level, local, configuration only.
+- "Zero specific" is an illusion.
+- ASAP: preparation, blueprint, realisation, final preparation, go live.
+- ARICE: Authorization, Reports, Interfaces, Conversions, Extensions, in the blueprint.
+
 ## Key points
 
 - An ERP project touches 10–20% of the staff. Fit to needs is the core problem.
