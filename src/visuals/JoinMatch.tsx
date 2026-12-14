@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-const emps = [{ name: 'Ali', dept: 10 }, { name: 'Sana', dept: 20 }, { name: 'Omar', dept: 10 }];
-const depts = [{ no: 10, name: 'Production' }, { no: 20, name: 'Finance' }];
+const emps = [{ name: 'SMITH', dept: 20 }, { name: 'ALLEN', dept: 30 }, { name: 'CLARK', dept: 10 }];
+const depts = [{ no: 10, name: 'ACCOUNTING' }, { no: 20, name: 'RESEARCH' }, { no: 30, name: 'SALES' }];
 
 /** A join pairs employees with departments. Forget the ON condition and every employee pairs with every department. */
 export function JoinMatch() {
@@ -13,9 +13,9 @@ export function JoinMatch() {
         <button type="button" className={withOn ? 'chip chip-on' : 'chip'} onClick={() => setWithOn(true)}>With ON condition</button>
         <button type="button" className={!withOn ? 'chip chip-on' : 'chip'} onClick={() => setWithOn(false)}>Forget the ON</button>
       </div>
-      <pre className="sql-line"><code>{`SELECT e.name, d.name\nFROM Emp e JOIN Dept d${withOn ? '\n  ON e.dept = d.no' : ''};`}</code></pre>
+      <pre className="sql-line"><code>{`SELECT e.ENAME, d.DNAME\nFROM EMP e JOIN DEPT d${withOn ? '\n  ON e.DEPTNO = d.DEPTNO' : ''};`}</code></pre>
       <table className="sql-table">
-        <thead><tr><th>employee</th><th>department</th></tr></thead>
+        <thead><tr><th>ENAME</th><th>DNAME</th></tr></thead>
         <tbody>
           {pairs.map((p) => (
             <tr key={p.e.name + p.d.no} className={p.match ? 'row-hit' : 'row-miss'}>
@@ -26,7 +26,7 @@ export function JoinMatch() {
       </table>
       <p className="visual-label">
         <strong>{pairs.length}</strong> rows.{' '}
-        {withOn ? 'Each employee is paired with their own department only.' : `3 employees times 2 departments gives ${3 * 2} rows. Most of them are wrong.`}
+        {withOn ? 'Each employee is paired with their own department only.' : `${emps.length} employees times ${depts.length} departments gives ${emps.length * depts.length} rows. Most of them are wrong.`}
       </p>
     </div>
   );

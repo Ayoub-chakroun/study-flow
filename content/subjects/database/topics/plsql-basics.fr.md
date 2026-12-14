@@ -528,8 +528,8 @@ A: `DBMS_OUTPUT.PUT_LINE('texte');`
 Q: Opérateur d'affectation en PL/SQL ?
 A: `:=`
 
-Q: Que signifie `employee.salary%TYPE` ?
-A: Une variable du même type que la colonne salary.
+Q: Que signifie `EMP.SAL%TYPE` ?
+A: Une variable du même type que la colonne SAL d'EMP.
 
 Q: Que donne `employee%ROWTYPE` ?
 A: Une variable qui contient une ligne entière de la table.

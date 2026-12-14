@@ -609,7 +609,7 @@ Q: Subquery returning a list, which operator?
 A: `IN` or `NOT IN`.
 
 Q: Employees with a salary under the average?
-A: `WHERE salary < (SELECT AVG(salary) FROM emp)`
+A: `WHERE SAL < (SELECT AVG(SAL) FROM EMP)`
 
 Q: Why can NOT IN return nothing?
 A: If the subquery list contains NULL, no value can be proven different from it.
@@ -622,7 +622,7 @@ A: Gives 0 when x is NULL.
 
 ## Quiz
 
-### What does a join condition `ON e.NumDept = d.NumDept` do?
+### What does a join condition `ON e.DEPTNO = d.DEPTNO` do?
 - [ ] Deletes unmatched rows from both tables
 - [x] Pairs each employee with the department having the same number
 - [ ] Sorts the rows
@@ -652,10 +652,10 @@ A: Gives 0 when x is NULL.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT e.NomE, d.NomDept
+   SELECT e.ENAME, d.DNAME
    FROM EMP e
-   JOIN DEPT d ON e.NumDept = d.NumDept
-   ORDER BY d.NomDept;
+   JOIN DEPT d ON e.DEPTNO = d.DEPTNO
+   ORDER BY d.DNAME;
    ```
 
    </details>
@@ -663,17 +663,17 @@ A: Gives 0 when x is NULL.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT NomE FROM EMP
-   WHERE Salaire = (SELECT MAX(Salaire) FROM EMP);
+   SELECT ENAME FROM EMP
+   WHERE SAL = (SELECT MAX(SAL) FROM EMP);
    ```
 
    </details>
-3. Show the employees with no commission. Then, separately, the names of employees paid between 6000 and 10000.
+3. Show the employees with no commission. Then, separately, the names of employees paid between 1000 and 2000.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT * FROM EMP WHERE Comm IS NULL;
-   SELECT NomE FROM EMP WHERE Salaire BETWEEN 6000 AND 10000;
+   SELECT * FROM EMP WHERE COMM IS NULL;
+   SELECT ENAME FROM EMP WHERE SAL BETWEEN 1000 AND 2000;
    ```
 
    </details>

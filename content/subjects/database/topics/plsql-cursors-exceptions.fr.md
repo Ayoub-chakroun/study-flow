@@ -522,18 +522,18 @@ A: Transmet la même exception au bloc externe.
 
    ```sql
    DECLARE
-     CURSOR c_emp IS SELECT nom, salaire FROM employe;
-     v_nom employe.nom%TYPE;
-     v_sal employe.salaire%TYPE;
+     CURSOR c_emp IS SELECT ENAME, SAL FROM EMP;
+     v_name EMP.ENAME%TYPE;
+     v_sal  EMP.SAL%TYPE;
    BEGIN
      OPEN c_emp;
-     FETCH c_emp INTO v_nom, v_sal;
+     FETCH c_emp INTO v_name, v_sal;
      IF c_emp%NOTFOUND THEN
        DBMS_OUTPUT.PUT_LINE('No employee found.');
      ELSE
        WHILE c_emp%FOUND LOOP
-         DBMS_OUTPUT.PUT_LINE('Name: ' || v_nom || ' - Salary: ' || v_sal);
-         FETCH c_emp INTO v_nom, v_sal;
+         DBMS_OUTPUT.PUT_LINE('Name: ' || v_name || ' - Salary: ' || v_sal);
+         FETCH c_emp INTO v_name, v_sal;
        END LOOP;
      END IF;
      CLOSE c_emp;
@@ -545,24 +545,24 @@ A: Transmet la même exception au bloc externe.
    ```
 
    </details>
-2. Pour les employés du département Ventes, augmente de 20 % les salaires inférieurs à 1500 et de 10 % les autres.
+2. Pour les employés de SALES (département 30), augmente de 20 % les salaires inférieurs à 1500 et de 10 % les autres.
    <details><summary>Solution</summary>
 
    ```sql
    DECLARE
      CURSOR c_emp IS
-       SELECT id, salaire FROM employes WHERE departement = 'Ventes';
-     v_id      employes.id%TYPE;
-     v_salaire employes.salaire%TYPE;
+       SELECT EMPNO, SAL FROM EMP WHERE DEPTNO = 30;
+     v_empno EMP.EMPNO%TYPE;
+     v_sal   EMP.SAL%TYPE;
    BEGIN
      OPEN c_emp;
      LOOP
-       FETCH c_emp INTO v_id, v_salaire;
+       FETCH c_emp INTO v_empno, v_sal;
        EXIT WHEN c_emp%NOTFOUND;
-       IF v_salaire < 1500 THEN
-         UPDATE employes SET salaire = v_salaire * 1.20 WHERE id = v_id;
+       IF v_sal < 1500 THEN
+         UPDATE EMP SET SAL = v_sal * 1.20 WHERE EMPNO = v_empno;
        ELSE
-         UPDATE employes SET salaire = v_salaire * 1.10 WHERE id = v_id;
+         UPDATE EMP SET SAL = v_sal * 1.10 WHERE EMPNO = v_empno;
        END IF;
      END LOOP;
      CLOSE c_emp;

@@ -531,8 +531,8 @@ A: `DBMS_OUTPUT.PUT_LINE('text');`
 Q: Assignment operator in PL/SQL?
 A: `:=`
 
-Q: What does `employee.salary%TYPE` mean?
-A: A variable with the same type as the column salary.
+Q: What does `EMP.SAL%TYPE` mean?
+A: A variable with the same type as the column SAL of EMP.
 
 Q: What does `employee%ROWTYPE` give?
 A: A variable holding a whole row of the table.
