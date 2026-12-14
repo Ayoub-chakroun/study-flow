@@ -22,16 +22,36 @@ La machine A (192.0.2.1) veut envoyer des données à B (192.0.2.2) et ne conna�
 
 A enregistre la réponse dans sa **table ARP**, puis envoie les données IP dans des trames vers B.
 
-```mermaid
-sequenceDiagram
-  participant A as A 192.0.2.1
-  participant LAN as Tous les hôtes
-  participant B as B 192.0.2.2
-  A->>LAN: Requête ARP (broadcast) : qui a 192.0.2.2 ?
-  LAN-->>B: B reconnaît son IP
-  B->>A: Réponse ARP (unicast) : 192.0.2.2 est à la MAC de B
-  Note over A: A l'enregistre dans sa table ARP
-```
+<figure class="fig">
+<svg viewBox="0 0 340 323" role="img" aria-label="ARP : A demande l'adresse MAC de B">
+<rect class="f-a" x="3" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="21.7">A</text>
+<text class="f-xs" x="57" y="37.7">192.0.2.1</text>
+<rect class="f-a" x="116" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="21.7">Tous les</text>
+<text class="f-xs" x="170" y="37.7">hôtes</text>
+<rect class="f-a" x="230" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="21.7">B</text>
+<text class="f-xs" x="283" y="37.7">192.0.2.2</text>
+<path class="f-conn f-dash" d="M57,48 V321 M170,48 V321 M283,48 V321"/>
+<text class="f-s f-ink f-halo" x="113" y="79.0">Requête ARP (broadcast)</text>
+<text class="f-s f-ink f-halo" x="113" y="96.0">:</text>
+<text class="f-s f-ink f-halo" x="113" y="113.0">qui a 192.0.2.2 ?</text>
+<path class="f-line" d="M57,125 L160.0,125"/>
+<polygon class="f-head" points="168.0,125 157.0,119 157.0,131"/>
+<text class="f-s f-ink f-halo" x="227" y="156.0">B reconnaît son IP</text>
+<path class="f-line f-dash" d="M170,168 L273.3,168"/>
+<polygon class="f-head" points="281.3,168 270.3,162 270.3,174"/>
+<text class="f-s f-ink f-halo" x="170" y="199.0">Réponse ARP (unicast) :</text>
+<text class="f-s f-ink f-halo" x="170" y="216.0">192.0.2.2 est à la MAC de</text>
+<text class="f-s f-ink f-halo" x="170" y="233.0">B</text>
+<path class="f-line" d="M283,245 L66.7,245"/>
+<polygon class="f-head" points="58.7,245 69.7,239 69.7,251"/>
+<rect class="f-box" x="4" y="263" width="196" height="46" rx="4"/>
+<text class="f-s f-ink" x="102" y="282.0">A l'enregistre dans sa</text>
+<text class="f-s f-ink" x="102" y="299.0">table ARP</text>
+</svg>
+</figure>
 
 ### À travers un routeur
 

@@ -60,12 +60,24 @@ Un port vers un PC ou une imprimante est aussi désigné. Un segment est un doma
 
 Trois switchs, tous de priorité 32768, tous les liens à 100 Mb/s (coût 19). Adresses MAC : S1 `…01`, S2 `…02`, S3 `…03`.
 
-```mermaid
-flowchart TB
-  S1["S1 (racine)"] -- "DP — RP" --- S2
-  S1 -- "DP — RP" --- S3
-  S2 -- "DP — bloqué" --- S3
-```
+<figure class="fig">
+<svg viewBox="0 0 340 272" role="img" aria-label="Spanning tree : S3 bloque son port vers S2">
+<rect class="f-a" x="100" y="6" width="140" height="30" rx="6"/>
+<text class="f-b" x="170" y="26.4">S1 (racine)</text>
+<rect class="f-a" x="10" y="212" width="100" height="30" rx="6"/>
+<text class="f-b" x="60" y="232.4">S2</text>
+<rect class="f-a" x="230" y="212" width="100" height="30" rx="6"/>
+<text class="f-b" x="280" y="232.4">S3</text>
+<path class="f-line" d="M130,46 L72,212 M210,46 L268,212 M110,232 L230,232"/>
+<text class="f-s f-b f-acc" x="116" y="80.0">DP</text>
+<text class="f-s f-b" x="68" y="190.0">RP</text>
+<text class="f-s f-b f-acc" x="224" y="80.0">DP</text>
+<text class="f-s f-b" x="272" y="190.0">RP</text>
+<text class="f-s f-b f-acc" x="116" y="224.0">DP</text>
+<text class="f-s f-b f-bad" x="224" y="260.0">bloqué</text>
+<path class="f-line-r" d="M210,225 L222,239 M222,225 L210,239"/>
+</svg>
+</figure>
 <p class="caption">Le port de S3 vers S2 est bloqué. La boucle a disparu.</p>
 
 1. Même priorité, donc la plus petite MAC gagne : **S1 est racine**.

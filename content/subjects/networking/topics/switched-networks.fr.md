@@ -27,14 +27,27 @@ Le réseau commuté **sans frontières** de Cisco connecte n'importe qui, n'impo
 
 ### La hiérarchie à trois couches
 
-```mermaid
-flowchart TB
-  C1[Cœur] --- C2[Cœur]
-  C1 --- D1[Distribution]
-  C2 --- D2[Distribution]
-  D1 --- A1[Accès] & A2[Accès]
-  D2 --- A3[Accès] & A4[Accès]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 238" role="img" aria-label="Modèle à trois couches : cœur, distribution, accès">
+<path class="f-line" d="M155,19 H185 M85,34 V104 M255,34 V104 M70,134 L42,204 M100,134 L128,204 M240,134 L212,204 M270,134 L298,204"/>
+<rect class="f-a" x="15" y="4" width="140" height="30" rx="6"/>
+<text class="f-b" x="85" y="24.4">Cœur</text>
+<rect class="f-a" x="185" y="4" width="140" height="30" rx="6"/>
+<text class="f-b" x="255" y="24.4">Cœur</text>
+<rect class="f-a" x="10" y="104" width="150" height="30" rx="6"/>
+<text class="f-b" x="85" y="124.4">Distribution</text>
+<rect class="f-a" x="180" y="104" width="150" height="30" rx="6"/>
+<text class="f-b" x="255" y="124.4">Distribution</text>
+<rect class="f-a" x="4" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="42" y="224.4">Accès</text>
+<rect class="f-a" x="90" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="128" y="224.4">Accès</text>
+<rect class="f-a" x="174" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="212" y="224.4">Accès</text>
+<rect class="f-a" x="260" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="298" y="224.4">Accès</text>
+</svg>
+</figure>
 <p class="caption">Le cœur en haut, la distribution au milieu, l'accès près des utilisateurs.</p>
 
 | Couche | Rôle |

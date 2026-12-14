@@ -25,16 +25,33 @@ Machine A (192.0.2.1) wants to send data to B (192.0.2.2) and does not know B's 
 
 A stores the answer in its **ARP table**, then sends the IP data inside frames to B.
 
-```mermaid
-sequenceDiagram
-  participant A as A 192.0.2.1
-  participant LAN as All hosts
-  participant B as B 192.0.2.2
-  A->>LAN: ARP request (broadcast): who has 192.0.2.2?
-  LAN-->>B: B recognises its IP
-  B->>A: ARP reply (unicast): 192.0.2.2 is at MAC of B
-  Note over A: A stores it in its ARP table
-```
+<figure class="fig">
+<svg viewBox="0 0 340 289" role="img" aria-label="ARP: A asks for the MAC address of B">
+<rect class="f-a" x="3" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="21.7">A</text>
+<text class="f-xs" x="57" y="37.7">192.0.2.1</text>
+<rect class="f-a" x="116" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="29.7">All hosts</text>
+<rect class="f-a" x="230" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="21.7">B</text>
+<text class="f-xs" x="283" y="37.7">192.0.2.2</text>
+<path class="f-conn f-dash" d="M57,48 V287 M170,48 V287 M283,48 V287"/>
+<text class="f-s f-ink f-halo" x="113" y="79.0">ARP request (broadcast):</text>
+<text class="f-s f-ink f-halo" x="113" y="96.0">who has 192.0.2.2?</text>
+<path class="f-line" d="M57,108 L160.0,108"/>
+<polygon class="f-head" points="168.0,108 157.0,102 157.0,114"/>
+<text class="f-s f-ink f-halo" x="227" y="139.0">B recognises its IP</text>
+<path class="f-line f-dash" d="M170,151 L273.3,151"/>
+<polygon class="f-head" points="281.3,151 270.3,145 270.3,157"/>
+<text class="f-s f-ink f-halo" x="170" y="182.0">ARP reply (unicast):</text>
+<text class="f-s f-ink f-halo" x="170" y="199.0">192.0.2.2 is at MAC of B</text>
+<path class="f-line" d="M283,211 L66.7,211"/>
+<polygon class="f-head" points="58.7,211 69.7,205 69.7,217"/>
+<rect class="f-box" x="4" y="229" width="196" height="46" rx="4"/>
+<text class="f-s f-ink" x="102" y="248.0">A stores it in its ARP</text>
+<text class="f-s f-ink" x="102" y="265.0">table</text>
+</svg>
+</figure>
 
 ### Through a router
 

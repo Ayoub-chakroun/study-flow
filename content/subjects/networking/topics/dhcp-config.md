@@ -68,13 +68,32 @@ R2(config-if)# ip helper-address 10.0.0.1
 
 `10.0.0.1` is R1's address on the link between the routers. Both routers also need a route to each other's LANs. The TP uses default routes: `ip route 0.0.0.0 0.0.0.0 10.0.0.2` on R1.
 
-```mermaid
-flowchart LR
-  PCB[PC-B] -- "Discover (broadcast)" --> R2
-  R2 -- "unicast to 10.0.0.1" --> R1["R1 (DHCP server)"]
-  R1 -- "Offer for 192.168.1.96/28" --> R2
-  R2 --> PCB
-```
+<figure class="fig">
+<svg viewBox="0 0 340 261" role="img" aria-label="DHCP relay: R2 forwards PC-B request to R1">
+<rect class="f-a" x="3" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="29.7">PC-B</text>
+<rect class="f-a" x="116" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="21.7">R2</text>
+<text class="f-xs" x="170" y="37.7">relay</text>
+<rect class="f-a" x="230" y="2" width="107" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="21.7">R1</text>
+<text class="f-xs" x="283" y="37.7">DHCP server</text>
+<path class="f-conn f-dash" d="M57,48 V259 M170,48 V259 M283,48 V259"/>
+<text class="f-s f-ink f-halo" x="113" y="79.0">Discover (broadcast)</text>
+<path class="f-line" d="M57,91 L160.0,91"/>
+<polygon class="f-head" points="168.0,91 157.0,85 157.0,97"/>
+<text class="f-s f-ink f-halo" x="227" y="122.0">unicast to 10.0.0.1</text>
+<path class="f-line" d="M170,134 L273.3,134"/>
+<polygon class="f-head" points="281.3,134 270.3,128 270.3,140"/>
+<text class="f-s f-ink f-halo" x="227" y="165.0">Offer for</text>
+<text class="f-s f-ink f-halo" x="227" y="182.0">192.168.1.96/28</text>
+<path class="f-line" d="M283,194 L180.0,194"/>
+<polygon class="f-head" points="172.0,194 183.0,188 183.0,200"/>
+<text class="f-s f-ink f-halo" x="113" y="225.0">Offer</text>
+<path class="f-line" d="M170,237 L66.7,237"/>
+<polygon class="f-head" points="58.7,237 69.7,231 69.7,243"/>
+</svg>
+</figure>
 <p class="caption">The relay turns a local broadcast into a unicast the server can receive.</p>
 
 ### Checking DHCPv4

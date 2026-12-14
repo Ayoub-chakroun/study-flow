@@ -75,16 +75,35 @@ Si deux machines utilisent le même port source, le routeur ne pourrait pas dist
 
 Exemple complet : `192.168.1.10:4567` envoie du HTTP à `200.0.0.1`. Le routeur NAT/PAT réécrit la source en `41.226.10.5:40001`. Le serveur répond à `41.226.10.5:40001`. Le routeur consulte sa table et livre la réponse à `192.168.1.10:4567`.
 
-```mermaid
-sequenceDiagram
-  participant H as Hôte 192.168.1.10:4567
-  participant R as Routeur NAT/PAT 41.226.10.5
-  participant S as Serveur 200.0.0.1
-  H->>R: src 192.168.1.10:4567, dst 200.0.0.1
-  R->>S: src 41.226.10.5:40001, dst 200.0.0.1
-  S->>R: dst 41.226.10.5:40001
-  R->>H: dst 192.168.1.10:4567
-```
+<figure class="fig">
+<svg viewBox="0 0 340 294" role="img" aria-label="PAT réécrit l'adresse et le port source">
+<rect class="f-a" x="3" y="2" width="107" height="62" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="29.7">Hôte</text>
+<text class="f-xs" x="57" y="45.7">192.168.1.10</text>
+<rect class="f-a" x="116" y="2" width="107" height="62" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="21.7">Routeur</text>
+<text class="f-xs" x="170" y="37.7">NAT/PAT</text>
+<text class="f-xs" x="170" y="53.7">41.226.10.5</text>
+<rect class="f-a" x="230" y="2" width="107" height="62" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="29.7">Serveur</text>
+<text class="f-xs" x="283" y="45.7">200.0.0.1</text>
+<path class="f-conn f-dash" d="M57,64 V292 M170,64 V292 M283,64 V292"/>
+<text class="f-s f-ink f-halo" x="113" y="95.0">src 192.168.1.10:4567</text>
+<text class="f-s f-ink f-halo" x="113" y="112.0">dst 200.0.0.1</text>
+<path class="f-line" d="M57,124 L160.0,124"/>
+<polygon class="f-head" points="168.0,124 157.0,118 157.0,130"/>
+<text class="f-s f-ink f-halo" x="227" y="155.0">src 41.226.10.5:40001</text>
+<text class="f-s f-ink f-halo" x="227" y="172.0">dst 200.0.0.1</text>
+<path class="f-line" d="M170,184 L273.3,184"/>
+<polygon class="f-head" points="281.3,184 270.3,178 270.3,190"/>
+<text class="f-s f-ink f-halo" x="227" y="215.0">dst 41.226.10.5:40001</text>
+<path class="f-line" d="M283,227 L180.0,227"/>
+<polygon class="f-head" points="172.0,227 183.0,221 183.0,233"/>
+<text class="f-s f-ink f-halo" x="113" y="258.0">dst 192.168.1.10:4567</text>
+<path class="f-line" d="M170,270 L66.7,270"/>
+<polygon class="f-head" points="58.7,270 69.7,264 69.7,276"/>
+</svg>
+</figure>
 
 ## Learn (beginner)
 

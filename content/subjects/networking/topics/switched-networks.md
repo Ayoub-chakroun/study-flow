@@ -35,14 +35,27 @@ Cisco's **borderless** switched network connects anyone, anywhere, on any device
 
 ### The three-layer hierarchy
 
-```mermaid
-flowchart TB
-  C1[Core] --- C2[Core]
-  C1 --- D1[Distribution]
-  C2 --- D2[Distribution]
-  D1 --- A1[Access] & A2[Access]
-  D2 --- A3[Access] & A4[Access]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 238" role="img" aria-label="Three-tier design: core, distribution, access">
+<path class="f-line" d="M155,19 H185 M85,34 V104 M255,34 V104 M70,134 L42,204 M100,134 L128,204 M240,134 L212,204 M270,134 L298,204"/>
+<rect class="f-a" x="15" y="4" width="140" height="30" rx="6"/>
+<text class="f-b" x="85" y="24.4">Core</text>
+<rect class="f-a" x="185" y="4" width="140" height="30" rx="6"/>
+<text class="f-b" x="255" y="24.4">Core</text>
+<rect class="f-a" x="10" y="104" width="150" height="30" rx="6"/>
+<text class="f-b" x="85" y="124.4">Distribution</text>
+<rect class="f-a" x="180" y="104" width="150" height="30" rx="6"/>
+<text class="f-b" x="255" y="124.4">Distribution</text>
+<rect class="f-a" x="4" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="42" y="224.4">Access</text>
+<rect class="f-a" x="90" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="128" y="224.4">Access</text>
+<rect class="f-a" x="174" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="212" y="224.4">Access</text>
+<rect class="f-a" x="260" y="204" width="76" height="30" rx="6"/>
+<text class="f-b" x="298" y="224.4">Access</text>
+</svg>
+</figure>
 <p class="caption">Core at the top, distribution in the middle, access next to the users.</p>
 
 | Layer | Role |
