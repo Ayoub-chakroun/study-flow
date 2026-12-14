@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 // TD1 exercise 2: ranked results, 10 relevant documents exist in the whole collection.
 const results = [
@@ -10,6 +11,7 @@ const totalRelevant = 10;
 
 /** Slide k along a ranked result list and watch precision and recall change. */
 export function PrecisionRecall() {
+  const t = useT();
   const [k, setK] = useState(3);
   const shown = results.slice(0, k);
   const hits = shown.filter((r) => r.rel).length;
@@ -19,22 +21,22 @@ export function PrecisionRecall() {
     <div className="visual">
       <div className="visual-controls">
         <label className="visual-label">
-          Documents returned (k): <strong>{k}</strong>
+          {t('Documents returned (k):')} <strong>{k}</strong>
           <input type="range" min={1} max={10} value={k} onChange={(e) => setK(Number(e.target.value))} />
         </label>
       </div>
       <div className="visual-controls">
         {results.map((x, i) => (
           <span key={x.id} className={i < k ? (x.rel ? 'chip chip-on' : 'chip') : 'chip'} style={{ opacity: i < k ? 1 : 0.35 }}>
-            {i + 1}. doc {x.id} {x.rel ? '(relevant)' : '(not relevant)'}
+            {i + 1}. doc {x.id} {x.rel ? t('(relevant)') : t('(not relevant)')}
           </span>
         ))}
       </div>
       <p className="visual-label">
-        Relevant found: <strong>{hits}</strong> of {totalRelevant} in the collection.
-        Precision = {hits}/{k} = <strong>{p.toFixed(2)}</strong>. Recall = {hits}/{totalRelevant} = <strong>{r.toFixed(2)}</strong>.
+        {t('Relevant found:')} <strong>{hits}</strong> {t('of {n} in the collection.', { n: totalRelevant })}{' '}
+        {t('Precision =')} {hits}/{k} = <strong>{p.toFixed(2)}</strong>. {t('Recall =')} {hits}/{totalRelevant} = <strong>{r.toFixed(2)}</strong>.
       </p>
-      <p className="visual-label">Return more documents and recall can only go up, while precision usually drops.</p>
+      <p className="visual-label">{t('Return more documents and recall can only go up, while precision usually drops.')}</p>
     </div>
   );
 }

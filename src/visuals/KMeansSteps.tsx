@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useT } from '../core/i18n';
 
 type Pt = { name: string; x: number; y: number };
 type Set = { label: string; pts: Pt[]; init: [number, number][] };
@@ -43,6 +44,7 @@ function iterate(s: Set): Round[] {
 
 /** K-means with K = 2: assign each point to the nearest centroid, then move the centroids. */
 export function KMeansSteps() {
+  const t = useT();
   const [si, setSi] = useState(0);
   const [n, setN] = useState(0); // 0 = start, k = after round k
   const s = sets[si];
@@ -57,10 +59,10 @@ export function KMeansSteps() {
     <div className="visual">
       <div className="visual-controls">
         {sets.map((x, i) => (
-          <button key={x.label} type="button" className={i === si ? 'chip chip-on' : 'chip'} onClick={() => { setSi(i); setN(0); }}>{x.label}</button>
+          <button key={x.label} type="button" className={i === si ? 'chip chip-on' : 'chip'} onClick={() => { setSi(i); setN(0); }}>{t(x.label)}</button>
         ))}
       </div>
-      <svg viewBox="0 0 300 200" role="img" aria-label="Scatter plot with two centroids" style={{ width: '100%', maxWidth: 380 }}>
+      <svg viewBox="0 0 300 200" role="img" aria-label={t('Scatter plot with two centroids')} style={{ width: '100%', maxWidth: 380 }}>
         <line x1="20" y1="190" x2="290" y2="190" stroke="currentColor" opacity="0.4" />
         <line x1="20" y1="10" x2="20" y2="190" stroke="currentColor" opacity="0.4" />
         {s.pts.map((p, i) => (
@@ -77,14 +79,18 @@ export function KMeansSteps() {
         ))}
       </svg>
       <div className="visual-controls">
-        <button type="button" className="chip" disabled={n === 0} onClick={() => setN(n - 1)}>back</button>
-        <button type="button" className="chip chip-on" disabled={last} onClick={() => setN(n + 1)}>next round</button>
-        <button type="button" className="chip" onClick={() => setN(0)}>restart</button>
+        <button type="button" className="chip" disabled={n === 0} onClick={() => setN(n - 1)}>{t('back')}</button>
+        <button type="button" className="chip chip-on" disabled={last} onClick={() => setN(n + 1)}>{t('next round')}</button>
+        <button type="button" className="chip" onClick={() => setN(0)}>{t('restart')}</button>
       </div>
       <p className="visual-label">
         {round
-          ? `Round ${n}. Assign: ${s.pts.map((p, i) => `${p.name} to C${round.assign[i] + 1}`).join(', ')}. New centroids: ${cents.map((c) => `(${c[0]}, ${c[1]})`).join(' and ')}.${last ? ' The centroids no longer move: converged.' : ''}`
-          : `Start: C1 = (${s.init[0].join(', ')}) and C2 = (${s.init[1].join(', ')}). Press next round.`}
+          ? t('Round {n}. Assign: {assign}. New centroids: {cents}.', {
+              n,
+              assign: s.pts.map((p, i) => t('{p} to {c}', { p: p.name, c: `C${round.assign[i] + 1}` })).join(', '),
+              cents: cents.map((c) => `(${c[0]}, ${c[1]})`).join(` ${t('and')} `),
+            }) + (last ? ' ' + t('The centroids no longer move: converged.') : '')
+          : t('Start: C1 = ({c1}) and C2 = ({c2}). Press next round.', { c1: s.init[0].join(', '), c2: s.init[1].join(', ') })}
       </p>
     </div>
   );

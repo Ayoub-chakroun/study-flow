@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 type Machine = {
   name: string;
@@ -34,6 +35,7 @@ const machines: Machine[] = [
 
 /** Feed letters to a small DFA and watch the state change. */
 export function DfaRunner() {
+  const t = useT();
   const [mi, setMi] = useState(0);
   const [word, setWord] = useState('');
   const m = machines[mi];
@@ -50,28 +52,28 @@ export function DfaRunner() {
     <div className="visual">
       <div className="visual-controls">
         {machines.map((x, i) => (
-          <button key={x.name} type="button" className={i === mi ? 'chip chip-on' : 'chip'} onClick={() => { setMi(i); setWord(''); }}>{x.name}</button>
+          <button key={x.name} type="button" className={i === mi ? 'chip chip-on' : 'chip'} onClick={() => { setMi(i); setWord(''); }}>{t(x.name)}</button>
         ))}
       </div>
       <div className="buckets">
         {m.states.map((s, i) => (
           <div key={s} className="bucket" style={i === state ? { borderStyle: 'solid', borderColor: 'var(--highlight)' } : undefined}>
-            <strong>{m.finals.includes(i) ? `${s} (final)` : s}</strong>
-            {i === state ? <span className="chip chip-on">you are here</span> : null}
+            <strong>{m.finals.includes(i) ? t('{state} (final)', { state: t(s) }) : t(s)}</strong>
+            {i === state ? <span className="chip chip-on">{t('you are here')}</span> : null}
           </div>
         ))}
       </div>
       <div className="visual-controls">
-        <button type="button" className="chip" onClick={() => setWord(word + 'a')}>read a</button>
-        <button type="button" className="chip" onClick={() => setWord(word + 'b')}>read b</button>
-        <button type="button" className="chip" onClick={() => setWord(word.slice(0, -1))}>undo</button>
-        <button type="button" className="chip" onClick={() => setWord('')}>reset</button>
+        <button type="button" className="chip" onClick={() => setWord(word + 'a')}>{t('read a')}</button>
+        <button type="button" className="chip" onClick={() => setWord(word + 'b')}>{t('read b')}</button>
+        <button type="button" className="chip" onClick={() => setWord(word.slice(0, -1))}>{t('undo')}</button>
+        <button type="button" className="chip" onClick={() => setWord('')}>{t('reset')}</button>
       </div>
       <p className="visual-label">
-        Word: <strong>{word || '(empty word)'}</strong>. Path of states: <strong>{path.join(' → ')}</strong>.
+        {t('Word:')} <strong>{word || t('(empty word)')}</strong>. {t('Path of states:')} <strong>{path.join(' → ')}</strong>.
       </p>
       <p className="visual-label">
-        The word is <strong>{accepted ? 'ACCEPTED' : 'rejected'}</strong>. {m.hint}
+        {t('The word is')} <strong>{accepted ? t('ACCEPTED') : t('rejected')}</strong>. {t(m.hint)}
       </p>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../core/i18n';
 
 const SIZES = [16, 100, 1000];
 
@@ -8,6 +9,7 @@ const SIZES = [16, 100, 1000];
  * Each bar shows the papers they still have to search.
  */
 export function PaperRace() {
+  const t = useT();
   const [n, setN] = useState(100);
   const [slow, setSlow] = useState({ looks: 0, left: 100 });
   const [fast, setFast] = useState({ looks: 0, left: 100 });
@@ -65,7 +67,7 @@ export function PaperRace() {
   return (
     <div className="visual">
       <div className="visual-controls">
-        <span>Papers:</span>
+        <span>{t('Papers:')}</span>
         {SIZES.map((s) => (
           <button key={s} type="button" className={s === n ? 'chip chip-on' : 'chip'}
             onClick={() => { setN(s); reset(s); }}>
@@ -74,22 +76,22 @@ export function PaperRace() {
         ))}
       </div>
 
-      <p className="visual-note">The bar shows the papers they still have to search.</p>
-      <Runner name="Yassine" how="one by one" looks={slow.looks} left={slow.left} total={n} color="var(--spine-stack)" />
-      <Runner name="Mariem" how="half each time" looks={fast.looks} left={fast.left} total={n} color="var(--blue)" />
+      <p className="visual-note">{t('The bar shows the papers they still have to search.')}</p>
+      <Runner name="Yassine" how={t('one by one')} looks={slow.looks} left={slow.left} total={n} color="var(--spine-stack)" />
+      <Runner name="Mariem" how={t('half each time')} looks={fast.looks} left={fast.left} total={n} color="var(--blue)" />
 
       <div className="visual-controls">
         {running ? (
-          <button type="button" className="chip" onClick={finish}>Skip to the end</button>
+          <button type="button" className="chip" onClick={finish}>{t('Skip to the end')}</button>
         ) : (
-          <button type="button" className="go" onClick={start}>{started ? 'Race again' : 'Start'}</button>
+          <button type="button" className="go" onClick={start}>{started ? t('Race again') : t('Start')}</button>
         )}
       </div>
       <p className="visual-result" aria-live="polite">
         {bothDone
-          ? `Mariem: ${fast.looks} looks. Yassine: ${n} looks.`
+          ? t('Mariem: {a} looks. Yassine: {b} looks.', { a: fast.looks, b: n })
           : started && fast.left === 0
-            ? `Mariem found it in ${fast.looks} looks!`
+            ? t('Mariem found it in {n} looks!', { n: fast.looks })
             : ' '}
       </p>
     </div>
@@ -99,14 +101,15 @@ export function PaperRace() {
 function Runner(props: { name: string; how: string; looks: number; left: number; total: number; color: string }) {
   const { name, how, looks, left, total, color } = props;
   const found = looks > 0 && left === 0;
+  const t = useT();
   return (
     <div className="runner" style={{ ['--lane' as string]: color }}>
       <p className="runner-who"><strong>{name}</strong> {how}</p>
       <div className="runner-row">
-        <div className="bar" role="img" aria-label={`${left} papers left`}>
+        <div className="bar" role="img" aria-label={t('{n} papers left', { n: left })}>
           <div className="bar-fill" style={{ width: `${(left / total) * 100}%` }} />
         </div>
-        <span className="runner-looks">{found ? 'Found!' : `${looks} looks`}</span>
+        <span className="runner-looks">{found ? t('Found!') : t('{n} looks', { n: looks })}</span>
       </div>
     </div>
   );

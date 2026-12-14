@@ -71,7 +71,7 @@ Visuals are there to make an idea simpler, not to add a chart. Prefer a small in
 <visual name="paper-race"></visual>
 ```
 
-Available: `paper-race` (searching one by one vs halving), `loop-grid` (why nested loops cost n × n). New ones are React components in `src/visuals/`, listed in `src/visuals/index.tsx`.
+Available: `paper-race` (searching one by one vs halving), `loop-grid` (why nested loops cost n × n). New ones are React components in `src/visuals/`, listed in `src/visuals/index.tsx`. Write their text with `useT()` and put the French in `src/visuals/fr.ts`, so the picture follows the app's language.
 
 ## Diagrams
 

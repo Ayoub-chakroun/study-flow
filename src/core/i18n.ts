@@ -1,4 +1,5 @@
 import { usePrefs } from './prefs';
+import { frVisuals } from '../visuals/fr';
 
 /**
  * UI translations. The English text is the key, so a string with no translation yet
@@ -335,7 +336,7 @@ export type T = ((text: string, vars?: Record<string, string | number>) => strin
 };
 
 export function translator(lang: 'en' | 'fr'): T {
-  const t = ((text, vars) => fill(lang === 'fr' ? (fr[text] ?? text) : text, vars)) as T;
+  const t = ((text, vars) => fill(lang === 'fr' ? (fr[text] ?? frVisuals[text] ?? text) : text, vars)) as T;
   t.n = (count, singular, plural) => {
     if (lang === 'fr') {
       const forms = frNouns[singular];

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 // The 14 rows of EMP, with only the columns this picture needs.
 const people = [
@@ -22,13 +23,14 @@ const depts = [10, 20, 30];
 
 /** Rows fall into one bucket per department. HAVING then throws away the small buckets. */
 export function GroupCount() {
+  const t = useT();
   const [grouped, setGrouped] = useState(false);
   const [min, setMin] = useState(0);
 
   return (
     <div className="visual">
       <div className="visual-controls">
-        <button type="button" className={!grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(false)}>No GROUP BY</button>
+        <button type="button" className={!grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(false)}>{t('No GROUP BY')}</button>
         <button type="button" className={grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(true)}>GROUP BY DEPTNO</button>
       </div>
       {grouped && (
@@ -45,7 +47,7 @@ export function GroupCount() {
       {!grouped ? (
         <>
           <div className="buckets"><div className="bucket">{people.map((p) => <span key={p.name} className={`dot-person d-${depts.indexOf(p.dept)}`}>{p.name}</span>)}</div></div>
-          <p className="visual-label">One answer for the whole table: <strong>COUNT(*) = {people.length}</strong></p>
+          <p className="visual-label">{t('One answer for the whole table:')} <strong>COUNT(*) = {people.length}</strong></p>
         </>
       ) : (
         <>
@@ -57,12 +59,12 @@ export function GroupCount() {
                 <div key={d} className={kept ? 'bucket' : 'bucket bucket-out'}>
                   <strong>DEPTNO {d}</strong>
                   {members.map((p) => <span key={p.name} className={`dot-person d-${k}`}>{p.name}</span>)}
-                  <span className="bucket-count">COUNT = {members.length}{!kept && ' (removed by HAVING)'}</span>
+                  <span className="bucket-count">COUNT = {members.length}{!kept && ` (${t('removed by HAVING')})`}</span>
                 </div>
               );
             })}
           </div>
-          <p className="visual-label">The result has one row per bucket that survives.</p>
+          <p className="visual-label">{t('The result has one row per bucket that survives.')}</p>
         </>
       )}
     </div>

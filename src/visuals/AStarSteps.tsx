@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useT } from '../core/i18n';
 
 const pos: Record<string, [number, number]> = {
   A: [60, 40], E: [170, 40], I: [280, 40], B: [20, 100], C: [115, 100], G: [225, 100], J: [315, 100], D: [60, 160], F: [170, 160], H: [280, 160],
@@ -10,7 +11,7 @@ const edges: [string, string, number][] = [
 const h: Record<string, number> = { A: 9, B: 7, C: 3, D: 2, E: 6, F: 1, G: 2, H: 0, I: 4, J: 6 };
 
 type Rec = { g: number; from: string | null };
-type Step = { node: string; g: number; open: Record<string, Rec>; closed: Record<string, Rec>; note: string };
+type Step = { node: string; g: number; open: Record<string, Rec>; closed: Record<string, Rec>; reopen: [string, number][] };
 
 function runAll(): Step[] {
   const adj: Record<string, [string, number][]> = {};
@@ -27,7 +28,7 @@ function runAll(): Step[] {
     const rec = open[s];
     delete open[s];
     closed = { ...closed, [s]: rec };
-    let note = `Pick ${s}: f = ${rec.g} + ${h[s]} = ${rec.g + h[s]}, the lowest in Open.`;
+    const reopen: [string, number][] = [];
     if (s !== 'H') {
       const nextOpen = { ...open };
       const nextClosed = { ...closed };
@@ -37,13 +38,13 @@ function runAll(): Step[] {
         else if (nextClosed[v] && ng < nextClosed[v].g) {
           delete nextClosed[v];
           nextOpen[v] = { g: ng, from: s };
-          note += ` ${v} is reopened with a better g = ${ng}.`;
+          reopen.push([v, ng]);
         } else if (!nextOpen[v] && !nextClosed[v]) nextOpen[v] = { g: ng, from: s };
       }
       open = nextOpen;
       closed = nextClosed;
-    } else note += ' The goal is selected: stop.';
-    steps.push({ node: s, g: rec.g, open: { ...open }, closed: { ...closed }, note });
+    }
+    steps.push({ node: s, g: rec.g, open: { ...open }, closed: { ...closed }, reopen });
     if (s === 'H') break;
   }
   return steps;
@@ -51,6 +52,7 @@ function runAll(): Step[] {
 
 /** A* on the course graph from A to H, one expansion per click. */
 export function AStarSteps() {
+  const t = useT();
   const steps = useMemo(() => runAll(), []);
   const [n, setN] = useState(0);
   const st = n > 0 ? steps[n - 1] : null;
@@ -65,7 +67,7 @@ export function AStarSteps() {
   const onPath = (a: string, b: string) => path.some((p, i) => i < path.length - 1 && ((p === a && path[i + 1] === b) || (p === b && path[i + 1] === a)));
   return (
     <div className="visual">
-      <svg viewBox="0 0 340 190" role="img" aria-label="Weighted graph used for the A star example" style={{ width: '100%', maxWidth: 420 }}>
+      <svg viewBox="0 0 340 190" role="img" aria-label={t('Weighted graph used for the A star example')} style={{ width: '100%', maxWidth: 420 }}>
         {edges.map(([a, b, w]) => {
           const [x1, y1] = pos[a];
           const [x2, y2] = pos[b];
@@ -91,27 +93,32 @@ export function AStarSteps() {
         })}
       </svg>
       <div className="visual-controls">
-        <button type="button" className="chip" disabled={n === 0} onClick={() => setN(n - 1)}>back</button>
-        <button type="button" className="chip chip-on" disabled={n >= steps.length} onClick={() => setN(n + 1)}>next step</button>
-        <button type="button" className="chip" onClick={() => setN(0)}>restart</button>
+        <button type="button" className="chip" disabled={n === 0} onClick={() => setN(n - 1)}>{t('back')}</button>
+        <button type="button" className="chip chip-on" disabled={n >= steps.length} onClick={() => setN(n + 1)}>{t('next step')}</button>
+        <button type="button" className="chip" onClick={() => setN(0)}>{t('restart')}</button>
       </div>
       {st ? (
         <>
-          <p className="visual-label">Step {n} of {steps.length}. {st.note}</p>
+          <p className="visual-label">
+            {t('Step {n} of {total}.', { n, total: steps.length })}{' '}
+            {t('Pick {node}: f = {g} + {h} = {f}, the lowest in Open.', { node: st.node, g: st.g, h: h[st.node], f: st.g + h[st.node] })}
+            {st.reopen.map(([v, g]) => ' ' + t('{node} is reopened with a better g = {g}.', { node: v, g })).join('')}
+            {st.node === 'H' ? ' ' + t('The goal is selected: stop.') : ''}
+          </p>
           <div className="buckets">
             <div className="bucket">
-              <strong>Open (g, f)</strong>
-              <span>{Object.entries(st.open).map(([k, r]) => `${k}(${r.g}, ${r.g + h[k]})`).join('  ') || 'empty'}</span>
+              <strong>{t('Open (g, f)')}</strong>
+              <span>{Object.entries(st.open).map(([k, r]) => `${k}(${r.g}, ${r.g + h[k]})`).join('  ') || t('empty')}</span>
             </div>
             <div className="bucket">
-              <strong>Closed</strong>
+              <strong>{t('Closed')}</strong>
               <span>{Object.entries(st.closed).map(([k, r]) => `${k}(${r.g})`).join('  ')}</span>
             </div>
           </div>
-          {path.length ? <p className="visual-label">Shortest path: <strong>{path.join(' - ')}</strong>, cost {st.g}</p> : null}
+          {path.length ? <p className="visual-label">{t('Shortest path:')} <strong>{path.join(' - ')}</strong>, {t('cost {n}', { n: st.g })}</p> : null}
         </>
       ) : (
-        <p className="visual-label">Start at A, goal H. Dark circles are closed, thick rings are open. Press next step.</p>
+        <p className="visual-label">{t('Start at A, goal H. Dark circles are closed, thick rings are open. Press next step.')}</p>
       )}
     </div>
   );

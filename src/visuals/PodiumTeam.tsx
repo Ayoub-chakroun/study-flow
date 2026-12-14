@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useT } from '../core/i18n';
 
 const NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
@@ -26,6 +27,7 @@ function randomTeam(n: number, p: number): string[] {
  * so teams = podiums ÷ p!.
  */
 export function PodiumTeam() {
+  const t = useT();
   const [n, setN] = useState(5);
   const [p, setP] = useState(3);
   const [team, setTeam] = useState<string[]>(['A', 'B', 'C']);
@@ -46,49 +48,49 @@ export function PodiumTeam() {
   return (
     <div className="visual">
       <div className="visual-controls">
-        <label htmlFor="pt-n">Friends (n):</label>
+        <label htmlFor="pt-n">{t('Friends (n):')}</label>
         <input id="pt-n" type="range" min={2} max={7} value={n} onChange={(e) => update(Number(e.target.value), p)} />
         <strong className="big">{n}</strong>
       </div>
       <div className="visual-controls">
-        <label htmlFor="pt-p">Spots (p):</label>
+        <label htmlFor="pt-p">{t('Spots (p):')}</label>
         <input id="pt-p" type="range" min={1} max={Math.min(4, n)} value={p} onChange={(e) => update(n, Number(e.target.value))} />
         <strong className="big">{p}</strong>
       </div>
 
-      <div className="people" aria-label="The friends">
+      <div className="people" aria-label={t('The friends')}>
         {NAMES.slice(0, n).map((name) => (
           <span key={name} className={team.includes(name) ? 'person person-on' : 'person'}>{name}</span>
         ))}
       </div>
 
-      <p className="visual-label">Podium: order matters</p>
+      <p className="visual-label">{t('Podium: order matters')}</p>
       <div className="slots">
         {choices.map((c, k) => (
           <span key={k} className="slot">
-            <span className="slot-place">Place {k + 1}</span>
+            <span className="slot-place">{t('Place {n}', { n: k + 1 })}</span>
             <strong>{c}</strong>
-            <span className="slot-note">choices</span>
+            <span className="slot-note">{t('choices')}</span>
           </span>
         ))}
       </div>
       <p className="visual-note">
-        {choices.join(' × ')} = <strong>{podiums}</strong> different podiums
+        {choices.join(' × ')} = <strong>{podiums}</strong> {t('different podiums')}
       </p>
 
-      <p className="visual-label">Team: order does not matter</p>
+      <p className="visual-label">{t('Team: order does not matter')}</p>
       <p className="visual-note">
-        The team {'{'}{team.join(', ')}{'}'} can stand on the podium in {p}! = <strong>{pf}</strong> ways:
+        {t('The team {team} can stand on the podium in', { team: `{${team.join(', ')}}` })} {p}! = <strong>{pf}</strong> {t('ways:')}
       </p>
       <div className="orders">
         {teamOrders.map((o) => <span key={o.join('')} className="order">{o.join('')}</span>)}
       </div>
       <div className="visual-controls">
-        <button type="button" className="go" onClick={() => setTeam(randomTeam(n, p))}>Pick another team</button>
+        <button type="button" className="go" onClick={() => setTeam(randomTeam(n, p))}>{t('Pick another team')}</button>
       </div>
 
       <p className="visual-result">
-        Every team is counted {pf} times in the podiums, so teams = {podiums} ÷ {pf} = {teams}
+        {t('Every team is counted {pf} times in the podiums, so teams = {podiums} ÷ {pf} = {teams}', { pf, podiums, teams })}
       </p>
     </div>
   );

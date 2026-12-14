@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 const nodes: Record<string, [number, number]> = { A: [30, 100], B: [100, 30], C: [110, 110], D: [210, 40], E: [250, 110], F: [170, 170] };
 const edges: [string, string, number][] = [
@@ -28,12 +29,13 @@ function run(steps: number) {
 
 /** Step through Dijkstra from A: the next closest vertex is fixed at each click. */
 export function DijkstraSteps() {
+  const t = useT();
   const [n, setN] = useState(0);
   const { dist, via, fixed } = run(n);
   const next = order[n];
   return (
     <div className="visual">
-      <svg viewBox="0 0 290 200" role="img" aria-label="Dijkstra on a small weighted graph" style={{ width: '100%', maxWidth: 380 }}>
+      <svg viewBox="0 0 290 200" role="img" aria-label={t('Dijkstra on a small weighted graph')} style={{ width: '100%', maxWidth: 380 }}>
         {edges.map(([a, b, w]) => {
           const onTree = via[b] === a || via[a] === b;
           const [x1, y1] = nodes[a];
@@ -55,12 +57,12 @@ export function DijkstraSteps() {
       </svg>
       <div className="visual-controls">
         <button type="button" className="go" disabled={n >= order.length} onClick={() => setN(n + 1)}>
-          {n >= order.length ? 'Done' : `Fix the closest vertex (${next})`}
+          {n >= order.length ? t('Done') : t('Fix the closest vertex ({v})', { v: next })}
         </button>{' '}
-        <button type="button" className="chip" onClick={() => setN(0)}>Restart</button>
+        <button type="button" className="chip" onClick={() => setN(0)}>{t('Restart')}</button>
       </div>
       <p className="visual-label">
-        The number above each vertex is its best known distance from A. Filled vertices are final. Thick lines show the shortest paths found.
+        {t('The number above each vertex is its best known distance from A. Filled vertices are final. Thick lines show the shortest paths found.')}
       </p>
     </div>
   );

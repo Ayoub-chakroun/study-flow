@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 /** Change the loan and watch interest shrink while amortisation grows. */
 export function LoanTable() {
+  const t = useT();
   const [v0, setV0] = useState(50000);
   const [rate, setRate] = useState(10);
   const [n, setN] = useState(5);
@@ -16,22 +18,23 @@ export function LoanTable() {
     rows.push({ y, crdp: c, int, am, crfp: Math.max(0, c - am) });
     c -= am;
   }
-  const fmt = (x: number) => x.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (x: number) => x.toLocaleString(t.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const maxBar = a;
 
   return (
     <div className="visual">
       <div className="visual-controls">
-        <label className="visual-label">Loan V0 = <strong>{v0}</strong>
+        <label className="visual-label">{t('Loan V0 =')} <strong>{v0}</strong>
           <input type="range" min={10000} max={100000} step={5000} value={v0} onChange={(e) => setV0(Number(e.target.value))} /></label>
-        <label className="visual-label">Rate i = <strong>{rate}%</strong>
+        <label className="visual-label">{t('Rate i =')} <strong>{rate}%</strong>
           <input type="range" min={1} max={20} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
-        <label className="visual-label">Years n = <strong>{n}</strong>
+        <label className="visual-label">{t('Years n =')} <strong>{n}</strong>
           <input type="range" min={2} max={10} value={n} onChange={(e) => setN(Number(e.target.value))} /></label>
       </div>
-      <p className="visual-label">Annuity a = <strong>{fmt(a)}</strong>. Total interest = <strong>{fmt(a * n - v0)}</strong></p>
+      <p className="visual-label">{t('Annuity a =')} <strong>{fmt(a)}</strong>. {t('Total interest =')} <strong>{fmt(a * n - v0)}</strong></p>
+      <div style={{ overflowX: 'auto' }}>
       <table className="sql-table">
-        <thead><tr><th>Year</th><th>CRDP</th><th>Interest</th><th>Amortisation</th><th>CRFP</th><th>Split of the annuity</th></tr></thead>
+        <thead><tr><th>{t('Year')}</th><th>CRDP</th><th>{t('Interest')}</th><th>{t('Amortisation')}</th><th>CRFP</th><th>{t('Split of the annuity')}</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.y}>
@@ -46,7 +49,8 @@ export function LoanTable() {
           ))}
         </tbody>
       </table>
-      <p className="visual-label">Orange is interest, blue is amortisation. Interest shrinks and amortisation grows.</p>
+      </div>
+      <p className="visual-label">{t('Orange is interest, blue is amortisation. Interest shrinks and amortisation grows.')}</p>
     </div>
   );
 }
