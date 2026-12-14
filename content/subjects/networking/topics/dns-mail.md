@@ -48,22 +48,51 @@ Each answer is cached for its **TTL** (time to live), for example 2 days. NS ans
 
 Query types: **recursive** (client wants the final answer, used by the resolver) and **iterative** (the server answers partly and refers you to another DNS).
 
-```mermaid
-sequenceDiagram
-  participant R as Resolver
-  participant C as DNS cache
-  participant Root as Root DNS
-  participant TN as .tn DNS
-  participant I as isimm.tn DNS
-  R->>C: serveur1.isimm.tn ? (recursive)
-  C->>Root: serveur1.isimm.tn ?
-  Root-->>C: I do not know, ask .tn (NS ip2)
-  C->>TN: serveur1.isimm.tn ?
-  TN-->>C: ask isimm.tn (NS ip1)
-  C->>I: serveur1.isimm.tn ?
-  I-->>C: A 41.0.0.1
-  C-->>R: A 41.0.0.1 (cached)
-```
+<figure class="fig">
+<svg viewBox="0 0 340 450" role="img" aria-label="Resolving serveur1.isimm.tn step by step">
+<rect class="f-a" x="1" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="34" y="29.7">Resolver</text>
+<rect class="f-a" x="69" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="102" y="21.7">DNS</text>
+<text class="f-xs" x="102" y="37.7">cache</text>
+<rect class="f-a" x="137" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="170" y="21.7">Root</text>
+<text class="f-xs" x="170" y="37.7">DNS</text>
+<rect class="f-a" x="205" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="238" y="21.7">.tn</text>
+<text class="f-xs" x="238" y="37.7">DNS</text>
+<rect class="f-a" x="273" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="306" y="21.7">isimm.tn</text>
+<text class="f-xs" x="306" y="37.7">DNS</text>
+<path class="f-conn f-dash" d="M34,48 V448 M102,48 V448 M170,48 V448 M238,48 V448 M306,48 V448"/>
+<text class="f-s f-ink f-halo" x="82" y="79.0">serveur1.isimm.tn ?</text>
+<text class="f-s f-ink f-halo" x="82" y="96.0">(recursive)</text>
+<path class="f-line" d="M34,108 L92.0,108"/>
+<polygon class="f-head" points="100.0,108 89.0,102 89.0,114"/>
+<text class="f-s f-ink f-halo" x="136" y="139.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,151 L160.0,151"/>
+<polygon class="f-head" points="168.0,151 157.0,145 157.0,157"/>
+<text class="f-s f-ink f-halo" x="136" y="182.0">I do not know, ask .tn</text>
+<text class="f-s f-ink f-halo" x="136" y="199.0">(NS ip2)</text>
+<path class="f-line f-dash" d="M170,211 L112.0,211"/>
+<polygon class="f-head" points="104.0,211 115.0,205 115.0,217"/>
+<text class="f-s f-ink f-halo" x="170" y="242.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,254 L228.0,254"/>
+<polygon class="f-head" points="236.0,254 225.0,248 225.0,260"/>
+<text class="f-s f-ink f-halo" x="170" y="285.0">ask isimm.tn (NS ip1)</text>
+<path class="f-line f-dash" d="M238,297 L112.0,297"/>
+<polygon class="f-head" points="104.0,297 115.0,291 115.0,303"/>
+<text class="f-s f-ink f-halo" x="204" y="328.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,340 L296.0,340"/>
+<polygon class="f-head" points="304.0,340 293.0,334 293.0,346"/>
+<text class="f-s f-ink f-halo" x="204" y="371.0">A 41.0.0.1</text>
+<path class="f-line f-dash" d="M306,383 L112.0,383"/>
+<polygon class="f-head" points="104.0,383 115.0,377 115.0,389"/>
+<text class="f-s f-ink f-halo" x="82" y="414.0">A 41.0.0.1 (cached)</text>
+<path class="f-line f-dash" d="M102,426 L44.0,426"/>
+<polygon class="f-head" points="36.0,426 47.0,420 47.0,432"/>
+</svg>
+</figure>
 
 The final answer is cached by the DNS cache and then by the resolver. There are **13** root servers (one primary and 12 secondaries) so that one failure does not stop the Internet. A primary update in the zone file is copied automatically to the secondaries.
 

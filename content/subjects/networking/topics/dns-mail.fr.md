@@ -45,22 +45,53 @@ Chaque réponse est mise en cache pour sa durée **TTL** (time to live), par exe
 
 Types de requêtes : **récursive** (le client veut la réponse finale, utilisée par le résolveur) et **itérative** (le serveur répond en partie et te renvoie vers un autre DNS).
 
-```mermaid
-sequenceDiagram
-  participant R as Résolveur
-  participant C as DNS cache
-  participant Root as DNS racine
-  participant TN as DNS .tn
-  participant I as DNS isimm.tn
-  R->>C: serveur1.isimm.tn ? (récursive)
-  C->>Root: serveur1.isimm.tn ?
-  Root-->>C: je ne sais pas, demande à .tn (NS ip2)
-  C->>TN: serveur1.isimm.tn ?
-  TN-->>C: demande à isimm.tn (NS ip1)
-  C->>I: serveur1.isimm.tn ?
-  I-->>C: A 41.0.0.1
-  C-->>R: A 41.0.0.1 (mis en cache)
-```
+<figure class="fig">
+<svg viewBox="0 0 340 484" role="img" aria-label="Résolution de serveur1.isimm.tn étape par étape">
+<rect class="f-a" x="1" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="34" y="29.7">Résolveur</text>
+<rect class="f-a" x="69" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="102" y="21.7">DNS</text>
+<text class="f-xs" x="102" y="37.7">cache</text>
+<rect class="f-a" x="137" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="170" y="21.7">DNS</text>
+<text class="f-xs" x="170" y="37.7">racine</text>
+<rect class="f-a" x="205" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="238" y="21.7">DNS</text>
+<text class="f-xs" x="238" y="37.7">.tn</text>
+<rect class="f-a" x="273" y="2" width="66" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="306" y="21.7">DNS</text>
+<text class="f-xs" x="306" y="37.7">isimm.tn</text>
+<path class="f-conn f-dash" d="M34,48 V482 M102,48 V482 M170,48 V482 M238,48 V482 M306,48 V482"/>
+<text class="f-s f-ink f-halo" x="82" y="79.0">serveur1.isimm.tn ?</text>
+<text class="f-s f-ink f-halo" x="82" y="96.0">(récursive)</text>
+<path class="f-line" d="M34,108 L92.0,108"/>
+<polygon class="f-head" points="100.0,108 89.0,102 89.0,114"/>
+<text class="f-s f-ink f-halo" x="136" y="139.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,151 L160.0,151"/>
+<polygon class="f-head" points="168.0,151 157.0,145 157.0,157"/>
+<text class="f-s f-ink f-halo" x="136" y="182.0">je ne sais pas, demande</text>
+<text class="f-s f-ink f-halo" x="136" y="199.0">à .tn (NS ip2)</text>
+<path class="f-line f-dash" d="M170,211 L112.0,211"/>
+<polygon class="f-head" points="104.0,211 115.0,205 115.0,217"/>
+<text class="f-s f-ink f-halo" x="170" y="242.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,254 L228.0,254"/>
+<polygon class="f-head" points="236.0,254 225.0,248 225.0,260"/>
+<text class="f-s f-ink f-halo" x="170" y="285.0">demande à isimm.tn (NS</text>
+<text class="f-s f-ink f-halo" x="170" y="302.0">ip1)</text>
+<path class="f-line f-dash" d="M238,314 L112.0,314"/>
+<polygon class="f-head" points="104.0,314 115.0,308 115.0,320"/>
+<text class="f-s f-ink f-halo" x="204" y="345.0">serveur1.isimm.tn ?</text>
+<path class="f-line" d="M102,357 L296.0,357"/>
+<polygon class="f-head" points="304.0,357 293.0,351 293.0,363"/>
+<text class="f-s f-ink f-halo" x="204" y="388.0">A 41.0.0.1</text>
+<path class="f-line f-dash" d="M306,400 L112.0,400"/>
+<polygon class="f-head" points="104.0,400 115.0,394 115.0,406"/>
+<text class="f-s f-ink f-halo" x="78" y="431.0">A 41.0.0.1 (mis en</text>
+<text class="f-s f-ink f-halo" x="78" y="448.0">cache)</text>
+<path class="f-line f-dash" d="M102,460 L44.0,460"/>
+<polygon class="f-head" points="36.0,460 47.0,454 47.0,466"/>
+</svg>
+</figure>
 
 La réponse finale est mise en cache par le DNS cache puis par le résolveur. Il y a **13** serveurs racine (un primaire et 12 secondaires) pour qu'une panne n'arrête pas Internet. Une mise à jour du fichier de zone sur le primaire est copiée automatiquement vers les secondaires.
 

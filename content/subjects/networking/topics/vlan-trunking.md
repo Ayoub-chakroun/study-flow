@@ -36,12 +36,26 @@ Every port of a Cisco switch starts in **VLAN 1**, the default VLAN. VLANs 1002 
 
 On a trunk, **IEEE 802.1Q** tags each frame with its VLAN number, so VLANs stay separate. Frames of the **native VLAN** travel untagged. Both ends of a trunk must use the same native VLAN.
 
-```mermaid
-flowchart LR
-  A["PC-A<br/>VLAN 10"] -- access F0/6 --- S1
-  S1 == "trunk F0/1<br/>VLANs 10, 20, 99" === S2
-  S2 -- access F0/18 --- B["PC-B<br/>VLAN 10"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 402" role="img" aria-label="PC-A and PC-B in VLAN 10 across a trunk">
+<path class="f-line" style="stroke-width:7" d="M100,148 V238"/>
+<path class="f-line" d="M100,50 V118 M100,268 V352"/>
+<rect class="f-a" x="25" y="4" width="150" height="46" rx="6"/>
+<text class="f-b" x="100" y="24.4">PC-A</text>
+<text class="f-xs" x="100" y="40.4">VLAN 10</text>
+<rect class="f-a" x="25" y="118" width="150" height="30" rx="6"/>
+<text class="f-b" x="100" y="138.4">S1</text>
+<rect class="f-a" x="25" y="238" width="150" height="30" rx="6"/>
+<text class="f-b" x="100" y="258.4">S2</text>
+<rect class="f-a" x="25" y="352" width="150" height="46" rx="6"/>
+<text class="f-b" x="100" y="372.4">PC-B</text>
+<text class="f-xs" x="100" y="388.4">VLAN 10</text>
+<text class="f-s f-ink" x="118" y="90.9">access F0/6</text>
+<text class="f-s f-ink f-b" x="118" y="188.0">trunk F0/1</text>
+<text class="f-s" x="118" y="206.0">VLANs 10, 20, 99</text>
+<text class="f-s f-ink" x="118" y="315.9">access F0/18</text>
+</svg>
+</figure>
 <p class="caption">PC-A and PC-B share VLAN 10 across two switches thanks to the trunk.</p>
 
 ### Creating VLANs and assigning ports
@@ -125,17 +139,38 @@ R1(config-subif)# encapsulation dot1Q 8 native
 
 The native VLAN sub-interface has **no IP address**. A packet from PC-B (VLAN 4) to PC-A (VLAN 3) goes up the trunk tagged 4, is routed by R1, and comes back tagged 3. `tracert` from PC-B shows `192.168.4.1`, then `192.168.3.3`.
 
-```mermaid
-sequenceDiagram
-  participant B as PC-B (VLAN 4)
-  participant S as Switch (trunk)
-  participant R as R1 G0/0/1
-  participant A as PC-A (VLAN 3)
-  B->>S: frame to gateway 192.168.4.1
-  S->>R: tagged VLAN 4 on the trunk
-  R->>S: routed, tagged VLAN 3
-  S->>A: untagged on the access port
-```
+<figure class="fig">
+<svg viewBox="0 0 340 295" role="img" aria-label="Router on a stick: VLAN 4 to VLAN 3">
+<rect class="f-a" x="3" y="2" width="79" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="42" y="21.7">PC-B</text>
+<text class="f-xs" x="42" y="37.7">VLAN 4</text>
+<rect class="f-a" x="88" y="2" width="79" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="128" y="21.7">Switch</text>
+<text class="f-xs" x="128" y="37.7">trunk</text>
+<rect class="f-a" x="173" y="2" width="79" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="212" y="21.7">R1</text>
+<text class="f-xs" x="212" y="37.7">G0/0/1</text>
+<rect class="f-a" x="258" y="2" width="79" height="46" rx="4"/>
+<text class="f-xs f-ink f-b" x="298" y="21.7">PC-A</text>
+<text class="f-xs" x="298" y="37.7">VLAN 3</text>
+<path class="f-conn f-dash" d="M42,48 V293 M128,48 V293 M212,48 V293 M298,48 V293"/>
+<text class="f-s f-ink f-halo" x="85" y="79.0">frame to gateway</text>
+<text class="f-s f-ink f-halo" x="85" y="96.0">192.168.4.1</text>
+<path class="f-line" d="M42,108 L117.5,108"/>
+<polygon class="f-head" points="125.5,108 114.5,102 114.5,114"/>
+<text class="f-s f-ink f-halo" x="170" y="139.0">tagged VLAN 4 on the</text>
+<text class="f-s f-ink f-halo" x="170" y="156.0">trunk</text>
+<path class="f-line" d="M128,168 L202.5,168"/>
+<polygon class="f-head" points="210.5,168 199.5,162 199.5,174"/>
+<text class="f-s f-ink f-halo" x="170" y="199.0">routed, tagged VLAN 3</text>
+<path class="f-line" d="M212,211 L137.5,211"/>
+<polygon class="f-head" points="129.5,211 140.5,205 140.5,217"/>
+<text class="f-s f-ink f-halo" x="212" y="242.0">untagged on the access</text>
+<text class="f-s f-ink f-halo" x="212" y="259.0">port</text>
+<path class="f-line" d="M128,271 L287.5,271"/>
+<polygon class="f-head" points="295.5,271 284.5,265 284.5,277"/>
+</svg>
+</figure>
 <p class="caption">One physical link, two trips: up in VLAN 4, down in VLAN 3.</p>
 
 <details><summary>Check yourself</summary>

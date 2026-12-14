@@ -72,12 +72,24 @@ A port to a PC or printer is designated too. A segment is one collision domain: 
 
 Three switches, all priority 32768, all links at 100 Mb/s (cost 19). MAC addresses: S1 `…01`, S2 `…02`, S3 `…03`.
 
-```mermaid
-flowchart TB
-  S1["S1 (root)"] -- "DP — RP" --- S2
-  S1 -- "DP — RP" --- S3
-  S2 -- "DP — blocked" --- S3
-```
+<figure class="fig">
+<svg viewBox="0 0 340 272" role="img" aria-label="Spanning tree: S3 blocks its port towards S2">
+<rect class="f-a" x="100" y="6" width="140" height="30" rx="6"/>
+<text class="f-b" x="170" y="26.4">S1 (root)</text>
+<rect class="f-a" x="10" y="212" width="100" height="30" rx="6"/>
+<text class="f-b" x="60" y="232.4">S2</text>
+<rect class="f-a" x="230" y="212" width="100" height="30" rx="6"/>
+<text class="f-b" x="280" y="232.4">S3</text>
+<path class="f-line" d="M130,46 L72,212 M210,46 L268,212 M110,232 L230,232"/>
+<text class="f-s f-b f-acc" x="116" y="80.0">DP</text>
+<text class="f-s f-b" x="68" y="190.0">RP</text>
+<text class="f-s f-b f-acc" x="224" y="80.0">DP</text>
+<text class="f-s f-b" x="272" y="190.0">RP</text>
+<text class="f-s f-b f-acc" x="116" y="224.0">DP</text>
+<text class="f-s f-b f-bad" x="224" y="260.0">blocked</text>
+<path class="f-line-r" d="M210,225 L222,239 M222,225 L210,239"/>
+</svg>
+</figure>
 <p class="caption">S3's port towards S2 is blocked. The loop is gone.</p>
 
 1. Same priority, so the lowest MAC wins: **S1 is root**.

@@ -57,15 +57,35 @@ If the server sees a problem (IP already used), the client sends a **Decline**. 
 
 DHCP uses only UDP because its messages must be **broadcast**, and TCP works only in unicast.
 
-```mermaid
-sequenceDiagram
-  participant C as Client (no IP)
-  participant S as DHCP server
-  C->>S: DISCOVER (broadcast, 0.0.0.0 to 255.255.255.255)
-  S->>C: OFFER (IP, mask, gateway, DNS)
-  C->>S: REQUEST (broadcast, accepts one offer)
-  S->>C: ACK (client may use the IP)
-```
+<figure class="fig">
+<svg viewBox="0 0 340 363" role="img" aria-label="DHCP exchange: DISCOVER, OFFER, REQUEST, ACK">
+<rect class="f-a" x="3" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="85" y="21.7">Client</text>
+<text class="f-xs" x="85" y="37.7">(no IP)</text>
+<rect class="f-a" x="173" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="255" y="29.7">DHCP server</text>
+<path class="f-conn f-dash" d="M85,48 V361 M255,48 V361"/>
+<text class="f-s f-ink f-halo" x="170" y="79.0">DISCOVER</text>
+<text class="f-s f-ink f-halo" x="170" y="96.0">broadcast, 0.0.0.0 to</text>
+<text class="f-s f-ink f-halo" x="170" y="113.0">255.255.255.255</text>
+<path class="f-line" d="M85,125 L245.0,125"/>
+<polygon class="f-head" points="253.0,125 242.0,119 242.0,131"/>
+<text class="f-s f-ink f-halo" x="170" y="156.0">OFFER</text>
+<text class="f-s f-ink f-halo" x="170" y="173.0">IP, mask, gateway, DNS</text>
+<path class="f-line" d="M255,185 L95.0,185"/>
+<polygon class="f-head" points="87.0,185 98.0,179 98.0,191"/>
+<text class="f-s f-ink f-halo" x="170" y="216.0">REQUEST</text>
+<text class="f-s f-ink f-halo" x="170" y="233.0">broadcast, accepts one</text>
+<text class="f-s f-ink f-halo" x="170" y="250.0">offer</text>
+<path class="f-line" d="M85,262 L245.0,262"/>
+<polygon class="f-head" points="253.0,262 242.0,256 242.0,268"/>
+<text class="f-s f-ink f-halo" x="170" y="293.0">ACK</text>
+<text class="f-s f-ink f-halo" x="170" y="310.0">the client may use the</text>
+<text class="f-s f-ink f-halo" x="170" y="327.0">IP</text>
+<path class="f-line" d="M255,339 L95.0,339"/>
+<polygon class="f-head" points="87.0,339 98.0,333 98.0,345"/>
+</svg>
+</figure>
 
 ### Lease and renewal
 

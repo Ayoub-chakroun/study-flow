@@ -54,15 +54,36 @@ Si le serveur voit un problème (IP déjà utilisée), le client envoie un **Dec
 
 DHCP n'utilise que UDP parce que ses messages doivent être envoyés en **broadcast**, et TCP ne fonctionne qu'en unicast.
 
-```mermaid
-sequenceDiagram
-  participant C as Client (sans IP)
-  participant S as Serveur DHCP
-  C->>S: DISCOVER (broadcast, 0.0.0.0 vers 255.255.255.255)
-  S->>C: OFFER (IP, masque, passerelle, DNS)
-  C->>S: REQUEST (broadcast, accepte une offre)
-  S->>C: ACK (le client peut utiliser l'IP)
-```
+<figure class="fig">
+<svg viewBox="0 0 340 380" role="img" aria-label="Échange DHCP : DISCOVER, OFFER, REQUEST, ACK">
+<rect class="f-a" x="3" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="85" y="21.7">Client</text>
+<text class="f-xs" x="85" y="37.7">(sans IP)</text>
+<rect class="f-a" x="173" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="255" y="29.7">Serveur DHCP</text>
+<path class="f-conn f-dash" d="M85,48 V378 M255,48 V378"/>
+<text class="f-s f-ink f-halo" x="170" y="79.0">DISCOVER</text>
+<text class="f-s f-ink f-halo" x="170" y="96.0">broadcast, 0.0.0.0 vers</text>
+<text class="f-s f-ink f-halo" x="170" y="113.0">255.255.255.255</text>
+<path class="f-line" d="M85,125 L245.0,125"/>
+<polygon class="f-head" points="253.0,125 242.0,119 242.0,131"/>
+<text class="f-s f-ink f-halo" x="170" y="156.0">OFFER</text>
+<text class="f-s f-ink f-halo" x="170" y="173.0">IP, masque, passerelle,</text>
+<text class="f-s f-ink f-halo" x="170" y="190.0">DNS</text>
+<path class="f-line" d="M255,202 L95.0,202"/>
+<polygon class="f-head" points="87.0,202 98.0,196 98.0,208"/>
+<text class="f-s f-ink f-halo" x="170" y="233.0">REQUEST</text>
+<text class="f-s f-ink f-halo" x="170" y="250.0">broadcast, accepte une</text>
+<text class="f-s f-ink f-halo" x="170" y="267.0">offre</text>
+<path class="f-line" d="M85,279 L245.0,279"/>
+<polygon class="f-head" points="253.0,279 242.0,273 242.0,285"/>
+<text class="f-s f-ink f-halo" x="170" y="310.0">ACK</text>
+<text class="f-s f-ink f-halo" x="170" y="327.0">le client peut utiliser</text>
+<text class="f-s f-ink f-halo" x="170" y="344.0">l'IP</text>
+<path class="f-line" d="M255,356 L95.0,356"/>
+<polygon class="f-head" points="87.0,356 98.0,350 98.0,362"/>
+</svg>
+</figure>
 
 ### Bail et renouvellement
 
