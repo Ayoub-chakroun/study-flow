@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 type Row = { id: number; name: string; color: string | null; qty: number; price: number };
 
@@ -25,12 +26,13 @@ const tests: { sql: string; ok: (r: Row) => boolean; note?: string }[] = [
 
 /** Pick a WHERE condition and see which rows of a small table pass. */
 export function RowFilter() {
+  const tr = useT();
   const [i, setI] = useState(0);
   const t = tests[i];
   const hits = rows.filter(t.ok).length;
   return (
     <div className="visual">
-      <p className="visual-label">Choose a condition:</p>
+      <p className="visual-label">{tr('Choose a condition:')}</p>
       <div className="visual-controls chips">
         {tests.map((x, n) => (
           <button key={x.sql} type="button" className={n === i ? 'chip chip-on' : 'chip'} onClick={() => setI(n)}>{x.sql}</button>
@@ -47,7 +49,7 @@ export function RowFilter() {
           ))}
         </tbody>
       </table>
-      <p className="visual-label"><strong>{hits}</strong> of {rows.length} rows returned. {t.note}</p>
+      <p className="visual-label"><strong>{hits}</strong> {tr('of {n} rows returned.', { n: rows.length })} {t.note ? tr(t.note) : ''}</p>
     </div>
   );
 }

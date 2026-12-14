@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 const docs = [
   'the cat sat on the mat',
@@ -8,6 +9,7 @@ const docs = [
 
 /** Pick a word and see its TF, IDF and TF-IDF in each of three small documents. */
 export function TfIdf() {
+  const t = useT();
   const words = Array.from(new Set(docs.flatMap((d) => d.split(' '))));
   const [word, setWord] = useState('cat');
   const df = docs.filter((d) => d.split(' ').includes(word)).length;
@@ -20,7 +22,7 @@ export function TfIdf() {
         ))}
       </div>
       <p className="visual-label">
-        "{word}" appears in <strong>{df}</strong> of {docs.length} documents, so IDF = ln({docs.length}/{df}) = <strong>{idf.toFixed(3)}</strong>.
+        {t('"{word}" appears in', { word })} <strong>{df}</strong> {t('of {n} documents, so', { n: docs.length })} IDF = ln({docs.length}/{df}) = <strong>{idf.toFixed(3)}</strong>.
       </p>
       {docs.map((d, i) => {
         const toks = d.split(' ');
@@ -28,11 +30,11 @@ export function TfIdf() {
         const tf = n / toks.length;
         return (
           <p key={d} className="visual-label">
-            Doc {i + 1}: "{d}". TF = {n}/{toks.length} = {tf.toFixed(3)}, TF-IDF = <strong>{(tf * idf).toFixed(3)}</strong>
+            {t('Doc {i}: "{d}".', { i: i + 1, d })} TF = {n}/{toks.length} = {tf.toFixed(3)}, TF-IDF = <strong>{(tf * idf).toFixed(3)}</strong>
           </p>
         );
       })}
-      <p className="visual-label">Words found in every document, like "the", always score 0. Rare words score high.</p>
+      <p className="visual-label">{t('Words found in every document, like "the", always score 0. Rare words score high.')}</p>
     </div>
   );
 }

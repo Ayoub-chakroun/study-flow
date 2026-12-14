@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 /** Step an LCG by hand and watch the sequence loop back. */
 export function LcgSteps() {
+  const t = useT();
   const [a, setA] = useState(5);
   const [c, setC] = useState(3);
   const [m, setM] = useState(9);
@@ -42,8 +44,8 @@ export function LcgSteps() {
       </div>
       <p className="visual-label">
         {period > 0
-          ? <>The last value {seq[seq.length - 1]} was already seen. The sequence repeats with a <strong>period of {period}</strong> (at most m = {m}).</>
-          : 'Keep going.'}
+          ? <>{t('The last value {v} was already seen. The sequence repeats with a', { v: seq[seq.length - 1] })} <strong>{t('period of {p}', { p: period })}</strong> {t('(at most m = {m}).', { m })}</>
+          : t('Keep going.')}
       </p>
     </div>
   );

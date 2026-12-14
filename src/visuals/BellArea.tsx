@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../core/i18n';
 
 /** Standard normal distribution function, Φ(z), from an erf approximation (error < 1e-7). */
 function phi(z: number) {
@@ -17,6 +18,7 @@ const H = 170;
  * Below, the same question is turned into z = (limit − m) / σ and read with Φ.
  */
 export function BellArea() {
+  const t = useT();
   const [m, setM] = useState(13);
   const [s, setS] = useState(3);
   const [limit, setLimit] = useState(15);
@@ -40,23 +42,23 @@ export function BellArea() {
   return (
     <div className="visual">
       <div className="visual-controls">
-        <label htmlFor="ba-m">Average trip (m):</label>
+        <label htmlFor="ba-m">{t('Average trip (m):')}</label>
         <input id="ba-m" type="range" min={5} max={25} value={m} onChange={(e) => setM(Number(e.target.value))} />
         <strong className="big">{m}</strong>
       </div>
       <div className="visual-controls">
-        <label htmlFor="ba-s">Spread (σ):</label>
+        <label htmlFor="ba-s">{t('Spread (σ):')}</label>
         <input id="ba-s" type="range" min={1} max={6} step={0.5} value={s} onChange={(e) => setS(Number(e.target.value))} />
         <strong className="big">{s}</strong>
       </div>
       <div className="visual-controls">
-        <label htmlFor="ba-l">Time you have:</label>
+        <label htmlFor="ba-l">{t('Time you have:')}</label>
         <input id="ba-l" type="range" min={5} max={25} value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
         <strong className="big">{limit}</strong>
       </div>
 
       <svg className="bell" viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={`Bell curve of trip times. The part after ${limit} minutes is the chance of being late.`}>
+        aria-label={t('Bell curve of trip times. The part after {limit} minutes is the chance of being late.', { limit })}>
         <polygon className="bell-late" points={late.join(' ')} />
         <polyline className="bell-line" points={points.join(' ')} />
         <line className="bell-limit" x1={x(limit)} x2={x(limit)} y1={8} y2={H - 8} />
@@ -67,9 +69,9 @@ export function BellArea() {
       </svg>
 
       <p className="visual-note">
-        Standardise: z = ({limit} − {m}) ÷ {s} = <strong>{z.toFixed(2)}</strong>, then late = 1 − Φ({z.toFixed(2)}).
+        {t('Standardise:')} z = ({limit} − {m}) ÷ {s} = <strong>{z.toFixed(2)}</strong>, {t('then late = 1 − Φ({z}).', { z: z.toFixed(2) })}
       </p>
-      <p className="visual-result">Chance of being late: {(100 * pLate).toFixed(1)}% (the pink part)</p>
+      <p className="visual-result">{t('Chance of being late: {p}% (the pink part)', { p: (100 * pLate).toFixed(1) })}</p>
     </div>
   );
 }
