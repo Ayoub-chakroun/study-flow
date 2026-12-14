@@ -68,31 +68,275 @@ The **net book value** (VCN) = original value - cumulated depreciation.
 
 The depreciation base is the **HT value**, because the company recovers the VAT. A second class example: V0 = 50 000 HT bought on 1/10/2024. Then 2024 gives 2 500, each full year gives 10 000, and 2029 gives 7 500.
 
-## Learn (beginner)
+<details><summary>Check yourself: a machine worth 20 000 D HT is bought on 1 July and depreciated over 5 years. First-year depreciation?</summary>
 
-### Paying back a friend
-
-You borrow 50 000 from a friend, who wants 10 percent a year. Each year you pay the same amount. At first most of it is interest, the friend's reward. Only a small part reduces your debt.
-
-Later the debt is smaller, so interest is smaller and more of your payment reduces the debt. That is why the amortisation column grows.
-
-### The tired truck
-
-A new truck loses value every year, like a phone that gets old. Straight-line depreciation says: it loses the same amount every year. After five years its book value is zero. In the first year the truck is only owned for 3 months, so it loses only a quarter of a year's value.
-
-### Check yourself
-
-How do we compute interest in a loan table?
-
-<details><summary>Answer</summary>
-
-Interest = capital remaining due at the beginning (CRDP) times the rate.
+2 000 D. The rate is 20 %, and the machine is owned for 6 months: 20 000 * 20 % * 6/12.
 
 </details>
 
+### Worked example: a full loan table
+
+**Task** (exam style): on 1/1/2025 a company borrows 40 000 D at 8 % a year, repaid by 4 constant annuities. Compute the annuity, the full table and the sum of interest.
+
+**Step 1: the annuity.** 1.08^-4 = 0.735030, so the bracket is 1 - 0.735030 = 0.264970. a = 40 000 * 0.08 / 0.264970 = 3 200 / 0.264970 = **12 076.832 D**.
+
+**Step 2: year 1.** Interest = 40 000 * 8 % = 3 200. Amortisation = 12 076.832 - 3 200 = 8 876.832. CRFP = 40 000 - 8 876.832 = 31 123.168.
+
+**Step 3: the next years.** Each CRFP becomes the next CRDP.
+
+| Year | CRDP | Interest | Amortisation | Annuity | CRFP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 40 000 | 3 200 | 8 876.832 | 12 076.832 | 31 123.168 |
+| 2 | 31 123.168 | 2 489.853 | 9 586.979 | 12 076.832 | 21 536.189 |
+| 3 | 21 536.189 | 1 722.895 | 10 353.937 | 12 076.832 | 11 182.252 |
+| 4 | 11 182.252 | 894.580 | 11 182.252 | 12 076.832 | 0 |
+
+**Step 4: sum of interest.** 4 * 12 076.832 - 40 000 = **8 307.328 D**. The interest column gives the same: 3 200 + 2 489.853 + 1 722.895 + 894.580.
+
+**Check the result:** the last CRFP is 0, and A3 = A1 * 1.08^2 = 8 876.832 * 1.1664 = 10 353.937.
+
+### Common mistakes
+
+- **Computing the interest on the original loan every year.** Interest uses the CRDP of that year, which falls each year.
+- **Swapping interest and amortisation.** Interest = CRDP * i. Amortisation = annuity - interest.
+- **Forgetting the minus sign in the power.** The formula uses (1 + i)^(-n): 1.1^-5 = 0.620921, so the bracket is 0.379079.
+- **Accepting a last CRFP that is not zero.** The last CRFP must be 0. If it is not, a step went wrong.
+- **Counting a full year of depreciation in the purchase year.** Count the months from the purchase date to 31 December.
+- **Depreciating the TTC value.** The base is the HT value, because the company recovers the VAT.
+- **Letting the cumulated depreciation pass the original value.** The last year only takes what is left.
+- **Mixing the two meanings of "amortissement".** For a loan, it is the part of the debt repaid. For equipment, it is the loss of value (depreciation).
+
 ### In one sentence
 
-Annuity is the same each year, interest shrinks and amortisation grows, and straight-line depreciation removes the same slice of value each year.
+Each constant annuity is interest on the remaining debt plus an amortisation that grows by (1 + i). Straight-line depreciation removes the same slice of the HT value each year.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Compute a constant annuity with a calculator.
+- Fill a loan table, all of it or only the years the exam asks for.
+- Compute the sum of the interest.
+- Compute straight-line depreciation, including the first and last years in months.
+- Fill a depreciation table with the cumulated depreciation and the net book value.
+
+### Step 1: the words of a loan
+
+A company borrows money from a bank. The amount borrowed is **V0**. The yearly **rate** is **i**, written as a decimal: 10 % is 0.1. The loan is repaid in **n** years.
+
+Each year the company pays the same amount, the **constant annuity** **a**. Think of paying back a friend 10 000 D in two equal yearly payments, with a 10 % reward each year on what you still owe.
+
+<details><summary>Try it: a loan of 50 000 D at 10 % over 5 years. Give V0, i and n.</summary>
+
+V0 = 50 000, i = 0.1 and n = 5. The rate is written as a decimal in the formula.
+
+</details>
+
+### Step 2: compute the annuity
+
+`a = V0 * i / (1 - (1 + i)^(-n))`
+
+Take V0 = 10 000, i = 0.1 and n = 2. Work on the calculator in this order:
+
+1. (1 + i)^(-n) = 1.1^-2 = 0.826446. The minus sign makes it smaller than 1.
+2. The bracket: 1 - 0.826446 = 0.173554.
+3. The top: V0 * i = 10 000 * 0.1 = 1 000.
+4. a = 1 000 / 0.173554 = **5 761.905 D**.
+
+So the company pays 5 761.905 D each year, twice. That is 11 523.810 D in total for 10 000 D borrowed.
+
+<details><summary>Try it: what is 1.1^-5, and the bracket, for 5 years at 10 %?</summary>
+
+1.1^-5 = 0.620921, so the bracket is 1 - 0.620921 = 0.379079. Then a = 50 000 * 0.1 / 0.379079 = 13 189.874 for a loan of 50 000.
+
+</details>
+
+### Step 3: split the first annuity
+
+Each annuity has two parts:
+
+- **Interest** = CRDP * i. The **CRDP** is the capital remaining due at the beginning of the year. It is the price of borrowing.
+- **Amortisation** = annuity - interest. This is the part that really reduces the debt.
+- **CRFP** (capital remaining due at the end) = CRDP - amortisation.
+
+Year 1 of our small loan:
+
+- CRDP = 10 000 (nothing is repaid yet).
+- Interest = 10 000 * 0.1 = **1 000**.
+- Amortisation = 5 761.905 - 1 000 = **4 761.905**.
+- CRFP = 10 000 - 4 761.905 = **5 238.095**.
+
+<details><summary>Try it: why is the interest of year 1 computed on 10 000?</summary>
+
+Because at the beginning of year 1 the whole 10 000 is still owed. The CRDP of year 1 is always V0.
+
+</details>
+
+### Step 4: the next year, and the zero check
+
+The CRFP of one year becomes the CRDP of the next. Year 2:
+
+- CRDP = 5 238.095.
+- Interest = 5 238.095 * 0.1 = **523.810**.
+- Amortisation = 5 761.905 - 523.810 = **5 238.095**.
+- CRFP = 5 238.095 - 5 238.095 = **0**.
+
+| Year | CRDP | Interest | Amortisation | Annuity | CRFP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 10 000 | 1 000 | 4 761.905 | 5 761.905 | 5 238.095 |
+| 2 | 5 238.095 | 523.810 | 5 238.095 | 5 761.905 | 0 |
+
+The last CRFP is 0: the debt is fully repaid. That is your check. **Sum of interest** = n * a - V0 = 2 * 5 761.905 - 10 000 = **1 523.810**, which is also 1 000 + 523.810.
+
+<details><summary>Try it: why does the interest fall from year 1 to year 2?</summary>
+
+The debt is smaller. Interest is always the rate times what is still owed at the beginning of the year.
+
+</details>
+
+### Step 5: the shortcut for one year
+
+The amortisations grow by (1 + i) each year:
+
+`A(k) = A1 * (1 + i)^(k-1)`, with `A1 = a - V0 * i`
+
+Check on our loan: A2 = 4 761.905 * 1.1 = 5 238.095. That is the value we found. The exam often asks for years 1, 3 and 5 only. With this shortcut you can fill year 3 without years 2 and 4.
+
+Once you know A(k), find that year's interest as annuity - A(k). Find its CRDP as interest / i, and its CRFP as CRDP - A(k).
+
+<details><summary>Try it: loan 50 000 D, 10 %, a = 13 189.874. Find A3.</summary>
+
+9 909.748. A1 = 13 189.874 - 5 000 = 8 189.874, and A3 = 8 189.874 * 1.1^2 = 8 189.874 * 1.21.
+
+</details>
+
+<visual name="loan-table"></visual>
+
+### Step 6: what depreciation is
+
+Equipment loses value as it is used, like a phone that gets old. **Depreciation** (amortissement of an asset) records that loss each year.
+
+**Straight-line** depreciation removes the same amount every full year:
+
+- `rate = 100 / life in years`. A life of 5 years gives 20 %, 4 years gives 25 %.
+- `annual depreciation = V0 * rate`, where V0 is the **HT value**. The company gets the VAT back, so VAT is not part of the cost.
+
+The **net book value** (VCN) is what the equipment is still worth on paper: VCN = V0 - cumulated depreciation.
+
+<details><summary>Try it: equipment of 72 000 D HT over 5 years. Annual depreciation?</summary>
+
+14 400 D. The rate is 100 / 5 = 20 %, and 72 000 * 20 % = 14 400.
+
+</details>
+
+### Step 7: first and last years in months
+
+The year of purchase only counts the **months owned**, from the purchase date to 31 December.
+
+`first year = V0 * rate * months / 12`
+
+The **last year** takes what is left, so that the total equals V0 exactly.
+
+Example: a truck of 72 000 D HT bought on 1/10/2024, over 5 years. From 1 October to 31 December is 3 months. First year = 72 000 * 20 % * 3/12 = **3 600**.
+
+Then 2025 to 2028 give 14 400 each. The last year, 2029, takes 72 000 - 3 600 - 4 * 14 400 = **10 800**, which is the 9 missing months.
+
+<details><summary>Try it: equipment bought on 1 April. How many months in the first year?</summary>
+
+9 months: April to December. Count the purchase month itself.
+
+</details>
+
+### Step 8: the depreciation table
+
+Fill one line per year, left to right:
+
+1. **Depreciation** of the year (in months for the first and the last).
+2. **Cumulated** = previous cumulated + this year's depreciation.
+3. **VCN** = V0 - cumulated.
+
+The last VCN is 0. That is your check, just like the last CRFP of a loan.
+
+<details><summary>Try it: V0 = 72 000, cumulated after 2025 is 18 000. VCN at the end of 2025?</summary>
+
+54 000. 72 000 - 18 000.
+
+</details>
+
+### Exam recipe: "compute the constant annuity"
+
+1. Write V0, i (as a decimal) and n.
+2. Compute (1 + i)^(-n), then 1 minus it.
+3. Divide V0 * i by that bracket. Keep 3 decimals.
+
+### Exam recipe: "complete the loan table"
+
+1. Year 1: CRDP = V0. Interest = CRDP * i. Amortisation = a - interest. CRFP = CRDP - amortisation.
+2. Each next year starts with CRDP = the previous CRFP.
+3. For a single year k: A(k) = A1 * (1 + i)^(k-1), interest = a - A(k), CRDP = interest / i, CRFP = CRDP - A(k).
+4. Check that the last CRFP is 0.
+
+### Exam recipe: "sum of interest"
+
+1. Sum of interest = n * a - V0.
+2. If you have the full table, add the interest column to check.
+
+### Exam recipe: "depreciation table"
+
+1. Base = HT value. If you have an invoice, take its net HT, not the net to pay.
+2. Rate = 100 / life.
+3. First year = V0 * rate * months / 12. Full years = V0 * rate.
+4. Last year = V0 - everything before.
+5. Cumulated, then VCN = V0 - cumulated. The last VCN is 0.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.**
+
+1. On 2/1/2025 a company borrows 60 000 D at 12 %, repaid by 3 constant annuities. Compute the annuity, complete the table and compute the sum of interest.
+2. On 1/4/2025 it buys a machine worth 30 000 D HT, depreciated by straight line over 4 years. Compute the depreciation at 31/12/2025 and at 31/12/2029, then complete the table.
+
+**Solution.**
+
+1. **Annuity.** 1.12^-3 = 0.711780, so the bracket is 1 - 0.711780 = 0.288220. The top is 60 000 * 0.12 = 7 200. a = 7 200 / 0.288220 = **24 980.939 D**.
+
+   **Year 1.** CRDP = 60 000. Interest = 60 000 * 0.12 = 7 200. Amortisation = 24 980.939 - 7 200 = 17 780.939. CRFP = 60 000 - 17 780.939 = 42 219.061.
+
+   **Year 2.** CRDP = 42 219.061. Interest = 42 219.061 * 0.12 = 5 066.287. Amortisation = 24 980.939 - 5 066.287 = 19 914.651. CRFP = 22 304.410.
+
+   **Year 3.** CRDP = 22 304.410. Interest = 2 676.529. Amortisation = 22 304.410. CRFP = **0**, so the table is right.
+
+   | Year | CRDP | Interest | Amortisation | Annuity | CRFP |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 | 60 000 | 7 200 | 17 780.939 | 24 980.939 | 42 219.061 |
+   | 2 | 42 219.061 | 5 066.287 | 19 914.651 | 24 980.939 | 22 304.410 |
+   | 3 | 22 304.410 | 2 676.529 | 22 304.410 | 24 980.939 | 0 |
+
+   **Sum of interest** = 3 * 24 980.939 - 60 000 = **14 942.817 D**. Adding the column gives 14 942.816, one millime less because of rounding.
+
+2. **Depreciation.** Rate = 100 / 4 = 25 %. A full year gives 30 000 * 25 % = 7 500.
+
+   - At 31/12/2025: from 1 April, 9 months, so 30 000 * 25 % * 9/12 = **5 625**.
+   - 2026, 2027 and 2028: **7 500** each.
+   - At 31/12/2029: the last 3 months, 30 000 - 5 625 - 3 * 7 500 = **1 875**.
+
+   | Year | Depreciation | Cumulated | VCN |
+   | --- | --- | --- | --- |
+   | 2025 | 5 625 | 5 625 | 24 375 |
+   | 2026 | 7 500 | 13 125 | 16 875 |
+   | 2027 | 7 500 | 20 625 | 9 375 |
+   | 2028 | 7 500 | 28 125 | 1 875 |
+   | 2029 | 1 875 | 30 000 | 0 |
+
+**Answer:** a = 24 980.939 D with 14 942.817 D of interest in total. Depreciation 5 625 D in 2025 and 1 875 D in 2029, with a VCN of 0 at the end.
+
+### Remember this
+
+- a = V0 * i / (1 - (1 + i)^(-n)).
+- Interest = CRDP * i. Amortisation = a - interest. CRFP = CRDP - amortisation. Last CRFP = 0.
+- A(k) = A1 * (1 + i)^(k-1). Sum of interest = n * a - V0.
+- Straight line: rate = 100 / life, on the HT value. First year in months, last year takes the rest.
+- VCN = V0 - cumulated depreciation. Last VCN = 0.
 
 ## Key points
 

@@ -64,37 +64,259 @@ La fiche de stock suit les entrées (réceptions) et les sorties de chaque artic
 
 **Exemple (octobre) :** stock initial 600, entrées 1 000 + 200 + 1 000 = 2 200, sorties 200 + 300 + 400 + 100 + 300 = 1 300. Stock final = 600 + 2 200 - 1 300 = **1 500**.
 
-## Learn (beginner)
+<details><summary>Vérifie-toi : le net commercial vaut 1 000 D, la TVA est de 19 % et le timbre de 1 D. Net à payer ?</summary>
 
-### Acheter avec un plan
-
-Quand tu achètes un téléphone, tu vérifies ce dont tu as besoin, tu compares les boutiques, tu négocies et tu choisis. Une entreprise fait pareil avec les fournisseurs, mais par écrit. Le **bon de commande** est le message « moi, le client, je veux cette quantité et cette qualité ».
-
-### Le moins cher n'est pas toujours le meilleur
-
-Si deux boutiques ne diffèrent que de quelques dinars, choisis celle qui te laisse payer plus tard. C'est la règle de l'examen : un écart d'au plus 500 D veut dire qu'on prend le délai de paiement le plus long.
-
-### Les remises d'abord, la taxe ensuite
-
-On enlève d'abord les remises pour trouver le vrai prix (HT). Puis on ajoute la TVA, puis un timbre fixe de 1 D. HT veut dire hors taxes, TTC veut dire toutes taxes comprises.
-
-### Le stock est un seau
-
-Le stock est un seau d'eau. Les entrées versent de l'eau dedans, les sorties en retirent. Ce que tu as à la fin, c'est ce que tu avais au début, plus ce qui est entré, moins ce qui est sorti.
-
-### Vérifie-toi
-
-Donne la chaîne des documents d'un achat.
-
-<details><summary>Réponse</summary>
-
-Devis, bon de commande, bon de livraison, facture.
+1 191 D. TVA = 1 000 * 0.19 = 190, donc TTC = 1 190, et le timbre ajoute 1.
 
 </details>
 
+### Erreurs fréquentes
+
+- **Ajouter la TVA avant de retirer les remises.** Les remises viennent d'abord. La TVA se calcule sur le net, après toutes les réductions.
+- **Calculer la seconde remise sur le brut.** Chaque remise se calcule sur le net qui reste après la précédente.
+- **Comparer un prix TTC à des prix HT.** Ramène d'abord chaque prix au HT : HT = TTC / 1.19.
+- **Garder un fournisseur qui ne respecte pas une condition.** Une mauvaise marque, un paiement comptant quand on veut un crédit, ou une livraison trop lente éliminent le fournisseur avant toute comparaison de prix.
+- **Prendre toujours le moins cher.** Quand l'écart est de 500 D ou moins, la règle du cours choisit le délai de paiement le plus long.
+- **Appliquer la TVA au droit de timbre.** Le timbre de 1 D s'ajoute tout à la fin, après la TVA.
+- **Défaire un pourcentage en le soustrayant.** Pour retirer une TVA de 19 %, divise par 1.19. Pour retirer une remise de 10 %, divise par 0.9.
+- **Dire que le fournisseur rédige le bon de commande.** C'est le client qui le rédige et l'envoie au fournisseur.
+
 ### En une phrase
 
-Les réductions viennent avant la TVA, et le droit de timbre s'ajoute à la fin.
+Choisis le fournisseur qui respecte toutes les conditions, puis construis la facture avec les remises d'abord, la TVA ensuite et le timbre de 1 D à la fin.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Mettre dans l'ordre les étapes d'un achat et ses quatre documents.
+- Compléter la phrase d'examen sur le bon de commande.
+- Choisir un fournisseur à partir d'un tableau d'offres.
+- Calculer une facture du brut jusqu'au net à payer, et dans l'autre sens.
+- Calculer le stock final sur une fiche de stock.
+
+### Étape 1 : les cinq étapes d'un achat
+
+Le **fournisseur** est celui qui vend. Le **client** est celui qui achète. Acheter pour une entreprise ressemble à l'achat d'un téléphone : tu sais ce qu'il te faut, tu compares les magasins, tu choisis, tu commandes et tu vérifies ce qui arrive.
+
+1. **Identifier les besoins** : la quantité (combien) et la qualité (quel genre).
+2. **Rechercher et consulter les fournisseurs**, puis négocier le meilleur prix, la meilleure qualité et le délai le plus court.
+3. **Choisir le fournisseur**.
+4. **Commander**.
+5. **Suivre et réceptionner** : surveiller le délai de livraison, puis mettre à jour la fiche de stock.
+
+<details><summary>Essaie : l'entreprise demande leurs prix à trois fournisseurs. Quelle étape ?</summary>
+
+L'étape 2, rechercher et consulter les fournisseurs. Personne n'est encore choisi, donc ce n'est pas l'étape 3.
+
+</details>
+
+### Étape 2 : les quatre documents
+
+```mermaid
+flowchart LR
+  Q[Devis : l'offre de prix du fournisseur] --> O[Bon de commande : rédigé par le client]
+  O --> D[Bon de livraison : arrive avec la marchandise]
+  D --> I[Facture : demande le paiement]
+```
+
+<p class="caption">Les documents suivent l'achat : offre, commande, livraison, paiement.</p>
+
+Le **bon de commande** est un document établi par le **client** et adressé au **fournisseur**, pour exprimer ses **besoins** en **quantité** et en **qualité**. Apprends cette phrase mot pour mot : l'examen la donne avec des trous.
+
+<details><summary>Essaie : complète. « Le bon de ... est un document établi par le ... et adressé au ... pour exprimer ses ... en ... et en ... »</summary>
+
+Commande, client, fournisseur, besoins, quantité, qualité. C'est le client qui commande, donc c'est lui qui le rédige.
+
+</details>
+
+### Étape 3 : HT, TVA et TTC
+
+**HT** (hors taxes) est un prix sans taxe. La **TVA** est une taxe ajoutée par l'État : 19 % en général, et 7 % pour certaines professions comme les médecins et les pharmaciens. **TTC** (toutes taxes comprises) est le prix avec la taxe : TTC = HT + TVA.
+
+Exemple : HT = 100 D. TVA = 100 * 0.19 = 19 D. TTC = 100 + 19 = 119 D, soit aussi 100 * 1.19.
+
+Pour revenir en arrière, **divise** : HT = 119 / 1.19 = 100. Retirer 19 % de 119 donne 96.39, ce qui est faux. Les 19 % ont été calculés sur 100, pas sur 119.
+
+<details><summary>Essaie : un prix vaut 39.270 D TTC avec une TVA de 19 %. Quel est le prix HT ?</summary>
+
+33 D, car 39.27 / 1.19 = 33. On divise par 1.19 pour retirer la taxe.
+
+</details>
+
+### Étape 4 : les réductions sur le prix
+
+Il y a deux familles de réductions :
+
+- **Réductions commerciales** : remise, rabais et ristourne. Elles baissent le prix de la marchandise.
+- **Réduction financière** : l'escompte, accordé pour un paiement anticipé.
+
+Toutes viennent **avant la TVA**. Exemple : une remise de 5 % sur 2 000 D vaut 2 000 * 0.05 = 100 D. Le net vaut donc 1 900 D, soit aussi 2 000 * 0.95.
+
+Avec deux remises de suite, la seconde se calcule sur le **net**, pas sur le brut. Avec 10 % puis 5 % sur 6 000 D, la première remise vaut 600, donc le net vaut 5 400. La seconde vaut 5 400 * 0.05 = 270, donc le net vaut 5 130.
+
+<details><summary>Essaie : 10 % puis 5 %, est-ce pareil qu'une seule remise de 15 % ?</summary>
+
+Non. 15 % de 6 000 laissent 5 100, mais les deux remises laissent 5 130. La seconde remise porte sur un montant plus petit.
+
+</details>
+
+### Étape 5 : construire la facture ligne par ligne
+
+Voici la facture 25 de la société HP, tirée du cours :
+
+| Ligne | Calcul | Montant |
+| --- | --- | --- |
+| Brut | donné | 2 500 |
+| Remise 5 % | 2 500 * 0.05 | 125 |
+| Net commercial 1 | 2 500 - 125 | 2 375 |
+| Remise 3 % | 2 375 * 0.03 | 71.25 |
+| Net commercial 2 (HT) | 2 375 - 71.25 | 2 303.75 |
+| TVA 19 % | 2 303.75 * 0.19 | 437.7125 |
+| Droit de timbre | fixe | 1 |
+| Net à payer | 2 303.75 + 437.7125 + 1 | 2 742.4625 |
+
+Lis-la de haut en bas. Chaque remise se prend sur la ligne juste au-dessus. La TVA se prend sur le dernier net. Le timbre vient en dernier et n'est jamais taxé.
+
+Quand il y a un **escompte**, il vient après les remises. Le net qui reste est le **net financier**, et la TVA se calcule dessus.
+
+<details><summary>Essaie : brut 1 000 D, remise 20 %, TVA 19 %, timbre 1 D. Net à payer ?</summary>
+
+953 D. Remise 200, net 800. TVA = 800 * 0.19 = 152. Net à payer = 800 + 152 + 1 = 953.
+
+</details>
+
+### Étape 6 : remonter une facture
+
+Parfois l'examen donne la fin et demande le début. Défais chaque ligne dans l'ordre inverse :
+
+1. Retire le timbre : soustrais 1.
+2. Retire la TVA : divise par 1.19.
+3. Retire un escompte de e % : divise par (1 - e).
+4. Retire une remise de r % : divise par (1 - r).
+
+Exemple du cours : la TVA vaut 837.900 D, avec un escompte de 2 % et une remise de 10 %. HT = 837.9 / 0.19 = 4 410. Net commercial = 4 410 / 0.98 = 4 500. Brut = 4 500 / 0.9 = **5 000**.
+
+Vérifie dans le sens normal : 5 000 * 0.9 = 4 500, puis 4 500 * 0.98 = 4 410, puis 4 410 * 0.19 = 837.9.
+
+<details><summary>Essaie : net à payer 1 191 D, timbre 1 D, TVA 19 %, sans remise. Quel est le HT ?</summary>
+
+1 000 D. Retire le timbre (1 190), puis divise par 1.19.
+
+</details>
+
+### Étape 7 : choisir un fournisseur
+
+Fais trois passages, comme avec un tamis :
+
+1. **Élimine** tout fournisseur qui ne respecte pas une condition : mauvaise marque, délai de paiement trop court, livraison trop lente.
+2. **Calcule** le total de chaque fournisseur restant : ramène le prix au HT, applique la remise pour avoir le prix unitaire net, puis multiplie par la quantité.
+3. **Compare** les deux moins chers. S'ils diffèrent de **500 D ou moins**, prends celui qui a le **délai de paiement le plus long**. Sinon, prends le moins cher.
+
+La date de livraison est la date de commande plus les jours de livraison. Une commande du 3/2/2025 livrée en 25 jours arrive le 28/02/2025.
+
+<details><summary>Essaie : un fournisseur coûte 50 000 D avec 30 jours pour payer, un autre 50 600 D avec 90 jours. Lequel ?</summary>
+
+Le premier, à 50 000 D. L'écart est de 600 D, plus de 500 D, donc le moins cher l'emporte.
+
+</details>
+
+### Étape 8 : la fiche de stock
+
+Une **fiche de stock** suit un seul article. Les **entrées** sont les marchandises reçues. Les **sorties** sont les marchandises qui partent. Pense à un seau : les entrées versent de l'eau, les sorties en retirent.
+
+`Stock final = Stock initial + Entrées - Sorties`
+
+Exemple du cours pour octobre : le stock initial vaut 600. Les entrées valent 1 000 + 200 + 1 000 = 2 200. Les sorties valent 200 + 300 + 400 + 100 + 300 = 1 300. Stock final = 600 + 2 200 - 1 300 = **1 500**.
+
+<details><summary>Essaie : stock initial 100, entrées 50, sorties 120. Stock final ?</summary>
+
+30. 100 + 50 = 150 en tout, moins les 120 sortis.
+
+</details>
+
+### Méthode pour l'examen : « compléter la phrase du bon de commande »
+
+1. Écris « Le bon de **commande** est un document établi par le **client** et adressé au **fournisseur** ».
+2. Termine par « pour exprimer ses **besoins** en **quantité** et en **qualité** ».
+3. Un mot de la liste reste inutilisé : « facture ».
+
+### Méthode pour l'examen : « compléter la facture »
+
+1. Écris le brut.
+2. Prends chaque remise sur la ligne du dessus, et écris le net après chacune.
+3. Prends l'escompte, s'il y en a un, sur le dernier net. Le résultat est le HT.
+4. TVA = HT * 0.19 (ou 0.07 pour les médecins et les pharmaciens).
+5. Net à payer = HT + TVA + timbre de 1 D.
+
+### Méthode pour l'examen : « retrouver le brut à partir du net à payer »
+
+1. Retire le timbre de 1 D pour avoir le TTC.
+2. Divise par 1.19 pour avoir le HT.
+3. Divise par (1 - escompte), puis par (1 - remise), pour chaque réduction, la dernière d'abord.
+4. Vérifie en refaisant la facture dans le sens normal.
+
+### Méthode pour l'examen : « choisir un fournisseur »
+
+1. Barre les fournisseurs qui ne respectent pas une condition, et dis laquelle.
+2. Convertis les prix TTC en HT.
+3. Prix unitaire net = HT * (1 - remise). Total = prix unitaire net * quantité.
+4. Compare les deux moins chers. Écart de 500 D ou moins : délai de paiement le plus long. Sinon : le moins cher.
+5. Donne la date de livraison : date de commande + jours de livraison.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un magasin a besoin de 2 000 cartables de la marque Atlas. Il veut un crédit d'au moins 30 jours et une livraison en 20 jours au plus. Si deux totaux diffèrent de 500 D ou moins, il prend le délai de paiement le plus long. La TVA est de 19 %.
+
+| | Alpha | Beta | Gamma | Delta |
+| --- | --- | --- | --- | --- |
+| Prix unitaire | 20 HT | 23.800 TTC | 18.500 HT | 19 HT |
+| Remise | 4 % | 5 % | 2 % | 3 % |
+| Marque | Atlas | Atlas | Atlas | Atlas |
+| Livraison | 10 j | 15 j | 25 j | 12 j |
+| Paiement | 45 j | 30 j | 60 j | comptant |
+
+1. Choisis le fournisseur. La commande est passée le 5/3/2025 : donne la date de livraison.
+2. Une autre facture a un brut de 6 000 D, une remise de 10 %, une remise de 5 % et un escompte de 2 %. La TVA est de 19 % et le timbre de 1 D. Calcule le net à payer.
+3. La facture d'une machine indique un net à payer de 47 601 D, timbre de 1 D compris, avec une remise de 20 % et une TVA de 19 %. Retrouve le prix brut.
+4. Une fiche de stock commence à 400. Entrées : 500 et 300. Sorties : 250, 150 et 200. Trouve le stock final.
+
+**Solution.**
+
+1. **Fournisseur.** Passage 1 : Gamma livre en 25 jours, plus que 20, donc il est éliminé. Delta veut un paiement comptant, mais le magasin veut 30 jours de crédit, donc il est éliminé. Il reste Alpha et Beta.
+
+   Passage 2 : le prix de Beta est TTC, donc HT = 23.8 / 1.19 = 20. Alpha : 20 * 0.96 = 19.20, total 19.20 * 2 000 = **38 400**. Beta : 20 * 0.95 = 19, total 19 * 2 000 = **38 000**.
+
+   Passage 3 : l'écart vaut 38 400 - 38 000 = 400 D, soit 500 D ou moins. Le magasin prend donc le délai de paiement le plus long : **Alpha** (45 jours contre 30). Livraison : 5/3/2025 + 10 jours = **15/03/2025**.
+
+2. **Facture.**
+
+   | Ligne | Montant |
+   | --- | --- |
+   | Brut | 6 000 |
+   | Remise 10 % (6 000 * 0.10) | 600 |
+   | Net commercial 1 | 5 400 |
+   | Remise 5 % (5 400 * 0.05) | 270 |
+   | Net commercial 2 | 5 130 |
+   | Escompte 2 % (5 130 * 0.02) | 102.600 |
+   | Net financier (HT) | 5 027.400 |
+   | TVA 19 % (5 027.4 * 0.19) | 955.206 |
+   | Droit de timbre | 1 |
+   | Net à payer | 5 983.606 |
+
+3. **Remonter.** TTC = 47 601 - 1 = 47 600. HT = 47 600 / 1.19 = 40 000. Brut = 40 000 / 0.8 = **50 000 D**. La remise vaut donc 10 000 D et la TVA 40 000 * 0.19 = 7 600 D. Vérification : 40 000 + 7 600 + 1 = 47 601.
+
+4. **Stock.** Entrées = 500 + 300 = 800. Sorties = 250 + 150 + 200 = 600. Stock final = 400 + 800 - 600 = **600**.
+
+**Réponse :** Alpha, livré le 15/03/2025 ; net à payer 5 983.606 D ; brut 50 000 D ; stock final 600.
+
+### À retenir
+
+- Devis, bon de commande (du client au fournisseur), bon de livraison, facture.
+- TTC = HT * 1.19. Pour revenir en arrière, divise par 1.19.
+- Remises, puis escompte, puis TVA, puis timbre de 1 D.
+- Fournisseur : éliminer, calculer, comparer. Un écart de 500 D ou moins va au délai de paiement le plus long.
+- Stock final = initial + entrées - sorties.
 
 ## Key points
 

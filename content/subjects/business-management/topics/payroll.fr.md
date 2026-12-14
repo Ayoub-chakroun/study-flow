@@ -68,33 +68,242 @@ Le taux patronal exact n'est pas lisible sur le scan, vérifie-le dans tes notes
 
 Les processus de gestion des ressources humaines comprennent le recrutement, la formation, l'évaluation, la paie et le suivi de carrière. Cette liste est une culture générale, elle ne vient pas des notes.
 
-## Learn (beginner)
+<details><summary>Vérifie-toi : le revenu net imposable d'une personne célibataire vaut 12 000 D. IRPP annuel ?</summary>
 
-### L'argent part par étapes
-
-Imagine que ton salaire brut est un gâteau. D'abord, la sécurité sociale (CNSS) en prend une part. Le reste est ton salaire imposable. Ensuite, l'État prend une part pour l'impôt sur le revenu et une toute petite part pour la solidarité. Ce qui reste dans l'assiette est ton salaire net.
-
-### Le barème est un escalier
-
-Tu ne paies pas 25 % sur tout. Les 5 000 premiers dinars sont gratuits. Les 5 000 suivants paient 15 %. Seul l'argent au-dessus de 10 000 paie 25 %. Chaque marche a son propre prix.
-
-### Les déductions familiales
-
-Avoir une famille diminue l'argent imposé. Le chef de famille a 300. Un enfant étudiant donne 1 000. Un enfant infirme donne 2 000. On les retire avant d'utiliser l'escalier.
-
-### Vérifie-toi
-
-Taux CNSS côté salarié dans le cours ?
-
-<details><summary>Réponse</summary>
-
-9.68 % du salaire brut.
+1 250 D. Les 5 000 premiers paient 0, les 5 000 suivants paient 15 % (750), et les 2 000 derniers paient 25 % (500).
 
 </details>
 
+### Erreurs fréquentes
+
+- **Calculer la CNSS sur le salaire de base.** La CNSS vaut 9.68 % du salaire brut, qui comprend les primes.
+- **Appliquer un seul taux à tout le revenu.** Chaque tranche du barème a son propre taux, et les 5 000 premiers dinars ne paient rien.
+- **Oublier le plafond de 2 000 D.** Les frais professionnels valent 10 % du salaire imposable annuel, mais jamais plus de 2 000 D.
+- **Donner 100 D à chaque enfant.** Seuls les 4 premiers enfants comptent pour les 100 D et pour la déduction étudiant de 1 000 D. Les 2 000 D d'un enfant infirme valent quel que soit son rang.
+- **Oublier d'arrondir au dinar supérieur.** Arrondis le revenu net imposable au dinar supérieur avant d'utiliser le barème.
+- **Retirer l'IRPP annuel d'un salaire mensuel.** Divise d'abord l'IRPP annuel par 12.
+- **Calculer la CSS sur le brut.** Dans le cours, la CSS vaut 0.5 % du revenu net imposable annuel, divisé par 12.
+
 ### En une phrase
 
-Le brut moins la CNSS donne le salaire imposable, puis on retire l'impôt et la CSS, et les déductions familiales ne réduisent que la base imposée.
+Le brut moins la CNSS donne l'imposable, son montant annuel moins frais et déductions passe par l'escalier du barème, et le net vaut l'imposable moins l'IRPP et la CSS.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Calculer un salaire brut à partir de jours ou d'heures et de primes.
+- Calculer la CNSS et le salaire imposable.
+- Calculer l'IRPP annuel : frais professionnels, déductions familiales, arrondi et barème progressif.
+- Calculer la CSS et le salaire net.
+- Repérer le piège d'une question sur la charge patronale.
+
+```mermaid
+flowchart TD
+  G[Brut = base + primes] --> T[Imposable = brut - CNSS 9.68 %]
+  T --> Y[Année : imposable * 12]
+  Y --> P[Moins frais professionnels : 10 %, au plus 2 000]
+  P --> F[Moins déductions familiales]
+  F --> N[Revenu net imposable, arrondi au dinar supérieur]
+  N --> I[IRPP par tranches, puis / 12]
+  N --> S[CSS = 0.5 % / 12]
+  I --> NET[Net = imposable - IRPP - CSS]
+  S --> NET
+```
+
+<p class="caption">Toute la fiche de paie sur une page : chaque étape utilise le résultat de celle du dessus.</p>
+
+### Étape 1 : le salaire brut
+
+Le **salaire de base** paie le travail lui-même. Il vient de jours (jours * tarif journalier) ou d'heures (heures * tarif horaire). On y ajoute des **primes**, comme une prime de transport (PT) ou une prime de présence (PP).
+
+`Salaire brut = salaire de base + primes`
+
+Exemple : 26 jours à 70 D font 26 * 70 = 1 820 D. On ajoute une prime de transport de 60 D et une prime de présence de 20 D. Brut = 1 820 + 60 + 20 = **1 900 D**.
+
+<details><summary>Essaie : 200 heures à 5.625 D, sans prime. Salaire brut ?</summary>
+
+1 125 D. 200 * 5.625 = 1 125, et il n'y a rien à ajouter.
+
+</details>
+
+### Étape 2 : la CNSS et le salaire imposable
+
+La **CNSS** est la caisse de sécurité sociale. Elle paie les soins et les retraites. La part du salarié vaut **9.68 % du brut**. Ce qui reste est le **salaire imposable**, la partie que l'État peut taxer.
+
+Avec un brut de 1 900 D : CNSS = 1 900 * 0.0968 = **183.92**. Imposable = 1 900 - 183.92 = **1 716.08**.
+
+<details><summary>Essaie : brut 1 000 D. Salaire imposable ?</summary>
+
+903.20 D. CNSS = 1 000 * 0.0968 = 96.80, et 1 000 - 96.80 = 903.20.
+
+</details>
+
+### Étape 3 : passer à l'année
+
+L'impôt sur le revenu, l'**IRPP**, se calcule **sur une année entière**. On multiplie donc le salaire imposable mensuel par 12.
+
+1 716.08 * 12 = **20 592.96 D**.
+
+<details><summary>Essaie : pourquoi multiplier par 12 ?</summary>
+
+Le barème de l'IRPP est écrit pour un revenu annuel. On revient au mois à la fin, en divisant l'impôt par 12.
+
+</details>
+
+### Étape 4 : les frais professionnels, avec un plafond
+
+La loi retire **10 %** pour frais professionnels, mais **jamais plus de 2 000 D**. Calcule les 10 %, compare-les à 2 000 et garde le plus petit.
+
+- 10 % de 20 592.96 = 2 059.296. C'est plus que 2 000, donc on garde **2 000**. Reste : 20 592.96 - 2 000 = **18 592.96**.
+- Pour Yassine, dans la leçon normale, 10 % de 19 509.12 = 1 950.912, sous 2 000, donc il garde 1 950.912.
+
+<details><summary>Essaie : le salaire imposable annuel vaut 25 000 D. Frais professionnels ?</summary>
+
+2 000 D. 10 % donnent 2 500, au-dessus du plafond.
+
+</details>
+
+### Étape 5 : les déductions familiales
+
+Une famille diminue le revenu taxé. Le cours donne quatre déductions par an :
+
+| Pour qui | Déduction |
+| --- | --- |
+| Chef de famille | 300 D |
+| Chaque enfant, pour les 4 premiers | 100 D |
+| Enfant en études supérieures, moins de 25 ans, sans bourse (4 premiers enfants) | 1 000 D |
+| Enfant infirme, quel que soit son âge ou son rang | 2 000 D |
+
+Dans les exemples du cours, un enfant qui a la déduction étudiant ou infirme n'a pas en plus les 100 D. Un cinquième enfant ne donne rien, sauf s'il est infirme.
+
+Exemple : Ines est mariée avec 3 enfants. Le premier est un étudiant de 21 ans sans bourse, le deuxième a 15 ans, le troisième est infirme. Déductions = 300 + 1 000 + 100 + 2 000 = **3 400 D**.
+
+<details><summary>Essaie : un salarié marié a 5 enfants sans situation particulière. Déductions ?</summary>
+
+700 D. 300 comme chef de famille, plus 100 pour chacun des 4 premiers enfants. Le cinquième ne compte pas.
+
+</details>
+
+### Étape 6 : le revenu net imposable, arrondi au dinar supérieur
+
+Retire les déductions, puis **arrondis au dinar supérieur**. Arrondir au supérieur veut dire que 13 958.208 devient 13 959, jamais 13 958.
+
+Pour Ines : 18 592.96 - 3 400 = 15 192.96, arrondi à **15 193 D**.
+
+<details><summary>Essaie : arrondis 11 705.472 au dinar supérieur.</summary>
+
+11 706. Le moindre millime te fait passer au dinar suivant.
+
+</details>
+
+### Étape 7 : l'escalier de l'impôt
+
+Le **barème progressif** coupe le revenu en tranches. Chaque tranche paie son propre taux, comme un escalier où chaque marche a son prix.
+
+| Tranche | Taux |
+| --- | --- |
+| 0 à 5 000 | 0 % |
+| 5 000 à 10 000 | 15 % |
+| 10 000 à 20 000 | 25 % |
+| 20 000 à 30 000 | 30 % |
+| 30 000 à 40 000 | 33 % |
+| 40 000 à 50 000 | 36 % |
+| 50 000 à 70 000 | 38 % |
+| au-delà de 70 000 | 40 % |
+
+Exemple avec 23 500 D :
+
+- 0 à 5 000 : 5 000 * 0 % = 0.
+- 5 000 à 10 000 : 5 000 * 15 % = 750.
+- 10 000 à 20 000 : 10 000 * 25 % = 2 500.
+- 20 000 à 23 500 : 3 500 * 30 % = 1 050.
+- IRPP annuel = 0 + 750 + 2 500 + 1 050 = **4 300 D**.
+
+Remarque que seuls les 3 500 derniers dinars paient 30 %, pas les 23 500.
+
+<details><summary>Essaie : IRPP annuel pour un revenu net imposable de 15 193 D ?</summary>
+
+2 048.25 D. 0 + 750 + 5 193 * 25 % = 750 + 1 298.25. Tout revenu au-dessus de 10 000 commence par les mêmes 750.
+
+</details>
+
+### Étape 8 : revenir au mois, puis la CSS
+
+**IRPP mensuel** = IRPP annuel / 12. Pour Ines : 2 048.25 / 12 = **170.688**.
+
+La **CSS** (contribution sociale de solidarité) vaut, dans le cours, 0.5 % du revenu net imposable annuel, divisé par 12. Pour Ines : 15 193 * 0.005 / 12 = **6.330**.
+
+<details><summary>Essaie : CSS pour un revenu net imposable de 12 000 D ?</summary>
+
+5 D par mois. 12 000 * 0.005 = 60 par an, et 60 / 12 = 5.
+
+</details>
+
+### Étape 9 : le salaire net
+
+`Salaire net = salaire imposable - IRPP mensuel - CSS`
+
+Pour Ines : 1 716.08 - 170.688 - 6.330 = **1 539.062 D**.
+
+Regarde ce qu'ont fait les déductions familiales. Elles n'apparaissent pas dans cette ligne. Elles ont seulement diminué le revenu qui passe par l'escalier.
+
+<details><summary>Essaie : imposable 1 000 D, IRPP mensuel 50 D, CSS 4 D. Net ?</summary>
+
+946 D. On retire les deux du salaire imposable, pas du brut.
+
+</details>
+
+### Méthode pour l'examen : « calculer le salaire net »
+
+1. Brut = base + primes.
+2. CNSS = brut * 9.68 %. Imposable = brut - CNSS.
+3. Annuel = imposable * 12.
+4. Frais professionnels = annuel * 10 %, au plus 2 000. Soustrais.
+5. Additionne les déductions : 300 chef de famille, puis pour chaque enfant 100, 1 000 ou 2 000. Soustrais.
+6. Arrondis au dinar supérieur : revenu net imposable.
+7. IRPP par tranches, puis divise par 12.
+8. CSS = revenu net imposable * 0.5 % / 12.
+9. Net = imposable - IRPP mensuel - CSS.
+
+### Méthode pour l'examen : « charge patronale d'un mois »
+
+1. Vérifie d'abord les dates. Si le salarié n'était pas encore recruté ce mois-là, il n'y a pas de salaire, donc la charge vaut 0.
+2. Sinon, charge patronale = brut * (taux CNSS patronal + taux ATMP). L'examen donne un ATMP de 0.5 %.
+3. Le taux CNSS patronal n'est pas lisible dans les notes de cours, alors utilise celui de ton cours.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Le 1/3/2025, la société « Clic » recrute Ines comme comptable. Ines est mariée avec 3 enfants. Le premier est un étudiant de 21 ans sans bourse, le deuxième a 15 ans, le troisième est infirme. Elle travaille 26 jours à 70 D par jour, avec une prime de transport de 60 D et une prime de présence de 20 D.
+
+1. Calcule son salaire net.
+2. Calcule la charge patronale du mois de février 2025.
+
+**Solution.**
+
+1. **Salaire net.**
+
+   - Brut = 26 * 70 + 60 + 20 = 1 820 + 80 = **1 900**.
+   - CNSS = 1 900 * 9.68 % = 183.92. Imposable = 1 900 - 183.92 = **1 716.08**.
+   - Annuel = 1 716.08 * 12 = 20 592.96.
+   - Frais professionnels : 10 % = 2 059.296, au-dessus du plafond, donc **2 000**. Reste : 18 592.96.
+   - Déductions : chef de famille 300, premier enfant étudiant 1 000, deuxième enfant 100, troisième enfant infirme 2 000. Total **3 400**.
+   - Revenu net imposable = 18 592.96 - 3 400 = 15 192.96, arrondi à **15 193**.
+   - IRPP = 0 + 750 + (15 193 - 10 000) * 25 % = 750 + 1 298.25 = **2 048.25** par an, soit 2 048.25 / 12 = **170.688** par mois.
+   - CSS = 15 193 * 0.5 % / 12 = **6.330**.
+   - **Salaire net = 1 716.08 - 170.688 - 6.330 = 1 539.062 D.**
+
+2. **Charge patronale de février 2025.** Ines a été recrutée le 1er mars 2025. Elle n'a pas travaillé pour la société en février, donc il n'y a pas de salaire et la charge vaut **0 D**. C'est le même piège que dans l'examen de janvier 2025.
+
+**Réponse :** salaire net 1 539.062 D, et pas de charge patronale pour février 2025.
+
+### À retenir
+
+- Brut = base + primes. CNSS = 9.68 % du brut. Imposable = brut - CNSS.
+- Année : * 12, moins 10 % (au plus 2 000), moins les déductions familiales, arrondi au dinar supérieur.
+- Déductions : 300 chef de famille, 100 par enfant (4 premiers), 1 000 étudiant, 2 000 infirme.
+- Escalier : 0, 15, 25, 30 % et plus, chaque taux sur sa tranche seulement.
+- Net = imposable - IRPP / 12 - CSS.
 
 ## Key points
 
