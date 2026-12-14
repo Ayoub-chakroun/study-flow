@@ -200,6 +200,307 @@ Le cours utilise deux niveaux pour les fichiers :
 
 Les options signifient : ouvrir en écriture seule, créer le fichier s'il manque, le vider s'il existe. `0666` donne les droits de lecture et d'écriture à tous (avant le umask).
 
+### Exemple résolu : compter les processus et les lignes
+
+**Énoncé** (style examen) : combien de lignes ce programme affiche-t-il, et lesquelles ?
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+    if (fork() && fork())
+        printf("P\n");
+    else
+        printf("C\n");
+    return 0;
+}
+```
+
+**Étape 1 : le premier `fork()`.** Le processus d'origine (appelons-le O) crée le fils C1. Dans O, le premier `fork()` renvoie un PID, donc il est vrai. Dans C1 il renvoie 0, donc il est faux.
+
+**Étape 2 : le `&&` s'arrête tôt dans C1.** Avec `a && b`, le C s'arrête dès que `a` est faux et n'exécute jamais `b`. Donc C1 saute le second `fork()`, le test est faux et C1 affiche `C`.
+
+**Étape 3 : le second `fork()` ne tourne que dans O.** O crée le fils C2. Dans O il renvoie un PID (vrai), donc le test est vrai et O affiche `P`. Dans C2 il renvoie 0 (faux), donc C2 affiche `C`.
+
+**Vérifie le résultat.** Trois processus en tout, donc trois lignes : un `P` et deux `C`. Une vraie exécution a affiché :
+
+```text
+P
+C
+C
+```
+
+L'ordre peut changer d'une exécution à l'autre, car les processus tournent en parallèle.
+
+### Erreurs fréquentes
+
+- **Dire que `fork()` renvoie le PID du père dans le fils.** Il renvoie 0 dans le fils. Le fils obtient le PID de son père avec `getppid()`.
+- **Compter 2 × n processus pour n forks à la suite.** Chaque fork double chaque processus qui l'exécute : c'est 2ⁿ, pas 2n.
+- **Oublier que `&&` et `||` peuvent sauter un `fork()`.** Lis la condition processus par processus, comme dans l'exemple résolu.
+- **Croire qu'une ligne après un `exec` réussi s'exécute.** Elle ne s'exécute jamais. Mets un `perror` à cet endroit pour signaler un échec.
+- **Lire `status` directement après `wait()`.** Il est codé. Teste d'abord `WIFEXITED(status)`, puis lis `WEXITSTATUS(status)`.
+- **Croire que les modifications du fils arrivent chez le père.** Après `fork()`, chaque processus a sa propre copie des variables. Le copy-on-write économise la mémoire, il ne partage pas les écritures.
+
+### En une phrase
+
+`fork()` clone le processus et renvoie 0 au fils, `exec` remplace le programme en gardant le PID, et `wait()` permet au père de récupérer le code de retour du fils.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Dire ce que `fork()` renvoie dans le père et dans le fils.
+- Compter combien de processus un programme crée et combien de lignes il affiche.
+- Dessiner l'arbre des processus d'un programme avec plusieurs `fork()`.
+- Dire si une ligne après `exec` s'exécute.
+- Écrire un père qui attend son fils et affiche son code de retour.
+
+### Étape 1 : un programme, un processus, le noyau
+
+Un **programme** est un fichier d'instructions sur le disque. Un **processus**, c'est ce programme pendant qu'il tourne : son code, ses variables et l'endroit où il en est. Un livre de recettes (le programme) peut servir à plusieurs cuisiniers en même temps (les processus).
+
+Le **noyau** est le cœur du système d'exploitation. Lui seul peut toucher au matériel, lire des fichiers ou créer des processus. Un programme normal doit le lui demander. Cette demande est un **appel système**, comme demander une clé à l'accueil au lieu d'ouvrir la porte toi-même.
+
+Chaque processus a un numéro, son **PID**. Le numéro de son père est son **PPID**. En C, `getpid()` donne le PID et `getppid()` donne le PPID.
+
+<details><summary>Essaie : ouvrir un fichier, c'est en mode utilisateur ou en mode noyau ?</summary>
+
+En mode noyau. Le programme appelle `open()`, qui est un appel système. Le processeur passe en mode noyau, le noyau ouvre le fichier, puis le programme continue en mode utilisateur.
+
+</details>
+
+### Étape 2 : fork() fait une copie
+
+`fork()` crée un nouveau processus, copie de celui qui l'appelle. L'appelant est le **père**. La copie est le **fils**. Les deux continuent à la ligne juste après `fork()`.
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+    printf("A\n");
+    fork();
+    printf("B\n");
+    return 0;
+}
+```
+
+Ligne par ligne :
+
+1. `printf("A\n")` s'exécute une fois : il n'existe encore qu'un processus.
+2. `fork()` crée le fils. Il y a maintenant deux processus.
+3. `printf("B\n")` s'exécute dans les deux, donc `B` apparaît deux fois.
+
+Vraie sortie dans un terminal :
+
+```text
+A
+B
+B
+```
+
+<details><summary>Essaie : avec deux printf("B\n") après le fork, combien de B ?</summary>
+
+Quatre. Chacun des deux processus exécute les deux lignes, donc 2 × 2 = 4.
+
+</details>
+
+### Étape 3 : la valeur de retour dit qui est qui
+
+Le père et le fils exécutent le même code. Ils se reconnaissent grâce à la valeur renvoyée par `fork()` :
+
+| Valeur | Qui la reçoit |
+|---|---|
+| `0` | le fils |
+| un nombre > 0 (le PID du fils) | le père |
+| `-1` | le père, quand le fils n'a pas pu être créé |
+
+```c
+pid_t p = fork();
+if (p == 0)
+    printf("child: fork returned %d\n", p);
+else
+    printf("parent: fork returned a number > 0\n");
+```
+
+Ligne par ligne : `p` vaut 0 dans le fils, donc le fils prend le `if`. Dans le père, `p` est le PID du fils, donc le père prend le `else`. Une vraie exécution a affiché :
+
+```text
+parent: fork returned a number > 0
+child: fork returned 0
+```
+
+Les deux lignes peuvent sortir dans n'importe quel ordre. Ne suppose jamais que le père passe en premier.
+
+<details><summary>Essaie : comment le fils connaît-il le PID de son père ?</summary>
+
+Avec `getppid()`. Le 0 renvoyé par `fork()` n'est pas un PID ; il dit seulement « tu es le fils ».
+
+</details>
+
+### Étape 4 : des forks à la suite doublent les processus
+
+Chaque processus qui exécute un `fork()` devient deux. Le nombre double donc à chaque fork.
+
+```c
+for (int i = 0; i < 3; i++)
+    fork();
+printf("hello\n");
+```
+
+Ligne par ligne : avant la boucle, 1 processus. Après le premier fork, 2. Les deux exécutent le deuxième fork : 4. Les quatre exécutent le troisième : 8. Chacun des 8 affiche `hello`, et une vraie exécution l'a affiché 8 fois.
+
+```mermaid
+flowchart TD
+  O[origine] --> A[fils 1]
+  O --> B[fils 2]
+  O --> C[fils 3]
+  A --> D[petit-fils]
+  A --> E[petit-fils]
+  B --> F[petit-fils]
+  D --> G[arrière-petit-fils]
+```
+<p class="caption">Trois forks à la suite : l'origine et ses 7 descendants, 8 processus en tout.</p>
+
+<details><summary>Essaie : combien de processus après 4 forks à la suite ?</summary>
+
+2⁴ = 16, en comptant le processus d'origine.
+
+</details>
+
+### Étape 5 : chaque processus a ses propres variables
+
+Après `fork()`, le fils a sa propre copie de chaque variable. Une modification dans un processus est invisible pour l'autre.
+
+```c
+int x = 10;
+if (fork() == 0) {
+    x = x + 5;
+    printf("child: x = %d\n", x);
+} else {
+    sleep(1);
+    printf("parent: x = %d\n", x);
+}
+```
+
+Ligne par ligne : les deux commencent avec `x = 10`. Le fils ajoute 5 à sa copie. Le père attend une seconde et affiche sa copie, toujours 10. Vraie sortie :
+
+```text
+child: x = 15
+parent: x = 10
+```
+
+Linux ne copie pas vraiment toute la mémoire d'un coup. Les pages sont partagées jusqu'à ce qu'un processus écrive dedans ; seule cette page est alors copiée. C'est le **copy-on-write**, qui économise seulement du temps et de la mémoire.
+
+<details><summary>Essaie : le fils met x à 99. Qu'affiche le père ?</summary>
+
+10. Le père ne voit jamais les écritures du fils.
+
+</details>
+
+### Étape 6 : exec remplace le programme
+
+`fork()` donne une copie du même programme. Pour lancer un autre programme, le processus appelle une fonction **exec**. Exec charge le nouveau programme dans le processus actuel : même PID, nouveau code.
+
+```c
+printf("before\n");
+execl("/bin/echo", "echo", "hello from echo", NULL);
+printf("after\n");
+```
+
+Ligne par ligne : `before` s'affiche. `execl` remplace notre programme par `/bin/echo`, qui affiche son argument. Notre programme a disparu, donc `after` ne s'affiche jamais. Vraie sortie :
+
+```text
+before
+hello from echo
+```
+
+Si le fichier n'existe pas, exec échoue, renvoie -1 et la ligne suivante s'exécute. Avec `/bin/nothing` et un `perror("execl")` après, l'exécution a affiché `execl: No such file or directory` puis `after`.
+
+Pour retenir les noms : **l** = arguments en liste, **v** = en tableau (vecteur), **p** = cherche dans le `PATH`, **e** = tu donnes l'environnement. La liste se termine par `NULL`.
+
+<details><summary>Essaie : pourquoi un shell appelle-t-il fork() avant exec ?</summary>
+
+Si le shell appelait exec lui-même, son propre code serait remplacé et le shell disparaîtrait. Il fait donc un fork, et seul le fils appelle exec.
+
+</details>
+
+### Étape 7 : wait() récupère le fils
+
+`wait(&status)` endort le père jusqu'à ce qu'un de ses fils se termine. Il renvoie le PID de ce fils et remplit `status`.
+
+```c
+int status;
+if (fork() == 0) {
+    printf("child working\n");
+    exit(3);
+}
+wait(&status);
+if (WIFEXITED(status))
+    printf("child ended normally, code %d\n", WEXITSTATUS(status));
+```
+
+Ligne par ligne : le fils affiche puis se termine avec le code 3. Le père dort dans `wait` jusque-là. `WIFEXITED` vérifie que le fils s'est terminé normalement (pas tué par un signal). `WEXITSTATUS` donne le code. Vraie sortie :
+
+```text
+child working
+child ended normally, code 3
+```
+
+Si le père se termine d'abord, le fils devient **orphelin**. Le processus `init` (PID 1) l'adopte, donc son PPID devient 1.
+
+<details><summary>Essaie : un fils est tué par SIGKILL. Que vaut WIFEXITED(status) ?</summary>
+
+Faux, car le fils ne s'est pas terminé par `exit` ni par un `return` du `main`. Ne lis pas `WEXITSTATUS` dans ce cas.
+
+</details>
+
+### Méthode pour l'examen : compter les processus et les lignes affichées
+
+1. Commence avec un seul processus en haut du `main`.
+2. Descends dans le code. À chaque `fork()`, double chaque processus qui y arrive.
+3. Dans une condition avec `&&` ou `||`, suis chaque processus seul : `fork()` est faux (0) dans le fils et vrai dans le père. `&&` s'arrête au premier faux, `||` au premier vrai.
+4. Dans `if (p == 0)`, seuls les fils exécutent le code ; dans le `else`, seuls les pères.
+5. Une ligne affichée apparaît une fois par processus qui l'atteint.
+6. Précise que l'ordre des lignes peut changer d'une exécution à l'autre.
+
+### Méthode pour l'examen : écrire fork + wait
+
+1. Déclare `int status;` et `pid_t pid = fork();`.
+2. Teste `pid == -1` (erreur), `pid == 0` (fils), sinon (père).
+3. Dans le fils : fais le travail, puis `exit(code)`. Si tu appelles exec, ajoute `perror` à la ligne suivante.
+4. Dans le père : `wait(&status);`, puis `if (WIFEXITED(status))` et affiche `WEXITSTATUS(status)`.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Combien de fois `hello` est-il affiché ?
+
+```c
+int main(void) {
+    fork();
+    if (fork() == 0)
+        fork();
+    printf("hello\n");
+    return 0;
+}
+```
+
+1. **Ligne `fork();`.** 1 processus en devient 2. Appelle-les O (origine) et A (son fils).
+2. **Ligne `if (fork() == 0)`.** O et A font chacun un fork. O crée B, A crée C. Maintenant 4 processus.
+3. **Qui entre dans le `if` ?** Seuls les nouveaux fils de ce fork : B et C, où il a renvoyé 0. O et A ont reçu un PID, ils sautent le `if`.
+4. **Ligne `fork();` dans le `if`.** B crée D, C crée E. Maintenant 6 processus.
+5. **Ligne `printf`.** Les 6 processus l'atteignent.
+
+**Réponse :** `hello` est affiché 6 fois.
+
+### À retenir
+
+- `fork()` renvoie 0 dans le fils, le PID du fils dans le père, -1 en cas d'erreur.
+- n forks à la suite donnent 2ⁿ processus.
+- Après fork, chaque processus a ses propres variables.
+- Un exec réussi ne revient jamais ; le PID reste le même.
+- `wait(&status)`, puis `WIFEXITED` avant `WEXITSTATUS`.
+- Un orphelin est adopté par init, PPID 1.
+
 ## Key points
 
 - Un appel système fait passer du mode utilisateur au mode noyau pour un travail privilégié.

@@ -249,6 +249,288 @@ if (fork() == 0) {          /* child reads */
 
 The pipe must be created **before** `fork()`, so that the child inherits both descriptors.
 
+<details><summary>Check yourself: S.E = −2. How many processes are blocked on S?</summary>
+
+Two. A negative counter −k means k processes wait in the queue.
+
+</details>
+
+### Worked example: forcing an order with a semaphore
+
+**Task** (exam style): process A prints "1" and process B prints "2". Make sure "1" always comes first, whichever process starts.
+
+**Step 1: choose the semaphore.** B must wait for an event that A creates. Use one semaphore `S` that counts "A has finished printing".
+
+**Step 2: choose its initial value.** At the start the event has not happened, so `S = 0`. A P on it will block.
+
+**Step 3: place P and V.**
+
+```text
+Var S : SHARED semaphore (:= 0)
+A : print("1")    V(S)
+B : P(S)          print("2")
+```
+
+**Step 4: trace the case where B starts first.** B does P(S): S.E becomes −1, which is < 0, so B is blocked. A prints "1", then V(S): S.E becomes 0, which is ≤ 0, so B is woken. B prints "2".
+
+**Check the result.** If A starts first, A prints "1" and V(S) brings S to 1. Then B's P(S) brings it to 0, which is not < 0, so B passes and prints "2". Both orders of start give "1" then "2".
+
+### Common mistakes
+
+- **Initialising a mutual-exclusion semaphore to 0.** Then the first P blocks and nobody ever enters. Use 1.
+- **Initialising an ordering semaphore to 1.** Then the waiting process passes at once. Use 0 when the event has not happened yet.
+- **Swapping P(vide) and P(mutex) in the producer.** With a full buffer the producer holds the mutex while it sleeps, and the consumer can never get in: both wait forever.
+- **Reading a negative counter as an error.** −k just means k processes are blocked.
+- **Writing P and V inside a monitor.** The monitor gives mutual exclusion by itself; you only use `wait()` and `signal()` on condition variables.
+- **Mixing up the pipe ends.** `fd[0]` reads and `fd[1]` writes. Create the pipe before `fork()`, and close the end you do not use.
+
+### In one sentence
+
+A semaphore is a counter with a queue: P takes a token or sleeps, and V gives one back and wakes a sleeper.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Trace the value of a semaphore and say who is blocked after each P and V.
+- Choose the initial value of a semaphore for mutual exclusion and for ordering.
+- Explain the three semaphores of producer–consumer and why their order matters.
+- Say what a monitor does for you that semaphores do not.
+- Write a pipe between a parent and its child.
+
+### Step 1: waiting without looping
+
+In the last lesson, a process that could not enter its critical section looped and tested a variable. That wastes the processor. A better way is to **sleep**: the system takes the process off the processor and wakes it when the section is free.
+
+Two basic operations do this: `SLEEP` blocks the caller, and `WAKEUP(p)` wakes process `p`. Think of a doctor's waiting room: patients sit down and are called in, instead of knocking on the door again and again.
+
+<details><summary>Try it: does a sleeping process use the processor?</summary>
+
+No. It stays blocked and uses no processor time until another process wakes it.
+
+</details>
+
+### Step 2: a semaphore is a counter and a queue
+
+A **semaphore** holds two things: an integer counter `E` and a queue `F` of blocked processes. Think of a box of tokens at a parking entrance. `E` starts at the number of free places.
+
+Two operations, each done in one go with nothing in between (**atomic**):
+
+- **P** (also called Wait): take a token. Subtract 1 from `E`. If `E` is now below 0, the process is blocked in the queue.
+- **V** (also called Signal): give a token back. Add 1 to `E`. If `E` is now 0 or below, someone was waiting, so one process leaves the queue and continues.
+
+How to read `E`:
+
+| Value of E | Meaning |
+|---|---|
+| E > 0 | E tokens are free |
+| E = 0 | no free token, nobody waiting |
+| E < 0 | −E processes are blocked |
+
+<details><summary>Try it: E = 0 and a process does P. What happens?</summary>
+
+E becomes −1, which is below 0, so the process is blocked. One process now waits in the queue.
+
+</details>
+
+### Step 3: tracing P and V
+
+Exams ask you to follow a semaphore step by step. Start with S = 1 and three processes:
+
+| Operation | S.E after | Rule used | Who is blocked |
+|---|---|---|---|
+| P1 does P | 0 | not < 0, passes | nobody |
+| P2 does P | −1 | < 0, blocks | P2 |
+| P3 does P | −2 | < 0, blocks | P2, P3 |
+| P1 does V | −1 | ≤ 0, wakes P2 | P3 |
+| P2 does V | 0 | ≤ 0, wakes P3 | nobody |
+| P3 does V | 1 | > 0, nobody to wake | nobody |
+
+Line by line, apply the rule: P subtracts and blocks below 0, V adds and wakes at 0 or below. The counter ends where it started.
+
+<details><summary>Try it: S = 2. A, B and C do P in that order. Who is blocked?</summary>
+
+A gives 1, B gives 0, C gives −1. Only C is blocked.
+
+</details>
+
+### Step 4: mutual exclusion with S = 1
+
+To protect a critical section, give it a semaphore with **one** token, so `S = 1`. Each process does P before the section and V after.
+
+```text
+Var S : SHARED semaphore (:= 1)
+Pi : P(S)   section critique   V(S)
+```
+
+The first process takes the only token and enters. Any other process that does P finds no token and sleeps. On leaving, V hands the token to the next one. This is the trace of Step 3.
+
+<details><summary>Try it: what goes wrong if S starts at 2?</summary>
+
+Two processes can enter at the same time, so the section is no longer protected.
+
+</details>
+
+### Step 5: forcing an order with S = 0
+
+Sometimes process B must wait until process A has done something. Use a semaphore that starts at **0**, because the event has not happened yet.
+
+```text
+Var S : SHARED semaphore (:= 0)
+A : action_A   V(S)
+B : P(S)       action_B
+```
+
+If B arrives first, P makes S = −1 and B sleeps. When A finishes, V makes S = 0 and wakes B. If A arrives first, V makes S = 1, and B's P later passes at once.
+
+```mermaid
+sequenceDiagram
+  participant B
+  participant S as Semaphore S
+  participant A
+  B->>S: P(S), S = -1, B sleeps
+  A->>A: action_A
+  A->>S: V(S), S = 0
+  S->>B: wake B
+  B->>B: action_B
+```
+<p class="caption">S starts at 0. B starts first but can only run action_B after A's V.</p>
+
+<details><summary>Try it: to protect a section, start at 1; to force an order, start at what?</summary>
+
+0. The waiting process must block until the other one does V.
+
+</details>
+
+### Step 6: producer and consumer
+
+A producer puts items in a buffer of N places; a consumer takes them out. Three rules: the producer waits when the buffer is full, the consumer waits when it is empty, and only one touches the buffer at a time. One semaphore per rule:
+
+| Semaphore | Start | Counts |
+|---|---|---|
+| `vide` | N | free places |
+| `plein` | 0 | items in the buffer |
+| `mutex` | 1 | the right to touch the buffer |
+
+```text
+producteur : P(vide)  P(mutex)  put item  V(mutex)  V(plein)
+consommateur : P(plein)  P(mutex)  take item  V(mutex)  V(vide)
+```
+
+Line by line, for the producer: wait for a free place, lock the buffer, put the item, unlock, announce one more item. The consumer does the mirror image.
+
+The order matters: take the counting semaphore (`vide` or `plein`) **before** `mutex`. Otherwise a producer with a full buffer would sleep while holding `mutex`, and the consumer could never get in to free a place.
+
+<details><summary>Try it: N = 3 and the producer has made 3 items. What are vide and plein?</summary>
+
+vide = 0 and plein = 3. A fourth P(vide) would block the producer.
+
+</details>
+
+### Step 7: readers and writers
+
+Many readers may read together, but a writer must be alone. The first reader to arrive locks the writers out, and the last reader to leave lets them back in. A counter `nb_lecteurs`, protected by its own semaphore `mutex_l`, tells who is first and who is last.
+
+<details><summary>Try it: three readers are reading. Can a writer enter?</summary>
+
+No. The first reader took `mutex_r`, and only the last reader to leave gives it back.
+
+</details>
+
+### Step 8: monitors
+
+With semaphores, one forgotten V blocks everything. A **monitor** avoids that. It is a box holding shared variables and the procedures that use them, and only one process can be inside at a time. The system does the locking for you, so you never write P or V.
+
+To wait for a condition inside a monitor, you use a **condition variable**: `x.wait()` makes the process sleep, and `x.signal()` wakes one process waiting on `x`. In the course example, `retirer` waits on `soldeSuffisant` while the balance is too low, and `deposer` calls `soldeSuffisant.signal()`.
+
+<details><summary>Try it: who handles mutual exclusion in a monitor?</summary>
+
+The system, automatically. The programmer only writes `wait()` and `signal()` on condition variables.
+
+</details>
+
+### Step 9: pipes carry data between processes
+
+Semaphores only synchronize. To send data, processes use **IPC** (inter-process communication). The simplest is the **pipe**: a one-way tube where one process writes at one end and another reads at the other, in the same order.
+
+```c
+int fd[2];
+char buf[20];
+pipe(fd);
+if (fork() == 0) {
+    close(fd[1]);
+    int n = read(fd[0], buf, sizeof(buf) - 1);
+    buf[n] = '\0';
+    printf("child read: %s\n", buf);
+    close(fd[0]);
+} else {
+    close(fd[0]);
+    write(fd[1], "salut", 5);
+    close(fd[1]);
+    wait(NULL);
+    printf("parent: done\n");
+}
+```
+
+Line by line: `pipe(fd)` makes the tube, with `fd[0]` to read and `fd[1]` to write. It is created **before** `fork()`, so the child inherits both ends. The child closes the write end and reads. The parent closes the read end, writes 5 bytes, closes, then waits. Real output:
+
+```text
+child read: salut
+parent: done
+```
+
+A pipe works **by copy**. Shared memory works **by reference**: it is faster for big data but needs semaphores to stay safe.
+
+<details><summary>Try it: what if the pipe is created after fork()?</summary>
+
+Parent and child each make their own separate pipe, so they cannot talk to each other.
+
+</details>
+
+### Exam recipe: trace a semaphore
+
+1. Write the starting value of E.
+2. For each P: E = E − 1. If E < 0, the process is blocked; add it to the queue.
+3. For each V: E = E + 1. If E ≤ 0, wake the first process in the queue.
+4. After each line, write E and the list of blocked processes in a table.
+
+### Exam recipe: synchronize with semaphores
+
+1. List the rules: "only one at a time", "B after A", "wait if full", "wait if empty".
+2. Give each rule one semaphore.
+3. Choose the start value: 1 for "one at a time", 0 for "wait for an event", N for "N places".
+4. Put P where a process must wait, and V where it frees or announces something.
+5. Take counting semaphores before the mutex.
+6. Check with a trace that starts with the "wrong" process first.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Three processes: A prints "a", B prints "b", C prints "c". The output must always be "abc", whatever the start order. Write the solution with semaphores.
+
+1. **Rules.** B must wait for A. C must wait for B. Two rules, so two semaphores: `SAB` and `SBC`.
+2. **Start values.** At the start neither event has happened, so both start at 0.
+3. **A.** A has nothing to wait for: `print("a")`, then `V(SAB)` to release B.
+4. **B.** `P(SAB)` to wait for A, then `print("b")`, then `V(SBC)` to release C.
+5. **C.** `P(SBC)` to wait for B, then `print("c")`.
+
+```text
+Var SAB, SBC : SHARED semaphore (:= 0)
+A : print("a")   V(SAB)
+B : P(SAB)       print("b")   V(SBC)
+C : P(SBC)       print("c")
+```
+
+6. **Check with C first.** C does P(SBC): −1, C sleeps. B does P(SAB): −1, B sleeps. A prints "a", V(SAB) wakes B. B prints "b", V(SBC) wakes C. C prints "c". The output is "abc".
+
+### Remember this
+
+- P: E − 1, block if E < 0. V: E + 1, wake one if E ≤ 0.
+- E = −k means k processes are blocked.
+- Start at 1 for mutual exclusion, 0 to wait for an event, N for N places.
+- Producer–consumer: vide = N, plein = 0, mutex = 1; counting semaphore before mutex.
+- A monitor locks for you; you only use wait() and signal().
+- Pipe: fd[0] reads, fd[1] writes, created before fork().
+
 ## Key points
 
 - Non-busy waiting: SLEEP blocks, WAKEUP wakes. Semaphores and monitors use it.

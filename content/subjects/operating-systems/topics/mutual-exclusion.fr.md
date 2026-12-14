@@ -158,6 +158,246 @@ Peterson remplit les deux premières. Les sémaphores et les moniteurs remplisse
 | Alternance stricte | oui | un processus hors de sa SC peut bloquer l'autre |
 | Peterson | oui | attente active |
 
+<details><summary>Vérifie-toi : pourquoi garde-t-on une section critique courte ?</summary>
+
+Pendant qu'un processus est dedans, tous les autres qui veulent entrer sont bloqués. Une longue section critique les fait tous attendre.
+
+</details>
+
+### Exemple résolu : vérifier une solution avec les quatre conditions
+
+**Énoncé** (style examen) : l'alternance stricte respecte-t-elle les quatre conditions ? Justifie chacune.
+
+**Étape 1 : condition 1, jamais deux à l'intérieur.** `passage` vaut 1 ou 2, jamais les deux. Un processus n'entre que si `passage` contient son numéro, et `passage` ne change qu'après la section critique. Deux processus ne sont donc jamais dedans ensemble : **respectée**.
+
+**Étape 2 : condition 2, aucune hypothèse de vitesse.** Le code marche quelle que soit la vitesse de P1 et P2. Un processus lent retarde seulement l'autre. **Respectée.**
+
+**Étape 3 : condition 3, un processus dehors ne doit pas bloquer les autres.** P1 se termine après sa section critique et laisse `passage = 2`. P2 entre une fois et met `passage := 1`. Maintenant P2 boucle pour toujours sur `passage <> 2`, alors que personne n'est dedans. **Violée.**
+
+**Étape 4 : condition 4, pas d'attente infinie.** D'après l'étape 3, P2 peut attendre pour toujours. **Violée** aussi.
+
+**Vérifie le résultat.** L'exclusion mutuelle est assurée, mais les conditions 3 et 4 échouent, et le processus attend en bouclant (attente active). L'algorithme de Peterson corrige les conditions 3 et 4.
+
+### Erreurs fréquentes
+
+- **Dire que la variable verrou assure l'exclusion mutuelle.** Non : les deux processus peuvent tester `v` avant que l'un d'eux le mette à vrai.
+- **Dire que l'alternance stricte casse l'exclusion mutuelle.** Elle l'assure. Son défaut est la condition 3 : un processus hors de sa section peut bloquer l'autre.
+- **Se tromper de gagnant dans Peterson.** Regarde la dernière valeur écrite dans `turn`. Le processus qui l'a écrite en dernier attend.
+- **Dire que Peterson n'a pas d'attente active.** La boucle `while` teste sans arrêt : c'est de l'attente active.
+- **Croire que masquer les interruptions convient aux programmes utilisateur.** C'est privilégié, ça arrête le multitâche et ça peut figer la machine si la section plante.
+
+### En une phrase
+
+Un seul processus à la fois peut être en section critique ; Peterson y arrive pour deux processus, mais il attend encore en bouclant.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Montrer avec un tableau comment deux processus peuvent perdre une mise à jour.
+- Dire ce qu'est une section critique et citer les quatre conditions.
+- Dire, pour chaque solution à attente active, si elle assure l'exclusion mutuelle et ce qui ne va pas.
+- Dire quel processus entre en premier dans l'algorithme de Peterson.
+
+### Étape 1 : deux processus modifient la même valeur
+
+Deux processus tournent « en même temps ». Sur un seul processeur, le système passe de l'un à l'autre très souvent, et il peut changer au milieu de n'importe quelle ligne.
+
+Prends `x = x + 1`. Le processeur le fait en trois petits gestes : lire `x`, ajouter 1, écrire `x`. Imagine deux caissiers qui mettent à jour le même total sur papier. Chacun recopie le total, ajoute sur sa calculette, puis écrit le nouveau total.
+
+Avec `x = 5` et deux processus qui font `x = x + 1` :
+
+| Geste | P1 | P2 | x en mémoire |
+|---|---|---|---|
+| 1 | lit 5 | | 5 |
+| 2 | | lit 5 | 5 |
+| 3 | écrit 6 | | 6 |
+| 4 | | écrit 6 | 6 |
+
+On attendait 7 et on obtient 6 : un incrément est perdu. C'est une **situation de compétition** : le résultat dépend de qui passe quand.
+
+<details><summary>Essaie : dans l'ordre P1 lit, P1 écrit, P2 lit, P2 écrit, que vaut x ?</summary>
+
+7. P2 lit après que P1 a écrit 6, donc il écrit 7. L'erreur n'arrive que quand un changement tombe entre une lecture et son écriture.
+
+</details>
+
+### Étape 2 : la section critique
+
+La **section critique** est la partie du code qui touche à la valeur partagée. Ici, c'est `x = x + 1`. La règle est l'**exclusion mutuelle** : quand un processus est dans sa section critique, aucun autre ne peut entrer dans la sienne.
+
+Chaque processus suit les mêmes trois étapes :
+
+1. `entrer_SC` : demander à entrer, et attendre si quelqu'un est dedans ;
+2. la section critique elle-même, faite seul ;
+3. `Quitter_SC` : dire que la section est libre.
+
+Pense à une seule salle de bain avec un verrou. Tu vérifies la porte, tu entres seul, et tu déverrouilles en sortant.
+
+<details><summary>Essaie : deux processus lisent seulement x sans jamais l'écrire. Est-ce une section critique ?</summary>
+
+Non. Lire seul ne peut pas perdre de mise à jour. Le problème demande au moins un processus qui écrit.
+
+</details>
+
+### Étape 3 : les quatre conditions
+
+Une bonne solution doit respecter quatre conditions :
+
+1. Jamais deux processus dans leur section critique en même temps.
+2. Aucune hypothèse sur la vitesse des processus.
+3. Un processus hors de sa section critique ne doit pas bloquer les autres.
+4. Aucun processus n'attend indéfiniment pour entrer.
+
+Les examens demandent souvent « quelle condition est violée ? ». La condition 1, c'est l'exclusion mutuelle elle-même. La condition 3 est celle que l'alternance stricte casse.
+
+<details><summary>Essaie : une solution ne laisse plus entrer personne quand un processus s'arrête définitivement. Quelle condition échoue ?</summary>
+
+La condition 3, puis la condition 4, car les autres attendent pour toujours.
+
+</details>
+
+### Étape 4 : attente active ou sommeil
+
+Un processus qui ne peut pas entrer a deux façons d'attendre.
+
+- **Attente active** : il boucle et teste une variable encore et encore, comme frapper à la porte toutes les 5 secondes. Il brûle du temps processeur pour rien.
+- **Sommeil** : le système le bloque et le réveille quand la section est libre. Aucun temps processeur n'est gaspillé.
+
+Les quatre solutions de cette leçon utilisent l'attente active, ou coupent les interruptions. Les sémaphores, dans la leçon suivante, utilisent le sommeil.
+
+<details><summary>Essaie : `while (occupe) ;`, c'est quelle attente ?</summary>
+
+De l'attente active : la boucle teste `occupe` sans arrêt et occupe le processeur tout le temps.
+
+</details>
+
+### Étape 5 : masquer les interruptions
+
+Le système change de processus quand une interruption arrive (par exemple l'horloge). Une idée est donc de masquer les interruptions avant la section critique et de les démasquer après.
+
+Ça marche sur un processeur, mais c'est dangereux. Si le programme plante dedans, les interruptions restent coupées et la machine ne répond plus. Rien d'autre ne peut tourner pendant ce temps. Et masquer est une instruction privilégiée, donc un programme utilisateur n'a pas le droit de le faire.
+
+<details><summary>Essaie : qui peut utiliser cette solution sans risque ?</summary>
+
+Le noyau lui-même, pour des sections critiques très courtes. Pas les programmes utilisateur.
+
+</details>
+
+### Étape 6 : la variable verrou échoue
+
+Idée : un booléen partagé `v`, faux quand la pièce est libre. On le teste ; s'il est faux, on le met à vrai et on entre ; on le remet à faux en sortant.
+
+Le test et l'affectation sont deux gestes séparés. Un changement peut tomber entre les deux :
+
+| Geste | P1 | P2 | v |
+|---|---|---|---|
+| 1 | teste v : faux | | faux |
+| 2 | | teste v : faux | faux |
+| 3 | met v = vrai, entre | | vrai |
+| 4 | | met v = vrai, entre | vrai |
+
+Les deux sont dedans : **pas d'exclusion mutuelle**. C'est la même erreur qu'à l'étape 1, déplacée sur le verrou lui-même.
+
+<details><summary>Essaie : qu'est-ce qui ferait marcher la variable verrou ?</summary>
+
+Tester et affecter `v` en un seul geste que rien ne peut couper. Une simple lecture suivie d'une écriture ne peut pas le garantir.
+
+</details>
+
+### Étape 7 : l'alternance stricte
+
+Idée : un entier partagé `passage` dit à qui c'est le tour (1 ou 2). P1 n'entre que si `passage = 1` et donne le tour à P2 en sortant, et inversement.
+
+L'exclusion mutuelle tient : un seul numéro tient dans `passage`. Mais les tours doivent alterner P1, P2, P1, P2. Si P1 s'arrête définitivement après son tour, P2 entre une fois, rend le tour à P1, puis attend pour toujours. Un processus hors de sa section (P1) bloque l'autre : **la condition 3 échoue**.
+
+<details><summary>Essaie : P2 veut entrer deux fois de suite pendant que P1 fait autre chose. Peut-il ?</summary>
+
+Non. Après sa première entrée, il met `passage := 1` et doit attendre que P1 entre et sorte.
+
+</details>
+
+### Étape 8 : l'algorithme de Peterson
+
+L'algorithme de Peterson utilise deux variables partagées. `flag[i]` est vrai quand Pi veut entrer. `turn` dit qui doit céder.
+
+```c
+/* code de Pi ; j est l'autre processus */
+flag[i] = true;            /* je veux entrer */
+turn = j;                  /* mais passe d'abord */
+while (flag[j] && turn == j)
+    ;                      /* attendre */
+/* section critique */
+flag[i] = false;           /* je sors */
+```
+
+Ligne par ligne : Pi dit qu'il veut entrer, puis cède poliment le tour. Il n'attend que tant que l'autre veut aussi entrer et que c'est le tour de l'autre. En sortant, il baisse son drapeau.
+
+Quand les deux arrivent ensemble, les deux écrivent `turn`. Seule la **dernière** valeur reste. Celui qui a écrit en dernier a cédé en dernier, donc **il attend**, et l'autre entre.
+
+```mermaid
+flowchart TD
+  A["Pi : flag i = true, turn = j"] --> B{"flag j vrai ET turn == j ?"}
+  B -- oui --> B
+  B -- non --> C[section critique]
+  C --> D[flag i = false]
+```
+<p class="caption">Pi boucle sur le test tant que l'autre veut entrer et a le tour.</p>
+
+Il respecte les quatre conditions, mais il boucle encore pendant l'attente.
+
+<details><summary>Essaie : P0 écrit turn = 1, puis P1 écrit turn = 0. Qui entre ?</summary>
+
+P0. La dernière valeur est 0, écrite par P1. Le test de P1 `flag[0] && turn == 0` est vrai, donc P1 attend. Le test de P0 `turn == 1` est faux, donc P0 entre.
+
+</details>
+
+### Méthode pour l'examen : « cette solution assure-t-elle l'exclusion mutuelle ? »
+
+1. Repère les variables partagées et le code avant la section critique.
+2. Essaie de mettre les deux processus dedans : fais tourner P1 jusqu'à juste avant qu'il modifie la variable, puis fais tourner P2.
+3. Si les deux peuvent être dedans, écris l'entrelacement en tableau : la réponse est non.
+4. Sinon, explique pourquoi une seule valeur laisse entrer un processus.
+5. Vérifie ensuite la condition 3 : arrête définitivement un processus hors de sa section. L'autre peut-il encore entrer ?
+6. Termine en disant si elle utilise l'attente active.
+
+### Méthode pour l'examen : qui entre dans Peterson ?
+
+1. Écris l'ordre des écritures dans `turn`.
+2. Prends la **dernière** valeur de `turn`.
+3. Le processus qui a écrit cette valeur attend ; l'autre entre.
+4. Quand celui qui est dedans met son drapeau à faux, celui qui attend entre.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un étudiant propose cette solution pour deux processus, avec `occupe` partagé et faux au départ :
+
+```text
+while (occupe) ;      // attendre
+occupe = true;
+section critique
+occupe = false;
+```
+
+Assure-t-elle l'exclusion mutuelle ? Utilise-t-elle l'attente active ?
+
+1. **Variable partagée.** `occupe`, faux au départ. C'est la variable verrou de l'étape 6.
+2. **Essaie de mettre les deux dedans.** P1 teste `occupe` : faux, il sort de la boucle. Le système change de processus avant que P1 le mette à vrai.
+3. **P2 tourne.** P2 teste `occupe` : toujours faux. Il sort de la boucle, met `occupe = true` et entre.
+4. **Retour à P1.** P1 reprend à `occupe = true` et entre aussi. Les deux sont dedans.
+5. **Conclusion sur l'exclusion mutuelle.** Non, car le test et l'affectation sont deux gestes séparés.
+6. **Attente.** `while (occupe) ;` boucle et teste sans arrêt : attente active.
+
+**Réponse :** elle n'assure pas l'exclusion mutuelle, et elle utilise l'attente active.
+
+### À retenir
+
+- `x = x + 1`, c'est lire, ajouter, écrire : un changement entre les deux peut perdre une mise à jour.
+- Section critique : un processus à la fois. Quatre conditions ; l'alternance stricte casse la troisième.
+- Variable verrou : pas d'exclusion mutuelle (test et affectation peuvent s'entrelacer).
+- Peterson : le processus qui a écrit `turn` en dernier attend.
+- Toutes ces solutions attendent en bouclant, ce qui gaspille le processeur.
+
 ## Key points
 
 - Une section critique est le code qui accède à une donnée partagée ; un seul processus peut y être.
