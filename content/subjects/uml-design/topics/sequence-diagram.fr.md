@@ -47,21 +47,44 @@ Au niveau analyse, le système est une **boîte noire**. Le diagramme contient l
 
 ### Exemple : retirer de l'argent
 
-```mermaid
-sequenceDiagram
-  actor C as Client
-  participant S as Système
-  C->>S: insererCarte(carte)
-  S-->>C: demanderCode
-  C->>S: saisirCode(code)
-  alt code correct
-    S-->>C: afficherMenu
-    C->>S: retirer(montant)
-    S-->>C: donnerBillets
-  else code faux
-    S-->>C: afficherErreur
-  end
-```
+<figure class="fig">
+<svg viewBox="0 0 340 442" role="img" aria-label="Retrait d'argent : les messages dans le temps">
+<circle class="f-ring" cx="52" cy="9" r="7"/>
+<path class="f-rule" d="M52,16 V34 M40,23 H64 M42,48 L52,34 L62,48"/>
+<text class="f-s" x="52" y="66.9">Client</text>
+<rect class="f-a" x="210" y="14" width="124" height="40" rx="4"/>
+<text class="f-b" x="272" y="39.6">Système</text>
+<path class="f-conn f-dash" d="M52,82 V412 M272,56 V412"/>
+<path class="f-line" d="M52,96 L262.0,96.0"/>
+<polygon class="f-head" points="270.0,96.0 259.0,102.0 259.0,90.0"/>
+<text class="f-c" x="162" y="90.2">insererCarte(carte)</text>
+<path class="f-line f-dash" d="M272,136 L62.0,136.0"/>
+<polygon class="f-head" points="54.0,136.0 65.0,130.0 65.0,142.0"/>
+<text class="f-c" x="162" y="130.2">demanderCode</text>
+<path class="f-line" d="M52,176 L262.0,176.0"/>
+<polygon class="f-head" points="270.0,176.0 259.0,182.0 259.0,170.0"/>
+<text class="f-c" x="162" y="170.2">saisirCode(code)</text>
+<path class="f-line" d="M14,196 H330 V402 H14 Z"/>
+<path class="f-hol" d="M14,196 H56 V210 L50,218 H14 Z"/>
+<text class="f-c f-b" x="35" y="212.2">alt</text>
+<text class="f-c f-acc f-l" x="64" y="213.2">[code correct]</text>
+<path class="f-line f-dash" d="M272,240 L62.0,240.0"/>
+<polygon class="f-head" points="54.0,240.0 65.0,234.0 65.0,246.0"/>
+<text class="f-c" x="162" y="234.2">afficherMenu</text>
+<path class="f-line" d="M52,280 L262.0,280.0"/>
+<polygon class="f-head" points="270.0,280.0 259.0,286.0 259.0,274.0"/>
+<text class="f-c" x="162" y="274.2">retirer(montant)</text>
+<path class="f-line f-dash" d="M272,320 L62.0,320.0"/>
+<polygon class="f-head" points="54.0,320.0 65.0,314.0 65.0,326.0"/>
+<text class="f-c" x="162" y="314.2">donnerBillets</text>
+<path class="f-line f-dash" d="M14,340 H330"/>
+<text class="f-c f-acc f-l" x="22" y="358.2">[code faux]</text>
+<path class="f-line f-dash" d="M272,384 L62.0,384.0"/>
+<polygon class="f-head" points="54.0,384.0 65.0,378.0 65.0,390.0"/>
+<text class="f-c" x="162" y="378.2">afficherErreur</text>
+<text class="f-xs" x="170" y="434.6">le temps descend</text>
+</svg>
+</figure>
 
 <p class="caption">Un bloc alt a deux parties. Une seule des deux est exécutée.</p>
 

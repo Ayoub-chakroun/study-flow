@@ -26,30 +26,78 @@ Une transition peut s'écrire `événement [garde] / action`.
 
 ### Exemple : une commande
 
-```mermaid
-stateDiagram-v2
-  [*] --> Creee
-  Creee --> Payee : payer
-  Payee --> Expediee : expedier
-  Expediee --> Livree : livrer
-  Creee --> Annulee : annuler
-  Payee --> Annulee : annuler
-  Livree --> [*]
-  Annulee --> [*]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 382" role="img" aria-label="Les états d'une commande">
+<circle class="f-ink" cx="100" cy="10" r="9"/>
+<path class="f-line" d="M100,20 L100.0,37.0"/>
+<polygon class="f-head" points="100.0,45.0 94.0,34.0 106.0,34.0"/>
+<rect class="f-a" x="25" y="46" width="150" height="40" rx="14"/>
+<text x="100" y="71.6">Creee</text>
+<path class="f-line" d="M100,87 L100.0,117.0"/>
+<polygon class="f-head" points="100.0,125.0 94.0,114.0 106.0,114.0"/>
+<text class="f-c f-l" x="108" y="111.2">payer</text>
+<rect class="f-a" x="25" y="126" width="150" height="40" rx="14"/>
+<text x="100" y="151.6">Payee</text>
+<path class="f-line" d="M100,167 L100.0,197.0"/>
+<polygon class="f-head" points="100.0,205.0 94.0,194.0 106.0,194.0"/>
+<text class="f-c f-l" x="108" y="191.2">expedier</text>
+<rect class="f-a" x="25" y="206" width="150" height="40" rx="14"/>
+<text x="100" y="231.6">Expediee</text>
+<path class="f-line" d="M100,247 L100.0,277.0"/>
+<polygon class="f-head" points="100.0,285.0 94.0,274.0 106.0,274.0"/>
+<text class="f-c f-l" x="108" y="271.2">livrer</text>
+<rect class="f-a" x="25" y="286" width="150" height="40" rx="14"/>
+<text x="100" y="311.6">Livree</text>
+<path class="f-line" d="M100,327 L100.0,345.0"/>
+<polygon class="f-head" points="100.0,353.0 94.0,342.0 106.0,342.0"/>
+<circle class="f-ring" cx="100" cy="366" r="12"/>
+<circle class="f-ink" cx="100" cy="366" r="7"/>
+<rect class="f-a" x="197" y="166" width="130" height="40" rx="14"/>
+<text x="262" y="191.6">Annulee</text>
+<path class="f-line" d="M176,60 L284,60 L284.0,157.0"/>
+<polygon class="f-head" points="284.0,165.0 278.0,154.0 290.0,154.0"/>
+<text class="f-c" x="230" y="55.2">annuler</text>
+<path class="f-line" d="M176,146 L240,146 L240.0,157.0"/>
+<polygon class="f-head" points="240.0,165.0 234.0,154.0 246.0,154.0"/>
+<text class="f-c" x="208" y="141.2">annuler</text>
+<path class="f-line" d="M262,207 L262.0,225.0"/>
+<polygon class="f-head" points="262.0,233.0 256.0,222.0 268.0,222.0"/>
+<circle class="f-ring" cx="262" cy="246" r="12"/>
+<circle class="f-ink" cx="262" cy="246" r="7"/>
+</svg>
+</figure>
 
 ### Exemple : les saisons
 
 Une boucle qui ne finit jamais, avec des événements temporels.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Printemps
-  Printemps --> Ete : after(3 mois)
-  Ete --> Automne : after(3 mois)
-  Automne --> Hiver : after(3 mois)
-  Hiver --> Printemps : after(3 mois)
-```
+<figure class="fig">
+<svg viewBox="0 0 340 375" role="img" aria-label="Les saisons : une boucle sans fin">
+<circle class="f-ink" cx="175" cy="10" r="9"/>
+<path class="f-line" d="M175,20 L175.0,31.0"/>
+<polygon class="f-head" points="175.0,39.0 169.0,28.0 181.0,28.0"/>
+<rect class="f-a" x="95" y="40" width="160" height="40" rx="14"/>
+<text x="175" y="65.6">Printemps</text>
+<path class="f-line" d="M175,81 L175.0,111.0"/>
+<polygon class="f-head" points="175.0,119.0 169.0,108.0 181.0,108.0"/>
+<text class="f-c f-l" x="183" y="105.2">after(3 mois)</text>
+<rect class="f-a" x="95" y="120" width="160" height="40" rx="14"/>
+<text x="175" y="145.6">Ete</text>
+<path class="f-line" d="M175,161 L175.0,191.0"/>
+<polygon class="f-head" points="175.0,199.0 169.0,188.0 181.0,188.0"/>
+<text class="f-c f-l" x="183" y="185.2">after(3 mois)</text>
+<rect class="f-a" x="95" y="200" width="160" height="40" rx="14"/>
+<text x="175" y="225.6">Automne</text>
+<path class="f-line" d="M175,241 L175.0,271.0"/>
+<polygon class="f-head" points="175.0,279.0 169.0,268.0 181.0,268.0"/>
+<text class="f-c f-l" x="183" y="265.2">after(3 mois)</text>
+<rect class="f-a" x="95" y="280" width="160" height="40" rx="14"/>
+<text x="175" y="305.6">Hiver</text>
+<path class="f-line" d="M175,321 L175,346 L22,346 L22,60 L86.0,60.0"/>
+<polygon class="f-head" points="94.0,60.0 83.0,66.0 83.0,54.0"/>
+<text class="f-c" x="100" y="367.2">after(3 mois)</text>
+</svg>
+</figure>
 
 ### Diagramme d'activités
 
@@ -59,15 +107,36 @@ C'est une variante du diagramme d'états. Il montre le **flux d'activités** d'u
 - Il utilise des nœuds de début et de fin, des activités, des décisions (losanges) et des débranchements et jonctions pour le travail en parallèle.
 - Il peut utiliser des **couloirs** (swimlanes) pour montrer qui fait quoi.
 
-```mermaid
-flowchart TD
-  S((Début)) --> A[Recevoir la commande]
-  A --> D{En stock ?}
-  D -- oui --> P[Préparer le colis]
-  D -- non --> R[Commander au fournisseur]
-  R --> P
-  P --> E((Fin))
-```
+<figure class="fig">
+<svg viewBox="0 0 340 388" role="img" aria-label="Traiter une commande, étape par étape">
+<circle class="f-ink" cx="100" cy="12" r="9"/>
+<path class="f-line" d="M100,22 L100.0,33.0"/>
+<polygon class="f-head" points="100.0,41.0 94.0,30.0 106.0,30.0"/>
+<rect class="f-a" x="4" y="42" width="192" height="42" rx="14"/>
+<text class="f-m" x="100" y="67.9">Recevoir la commande</text>
+<path class="f-line" d="M100,85 L100.0,107.0"/>
+<polygon class="f-head" points="100.0,115.0 94.0,104.0 106.0,104.0"/>
+<path class="f-hol" d="M100,116 L172,150 L100,184 L28,150 Z"/>
+<text x="100" y="155.6">En stock ?</text>
+<path class="f-line" d="M100,185 L100.0,271.0"/>
+<polygon class="f-head" points="100.0,279.0 94.0,268.0 106.0,268.0"/>
+<text class="f-c f-l" x="108" y="237.2">[oui]</text>
+<path class="f-line" d="M173,150 L268,150 L268.0,187.0"/>
+<polygon class="f-head" points="268.0,195.0 262.0,184.0 274.0,184.0"/>
+<text class="f-c" x="220" y="145.2">[non]</text>
+<rect class="f-a" x="202" y="196" width="132" height="56" rx="14"/>
+<text class="f-m" x="268" y="218.9">Commander au</text>
+<text class="f-m" x="268" y="238.9">fournisseur</text>
+<rect class="f-a" x="4" y="280" width="192" height="42" rx="14"/>
+<text class="f-m" x="100" y="305.9">Préparer le colis</text>
+<path class="f-line" d="M268,253 L268,301 L205.0,301.0"/>
+<polygon class="f-head" points="197.0,301.0 208.0,295.0 208.0,307.0"/>
+<path class="f-line" d="M100,323 L100.0,351.0"/>
+<polygon class="f-head" points="100.0,359.0 94.0,348.0 106.0,348.0"/>
+<circle class="f-ring" cx="100" cy="372" r="12"/>
+<circle class="f-ink" cx="100" cy="372" r="7"/>
+</svg>
+</figure>
 
 ### Diagramme d'états ou diagramme d'activités
 

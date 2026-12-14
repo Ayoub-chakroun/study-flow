@@ -231,6 +231,7 @@ code, pre { font-family: var(--font-code); }
 .fig .f-b { font-weight: 700; }
 .fig .f-c { font-family: var(--font-code); font-size: 15px; }
 .fig .f-s { font-size: 14px; fill: var(--muted); }
+.fig .f-m { font-size: 14px; }
 .fig .f-xs { font-size: 13px; fill: var(--muted); }
 .fig .f-acc { fill: var(--blue); }
 .fig .f-bad { fill: var(--danger); }
@@ -251,6 +252,8 @@ code, pre { font-family: var(--font-code); }
 .fig .f-head-r { fill: var(--danger); }
 .fig .f-ink { fill: var(--ink); }
 .fig .f-rule { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.fig .f-hol { fill: var(--surface); stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
+.fig .f-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
 
 /* Interactive visuals */
 .visual { margin: 1.4em 0; padding: 18px; background: var(--surface); border: 2px solid var(--rule); border-radius: 18px; font-size: 1rem; line-height: 1.45; }

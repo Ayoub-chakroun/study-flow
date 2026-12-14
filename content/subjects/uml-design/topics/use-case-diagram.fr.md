@@ -32,15 +32,38 @@ Le **diagramme de cas d'utilisation** est la première étape de l'analyse UML. 
 
 ### Exemple
 
-```mermaid
-flowchart LR
-  C([Client]) --- W(Retirer de l'argent)
-  C --- B(Consulter le solde)
-  W -. include .-> A(S'authentifier)
-  B -. include .-> A
-  P(Imprimer un ticket) -. extend .-> W
-  W --- N([Réseau bancaire])
-```
+<figure class="fig">
+<svg viewBox="0 0 340 326" role="img" aria-label="Cas d'utilisation d'un distributeur">
+<rect class="f-box" x="74" y="2" width="198" height="320" rx="6"/>
+<text class="f-s f-b f-l" x="84" y="24.9">Distributeur</text>
+<ellipse class="f-a" cx="173" cy="60" rx="88" ry="23"/>
+<text class="f-m" x="173" y="64.9">Imprimer un ticket</text>
+<ellipse class="f-a" cx="173" cy="136" rx="88" ry="23"/>
+<text class="f-m" x="173" y="140.9">Retirer de l'argent</text>
+<ellipse class="f-a" cx="173" cy="212" rx="88" ry="23"/>
+<text class="f-m" x="173" y="216.9">S'authentifier</text>
+<ellipse class="f-a" cx="173" cy="288" rx="88" ry="23"/>
+<text class="f-m" x="173" y="292.9">Consulter le solde</text>
+<path class="f-line f-dash" d="M173,84 L173.0,104.0"/>
+<polygon class="f-head" points="173.0,112.0 167.0,101.0 179.0,101.0"/>
+<text class="f-xs f-l" x="181" y="102.5">«extend»</text>
+<path class="f-line f-dash" d="M173,160 L173.0,180.0"/>
+<polygon class="f-head" points="173.0,188.0 167.0,177.0 179.0,177.0"/>
+<text class="f-xs f-l" x="181" y="178.6">«include»</text>
+<path class="f-line f-dash" d="M173,264 L173.0,244.0"/>
+<polygon class="f-head" points="173.0,236.0 179.0,247.0 167.0,247.0"/>
+<text class="f-xs f-l" x="181" y="254.6">«include»</text>
+<circle class="f-ring" cx="39" cy="193" r="7"/>
+<path class="f-rule" d="M39,200 V218 M27,207 H51 M29,232 L39,218 L49,232"/>
+<text class="f-s" x="39" y="250.9">Client</text>
+<path class="f-line" d="M51,204 L89,146 M51,212 L89,280"/>
+<circle class="f-ring" cx="306" cy="103" r="7"/>
+<path class="f-rule" d="M306,110 V128 M294,117 H318 M296,142 L306,128 L316,142"/>
+<text class="f-s" x="306" y="160.9">Réseau</text>
+<text class="f-s" x="306" y="177.9">bancaire</text>
+<path class="f-line" d="M294,118 L259,138"/>
+</svg>
+</figure>
 
 <p class="caption">Mermaid n'a pas de vraie forme UML de cas d'utilisation, donc les ellipses sont dessinées en boîtes arrondies. L'authentification est incluse par les deux cas. L'impression d'un ticket est une extension facultative.</p>
 

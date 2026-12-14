@@ -16,15 +16,24 @@ Un **objet** a une identité, un état (valeurs des attributs) et un comportemen
 
 Un rectangle à compartiments : nom, attributs, opérations. Des compartiments facultatifs contiennent les responsabilités et les exceptions.
 
-```mermaid
-classDiagram
-  class Personne {
-    -nom : String
-    -dateNaissance : Date
-    /age : int
-    +getNom() String
-  }
-```
+<figure class="fig">
+<svg viewBox="0 0 340 215" role="img" aria-label="La classe Personne en UML">
+<rect class="f-a" x="30" y="2" width="280" height="176" rx="4"/>
+<text class="f-b" x="170" y="27.6">Personne</text>
+<path class="f-tree" d="M30,42 H310"/>
+<text class="f-c f-l" x="42" y="68.2">- nom : String</text>
+<text class="f-c f-l" x="42" y="94.2">- dateNaissance : Date</text>
+<text class="f-c f-l" x="42" y="120.2">/ age : int</text>
+<path class="f-tree" d="M30,136 H310"/>
+<text class="f-c f-l" x="42" y="162.2">+ getNom() : String</text>
+<text class="f-c f-b f-l" x="34" y="207.2">-</text>
+<text class="f-s f-l" x="50" y="206.9">privé</text>
+<text class="f-c f-b f-l" x="132" y="207.2">+</text>
+<text class="f-s f-l" x="148" y="206.9">public</text>
+<text class="f-c f-b f-l" x="230" y="207.2">/</text>
+<text class="f-s f-l" x="246" y="206.9">dérivé</text>
+</svg>
+</figure>
 
 <p class="caption">La barre oblique devant age marque un attribut dérivé, calculé à partir de dateNaissance.</p>
 
@@ -44,11 +53,29 @@ Une association est une relation durable entre deux classes. Elle est bidirectio
 - **Classe-association** : quand la relation elle-même a des attributs (une note qui relie Étudiant et Cours).
 - **Association qualifiée** : un attribut qualificatif réduit « plusieurs » à « un ».
 
-```mermaid
-classDiagram
-  Personne "1" --> "*" Voiture : possède
-  Etudiant "*" -- "*" Cours : s'inscrit
-```
+<figure class="fig">
+<svg viewBox="0 0 340 170" role="img" aria-label="Deux associations avec leurs multiplicités">
+<rect class="f-a" x="4" y="2" width="112" height="44" rx="4"/>
+<text class="f-b" x="60" y="29.6">Personne</text>
+<rect class="f-a" x="224" y="2" width="112" height="44" rx="4"/>
+<text class="f-b" x="280" y="29.6">Voiture</text>
+<path class="f-line" d="M116,24.0 H224"/>
+<path class="f-line" d="M212,17.0 L223,24.0 L212,31.0"/>
+<text class="f-c f-b f-l" x="124" y="17.2">1</text>
+<text class="f-c f-b f-e" x="214" y="17.2">*</text>
+<text class="f-s" x="170" y="43.9">possède</text>
+<text class="f-xs" x="170" y="70.5">1 personne, plusieurs voitures</text>
+<rect class="f-a" x="4" y="94" width="112" height="44" rx="4"/>
+<text class="f-b" x="60" y="121.6">Etudiant</text>
+<rect class="f-a" x="224" y="94" width="112" height="44" rx="4"/>
+<text class="f-b" x="280" y="121.6">Cours</text>
+<path class="f-line" d="M116,116.0 H224"/>
+<text class="f-c f-b f-l" x="124" y="109.2">*</text>
+<text class="f-c f-b f-e" x="214" y="109.2">*</text>
+<text class="f-s" x="170" y="135.9">s'inscrit</text>
+<text class="f-xs" x="170" y="162.6">plusieurs étudiants, plusieurs cours</text>
+</svg>
+</figure>
 
 ### Agrégation et composition
 
@@ -59,13 +86,21 @@ classDiagram
 
 Une sous-classe **hérite** des attributs et opérations de sa super-classe et peut ajouter les siens.
 
-```mermaid
-classDiagram
-  class Transport
-  Transport <|-- Voiture
-  Transport <|-- Bateau
-  Transport <|-- Avion
-```
+<figure class="fig">
+<svg viewBox="0 0 340 188" role="img" aria-label="Voiture, Bateau et Avion héritent de Transport">
+<rect class="f-a" x="105" y="2" width="130" height="44" rx="4"/>
+<text class="f-b" x="170" y="29.6">Transport</text>
+<path class="f-hol" d="M170,47 L180,64 L160,64 Z"/>
+<path class="f-line" d="M170,64 V86 M57,86 H283 M57,86 V108 M170,86 V108 M283,86 V108"/>
+<rect class="f-box" x="7" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="57" y="135.6">Voiture</text>
+<rect class="f-box" x="120" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="170" y="135.6">Bateau</text>
+<rect class="f-box" x="233" y="108" width="100" height="44" rx="4"/>
+<text class="f-b" x="283" y="135.6">Avion</text>
+<text class="f-xs" x="170" y="180.6">le triangle vide pointe vers la classe mère</text>
+</svg>
+</figure>
 
 - Par défaut, une généralisation est complète et disjointe (un objet n'est que dans une seule sous-classe).
 - `{overlapping}` permet à un objet d'être dans plusieurs sous-classes. `{incomplete}` dit que d'autres sous-classes peuvent exister.
