@@ -48,7 +48,7 @@ Types de requêtes : **récursive** (le client veut la réponse finale, utilisé
 <figure class="fig">
 <svg viewBox="0 0 340 484" role="img" aria-label="Résolution de serveur1.isimm.tn étape par étape">
 <rect class="f-a" x="1" y="2" width="66" height="46" rx="4"/>
-<text class="f-xs f-ink f-b" x="34" y="29.7">Résolveur</text>
+<text class="f-xs f-ink" x="34" y="29.7">Résolveur</text>
 <rect class="f-a" x="69" y="2" width="66" height="46" rx="4"/>
 <text class="f-xs f-ink f-b" x="102" y="21.7">DNS</text>
 <text class="f-xs" x="102" y="37.7">cache</text>
