@@ -53,15 +53,50 @@ Une permutation utilise les $n$ éléments, donc $p = n$. Le nombre est $n! = n 
 
 ### Quelle formule utiliser ?
 
-```mermaid
-flowchart TD
-  A[L'ordre compte-t-il ?] -- non --> B[Combinaisons, chapitre suivant]
-  A -- oui --> C{Une valeur peut-elle se répéter ?}
-  C -- oui --> D["n puissance p"]
-  C -- non --> E{Utilise-t-on les n éléments ?}
-  E -- oui --> F["n! (permutation)"]
-  E -- non --> G["A(n,p) = n! / (n-p)!"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 362" role="img" aria-label="Choisir la bonne formule de dénombrement">
+<rect class="f-p" x="6" y="4" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">L'ordre compte-t-il</text>
+<text class="f-s f-ink" x="92" y="42.4">?</text>
+<rect class="f-g" x="212" y="4" width="124" height="67" rx="6"/>
+<text class="f-s f-ink" x="274" y="25.4">Combinaisons,</text>
+<text class="f-s f-ink" x="274" y="42.4">chapitre</text>
+<text class="f-s f-ink" x="274" y="59.4">suivant</text>
+<path class="f-line" d="M178.0,29.0 L203.0,29.0"/>
+<polygon class="f-head" points="212.0,29.0 201.0,35.0 201.0,23.0"/>
+<text class="f-xs f-halo" x="195" y="22.0">non</text>
+<path class="f-line" d="M92.0,54.0 L92.0,102.0"/>
+<polygon class="f-head" points="92.0,111.0 86.0,100.0 98.0,100.0"/>
+<text class="f-xs f-halo" x="100" y="87.5">oui</text>
+<rect class="f-p" x="6" y="111" width="172" height="67" rx="6"/>
+<text class="f-s f-ink" x="92" y="132.4">Une valeur</text>
+<text class="f-s f-ink" x="92" y="149.4">peut-elle se</text>
+<text class="f-s f-ink" x="92" y="166.4">répéter ?</text>
+<rect class="f-g" x="212" y="111" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="132.4">n puissance p</text>
+<path class="f-line" d="M178.0,127.5 L203.0,127.5"/>
+<polygon class="f-head" points="212.0,127.5 201.0,133.5 201.0,121.5"/>
+<text class="f-xs f-halo" x="195" y="120.5">oui</text>
+<path class="f-line" d="M92.0,178.0 L92.0,209.0"/>
+<polygon class="f-head" points="92.0,218.0 86.0,207.0 98.0,207.0"/>
+<text class="f-xs f-halo" x="100" y="203.0">non</text>
+<rect class="f-p" x="6" y="218" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="239.4">Utilise-t-on les n</text>
+<text class="f-s f-ink" x="92" y="256.4">éléments ?</text>
+<rect class="f-g" x="212" y="218" width="124" height="50" rx="6"/>
+<text class="f-s f-ink" x="274" y="239.4">n!</text>
+<text class="f-s f-ink" x="274" y="256.4">(permutation)</text>
+<path class="f-line" d="M178.0,243.0 L203.0,243.0"/>
+<polygon class="f-head" points="212.0,243.0 201.0,249.0 201.0,237.0"/>
+<text class="f-xs f-halo" x="195" y="236.0">oui</text>
+<path class="f-line" d="M92.0,268.0 L92.0,299.0"/>
+<polygon class="f-head" points="92.0,308.0 86.0,297.0 98.0,297.0"/>
+<text class="f-xs f-halo" x="100" y="293.0">non</text>
+<rect class="f-g" x="6" y="308" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="329.4">A(n,p) = n! /</text>
+<text class="f-s f-ink" x="92" y="346.4">(n-p)!</text>
+</svg>
+</figure>
 
 <details><summary>Vérifie-toi : un code PIN à 4 chiffres où les chiffres peuvent se répéter ?</summary>
 

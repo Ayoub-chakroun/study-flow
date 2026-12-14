@@ -56,15 +56,49 @@ A permutation uses all $n$ items, so $p = n$. The count is $n! = n \times (n-1) 
 
 ### Which formula do I use?
 
-```mermaid
-flowchart TD
-  A[Does the order matter?] -- no --> B[Use combinations, next topic]
-  A -- yes --> C{Can a value repeat?}
-  C -- yes --> D["n to the power p"]
-  C -- no --> E{Do you use all n items?}
-  E -- yes --> F["n! (permutation)"]
-  E -- no --> G["A(n,p) = n! / (n-p)!"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 345" role="img" aria-label="Choosing the right counting formula">
+<rect class="f-p" x="6" y="4" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">Does the order</text>
+<text class="f-s f-ink" x="92" y="42.4">matter?</text>
+<rect class="f-g" x="212" y="4" width="124" height="67" rx="6"/>
+<text class="f-s f-ink" x="274" y="25.4">Use</text>
+<text class="f-s f-ink" x="274" y="42.4">combinations,</text>
+<text class="f-s f-ink" x="274" y="59.4">next topic</text>
+<path class="f-line" d="M178.0,29.0 L203.0,29.0"/>
+<polygon class="f-head" points="212.0,29.0 201.0,35.0 201.0,23.0"/>
+<text class="f-xs f-halo" x="195" y="22.0">no</text>
+<path class="f-line" d="M92.0,54.0 L92.0,102.0"/>
+<polygon class="f-head" points="92.0,111.0 86.0,100.0 98.0,100.0"/>
+<text class="f-xs f-halo" x="100" y="87.5">yes</text>
+<rect class="f-p" x="6" y="111" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="132.4">Can a value repeat?</text>
+<rect class="f-g" x="212" y="111" width="124" height="50" rx="6"/>
+<text class="f-s f-ink" x="274" y="132.4">n to the</text>
+<text class="f-s f-ink" x="274" y="149.4">power p</text>
+<path class="f-line" d="M178.0,127.5 L203.0,127.5"/>
+<polygon class="f-head" points="212.0,127.5 201.0,133.5 201.0,121.5"/>
+<text class="f-xs f-halo" x="195" y="120.5">yes</text>
+<path class="f-line" d="M92.0,144.0 L92.0,192.0"/>
+<polygon class="f-head" points="92.0,201.0 86.0,190.0 98.0,190.0"/>
+<text class="f-xs f-halo" x="100" y="177.5">no</text>
+<rect class="f-p" x="6" y="201" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="222.4">Do you use all n</text>
+<text class="f-s f-ink" x="92" y="239.4">items?</text>
+<rect class="f-g" x="212" y="201" width="124" height="50" rx="6"/>
+<text class="f-s f-ink" x="274" y="222.4">n!</text>
+<text class="f-s f-ink" x="274" y="239.4">(permutation)</text>
+<path class="f-line" d="M178.0,226.0 L203.0,226.0"/>
+<polygon class="f-head" points="212.0,226.0 201.0,232.0 201.0,220.0"/>
+<text class="f-xs f-halo" x="195" y="219.0">yes</text>
+<path class="f-line" d="M92.0,251.0 L92.0,282.0"/>
+<polygon class="f-head" points="92.0,291.0 86.0,280.0 98.0,280.0"/>
+<text class="f-xs f-halo" x="100" y="276.0">no</text>
+<rect class="f-g" x="6" y="291" width="172" height="50" rx="6"/>
+<text class="f-s f-ink" x="92" y="312.4">A(n,p) = n! /</text>
+<text class="f-s f-ink" x="92" y="329.4">(n-p)!</text>
+</svg>
+</figure>
 
 <details><summary>Check yourself: a 4-digit PIN where digits can repeat?</summary>
 

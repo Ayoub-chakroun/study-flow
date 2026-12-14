@@ -137,17 +137,57 @@ $$
 
 ### How to spot the law in an exercise
 
-```mermaid
-flowchart TD
-  A[What does X count?] --> B{Only 0 or 1?}
-  B -- yes --> C[Bernoulli]
-  B -- no --> D{Successes in a fixed number of independent tries?}
-  D -- yes --> E[Binomial]
-  D -- no --> F{The try where the first success happens?}
-  F -- yes --> G[Geometric]
-  F -- no --> H{Rare events, or many tries with tiny p?}
-  H -- yes --> I[Poisson]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 435" role="img" aria-label="Choosing the right discrete distribution">
+<rect class="f-a" x="6" y="4" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="25.4">What does X count?</text>
+<path class="f-line" d="M92.0,37.0 L92.0,68.0"/>
+<polygon class="f-head" points="92.0,77.0 86.0,66.0 98.0,66.0"/>
+<rect class="f-p" x="6" y="77" width="172" height="33" rx="6"/>
+<text class="f-s f-ink" x="92" y="98.4">Only 0 or 1?</text>
+<rect class="f-g" x="212" y="77" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="98.4">Bernoulli</text>
+<path class="f-line" d="M178.0,93.5 L203.0,93.5"/>
+<polygon class="f-head" points="212.0,93.5 201.0,99.5 201.0,87.5"/>
+<text class="f-xs f-halo" x="195" y="86.5">yes</text>
+<path class="f-line" d="M92.0,110.0 L92.0,141.0"/>
+<polygon class="f-head" points="92.0,150.0 86.0,139.0 98.0,139.0"/>
+<text class="f-xs f-halo" x="100" y="135.0">no</text>
+<rect class="f-p" x="6" y="150" width="172" height="67" rx="6"/>
+<text class="f-s f-ink" x="92" y="171.4">Successes in a</text>
+<text class="f-s f-ink" x="92" y="188.4">fixed number of</text>
+<text class="f-s f-ink" x="92" y="205.4">independent tries?</text>
+<rect class="f-g" x="212" y="150" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="171.4">Binomial</text>
+<path class="f-line" d="M178.0,166.5 L203.0,166.5"/>
+<polygon class="f-head" points="212.0,166.5 201.0,172.5 201.0,160.5"/>
+<text class="f-xs f-halo" x="195" y="159.5">yes</text>
+<path class="f-line" d="M92.0,217.0 L92.0,248.0"/>
+<polygon class="f-head" points="92.0,257.0 86.0,246.0 98.0,246.0"/>
+<text class="f-xs f-halo" x="100" y="242.0">no</text>
+<rect class="f-p" x="6" y="257" width="172" height="67" rx="6"/>
+<text class="f-s f-ink" x="92" y="278.4">The try where the</text>
+<text class="f-s f-ink" x="92" y="295.4">first success</text>
+<text class="f-s f-ink" x="92" y="312.4">happens?</text>
+<rect class="f-g" x="212" y="257" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="278.4">Geometric</text>
+<path class="f-line" d="M178.0,273.5 L203.0,273.5"/>
+<polygon class="f-head" points="212.0,273.5 201.0,279.5 201.0,267.5"/>
+<text class="f-xs f-halo" x="195" y="266.5">yes</text>
+<path class="f-line" d="M92.0,324.0 L92.0,355.0"/>
+<polygon class="f-head" points="92.0,364.0 86.0,353.0 98.0,353.0"/>
+<text class="f-xs f-halo" x="100" y="349.0">no</text>
+<rect class="f-p" x="6" y="364" width="172" height="67" rx="6"/>
+<text class="f-s f-ink" x="92" y="385.4">Rare events, or</text>
+<text class="f-s f-ink" x="92" y="402.4">many tries with</text>
+<text class="f-s f-ink" x="92" y="419.4">tiny p?</text>
+<rect class="f-g" x="212" y="364" width="124" height="33" rx="6"/>
+<text class="f-s f-ink" x="274" y="385.4">Poisson</text>
+<path class="f-line" d="M178.0,380.5 L203.0,380.5"/>
+<polygon class="f-head" points="212.0,380.5 201.0,386.5 201.0,374.5"/>
+<text class="f-xs f-halo" x="195" y="373.5">yes</text>
+</svg>
+</figure>
 
 ### A shortcut: Poisson instead of binomial
 

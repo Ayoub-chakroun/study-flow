@@ -90,11 +90,25 @@ We are at $(0, 6)$ with $Z = 3000$. There is still a positive value (300), so we
 
 No $C_j - Z_j$ is positive: stop. The optimum is $x_1 = 2$, $x_2 = 6$, $Z = 3600$. The slack $x_3 = 2$ means 2 units of the first resource stay unused.
 
-```mermaid
-flowchart LR
-  A["(0, 0)<br/>Z = 0"] -- "x2 enters, x4 leaves" --> B["(0, 6)<br/>Z = 3000"]
-  B -- "x1 enters, x5 leaves" --> C["(2, 6)<br/>Z = 3600 ✔"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 282" role="img" aria-label="Simplex steps from (0, 0) to the optimum">
+<rect class="f-a" x="6" y="4" width="180" height="54" rx="6"/>
+<text class="" x="96" y="27.1">(0, 0)</text>
+<text class="" x="96" y="46.1">Z = 0</text>
+<path class="f-line" d="M96.0,58.0 L96.0,105.0"/>
+<polygon class="f-head" points="96.0,114.0 90.0,103.0 102.0,103.0"/>
+<text class="f-s f-ink f-halo" x="110" y="91.0">x2 enters, x4 leaves</text>
+<rect class="f-a" x="6" y="114" width="180" height="54" rx="6"/>
+<text class="" x="96" y="137.1">(0, 6)</text>
+<text class="" x="96" y="156.1">Z = 3000</text>
+<path class="f-line" d="M96.0,168.0 L96.0,215.0"/>
+<polygon class="f-head" points="96.0,224.0 90.0,213.0 102.0,213.0"/>
+<text class="f-s f-ink f-halo" x="110" y="201.0">x1 enters, x5 leaves</text>
+<rect class="f-g" x="6" y="224" width="180" height="54" rx="6"/>
+<text class="" x="96" y="247.1">(2, 6)</text>
+<text class="" x="96" y="266.1">Z = 3600 ✔</text>
+</svg>
+</figure>
 <p class="caption">Each iteration is one jump to a better corner of the feasible region.</p>
 
 <details><summary>Check yourself: in iteration 1, why is the x3 row skipped in the ratio test?</summary>

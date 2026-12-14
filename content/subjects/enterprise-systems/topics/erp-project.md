@@ -41,10 +41,28 @@ Why: saves time, higher reliability, lower cost, easier maintenance, standard up
 | 4. Deployment | Update the infrastructure, deploy, test and parameterise. Data is migrated and users are trained |
 | 5. Operation | Daily use. Train users, add modules, update the ERP, optimise continuously |
 
-```mermaid
-flowchart LR
-  A[Study] --> B[Choice of solution] --> C[Design and configuration] --> D[Deployment] --> E[Operation]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 303" role="img" aria-label="The steps of an ERP project">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Study</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">Choice of solution</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="35" rx="6"/>
+<text class="" x="170" y="157.1">Design and configuration</text>
+<path class="f-line" d="M170.0,169.0 L170.0,190.0"/>
+<polygon class="f-head" points="170.0,199.0 164.0,188.0 176.0,188.0"/>
+<rect class="f-a" x="50" y="199" width="240" height="35" rx="6"/>
+<text class="" x="170" y="222.1">Deployment</text>
+<path class="f-line" d="M170.0,234.0 L170.0,255.0"/>
+<polygon class="f-head" points="170.0,264.0 164.0,253.0 176.0,253.0"/>
+<rect class="f-a" x="50" y="264" width="240" height="35" rx="6"/>
+<text class="" x="170" y="287.1">Operation</text>
+</svg>
+</figure>
 
 ### Implementation strategies
 

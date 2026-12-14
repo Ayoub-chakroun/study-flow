@@ -80,20 +80,56 @@ The function sorts the array in ascending order (bubble sort).
 | 8 | `i++` |
 | 9 | end |
 
-```mermaid
-flowchart TD
-    N1["1: i = 0"] --> N2{"2: i < n-1 ?"}
-    N2 -- true --> N3["3: j = 0"]
-    N2 -- false --> N9(["9: end"])
-    N3 --> N4{"4: j < n-i-1 ?"}
-    N4 -- true --> N5{"5: T[j] > T[j+1] ?"}
-    N4 -- false --> N8["8: i++"]
-    N5 -- true --> N6["6: swap"]
-    N5 -- false --> N7["7: j++"]
-    N6 --> N7
-    N7 --> N4
-    N8 --> N2
-```
+<figure class="fig">
+<svg viewBox="0 0 340 416" role="img" aria-label="Control flow graph of bubble sort">
+<path class="f-line" d="M110.0,40.0 L110.0,57.0"/>
+<polygon class="f-head" points="110.0,66.0 104.0,55.0 116.0,55.0"/>
+<path class="f-line" d="M110.0,102.0 L110.0,119.0"/>
+<polygon class="f-head" points="110.0,128.0 104.0,117.0 116.0,117.0"/>
+<path class="f-line" d="M110.0,164.0 L110.0,181.0"/>
+<polygon class="f-head" points="110.0,190.0 104.0,179.0 116.0,179.0"/>
+<path class="f-line" d="M110.0,226.0 L110.0,243.0"/>
+<polygon class="f-head" points="110.0,252.0 104.0,241.0 116.0,241.0"/>
+<path class="f-line" d="M110.0,288.0 L110.0,305.0"/>
+<polygon class="f-head" points="110.0,314.0 104.0,303.0 116.0,303.0"/>
+<path class="f-line" d="M110.0,350.0 L110.0,367.0"/>
+<polygon class="f-head" points="110.0,376.0 104.0,365.0 116.0,365.0"/>
+<text class="f-xs f-halo" x="102" y="120.0">true</text>
+<text class="f-xs f-halo" x="102" y="244.0">true</text>
+<text class="f-xs f-halo" x="102" y="306.0">true</text>
+<path class="f-line" d="M196.0,84.0 L226.0,84.0"/>
+<polygon class="f-head" points="235.0,84.0 224.0,90.0 224.0,78.0"/>
+<text class="f-xs f-halo" x="216" y="77.0">false</text>
+<path class="f-line" d="M196.0,208.0 L226.0,208.0"/>
+<polygon class="f-head" points="235.0,208.0 224.0,214.0 224.0,202.0"/>
+<text class="f-xs f-halo" x="216" y="201.0">false</text>
+<path class="f-line" d="M196.0,270.0 L210.0,270.0 L210.0,394.0 L205.0,394.0"/>
+<polygon class="f-head" points="196.0,394.0 207.0,388.0 207.0,400.0"/>
+<text class="f-xs f-halo" x="216" y="337.0">false</text>
+<path class="f-line" d="M24.0,394.0 L12.0,394.0 L12.0,208.0 L15.0,208.0"/>
+<polygon class="f-head" points="24.0,208.0 13.0,214.0 13.0,202.0"/>
+<path class="f-line" d="M285.0,190.0 L285.0,116.0 L150.0,116.0 L150.0,111.0"/>
+<polygon class="f-head" points="150.0,102.0 156.0,113.0 144.0,113.0"/>
+<rect class="f-a" x="24.0" y="4" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="27.2">1: i = 0</text>
+<rect class="f-p" x="24.0" y="66" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="89.2">2: i &lt; n-1 ?</text>
+<rect class="f-a" x="24.0" y="128" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="151.2">3: j = 0</text>
+<rect class="f-p" x="24.0" y="190" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="213.2">4: j &lt; n-i-1 ?</text>
+<rect class="f-p" x="24.0" y="252" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="275.2">5: T[j] &gt; T[j+1] ?</text>
+<rect class="f-a" x="24.0" y="314" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="337.2">6: swap</text>
+<rect class="f-a" x="24.0" y="376" width="172" height="36" rx="6"/>
+<text class="f-c" x="110" y="399.2">7: j++</text>
+<rect class="f-g" x="235.0" y="66" width="100" height="36" rx="18"/>
+<text class="f-c" x="285" y="89.2">9: end</text>
+<rect class="f-a" x="235.0" y="190" width="100" height="36" rx="6"/>
+<text class="f-c" x="285" y="213.2">8: i++</text>
+</svg>
+</figure>
 
 There are 9 nodes and 11 edges, so V = 11 - 9 + 2 = 4, which matches 3 decisions + 1.
 

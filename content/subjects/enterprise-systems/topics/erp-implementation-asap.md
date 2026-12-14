@@ -57,10 +57,28 @@ Classic strategies: **big bang** (everything at once), **incremental** ("by batc
 
 ASAP fits a life cycle of analysis, implementation and continuous improvement.
 
-```mermaid
-flowchart LR
-  P1[1. Project<br/>preparation] --> P2[2. Business<br/>blueprint] --> P3[3. Realisation] --> P4[4. Final<br/>preparation] --> P5[5. Go live<br/>and support]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 303" role="img" aria-label="The five ASAP phases">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">1. Project preparation</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">2. Business blueprint</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="35" rx="6"/>
+<text class="" x="170" y="157.1">3. Realisation</text>
+<path class="f-line" d="M170.0,169.0 L170.0,190.0"/>
+<polygon class="f-head" points="170.0,199.0 164.0,188.0 176.0,188.0"/>
+<rect class="f-a" x="50" y="199" width="240" height="35" rx="6"/>
+<text class="" x="170" y="222.1">4. Final preparation</text>
+<path class="f-line" d="M170.0,234.0 L170.0,255.0"/>
+<polygon class="f-head" points="170.0,264.0 164.0,253.0 176.0,253.0"/>
+<rect class="f-a" x="50" y="264" width="240" height="35" rx="6"/>
+<text class="" x="170" y="287.1">5. Go live and support</text>
+</svg>
+</figure>
 <p class="caption">The five ASAP phases in order.</p>
 
 | Phase | Main work | Deliverables |

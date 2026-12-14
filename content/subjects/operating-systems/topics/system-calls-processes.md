@@ -18,13 +18,25 @@ The processor runs in two modes. In **kernel mode** (mode noyau) the code can do
 
 A normal program runs in user mode. When it needs something only the kernel may do, such as reading a file or creating a process, it makes a **system call** (appel système). The processor switches to kernel mode, the kernel does the work, then control returns to the program in user mode.
 
-```mermaid
-sequenceDiagram
-  participant P as Program (user mode)
-  participant K as Kernel (kernel mode)
-  P->>K: system call, e.g. fork(), open()
-  K-->>P: result returned, back to user mode
-```
+<figure class="fig">
+<svg viewBox="0 0 340 192" role="img" aria-label="A system call goes from user mode to kernel mode and back">
+<rect class="f-a" x="3" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="85" y="21.7">Program</text>
+<text class="f-xs" x="85" y="37.7">user mode</text>
+<rect class="f-a" x="173" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="255" y="21.7">Kernel</text>
+<text class="f-xs" x="255" y="37.7">kernel mode</text>
+<path class="f-conn f-dash" d="M85,48 V190 M255,48 V190"/>
+<text class="f-s f-ink f-halo" x="170" y="79.0">system call, e.g.</text>
+<text class="f-s f-ink f-halo" x="170" y="96.0">fork(), open()</text>
+<path class="f-line" d="M85,108 L245.0,108"/>
+<polygon class="f-head" points="253.0,108 242.0,102 242.0,114"/>
+<text class="f-s f-ink f-halo" x="170" y="139.0">result returned, back to</text>
+<text class="f-s f-ink f-halo" x="170" y="156.0">user mode</text>
+<path class="f-line f-dash" d="M255,168 L95.0,168"/>
+<polygon class="f-head" points="87.0,168 98.0,162 98.0,174"/>
+</svg>
+</figure>
 
 ### PID, PPID and GID
 
@@ -127,17 +139,32 @@ if (fork() == 0) {
 
 `wait()` suspends the parent until one of its children ends. It returns the PID of the child that ended, and fills a status integer.
 
-```mermaid
-sequenceDiagram
-  participant Pere as Parent
-  participant Fils as Child
-  participant SE as Kernel
-  Pere->>Fils: fork()
-  Pere->>SE: wait() (parent suspended)
-  Fils->>SE: exit(code)
-  SE-->>Pere: SIGCHLD, parent woken
-  SE-->>Pere: PID and status returned
-```
+<figure class="fig">
+<svg viewBox="0 0 340 271" role="img" aria-label="fork, wait and exit between parent, child and kernel">
+<rect class="f-a" x="3" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="21.7">Parent</text>
+<rect class="f-a" x="116" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="21.7">Child</text>
+<rect class="f-a" x="230" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="21.7">Kernel</text>
+<path class="f-conn f-dash" d="M57,32 V269 M170,32 V269 M283,32 V269"/>
+<text class="f-s f-ink f-halo" x="113" y="63.0">fork()</text>
+<path class="f-line" d="M57,75 L160.0,75"/>
+<polygon class="f-head" points="168.0,75 157.0,69 157.0,81"/>
+<text class="f-s f-ink f-halo" x="170" y="106.0">wait() (parent suspended)</text>
+<path class="f-line" d="M57,118 L273.3,118"/>
+<polygon class="f-head" points="281.3,118 270.3,112 270.3,124"/>
+<text class="f-s f-ink f-halo" x="227" y="149.0">exit(code)</text>
+<path class="f-line" d="M170,161 L273.3,161"/>
+<polygon class="f-head" points="281.3,161 270.3,155 270.3,167"/>
+<text class="f-s f-ink f-halo" x="170" y="192.0">SIGCHLD, parent woken</text>
+<path class="f-line f-dash" d="M283,204 L66.7,204"/>
+<polygon class="f-head" points="58.7,204 69.7,198 69.7,210"/>
+<text class="f-s f-ink f-halo" x="170" y="235.0">PID and status returned</text>
+<path class="f-line f-dash" d="M283,247 L66.7,247"/>
+<polygon class="f-head" points="58.7,247 69.7,241 69.7,253"/>
+</svg>
+</figure>
 
 The status is an **encoded** number holding several pieces of information. You never read it directly. Two macros decode it:
 

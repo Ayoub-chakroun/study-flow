@@ -64,13 +64,26 @@ A graphical formalism. The fact is a box with its measures and the dimensions ar
 
 **Disposable tableware data mart.** Fact: sales of items. Dimensions: Time (month, quarter, year), Distribution place (brand, type by surface, postal code, city, department, region) and Item type. Measures: quantity and revenue.
 
-```mermaid
-flowchart TD
-  F["Sales fact<br/>id_article, id_temps, id_lieu<br/>quantite, chiffre_affaire"]
-  A["Article<br/>type_article"] --- F
-  T["Temps<br/>mois, trimestre, annee"] --- F
-  L["Lieu<br/>enseigne, type, code_postal, ville, departement, region"] --- F
-```
+<figure class="fig">
+<svg viewBox="0 0 340 315" role="img" aria-label="Star schema: the sales fact and its three dimensions">
+<path class="f-line" d="M86,61 L120,121 M254,77 L220,121 M170,194 V238"/>
+<rect class="f-a" x="6" y="4" width="160" height="57" rx="6"/>
+<text class="f-b" x="86" y="28.0">Article</text>
+<text class="f-xs f-ink" x="86" y="48.0">type_article</text>
+<rect class="f-a" x="174" y="4" width="160" height="73" rx="6"/>
+<text class="f-b" x="254" y="28.0">Temps</text>
+<text class="f-xs f-ink" x="254" y="48.0">mois, trimestre,</text>
+<text class="f-xs f-ink" x="254" y="64.0">annee</text>
+<rect class="f-g" x="20" y="121" width="300" height="73" rx="6"/>
+<text class="f-b" x="170" y="145.0">Sales fact</text>
+<text class="f-xs f-ink" x="170" y="165.0">id_article, id_temps, id_lieu,</text>
+<text class="f-xs f-ink" x="170" y="181.0">quantite, chiffre_affaire</text>
+<rect class="f-a" x="20" y="238" width="300" height="73" rx="6"/>
+<text class="f-b" x="170" y="262.0">Lieu</text>
+<text class="f-xs f-ink" x="170" y="282.0">enseigne, type, code_postal, ville,</text>
+<text class="f-xs f-ink" x="170" y="298.0">departement, region</text>
+</svg>
+</figure>
 
 **Salaries.** Fact table Employee, one fact: salary. Three dimensions: Age (by year or by decade), Education (level reached or last diploma) and Place (city < department < region < country). The best schema is a snowflake, because each dimension has explicit hierarchies.
 

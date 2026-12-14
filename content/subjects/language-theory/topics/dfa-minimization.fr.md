@@ -46,15 +46,34 @@ L'AFD minimal a 3 états :
 | $B$ | $B$ | $A$ |
 | $C$ | $C$ | $B$ |
 
-```mermaid
-flowchart LR
-  A((A)) -- a --> A
-  A -- b --> C((C))
-  C -- a --> C
-  C -- b --> B((B))
-  B -- a --> B
-  B -- b --> A
-```
+<figure class="fig">
+<svg viewBox="0 0 340 286" role="img" aria-label="Automate minimal avec les états A, C et B">
+<path class="f-line" d="M170.0,24.0 C230.0,-14.0 230.0,86.0 177.6,52.8"/>
+<polygon class="f-head" points="170.0,48.0 182.5,48.8 176.1,59.0"/>
+<text class="f-c f-acc f-halo" x="220" y="41.0">a</text>
+<path class="f-line" d="M170.0,134.0 C230.0,96.0 230.0,196.0 177.6,162.8"/>
+<polygon class="f-head" points="170.0,158.0 182.5,158.8 176.1,169.0"/>
+<text class="f-c f-acc f-halo" x="220" y="151.0">a</text>
+<path class="f-line" d="M170.0,244.0 C230.0,206.0 230.0,306.0 177.6,272.8"/>
+<polygon class="f-head" points="170.0,268.0 182.5,268.8 176.1,279.0"/>
+<text class="f-c f-acc f-halo" x="220" y="261.0">a</text>
+<path class="f-line" d="M150.0,60.0 L150.0,113.0"/>
+<polygon class="f-head" points="150.0,122.0 144.0,111.0 156.0,111.0"/>
+<text class="f-c f-acc f-halo" x="142" y="96.0">b</text>
+<path class="f-line" d="M150.0,170.0 L150.0,223.0"/>
+<polygon class="f-head" points="150.0,232.0 144.0,221.0 156.0,221.0"/>
+<text class="f-c f-acc f-halo" x="142" y="206.0">b</text>
+<path class="f-line" d="M126.0,256.0 C40.0,256.0 40.0,36.0 117.0,36.0"/>
+<polygon class="f-head" points="126.0,36.0 115.0,42.0 115.0,30.0"/>
+<text class="f-c f-acc f-halo" x="70" y="151.0">b</text>
+<circle class="f-a" cx="150" cy="36" r="24"/>
+<text class="f-b" x="150" y="41.6">A</text>
+<circle class="f-a" cx="150" cy="146" r="24"/>
+<text class="f-b" x="150" y="151.6">C</text>
+<circle class="f-a" cx="150" cy="256" r="24"/>
+<text class="f-b" x="150" y="261.6">B</text>
+</svg>
+</figure>
 
 <p class="caption">Six états sont devenus trois, et le langage n'a pas changé.</p>
 

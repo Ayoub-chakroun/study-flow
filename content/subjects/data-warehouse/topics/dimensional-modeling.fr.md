@@ -62,13 +62,26 @@ Un formalisme graphique. Le fait est une boîte avec ses mesures et les dimensio
 
 **Data mart de vaisselle jetable.** Fait : les ventes d'articles. Dimensions : Temps (mois, trimestre, année), Lieu de distribution (enseigne, type selon la surface, code postal, ville, département, région) et Type d'article. Mesures : la quantité et le chiffre d'affaires.
 
-```mermaid
-flowchart TD
-  F["Fait Ventes<br/>id_article, id_temps, id_lieu<br/>quantite, chiffre_affaire"]
-  A["Article<br/>type_article"] --- F
-  T["Temps<br/>mois, trimestre, annee"] --- F
-  L["Lieu<br/>enseigne, type, code_postal, ville, departement, region"] --- F
-```
+<figure class="fig">
+<svg viewBox="0 0 340 315" role="img" aria-label="Schéma en étoile : le fait Ventes et ses trois dimensions">
+<path class="f-line" d="M86,61 L120,121 M254,77 L220,121 M170,194 V238"/>
+<rect class="f-a" x="6" y="4" width="160" height="57" rx="6"/>
+<text class="f-b" x="86" y="28.0">Article</text>
+<text class="f-xs f-ink" x="86" y="48.0">type_article</text>
+<rect class="f-a" x="174" y="4" width="160" height="73" rx="6"/>
+<text class="f-b" x="254" y="28.0">Temps</text>
+<text class="f-xs f-ink" x="254" y="48.0">mois, trimestre,</text>
+<text class="f-xs f-ink" x="254" y="64.0">annee</text>
+<rect class="f-g" x="20" y="121" width="300" height="73" rx="6"/>
+<text class="f-b" x="170" y="145.0">Fait Ventes</text>
+<text class="f-xs f-ink" x="170" y="165.0">id_article, id_temps, id_lieu,</text>
+<text class="f-xs f-ink" x="170" y="181.0">quantite, chiffre_affaire</text>
+<rect class="f-a" x="20" y="238" width="300" height="73" rx="6"/>
+<text class="f-b" x="170" y="262.0">Lieu</text>
+<text class="f-xs f-ink" x="170" y="282.0">enseigne, type, code_postal, ville,</text>
+<text class="f-xs f-ink" x="170" y="298.0">departement, region</text>
+</svg>
+</figure>
 
 **Salaires.** Table de faits Employé, un seul fait : le salaire. Trois dimensions : Âge (par année ou par décennie), Formation (niveau atteint ou dernier diplôme) et Lieu (ville < département < région < pays). Le meilleur schéma est un flocon, car chaque dimension a des hiérarchies explicites.
 

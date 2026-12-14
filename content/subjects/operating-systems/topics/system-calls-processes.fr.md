@@ -12,13 +12,25 @@ Le processeur fonctionne en deux modes. En **mode noyau**, le code peut tout fai
 
 Un programme normal s'exécute en mode utilisateur. Quand il a besoin de quelque chose que seul le noyau peut faire, comme lire un fichier ou créer un processus, il fait un **appel système**. Le processeur passe en mode noyau, le noyau fait le travail, puis le programme reprend en mode utilisateur.
 
-```mermaid
-sequenceDiagram
-  participant P as Programme (mode utilisateur)
-  participant K as Noyau (mode noyau)
-  P->>K: appel système, ex. fork(), open()
-  K-->>P: résultat, retour en mode utilisateur
-```
+<figure class="fig">
+<svg viewBox="0 0 340 192" role="img" aria-label="Un appel système passe du mode utilisateur au mode noyau et revient">
+<rect class="f-a" x="3" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="85" y="21.7">Programme</text>
+<text class="f-xs" x="85" y="37.7">mode utilisateur</text>
+<rect class="f-a" x="173" y="2" width="164" height="46" rx="4"/>
+<text class="f-s f-ink f-b" x="255" y="21.7">Noyau</text>
+<text class="f-xs" x="255" y="37.7">mode noyau</text>
+<path class="f-conn f-dash" d="M85,48 V190 M255,48 V190"/>
+<text class="f-s f-ink f-halo" x="170" y="79.0">appel système, ex.</text>
+<text class="f-s f-ink f-halo" x="170" y="96.0">fork(), open()</text>
+<path class="f-line" d="M85,108 L245.0,108"/>
+<polygon class="f-head" points="253.0,108 242.0,102 242.0,114"/>
+<text class="f-s f-ink f-halo" x="170" y="139.0">résultat, retour en mode</text>
+<text class="f-s f-ink f-halo" x="170" y="156.0">utilisateur</text>
+<path class="f-line f-dash" d="M255,168 L95.0,168"/>
+<polygon class="f-head" points="87.0,168 98.0,162 98.0,174"/>
+</svg>
+</figure>
 
 ### PID, PPID et GID
 
@@ -121,17 +133,32 @@ if (fork() == 0) {
 
 `wait()` suspend le père jusqu'à ce qu'un de ses fils se termine. Il renvoie le PID du fils terminé et remplit un entier de statut.
 
-```mermaid
-sequenceDiagram
-  participant Pere as Père
-  participant Fils as Fils
-  participant SE as Noyau
-  Pere->>Fils: fork()
-  Pere->>SE: wait() (père suspendu)
-  Fils->>SE: exit(code)
-  SE-->>Pere: SIGCHLD, père réveillé
-  SE-->>Pere: PID et statut récupérés
-```
+<figure class="fig">
+<svg viewBox="0 0 340 271" role="img" aria-label="fork, wait et exit entre père, fils et noyau">
+<rect class="f-a" x="3" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="57" y="21.7">Père</text>
+<rect class="f-a" x="116" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="170" y="21.7">Fils</text>
+<rect class="f-a" x="230" y="2" width="107" height="30" rx="4"/>
+<text class="f-s f-ink f-b" x="283" y="21.7">Noyau</text>
+<path class="f-conn f-dash" d="M57,32 V269 M170,32 V269 M283,32 V269"/>
+<text class="f-s f-ink f-halo" x="113" y="63.0">fork()</text>
+<path class="f-line" d="M57,75 L160.0,75"/>
+<polygon class="f-head" points="168.0,75 157.0,69 157.0,81"/>
+<text class="f-s f-ink f-halo" x="170" y="106.0">wait() (père suspendu)</text>
+<path class="f-line" d="M57,118 L273.3,118"/>
+<polygon class="f-head" points="281.3,118 270.3,112 270.3,124"/>
+<text class="f-s f-ink f-halo" x="227" y="149.0">exit(code)</text>
+<path class="f-line" d="M170,161 L273.3,161"/>
+<polygon class="f-head" points="281.3,161 270.3,155 270.3,167"/>
+<text class="f-s f-ink f-halo" x="170" y="192.0">SIGCHLD, père réveillé</text>
+<path class="f-line f-dash" d="M283,204 L66.7,204"/>
+<polygon class="f-head" points="58.7,204 69.7,198 69.7,210"/>
+<text class="f-s f-ink f-halo" x="170" y="235.0">PID et statut récupérés</text>
+<path class="f-line f-dash" d="M283,247 L66.7,247"/>
+<polygon class="f-head" points="58.7,247 69.7,241 69.7,253"/>
+</svg>
+</figure>
 
 Le statut est un nombre **codé** qui contient plusieurs informations. On ne le lit jamais directement. Deux macros le décodent :
 

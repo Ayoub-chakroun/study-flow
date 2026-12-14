@@ -42,12 +42,28 @@ Donc $L(G) = \{a^n b^n \mid n \ge 0\}$. Une grammaire donne un langage, mais un 
 
 Chaque type est inclus dans celui du dessous : le type 3 est dans le type 2, qui est dans le type 1, qui est dans le type 0.
 
-```mermaid
-flowchart TD
-  T0["Type 0 : n'importe quoi"] --> T1["Type 1 : les règles ne raccourcissent jamais"]
-  T1 --> T2["Type 2 : le membre gauche est une seule variable"]
-  T2 --> T3["Type 3 : régulière, une variable à une extrémité"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 314" role="img" aria-label="Les quatre types de grammaires de la hiérarchie de Chomsky">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Type 0 : n'importe quoi</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="54" rx="6"/>
+<text class="" x="170" y="92.1">Type 1 : les règles ne</text>
+<text class="" x="170" y="111.1">raccourcissent jamais</text>
+<path class="f-line" d="M170.0,123.0 L170.0,144.0"/>
+<polygon class="f-head" points="170.0,153.0 164.0,142.0 176.0,142.0"/>
+<rect class="f-a" x="50" y="153" width="240" height="73" rx="6"/>
+<text class="" x="170" y="176.1">Type 2 : le membre</text>
+<text class="" x="170" y="195.1">gauche est une seule</text>
+<text class="" x="170" y="214.1">variable</text>
+<path class="f-line" d="M170.0,226.0 L170.0,247.0"/>
+<polygon class="f-head" points="170.0,256.0 164.0,245.0 176.0,245.0"/>
+<rect class="f-a" x="50" y="256" width="240" height="54" rx="6"/>
+<text class="" x="170" y="279.1">Type 3 : régulière, une</text>
+<text class="" x="170" y="298.1">variable à une extrémité</text>
+</svg>
+</figure>
 
 <p class="caption">Chaque boîte ajoute une restriction. Le type 3 est le plus simple et le plus facile à reconnaître.</p>
 
@@ -133,12 +149,27 @@ Noam Chomsky a classé les grammaires selon le degré de restriction de leurs r�
 | 1 | Contextuelle | Le membre gauche n'est jamais plus long que le membre droit |
 | 0 | Sans restriction | N'importe quoi |
 
-```mermaid
-flowchart TD
-  T0["Type 0 : n'importe quoi"] --> T1["Type 1 : les règles ne raccourcissent jamais"]
-  T1 --> T2["Type 2 : le membre gauche est une seule variable"]
-  T2 --> T3["Type 3 : régulière"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 295" role="img" aria-label="Types de grammaires du plus au moins général">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Type 0 : n'importe quoi</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="54" rx="6"/>
+<text class="" x="170" y="92.1">Type 1 : les règles ne</text>
+<text class="" x="170" y="111.1">raccourcissent jamais</text>
+<path class="f-line" d="M170.0,123.0 L170.0,144.0"/>
+<polygon class="f-head" points="170.0,153.0 164.0,142.0 176.0,142.0"/>
+<rect class="f-a" x="50" y="153" width="240" height="73" rx="6"/>
+<text class="" x="170" y="176.1">Type 2 : le membre</text>
+<text class="" x="170" y="195.1">gauche est une seule</text>
+<text class="" x="170" y="214.1">variable</text>
+<path class="f-line" d="M170.0,226.0 L170.0,247.0"/>
+<polygon class="f-head" points="170.0,256.0 164.0,245.0 176.0,245.0"/>
+<rect class="f-a" x="50" y="256" width="240" height="35" rx="6"/>
+<text class="" x="170" y="279.1">Type 3 : régulière</text>
+</svg>
+</figure>
 
 Toute grammaire régulière est aussi hors contexte, et ainsi de suite en remontant la chaîne.
 

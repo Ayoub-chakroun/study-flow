@@ -42,16 +42,41 @@ Exemple du cours : un **identificateur** est une lettre suivie de lettres ou de 
 
 Pour rendre complet un diagramme non ambigu, on ajoute un **état poubelle** : un état non final qui boucle sur lui-même pour chaque symbole, et on y envoie chaque transition manquante.
 
-```mermaid
-flowchart LR
-  start(( )) --> A((1))
-  A -- b --> B(((2)))
-  A -- a --> C((3))
-  C -- a --> C
-  B -- "a, b" --> P((4 poubelle))
-  C -- b --> P
-  P -- "a, b" --> P
-```
+<figure class="fig">
+<svg viewBox="0 0 340 362" role="img" aria-label="Automate avec un état poubelle 4">
+<path class="f-line" d="M56.0,40.0 L137.0,40.0"/>
+<polygon class="f-head" points="146.0,40.0 135.0,46.0 135.0,34.0"/>
+<text class="f-xs" x="60" y="32.0">début</text>
+<path class="f-line" d="M155.6,59.2 L99.8,133.6"/>
+<polygon class="f-head" points="94.4,140.8 96.2,128.4 105.8,135.6"/>
+<text class="f-c f-acc f-halo" x="136" y="113.4">b</text>
+<path class="f-line" d="M184.4,59.2 L240.2,133.6"/>
+<polygon class="f-head" points="245.6,140.8 234.2,135.6 243.8,128.4"/>
+<text class="f-c f-acc f-halo" x="204" y="113.4">a</text>
+<path class="f-line" d="M93.7,179.7 L145.5,254.6"/>
+<polygon class="f-head" points="150.6,262.0 139.5,256.4 149.3,249.6"/>
+<text class="f-c f-acc f-halo" x="111" y="233.9">a, b</text>
+<path class="f-line" d="M246.3,179.7 L194.5,254.6"/>
+<polygon class="f-head" points="189.4,262.0 190.7,249.6 200.5,256.4"/>
+<text class="f-c f-acc f-halo" x="229" y="233.9">b</text>
+<path class="f-line" d="M280.0,148.0 C340.0,110.0 340.0,210.0 287.6,176.8"/>
+<polygon class="f-head" points="280.0,172.0 292.5,172.8 286.1,183.0"/>
+<text class="f-c f-acc f-halo" x="330" y="165.0">a</text>
+<path class="f-line" d="M200.0,306.0 C260.0,350.0 80.0,350.0 132.7,311.3"/>
+<polygon class="f-head" points="140.0,306.0 134.7,317.3 127.6,307.7"/>
+<text class="f-c f-acc f-halo" x="170" y="352.0">a, b</text>
+<circle class="f-a" cx="170" cy="40" r="24"/>
+<text class="f-b" x="170" y="45.6">1</text>
+<circle class="f-a" cx="80" cy="160" r="24"/>
+<circle class="f-rule" cx="80" cy="160" r="19"/>
+<text class="f-b" x="80" y="165.6">2</text>
+<circle class="f-a" cx="260" cy="160" r="24"/>
+<text class="f-b" x="260" y="165.6">3</text>
+<circle class="f-r" cx="170" cy="290" r="34"/>
+<text class="f-b" x="170" y="290.6">4</text>
+<text class="f-xs" x="170" y="306.0">poubelle</text>
+</svg>
+</figure>
 <p class="caption">Exercice du cours : ({1, 2, 3, 4}, {a, b}, δ, 1, {2}). L'état 4 est la poubelle. Seul le mot b est accepté.</p>
 
 ### La définition formelle

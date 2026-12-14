@@ -227,10 +227,19 @@ if (fork() == 0) {          /* le fils lit */
 }
 ```
 
-```mermaid
-flowchart LR
-  Pere["Père : write(fd[1])"] -->|tube, FIFO| Fils["Fils : read(fd[0])"]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 172" role="img" aria-label="Un tube du père vers le fils">
+<rect class="f-a" x="6" y="4" width="180" height="54" rx="6"/>
+<text class="" x="96" y="27.1">Père</text>
+<text class="" x="96" y="46.1">write(fd[1])</text>
+<path class="f-line" d="M96.0,58.0 L96.0,105.0"/>
+<polygon class="f-head" points="96.0,114.0 90.0,103.0 102.0,103.0"/>
+<text class="f-s f-ink f-halo" x="110" y="91.0">tube, FIFO</text>
+<rect class="f-a" x="6" y="114" width="180" height="54" rx="6"/>
+<text class="" x="96" y="137.1">Fils</text>
+<text class="" x="96" y="156.1">read(fd[0])</text>
+</svg>
+</figure>
 
 Le tube doit être créé **avant** `fork()`, pour que le fils hérite des deux descripteurs.
 

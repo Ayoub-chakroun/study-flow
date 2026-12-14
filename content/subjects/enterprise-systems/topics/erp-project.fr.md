@@ -38,10 +38,29 @@ Pourquoi : gain de temps, meilleure fiabilité, coût plus faible, maintenance p
 | 4. Déploiement | Mettre à jour l'infrastructure, déployer, tester et paramétrer. Les données sont migrées et les utilisateurs formés |
 | 5. Exploitation | Utilisation quotidienne. Former les utilisateurs, ajouter des modules, mettre à jour l'ERP, optimiser en continu |
 
-```mermaid
-flowchart LR
-  A[Étude] --> B[Choix de la solution] --> C[Conception et paramétrage] --> D[Déploiement] --> E[Exploitation]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 322" role="img" aria-label="Les étapes d'un projet ERP">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Étude</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">Choix de la solution</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="54" rx="6"/>
+<text class="" x="170" y="157.1">Conception et</text>
+<text class="" x="170" y="176.1">paramétrage</text>
+<path class="f-line" d="M170.0,188.0 L170.0,209.0"/>
+<polygon class="f-head" points="170.0,218.0 164.0,207.0 176.0,207.0"/>
+<rect class="f-a" x="50" y="218" width="240" height="35" rx="6"/>
+<text class="" x="170" y="241.1">Déploiement</text>
+<path class="f-line" d="M170.0,253.0 L170.0,274.0"/>
+<polygon class="f-head" points="170.0,283.0 164.0,272.0 176.0,272.0"/>
+<rect class="f-a" x="50" y="283" width="240" height="35" rx="6"/>
+<text class="" x="170" y="306.1">Exploitation</text>
+</svg>
+</figure>
 
 ### Stratégies de mise en œuvre
 

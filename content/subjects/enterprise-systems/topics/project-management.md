@@ -98,10 +98,32 @@ A **project team** is built **specifically** for the project and led by the proj
 5. **Support and handover**: accompany users and transfer the result.
 6. **Review** (bilan): final evaluation.
 
-```mermaid
-flowchart LR
-  A[Pre-project<br/>programming] --> B[Launch] --> C[Realisation] --> D[Implementation] --> E[Support<br/>handover] --> F[Review]
-```
+<figure class="fig">
+<svg viewBox="0 0 340 368" role="img" aria-label="The phases of a project">
+<rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>
+<text class="" x="170" y="27.1">Pre-project programming</text>
+<path class="f-line" d="M170.0,39.0 L170.0,60.0"/>
+<polygon class="f-head" points="170.0,69.0 164.0,58.0 176.0,58.0"/>
+<rect class="f-a" x="50" y="69" width="240" height="35" rx="6"/>
+<text class="" x="170" y="92.1">Launch</text>
+<path class="f-line" d="M170.0,104.0 L170.0,125.0"/>
+<polygon class="f-head" points="170.0,134.0 164.0,123.0 176.0,123.0"/>
+<rect class="f-a" x="50" y="134" width="240" height="35" rx="6"/>
+<text class="" x="170" y="157.1">Realisation</text>
+<path class="f-line" d="M170.0,169.0 L170.0,190.0"/>
+<polygon class="f-head" points="170.0,199.0 164.0,188.0 176.0,188.0"/>
+<rect class="f-a" x="50" y="199" width="240" height="35" rx="6"/>
+<text class="" x="170" y="222.1">Implementation</text>
+<path class="f-line" d="M170.0,234.0 L170.0,255.0"/>
+<polygon class="f-head" points="170.0,264.0 164.0,253.0 176.0,253.0"/>
+<rect class="f-a" x="50" y="264" width="240" height="35" rx="6"/>
+<text class="" x="170" y="287.1">Support handover</text>
+<path class="f-line" d="M170.0,299.0 L170.0,320.0"/>
+<polygon class="f-head" points="170.0,329.0 164.0,318.0 176.0,318.0"/>
+<rect class="f-a" x="50" y="329" width="240" height="35" rx="6"/>
+<text class="" x="170" y="352.1">Review</text>
+</svg>
+</figure>
 <p class="caption">The chronology of a project, from the request to the final review.</p>
 
 <details><summary>Check yourself</summary>
