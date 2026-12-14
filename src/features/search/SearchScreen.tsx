@@ -1,7 +1,7 @@
-import { useDeferredValue, useEffect, useRef } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { RichText } from '../../core/RichText';
-import { fold, search } from './searchIndex';
+import { fold, loadFullText, search } from './searchIndex';
 import { useT } from '../../core/i18n';
 
 /** Shows the text with every searched word marked in yellow. Folding keeps lengths for Latin text, so indices line up. */
@@ -23,6 +23,9 @@ export function SearchScreen() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const query = useDeferredValue(q);
+  // Lesson text loads in the background; results update when it is in.
+  const [, setFullText] = useState(false);
+  useEffect(() => { let live = true; loadFullText().then(() => live && setFullText(true)); return () => { live = false; }; }, []);
   const results = search(query);
   const words = fold(query).split(/\s+/).filter((w) => w.length > 1 || /\d/.test(w));
   const input = useRef<HTMLInputElement>(null);

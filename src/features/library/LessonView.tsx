@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { levels } from '../../core/config';
 import { RichText } from '../../core/RichText';
 import { useT } from '../../core/i18n';
-import type { Topic } from '../../types';
+import type { Lesson } from '../../types';
 
 const STORAGE_KEY = 'study-flow:lesson-level';
 
@@ -10,7 +10,7 @@ const STORAGE_KEY = 'study-flow:lesson-level';
  * Shows a topic's lesson. A topic with a step-by-step version gets one small link to switch,
  * not a row of buttons. A topic with one version shows no link.
  */
-export function LessonView({ topic }: { topic: Topic }) {
+export function LessonView({ topic }: { topic: Lesson }) {
   const t = useT();
   const available = levels.filter((l) => topic.levels[l.id]);
   // Levels a file defines that config doesn't list yet still show up, with their own name.

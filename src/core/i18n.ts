@@ -224,6 +224,8 @@ const fr: Record<string, string> = {
   'Next question': 'Question suivante',
   // Library
   'Not in your library': "Pas dans ta bibliothèque",
+  'Loading the lesson…': 'Chargement de la leçon…',
+  "This lesson couldn't load. Check your connection, then try again.": "La leçon n'a pas pu se charger. Vérifie ta connexion, puis réessaie.",
   "This item isn't in your content folder. Check its id, or go back to the Library.": "Cet élément n'est pas dans ton dossier de contenu. Vérifie son id, ou reviens à la Bibliothèque.",
   'Exam in {n} days': 'Examen dans {n} jours',
   'Exam tomorrow': 'Examen demain',

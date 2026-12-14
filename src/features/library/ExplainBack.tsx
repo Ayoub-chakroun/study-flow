@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RichText } from '../../core/RichText';
 import { saveExplained, useProgress } from '../../core/progress';
-import type { Topic } from '../../types';
+import type { Lesson } from '../../types';
 import { useT } from '../../core/i18n';
 
 /**
@@ -9,7 +9,7 @@ import { useT } from '../../core/i18n';
  * Explaining from memory is one of the best ways to find what you have not understood yet.
  * It lives inside the end-of-lesson panel as a quiet text link, under the quiz and card buttons.
  */
-export function ExplainBack({ topic }: { topic: Topic }) {
+export function ExplainBack({ topic }: { topic: Lesson }) {
   const saved = useProgress().explained[topic.id];
   const [open, setOpen] = useState(false);
   const tr = useT();

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
-import { content } from '../../core/content';
+import { content, useLesson } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
@@ -233,6 +233,8 @@ export function TopicScreen() {
   const tr = useT();
   const plural = (n: number, word: string) => tr.n(n, word);
   const t = id ? content.topics[id] : undefined;
+  // The lesson text comes in its own file; the title, key points and buttons show while it loads.
+  const { lesson, failed, retry } = useLesson(t?.id);
   useEffect(() => { if (t) markOpened(t.id); }, [t]);
   if (!t) return <NotFound />;
   // A lesson belongs to a course or to a roadmap; "back" and "next" follow that one.
@@ -251,17 +253,26 @@ export function TopicScreen() {
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
-      <LessonView topic={t} />
+      {lesson ? (
+        <LessonView topic={lesson} />
+      ) : failed ? (
+        <div className="empty">
+          <p>{tr("This lesson couldn't load. Check your connection, then try again.")}</p>
+          <button type="button" className="text-button" onClick={retry}>{tr('Try again')}</button>
+        </div>
+      ) : (
+        <p className="lesson-loading" role="status">{tr('Loading the lesson…')}</p>
+      )}
       {t.keyPoints.length > 0 && (
         <aside className="key-points">
           <h2 className="section-title">{tr('Key points')}</h2>
           <RichText>{t.keyPoints.map((k) => `- ${k}`).join('\n')}</RichText>
         </aside>
       )}
-      {t.sections['Practice'] && (
+      {lesson?.sections['Practice'] && (
         <section className="practice">
           <h2 className="section-title">{tr('Practice')}</h2>
-          <div className="lesson"><RichText>{t.sections['Practice']}</RichText></div>
+          <div className="lesson"><RichText>{lesson.sections['Practice']}</RichText></div>
         </section>
       )}
       {(t.cards.length > 0 || t.quiz.length > 0 || t.keyPoints.length > 0) && (
@@ -274,7 +285,7 @@ export function TopicScreen() {
               {t.cards.length > 0 && <Link to={`/review?topic=${t.id}`} className="big-button big-button-light">{tr('Practise {cards}', { cards: plural(t.cards.length, 'card') })}</Link>}
             </div>
           )}
-          <ExplainBack key={t.id} topic={t} />
+          {lesson && <ExplainBack key={t.id} topic={lesson} />}
         </section>
       )}
       {next && (

@@ -130,6 +130,8 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
   color: var(--muted); max-width: 52ch;
 }
 .empty p { margin: 0; }
+.empty .text-button { margin-top: 10px; }
+.lesson-loading { color: var(--muted); min-height: 40vh; }
 
 /* Library: notebooks with a coloured spine per kind */
 .shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
