@@ -114,8 +114,8 @@ const fr: Record<string, string> = {
   'Data and install': 'Données et installation',
   'Backup, restore and install the app': "Sauvegarder, restaurer et installer l'appli",
   Language: 'Langue',
-  'This changes the buttons and menus. Lessons stay in English; exams are in French, so key terms also show their French name.':
-    "Cela change les boutons et les menus. Les leçons restent en anglais ; les examens sont en français, donc les termes clés montrent aussi leur nom français.",
+  'This changes the buttons, menus and lessons. Past exams stay in French as they were set.':
+    "Cela change les boutons, les menus et les leçons. Les anciens examens restent en français, comme ils ont été posés.",
   Theme: 'Thème',
   'Match my phone': 'Comme mon téléphone',
   Light: 'Clair',
