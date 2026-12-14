@@ -263,6 +263,8 @@ code, pre { font-family: var(--font-code); }
 .visual-note { margin: 0 0 12px; color: var(--muted); }
 .big { font-family: var(--font-display); font-size: 1.6rem; font-weight: 750; color: var(--ink); }
 .chip { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+/* Phone: the choice buttons in lessons are big enough for a thumb */
+@media (pointer: coarse) { .chip { min-height: 40px; } }
 .chip-on { background: var(--highlight); border-color: var(--highlight); color: var(--highlight-ink); }
 .go { font: inherit; font-weight: 700; font-size: 1.05rem; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--blue); color: var(--on-accent); cursor: pointer; }
 .go:disabled { opacity: 0.5; cursor: default; }

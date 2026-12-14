@@ -1,15 +1,24 @@
 import { useState } from 'react';
 
+// The 14 rows of EMP, with only the columns this picture needs.
 const people = [
-  { name: 'Ali', dept: 'Production', salary: 1200 },
-  { name: 'Fathi', dept: 'Production', salary: 1250 },
-  { name: 'Rania', dept: 'Production', salary: 1150 },
-  { name: 'Mariem', dept: 'Admin', salary: 1000 },
-  { name: 'Hichem', dept: 'Finance', salary: 1300 },
-  { name: 'Sami', dept: 'Finance', salary: 1400 },
+  { name: 'SMITH', dept: 20 },
+  { name: 'ALLEN', dept: 30 },
+  { name: 'WARD', dept: 30 },
+  { name: 'JONES', dept: 20 },
+  { name: 'MARTIN', dept: 30 },
+  { name: 'BLAKE', dept: 30 },
+  { name: 'CLARK', dept: 10 },
+  { name: 'SCOTT', dept: 20 },
+  { name: 'KING', dept: 10 },
+  { name: 'TURNER', dept: 30 },
+  { name: 'ADAMS', dept: 20 },
+  { name: 'JAMES', dept: 30 },
+  { name: 'FORD', dept: 20 },
+  { name: 'MILLER', dept: 10 },
 ];
 
-const depts = ['Production', 'Admin', 'Finance'];
+const depts = [10, 20, 30];
 
 /** Rows fall into one bucket per department. HAVING then throws away the small buckets. */
 export function GroupCount() {
@@ -20,18 +29,18 @@ export function GroupCount() {
     <div className="visual">
       <div className="visual-controls">
         <button type="button" className={!grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(false)}>No GROUP BY</button>
-        <button type="button" className={grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(true)}>GROUP BY department</button>
+        <button type="button" className={grouped ? 'chip chip-on' : 'chip'} onClick={() => setGrouped(true)}>GROUP BY DEPTNO</button>
       </div>
       {grouped && (
         <div className="visual-controls">
           <label htmlFor="gc-min">HAVING COUNT(*) &gt;</label>
-          <input id="gc-min" type="range" min={0} max={3} value={min} onChange={(e) => setMin(Number(e.target.value))} />
+          <input id="gc-min" type="range" min={0} max={5} value={min} onChange={(e) => setMin(Number(e.target.value))} />
           <strong className="big">{min}</strong>
         </div>
       )}
       <pre className="sql-line"><code>{grouped
-        ? `SELECT department, COUNT(*)\nFROM Employee\nGROUP BY department${min > 0 ? `\nHAVING COUNT(*) > ${min}` : ''};`
-        : 'SELECT COUNT(*) FROM Employee;'}</code></pre>
+        ? `SELECT DEPTNO, COUNT(*)\nFROM EMP\nGROUP BY DEPTNO${min > 0 ? `\nHAVING COUNT(*) > ${min}` : ''};`
+        : 'SELECT COUNT(*) FROM EMP;'}</code></pre>
 
       {!grouped ? (
         <>
@@ -46,7 +55,7 @@ export function GroupCount() {
               const kept = members.length > min;
               return (
                 <div key={d} className={kept ? 'bucket' : 'bucket bucket-out'}>
-                  <strong>{d}</strong>
+                  <strong>DEPTNO {d}</strong>
                   {members.map((p) => <span key={p.name} className={`dot-person d-${k}`}>{p.name}</span>)}
                   <span className="bucket-count">COUNT = {members.length}{!kept && ' (removed by HAVING)'}</span>
                 </div>

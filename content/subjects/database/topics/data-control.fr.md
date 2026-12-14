@@ -426,11 +426,11 @@ A: Pour sécuriser les données, limiter les erreurs, respecter les droits et g�
 - [ ] `DELETE UPDATE FROM user`
 > REVOKE reprend un privilège et utilise FROM.
 
-### Que donne `GRANT SELECT (name, salary) ON Employee TO user3` ?
-- [ ] La lecture de toute la table
-- [x] La lecture des colonnes name et salary seulement
-- [ ] Un droit d'écriture
-> La liste de colonnes restreint le privilège.
+### Que donne `GRANT UPDATE (SAL) ON EMP TO user3` ?
+- [ ] Le droit de modifier toutes les colonnes d'EMP
+- [x] Le droit de modifier la colonne SAL seulement
+- [ ] La lecture d'EMP
+> La liste de colonnes limite UPDATE à SAL. Oracle accepte une liste de colonnes pour INSERT, UPDATE et REFERENCES, pas pour SELECT.
 
 ### GRANT modifie-t-il les lignes d'une table ?
 - [ ] Oui

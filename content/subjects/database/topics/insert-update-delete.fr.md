@@ -563,7 +563,7 @@ Q: Ajouter le préfixe +216 à chaque téléphone ?
 A: `UPDATE Client SET phone = '+216' || phone;`
 
 Q: Supprimer les lignes avec un salaire inférieur à 500 ?
-A: `DELETE FROM employee WHERE salary < 500;`
+A: `DELETE FROM EMP WHERE SAL < 500;`
 
 ## Quiz
 

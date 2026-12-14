@@ -563,10 +563,10 @@ Q: WHERE ou HAVING ?
 A: WHERE filtre les lignes avant le regroupement. HAVING filtre les groupes après le GROUP BY.
 
 Q: Compter les employés par département ?
-A: `SELECT dept, COUNT(*) FROM Employee GROUP BY dept;`
+A: `SELECT DEPTNO, COUNT(*) FROM EMP GROUP BY DEPTNO;`
 
 Q: Alias de table sous Oracle ?
-A: `FROM Employee e`, sans AS.
+A: `FROM EMP e`, sans AS.
 
 ## Quiz
 
@@ -588,29 +588,29 @@ A: `FROM Employee e`, sans AS.
 - [ ] Les noms qui finissent par r
 > `_` est exactement un caractère, puis r, puis n'importe quoi.
 
-### `ORDER BY departement, salaire DESC` signifie :
+### `ORDER BY DEPTNO, SAL DESC` signifie :
 - [x] Trier par département, puis par salaire du plus grand au plus petit dans chaque département
 - [ ] Trier seulement par salaire
 - [ ] Trier par département du plus grand au plus petit
 > DESC ne s'applique qu'à la colonne qu'il suit.
 
 ### Quelle requête compte les employés ?
-- [x] `SELECT COUNT(*) FROM Employe;`
-- [ ] `SELECT COUNT FROM Employe;`
-- [ ] `SELECT * COUNT Employe;`
+- [x] `SELECT COUNT(*) FROM EMP;`
+- [ ] `SELECT COUNT FROM EMP;`
+- [ ] `SELECT * COUNT EMP;`
 > COUNT(*) est une fonction d'agrégat utilisée dans la liste du SELECT.
 
 ## Practice
 
-Utilise `Employe(id_emp, nom, poste, salaire, departement)`.
+Utilise `EMP(EMPNO, ENAME, JOB, MGR, HIREDATE, SAL, COMM, DEPTNO)`.
 
 1. Affiche chaque département une fois, avec le nombre de ses employés, seulement s'il en a plus de 2.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT departement, COUNT(*) AS nb
-   FROM Employe
-   GROUP BY departement
+   SELECT DEPTNO, COUNT(*) AS NB
+   FROM EMP
+   GROUP BY DEPTNO
    HAVING COUNT(*) > 2;
    ```
 
@@ -619,10 +619,10 @@ Utilise `Employe(id_emp, nom, poste, salaire, departement)`.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT poste, AVG(salaire) AS moyenne
-   FROM Employe
-   GROUP BY poste
-   HAVING AVG(salaire) > 1300;
+   SELECT JOB, AVG(SAL) AS AVG_SAL
+   FROM EMP
+   GROUP BY JOB
+   HAVING AVG(SAL) > 1300;
    ```
 
    </details>
@@ -630,10 +630,10 @@ Utilise `Employe(id_emp, nom, poste, salaire, departement)`.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT departement, COUNT(*) AS nb
-   FROM Employe
-   WHERE salaire > 1200
-   GROUP BY departement
+   SELECT DEPTNO, COUNT(*) AS NB
+   FROM EMP
+   WHERE SAL > 1200
+   GROUP BY DEPTNO
    HAVING COUNT(*) > 1;
    ```
 

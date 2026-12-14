@@ -569,7 +569,7 @@ Q: Add the prefix +216 to every phone?
 A: `UPDATE Client SET phone = '+216' || phone;`
 
 Q: Remove rows with a salary under 500?
-A: `DELETE FROM employee WHERE salary < 500;`
+A: `DELETE FROM EMP WHERE SAL < 500;`
 
 ## Quiz
 

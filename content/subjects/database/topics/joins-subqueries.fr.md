@@ -598,7 +598,7 @@ Q: Sous-requête qui renvoie une liste, quel opérateur ?
 A: `IN` ou `NOT IN`.
 
 Q: Les employés dont le salaire est inférieur à la moyenne ?
-A: `WHERE salary < (SELECT AVG(salary) FROM emp)`
+A: `WHERE SAL < (SELECT AVG(SAL) FROM EMP)`
 
 Q: Pourquoi NOT IN peut-il ne rien renvoyer ?
 A: Si la liste de la sous-requête contient NULL, aucune valeur ne peut être prouvée différente de lui.
@@ -611,7 +611,7 @@ A: Donne 0 quand x est NULL.
 
 ## Quiz
 
-### Que fait une condition de jointure `ON e.NumDept = d.NumDept` ?
+### Que fait une condition de jointure `ON e.DEPTNO = d.DEPTNO` ?
 - [ ] Supprime les lignes sans correspondance des deux tables
 - [x] Associe chaque employé au département qui a le même numéro
 - [ ] Trie les lignes
@@ -641,10 +641,10 @@ A: Donne 0 quand x est NULL.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT e.NomE, d.NomDept
+   SELECT e.ENAME, d.DNAME
    FROM EMP e
-   JOIN DEPT d ON e.NumDept = d.NumDept
-   ORDER BY d.NomDept;
+   JOIN DEPT d ON e.DEPTNO = d.DEPTNO
+   ORDER BY d.DNAME;
    ```
 
    </details>
@@ -652,17 +652,17 @@ A: Donne 0 quand x est NULL.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT NomE FROM EMP
-   WHERE Salaire = (SELECT MAX(Salaire) FROM EMP);
+   SELECT ENAME FROM EMP
+   WHERE SAL = (SELECT MAX(SAL) FROM EMP);
    ```
 
    </details>
-3. Affiche les employés sans commission. Puis, séparément, les noms des employés payés entre 6000 et 10000.
+3. Affiche les employés sans commission. Puis, séparément, les noms des employés payés entre 1000 et 2000.
    <details><summary>Solution</summary>
 
    ```sql
-   SELECT * FROM EMP WHERE Comm IS NULL;
-   SELECT NomE FROM EMP WHERE Salaire BETWEEN 6000 AND 10000;
+   SELECT * FROM EMP WHERE COMM IS NULL;
+   SELECT ENAME FROM EMP WHERE SAL BETWEEN 1000 AND 2000;
    ```
 
    </details>

@@ -435,11 +435,11 @@ A: To secure data, limit mistakes, respect rights and manage roles.
 - [ ] `DELETE UPDATE FROM user`
 > REVOKE takes a privilege back and uses FROM.
 
-### What does `GRANT SELECT (name, salary) ON Employee TO user3` give?
-- [ ] Read access to the whole table
-- [x] Read access to the columns name and salary only
-- [ ] Write access
-> The column list restricts the privilege.
+### What does `GRANT UPDATE (SAL) ON EMP TO user3` give?
+- [ ] The right to change every column of EMP
+- [x] The right to change the column SAL only
+- [ ] Read access to EMP
+> The column list limits UPDATE to SAL. Oracle takes a column list for INSERT, UPDATE and REFERENCES, not for SELECT.
 
 ### Does GRANT change the rows of a table?
 - [ ] Yes
