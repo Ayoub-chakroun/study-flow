@@ -34,7 +34,7 @@
   --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   font-family: var(--font-ui);
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.55;
   background: var(--paper);
   color: var(--ink);
@@ -97,7 +97,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 .wordmark { display: none; }
 .nav-link {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 10px 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 600;
+  padding: 10px 0 8px; color: var(--muted); font-size: max(0.75rem, 11px); font-weight: 600;
 }
 .nav-link.active { color: var(--ink); }
 .nav-link.active svg { color: var(--blue); }
@@ -580,7 +580,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .seg .chip { font-size: 0.95rem; }
 .preview { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; }
 .preview h3 { margin: 0 0 4px; font-family: var(--font-display); }
-.preview p { margin: 0; }
+.preview p { margin: 0; font-size: 1.125rem; line-height: 1.75; }
 
 .exam-subject { border: 1px solid var(--rule); background: var(--surface); border-radius: 12px; margin: 10px 0; padding: 0 14px; }
 .exam-subject > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; font-weight: 700; }
@@ -591,13 +591,13 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .exam-count { color: var(--muted); font-weight: 400; font-size: 0.88rem; white-space: nowrap; }
 .exam-subject .topic-rows { padding-bottom: 6px; }
 
-.exam-kind { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule); color: var(--muted); flex: none; }
+.exam-kind { font-size: max(0.75rem, 10px); font-weight: 800; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule); color: var(--muted); flex: none; }
 .exam-kind-exam { color: var(--blue); }
 
 /* Phone bottom bar: a soft pill behind the active icon, no text highlight */
 @media (max-width: 899px) {
   .nav { padding-top: 6px; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06); }
-  .nav-link { gap: 3px; padding: 4px 0 6px; font-size: 0.72rem; }
+  .nav-link { gap: 3px; padding: 4px 0 6px; font-size: max(0.72rem, 11px); }
   .nav-link svg { box-sizing: content-box; padding: 5px 18px; border-radius: 999px; transition: background-color 0.15s; }
   .nav-link.active svg { background: color-mix(in srgb, var(--blue) 18%, transparent); }
   .nav-link.active span { color: var(--ink); font-weight: 800; }
@@ -637,7 +637,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .pick { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 2px solid var(--rule); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
 .pick-on { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); }
 .pick-name { font-weight: 700; }
-.pick-name em { font-style: normal; font-size: 0.75rem; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--highlight); color: var(--highlight-ink); }
+.pick-name em { font-style: normal; font-size: max(0.75rem, 10px); margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--highlight); color: var(--highlight-ink); }
 .mini { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; justify-content: center; height: 64px; padding: 10px; border: 2px solid; border-radius: 10px; }
 .mini i { display: block; height: 6px; width: 80%; border-radius: 3px; opacity: 0.85; position: relative; }
 .mini b { display: block; height: 10px; width: 36%; border-radius: 5px; position: relative; }
@@ -660,7 +660,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 /* Exam date badge */
 .date-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 48px; margin-right: 12px; border: 2px solid var(--rule); border-radius: 10px; background: var(--surface); vertical-align: middle; line-height: 1.05; }
 .date-badge b { font-size: 1.15rem; }
-.date-badge small { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); }
+.date-badge small { font-size: max(0.65rem, 10px); text-transform: uppercase; color: var(--muted); }
 
 .setting-row label:has(.date-badge) { display: flex; align-items: center; gap: 12px; }
 .setting-row .date-badge { margin-right: 0; flex: none; }
@@ -774,7 +774,7 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .sources-button::-webkit-details-marker { display: none; }
 .sources-button:hover { border-color: var(--blue); color: var(--blue); }
 .sources[open] .sources-button { border-color: var(--blue); color: var(--blue); }
-.sources-count { font-size: 0.78rem; background: var(--paper); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
+.sources-count { font-size: max(0.78rem, 10px); background: var(--paper); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
 .sources-panel {
   margin-top: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
   max-width: 520px;

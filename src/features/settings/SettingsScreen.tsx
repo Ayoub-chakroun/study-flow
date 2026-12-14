@@ -76,7 +76,7 @@ export function SettingsScreen() {
           <button key={o.id} type="button" lang={o.id} className={prefs.lang === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('lang', o.id)} aria-pressed={prefs.lang === o.id}>{o.label}</button>
         ))}
       </div>
-      <p className="settings-help">{t('This changes the buttons and menus. Lessons stay in English; exams are in French, so key terms also show their French name.')}</p>
+      <p className="settings-help">{t('This changes the buttons, menus and lessons. Past exams stay in French as they were set.')}</p>
       <h2 className="section-title">{t('Theme')}</h2>
       <div className="pick-grid">
         {prefOptions.theme.map((o) => (
@@ -98,7 +98,7 @@ export function SettingsScreen() {
           <button key={o.id} type="button" className={prefs.font === o.id ? 'pick pick-row pick-on' : 'pick pick-row'} onClick={() => setPref('font', o.id)} aria-pressed={prefs.font === o.id}>
             <span className="font-aa" style={{ fontFamily: o.family }}>Aa</span>
             <span className="pick-text">
-              <span className="pick-name" style={{ fontFamily: o.family }}>{o.label}</span>
+              <span className="pick-name" style={{ fontFamily: o.family }}>{t(o.label)}</span>
               <small>{t(o.note)}</small>
             </span>
           </button>
@@ -107,7 +107,7 @@ export function SettingsScreen() {
       <h2 className="section-title">{t('Text size')}</h2>
       <div className="seg">
         {prefOptions.size.map((o) => (
-          <button key={o.id} type="button" className={prefs.size === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('size', o.id)}>{t(o.label)}</button>
+          <button key={o.id} type="button" className={prefs.size === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('size', o.id)} aria-pressed={prefs.size === o.id}>{t(o.label)}</button>
         ))}
       </div>
       <div className="preview">

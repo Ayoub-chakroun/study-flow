@@ -30,12 +30,17 @@ export const prefOptions = {
 } as const;
 
 const KEY = 'study-flow-prefs';
-const sizes: Record<Prefs['size'], number> = { small: 15, normal: 17, large: 19, xlarge: 21 };
+// Base text size in px for each choice, in even 2px steps. Lesson text is 1.125 times this
+// (about 14.6, 16.9, 19.1 and 21.4px). Saved choices keep their name, so they need no change.
+const sizes: Record<Prefs['size'], number> = { small: 13, normal: 15, large: 17, xlarge: 19 };
 const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal', lang: 'en' };
 
 function load(): Prefs {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const saved: Prefs = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    // A size saved under a name the app no longer knows falls back to Normal.
+    if (!(saved.size in sizes)) saved.size = defaults.size;
+    return saved;
   } catch {
     return defaults;
   }
