@@ -157,6 +157,212 @@ Non. B est un événement futur. B n'entre dans la file qu'à t = 3, quand son a
 
 </details>
 
+### Exemple résolu : quatre clients, un guichetier
+
+**Énoncé** (type examen) : un guichetier, FIFO. Clients (arrivée, service) : A(0, 3), B(1, 2), C(2, 4), D(8, 1). Déroule l'échéancier, construis le tableau, puis donne l'attente moyenne, le séjour moyen, l'occupation, le débit et la file moyenne sur [0, 12].
+
+**Étape 1 : dérouler l'échéancier.** Toutes les arrivées connues sont dans l'échéancier au départ. Une fin de service n'est ajoutée que quand le service commence.
+
+| Après | Événements traités | En service | File | Échéancier |
+| --- | --- | --- | --- | --- |
+| t = 0 | A arrive, guichetier libre, A commence. FIN(A, 3) programmée | A | vide | ARR(B,1), ARR(C,2), FIN(A,3), ARR(D,8) |
+| t = 1 | B arrive, guichetier occupé, B entre dans la file | A | B | ARR(C,2), FIN(A,3), ARR(D,8) |
+| t = 2 | C arrive, se place derrière B | A | B, C | FIN(A,3), ARR(D,8) |
+| t = 3 | A part, B commence. FIN(B, 5) programmée | B | C | FIN(B,5), ARR(D,8) |
+| t = 5 | B part, C commence. FIN(C, 9) programmée | C | vide | ARR(D,8), FIN(C,9) |
+| t = 8 | D arrive, guichetier occupé, D entre dans la file | C | D | FIN(C,9) |
+| t = 9 | C part, D commence. FIN(D, 10) programmée | D | vide | FIN(D,10) |
+| t = 10 | D part | aucun | vide | vide |
+
+**Étape 2 : appliquer la récurrence.** début = max(arrivée, départ précédent).
+
+| Client | Arrivée | Service | Début | Départ | Attente | Séjour |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | 0 | 3 | 0 | 3 | 0 | 3 |
+| B | 1 | 2 | 3 | 5 | 2 | 4 |
+| C | 2 | 4 | 5 | 9 | 3 | 7 |
+| D | 8 | 1 | 9 | 10 | 1 | 2 |
+
+**Étape 3 : mesures par client**, divisées par les 4 clients.
+
+- Attente moyenne = (0 + 2 + 3 + 1) / 4 = 6/4 = **1,5 min**.
+- Séjour moyen = (3 + 4 + 7 + 2) / 4 = 16/4 = **4 min**.
+
+**Étape 4 : mesures sur le temps**, divisées par la longueur de la fenêtre, 12.
+
+- Occupation = (3 + 2 + 4 + 1) / 12 = 10/12 ≈ **83,3 %**. Le guichetier est libre de 10 à 12.
+- Débit = 4 / 12 ≈ **0,33 client/min**.
+- File moyenne = 6 clients-minutes / 12 = **0,5 client**. Toutes les attentes sont dans la fenêtre, donc l'aire vaut la somme des attentes.
+
+**Vérification.** Séjour moyen = attente moyenne + service moyen = 1,5 + 10/4 = 4. Ça correspond.
+
+### Erreurs fréquentes
+
+- **Écrire début = arrivée.** Si le guichetier est occupé, le client commence au départ précédent.
+- **Appeler attente la différence départ − arrivée.** C'est le séjour. Attente = début − arrivée.
+- **Mettre une arrivée future dans la file.** Elle reste dans l'échéancier jusqu'à sa date.
+- **Programmer une fin de service à l'arrivée.** La fin n'est connue que quand le service commence.
+- **S'arrêter quand la file est vide.** Un client peut encore être en service, avec sa fin dans l'échéancier.
+- **Diviser l'occupation par le nombre de clients.** Divise par guichetiers × longueur de la fenêtre.
+- **Compter le service après la fin de la fenêtre.** Sur une fenêtre coupée, garde seulement les minutes à l'intérieur, sinon tu peux dépasser 100 %.
+- **Donner un nombre sans sa population ou sa fenêtre.** Deux nombres justes semblent alors contradictoires.
+- **Garder une fin de service après une panne.** Retire-la de l'échéancier, sinon la pièce est comptée deux fois.
+
+### En une phrase
+
+Saute d'événement en événement, calcule début = max(arrivée, départ précédent), et donne chaque mesure avec sa population ou sa fenêtre.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Expliquer pourquoi l'horloge saute d'un événement au suivant.
+- Distinguer la file de l'échéancier.
+- Dérouler un guichet FIFO à la main, date par date.
+- Calculer début, départ, attente et séjour avec la récurrence.
+- Calculer l'attente moyenne, l'occupation, le débit et la file moyenne sur une fenêtre.
+
+### Étape 1 : l'horloge saute
+
+Pense à un agenda qui ne note que les moments où il se passe quelque chose. Entre deux notes, rien ne change, donc il n'y a rien à regarder.
+
+Une simulation à événements discrets fonctionne pareil. Son horloge **saute** d'un événement au suivant. Elle ne visite jamais les minutes calmes entre les deux.
+
+<details><summary>Essaie : A part à 5 et B part à 7. Le simulateur regarde-t-il t = 6 ?</summary>
+
+Non. Rien ne se passe à 6, donc l'horloge saute directement de 5 à 7.
+
+</details>
+
+### Étape 2 : événements et activités
+
+- Un **événement** a lieu à un instant et change l'état : une arrivée, une fin de service.
+- Une **activité** dure un certain temps. Elle commence par un événement et finit par un autre : un service va de son début à sa fin.
+
+<details><summary>Essaie : « le service de A dure 4 min » et « le service de A finit à 5 ». Lequel est l'événement ?</summary>
+
+« Finit à 5 » est l'événement, un instant. « Dure 4 min » décrit l'activité.
+
+</details>
+
+### Étape 3 : la file et l'échéancier
+
+| | Répond à | Contient |
+| --- | --- | --- |
+| **File** | Qui attend maintenant ? | Les clients présents et pas encore servis |
+| **Échéancier** | Que va-t-il se passer ? | Les événements futurs avec leurs dates |
+
+L'échéancier est un agenda du futur. Une fin de service n'y est écrite que quand ce service **commence**, parce que fin = début + service.
+
+<details><summary>Essaie : à t = 0, ARR(B, 1) est dans l'échéancier. B est-il dans la file ?</summary>
+
+Non. B n'est pas encore là. B entre dans la file seulement à t = 1, quand son arrivée est traitée.
+
+</details>
+
+### Étape 4 : la boucle
+
+1. Prends l'événement **le plus proche** dans l'échéancier.
+2. Avance l'horloge à sa date.
+3. Applique sa règle. **Arrivée** : si le guichetier est libre, le client commence ; sinon, il se place au bout de la file. **Fin de service** : le premier client de la file commence ; si la file est vide, le guichetier devient libre.
+4. Écris les nouveaux événements dans l'échéancier (la fin d'un service qui vient de commencer).
+5. Recommence jusqu'à ce que l'échéancier soit vide, ou jusqu'à l'horizon.
+
+<details><summary>Essaie : le service de A finit et B est le premier de la file. Que se passe-t-il ?</summary>
+
+B commence maintenant, et FIN(B, maintenant + service de B) est écrite dans l'échéancier.
+
+</details>
+
+### Étape 5 : la récurrence FIFO
+
+Avec un guichetier et des clients dans l'ordre d'arrivée, tu peux te passer de l'échéancier et utiliser quatre lignes :
+
+- **début = max(arrivée, départ précédent)** : le client attend le guichetier si besoin.
+- **départ = début + service**
+- **attente = début − arrivée**
+- **séjour = départ − arrivée = attente + service**
+
+<details><summary>Essaie : arrivée 4, départ précédent 7, service 3.</summary>
+
+Début = max(4, 7) = 7. Départ = 10. Attente = 3. Séjour = 6.
+
+</details>
+
+### Étape 6 : deux familles de mesures
+
+| Famille | Mesures | Diviser par |
+| --- | --- | --- |
+| **Par client** | Attente moyenne, séjour moyen | Nombre de clients |
+| **Sur le temps** | Occupation | Guichetiers × longueur de la fenêtre |
+| **Sur le temps** | Débit, file moyenne | Longueur de la fenêtre |
+
+La file moyenne est l'aire sous la courbe de la file divisée par la fenêtre. Quand toutes les attentes sont dans la fenêtre, l'aire est la somme des attentes.
+
+<details><summary>Essaie : un guichetier, 6 min de service au total, fenêtre [0, 10]. Occupation ?</summary>
+
+6 / 10 = 60 %.
+
+</details>
+
+### Étape 7 : règles et fenêtres
+
+- **Égalités** : si une fin de service et une arrivée ont la même date, le modèle doit dire laquelle passe en premier.
+- **Plusieurs guichetiers** : dis quel guichetier prend le client quand deux sont libres, par exemple le guichetier 1.
+- **Fenêtre coupée** : compte seulement ce qui se passe dedans. Un service de 7 à 10 compte 1 min dans [0, 8].
+
+<details><summary>Essaie : pourquoi compter tous les services sur une fenêtre coupée peut-il donner 150 % ?</summary>
+
+Les services qui dépassent la fin de la fenêtre ajoutent des minutes hors de la fenêtre. Le temps occupé dans une fenêtre ne peut jamais dépasser sa longueur.
+
+</details>
+
+### Méthode pour l'examen : dérouler l'échéancier à la main
+
+1. Mets toutes les arrivées connues dans l'échéancier, triées par date.
+2. Prends l'événement le plus proche. Écris une ligne : date, événements traités, en service, file, échéancier.
+3. Arrivée : guichetier libre, le client commence et tu ajoutes FIN(début + service). Guichetier occupé, le client se place au bout de la file.
+4. Fin de service : le premier client de la file commence et tu ajoutes sa FIN. File vide : le guichetier est libre.
+5. Arrête-toi quand l'échéancier est vide, la file vide et le guichetier libre, ou à l'horizon.
+
+### Méthode pour l'examen : calculer les mesures
+
+1. Construis le tableau : arrivée, service, début, départ, attente, séjour.
+2. Attente moyenne = somme des attentes / n. Séjour moyen = somme des séjours / n.
+3. Vérifie : séjour moyen = attente moyenne + service moyen.
+4. Occupation = temps occupé dans [0, H] / (guichetiers × H).
+5. Débit = départs dans [0, H] / H. File moyenne = temps d'attente dans [0, H] / H.
+6. À côté de chaque nombre, écris sa population ou sa fenêtre.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Clients (arrivée, service) : A(0, 3), B(2, 4), C(3, 1), D(9, 2). (1) Un guichetier, FIFO : construis le tableau. (2) Donne l'attente moyenne, le séjour moyen, l'occupation, le débit et la file moyenne sur [0, 12]. (3) Refais-le avec deux guichetiers, le guichetier 1 d'abord quand les deux sont libres. (4) Avec un guichetier, donne l'occupation, le débit et la file moyenne sur [0, 6].
+
+1. **Tableau, un guichetier.**
+
+   | Client | Arrivée | Service | Début | Départ | Attente | Séjour |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | A | 0 | 3 | 0 | 3 | 0 | 3 |
+   | B | 2 | 4 | 3 | 7 | 1 | 5 |
+   | C | 3 | 1 | 7 | 8 | 4 | 5 |
+   | D | 9 | 2 | 9 | 11 | 0 | 2 |
+
+   À t = 3, la fin de A et l'arrivée de C ont la même date. Avec un guichetier, l'ordre ne change rien : B est le premier de la file, donc B commence.
+
+2. **Mesures sur [0, 12].** Attente moyenne = 5/4 = **1,25 min**. Séjour moyen = 15/4 = **3,75 min**. Vérification : 1,25 + 10/4 = 3,75. Occupation = 10/12 ≈ **83,3 %** (libre de 8 à 9 et de 11 à 12). Débit = 4/12 ≈ **0,33 client/min**. File moyenne = 5/12 ≈ **0,42 client**.
+3. **Deux guichetiers.** A prend le guichetier 1 (0 → 3). B arrive à 2, le guichetier 2 est libre : 2 → 6. C arrive à 3, le guichetier 1 est de nouveau libre : 3 → 4. D prend le guichetier 1 à 9 : 9 → 11. Personne n'attend : attente moyenne **0**, séjour moyen 10/4 = **2,5 min**. Occupation = 10 / (2 × 12) ≈ **41,7 %**. Le débit reste 4/12.
+4. **Un guichetier sur [0, 6].** À t = 6, A est parti, B est en service jusqu'à 7, C attend. Temps occupé : A 3 + B 3 = 6, donc occupation = 6/6 = **100 %**. Débit : seul A est parti, donc 1/6 ≈ **0,17 client/min**. Aire de la file : B attend de 2 à 3 (1) et C de 3 à 6 (3), donc file moyenne = 4/6 ≈ **0,67 client**.
+
+**Réponse :** un guichetier donne une attente moyenne de 1,25 min et une occupation de 83,3 % sur [0, 12]. Deux guichetiers suppriment toute attente, mais l'occupation tombe à 41,7 % parce que la capacité a doublé.
+
+### À retenir
+
+- L'horloge saute d'événement en événement. La file contient qui attend maintenant, l'échéancier ce qui va se passer.
+- Une fin de service est programmée quand le service commence.
+- début = max(arrivée, départ précédent), attente = début − arrivée, séjour = attente + service.
+- Par client : diviser par les clients. Sur le temps : diviser par la fenêtre (× guichetiers pour l'occupation).
+- Chaque nombre nomme sa population ou sa fenêtre. Les égalités et le choix du guichetier sont des règles annoncées.
+
 ## Key points
 
 - SED : l'horloge saute d'événement en événement. L'état est constant entre deux.
