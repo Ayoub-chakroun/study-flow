@@ -30,6 +30,7 @@ Base salary can come from days (26 days at 65 D per day = 1 690 D). It can also 
    - 100 D per child, for the first 4 children;
    - 1 000 D for a child in higher education, under 25, without scholarship (first 4 children);
    - 2 000 D for an infirm child, whatever the age or rank.
+   - 3 000 D for a child who is both a student and infirm (1 000 + 2 000). This is our reading of the course notes, used in the January 2025 exam solution.
 4. The result is the **net taxable income**. Round it up to the next dinar.
 5. Apply the **progressive scale** by slices:
 
@@ -77,6 +78,26 @@ The processes of human resources management include recruitment, training, evalu
 
 </details>
 
+### Worked example: a student and infirm child, and the employer charge
+
+**Task** (exam style): on 1/2/2025 the company "Nova" recruits Sami. He is married with 5 children. The first is 22, a student without scholarship, and infirm. The other four are ordinary children. Base 2 000 D, transport bonus 70 D, presence bonus 30 D. The exercise gives employer rates of 16.57 % (CNSS) and 0.5 % (ATMP). Compute the net salary, then the employer charge for January and for March 2025.
+
+**Step 1: gross and taxable.** Gross = 2 000 + 70 + 30 = 2 100. CNSS = 2 100 * 9.68 % = 203.28. Taxable = **1 896.72**.
+
+**Step 2: the year and the expenses.** Annual = 1 896.72 * 12 = 22 760.64. 10 % gives 2 276.064, above the ceiling, so take **2 000**. Left: 20 760.64.
+
+**Step 3: deductions.** Head of family 300. First child, student and infirm: 3 000. Children 2, 3 and 4: 100 each, so 300. The fifth child gives nothing. Total **3 600**.
+
+**Step 4: net taxable income.** 20 760.64 - 3 600 = 17 160.64, rounded up to **17 161**.
+
+**Step 5: IRPP and CSS.** IRPP = 0 + 750 + (17 161 - 10 000) * 25 % = 750 + 1 790.25 = 2 540.25 a year, so **211.688** a month. CSS = 17 161 * 0.5 % / 12 = **7.150**.
+
+**Step 6: net salary.** 1 896.72 - 211.688 - 7.150 = **1 677.882 D**.
+
+**Step 7: employer charge.** January 2025 comes before the recruitment, so the charge is **0 D**. For March: 2 100 * (16.57 % + 0.5 %) = 2 100 * 17.07 % = **358.47 D**.
+
+**Check the result:** 2 100 * 16.57 % = 347.97 and 2 100 * 0.5 % = 10.50, and 347.97 + 10.50 = 358.47.
+
 ### Common mistakes
 
 - **Taking the CNSS from the base salary.** CNSS is 9.68 % of the gross salary, which includes the bonuses.
@@ -86,6 +107,9 @@ The processes of human resources management include recruitment, training, evalu
 - **Forgetting to round up.** Round the net taxable income up to the next dinar before using the scale.
 - **Subtracting the annual IRPP from a monthly salary.** Divide the annual IRPP by 12 first.
 - **Computing the CSS on the gross.** In the course, CSS is 0.5 % of the annual net taxable income, divided by 12.
+- **Giving a student and infirm child only one deduction.** In the course notes, such a child gets both: 1 000 + 2 000 = 3 000 D.
+- **Computing a charge for a month before the recruitment.** Read the hiring date first. No salary that month means no employer charge.
+- **Inventing the employer CNSS rate.** Use the rate the exercise or your course gives. The scan of the course notes does not show it clearly.
 
 ### In one sentence
 
@@ -177,6 +201,7 @@ A family lowers the income that is taxed. The course gives four deductions per y
 | Each child, for the first 4 children | 100 D |
 | Child in higher education, under 25, no scholarship (first 4 children) | 1 000 D |
 | Infirm child, whatever the age or rank | 2 000 D |
+| Child both student and infirm (course notes, check with your teacher) | 3 000 D |
 
 In the course examples, a child who gets the student or infirm deduction does not also get the 100 D. A fifth child gets nothing, unless infirm.
 
@@ -345,6 +370,15 @@ A: Taxable salary minus IRPP minus CSS.
 Q: What is the IRPP rate on the slice 5 000 to 10 000 D?
 A: 15 %.
 
+Q: Deduction for a child who is both a student (no scholarship) and infirm?
+A: 3 000 D in the course notes (1 000 + 2 000). Check with your teacher.
+
+Q: Employer charge for a month before the employee was recruited?
+A: 0 D: no salary that month, so no charge.
+
+Q: How do you compute the employer charge for a month worked?
+A: Gross * (employer CNSS rate + ATMP rate), with the rates given in the exercise or the course.
+
 ## Quiz
 
 ### Gross 1 000 D with CNSS 9.68 %. Taxable salary?
@@ -377,5 +411,12 @@ A: 15 %.
    <details><summary>Solution</summary>
 
    CNSS = 116.16, taxable = 1 083.84. Annual = 13 006.08. Professional expenses = 1 300.608. Net taxable = 11 705.472, rounded to 11 706 (no deduction for a single person). IRPP = 750 + 1 706 * 25 % = 750 + 426.5 = 1 176.5 a year, so 98.04 a month. CSS = 11 706 * 0.5 % / 12 = 4.878. Net = 1 083.84 - 98.04 - 4.878 = 980.92.
+
+   </details>
+
+2. Sami is married with 5 children. The first is a 22-year-old student without scholarship who is also infirm. Gross 2 100 D. Compute his net salary, then the employer charge for a month worked, with employer rates 16.57 % (CNSS) and 0.5 % (ATMP).
+   <details><summary>Solution</summary>
+
+   CNSS = 203.28, taxable = 1 896.72. Annual = 22 760.64. Expenses capped at 2 000, left 20 760.64. Deductions = 300 + 3 000 + 300 = 3 600 (fifth child: nothing). Net taxable = 17 160.64, rounded to 17 161. IRPP = 750 + 7 161 * 25 % = 2 540.25 a year, 211.688 a month. CSS = 7.150. Net = 1 896.72 - 211.688 - 7.150 = 1 677.882 D. Employer charge = 2 100 * 17.07 % = 358.47 D.
 
    </details>

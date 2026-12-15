@@ -92,6 +92,40 @@ La base d'amortissement est la **valeur HT**, parce que l'entreprise récupère 
 
 **Vérifie le résultat :** le dernier CRFP vaut 0, et A3 = A1 * 1.08^2 = 8 876.832 * 1.1664 = 10 353.937.
 
+### Exemple résolu : seulement les années 1, 3 et 5, puis une facture à amortir
+
+**Énoncé** (style examen) : le 2/1/2025, une société emprunte 80 000 D à 9 % l'an, remboursable par 5 annuités constantes. Calcule l'annuité et complète seulement les années 1, 3 et 5 du tableau. Puis, le 1/7/2025, elle achète une machine dont le net à payer vaut 57 121 D (timbre 1 D, TVA 19 %, remise 4 %), amortie sur 4 ans. Donne son tableau d'amortissement.
+
+**Étape 1 : l'annuité.** 1.09^-5 = 0.649931, donc la parenthèse vaut 0.350069. a = 80 000 * 0.09 / 0.350069 = 7 200 / 0.350069 = **20 567.397 D**.
+
+**Étape 2 : année 1.** Intérêt = 80 000 * 9 % = 7 200. A1 = 20 567.397 - 7 200 = 13 367.397. CRFP = 66 632.603.
+
+**Étape 3 : saute à l'année 3.** A3 = A1 * 1.09^2 = 13 367.397 * 1.1881 = 15 881.804. Intérêt = a - A3 = 4 685.593. CRDP = intérêt / i = 4 685.593 / 0.09 = 52 062.14. Diviser par 0.09 grossit l'arrondi, donc le tableau complet affiche 52 062.141. CRFP = 52 062.141 - 15 881.804 = 36 180.337.
+
+**Étape 4 : saute à l'année 5.** A5 = A1 * 1.09^4 = 18 869.171. Intérêt = 20 567.397 - 18 869.171 = 1 698.226, donc CRDP = 18 869.171 et CRFP = 0. Le tableau complet donne 1 698.225 pour cet intérêt : un millime d'arrondi.
+
+| Année | CRDP | Intérêt | Amortissement | Annuité | CRFP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 80 000 | 7 200 | 13 367.397 | 20 567.397 | 66 632.603 |
+| 3 | 52 062.141 | 4 685.593 | 15 881.804 | 20 567.397 | 36 180.337 |
+| 5 | 18 869.171 | 1 698.225 | 18 869.171 | 20 567.397 | 0 |
+
+Somme des intérêts = 5 * 20 567.397 - 80 000 = **22 836.985 D** (la colonne des intérêts donne 22 836.983, encore l'arrondi).
+
+**Étape 5 : la base de la machine.** Enlève le timbre : 57 120. Enlève la TVA : 57 120 / 1.19 = **48 000**, le net HT. C'est la base. Le brut était 48 000 / 0.96 = 50 000, mais la base est le net après la remise.
+
+**Étape 6 : son amortissement.** Taux = 100 / 4 = 25 %, donc une année pleine donne 12 000. 2025 compte 6 mois (juillet à décembre) : 6 000. Puis 2026, 2027 et 2028 donnent 12 000 chacune. 2029 prend le reste, les 6 premiers mois : 48 000 - 6 000 - 36 000 = 6 000.
+
+| Année | Amortissement | Cumul | VCN |
+| --- | --- | --- | --- |
+| 2025 | 6 000 | 6 000 | 42 000 |
+| 2026 | 12 000 | 18 000 | 30 000 |
+| 2027 | 12 000 | 30 000 | 18 000 |
+| 2028 | 12 000 | 42 000 | 6 000 |
+| 2029 | 6 000 | 48 000 | 0 |
+
+**Vérification :** le CRFP de l'année 5 vaut 0, et la dernière VCN vaut 0.
+
 ### Erreurs fréquentes
 
 - **Calculer l'intérêt sur l'emprunt de départ chaque année.** L'intérêt se calcule sur le CRDP de l'année, qui baisse chaque année.
@@ -102,6 +136,8 @@ La base d'amortissement est la **valeur HT**, parce que l'entreprise récupère 
 - **Amortir la valeur TTC.** La base est la valeur HT, car l'entreprise récupère la TVA.
 - **Laisser les amortissements cumulés dépasser la valeur d'origine.** La dernière année ne prend que ce qui reste.
 - **Mélanger les deux sens de « amortissement ».** Pour un emprunt, c'est la part de la dette remboursée. Pour un matériel, c'est la perte de valeur.
+- **Arrondir l'annuité trop tôt.** Garde trois décimales dans a. Avec moins, le dernier CRFP s'éloigne de 0.
+- **Prendre le prix brut comme base.** Quand la facture a une remise, la base est le net HT après la remise, pas le brut.
 
 ### En une phrase
 
@@ -286,6 +322,13 @@ La dernière VCN vaut 0. C'est ta vérification, comme le dernier CRFP d'un empr
 4. Dernière année = V0 - tout ce qui précède.
 5. Cumul, puis VCN = V0 - cumul. La dernière VCN vaut 0.
 
+### Méthode pour l'examen : « amortir un bien à partir de sa facture »
+
+1. Pars du net à payer. Enlève le timbre de 1 D.
+2. Divise par 1.19. Le résultat est le net HT : c'est V0.
+3. Ne divise pas par la remise : la base est le prix vraiment payé, hors TVA.
+4. Puis suis la méthode « tableau d'amortissement ».
+
 ### Exercice type examen, résolu lentement
 
 **Exercice.**
@@ -369,6 +412,15 @@ A: V0 * taux * 3/12 (trois mois).
 Q: Que veut dire VCN ?
 A: Valeur comptable nette = valeur d'origine moins amortissements cumulés.
 
+Q: Comment trouver le CRDP de l'année k sans écrire tout le tableau ?
+A: A(k) = A1 * (1 + i)^(k-1), intérêt = a - A(k), puis CRDP = intérêt / i.
+
+Q: L'examen donne le net à payer d'un bien. Quelle est la base d'amortissement ?
+A: Le net à payer moins le timbre de 1 D, divisé par 1.19 : le net HT.
+
+Q: Bien acheté le 1er juillet, amorti en linéaire sur 4 ans. Combien de mois comptent la première et la dernière année ?
+A: 6 mois la première année (juillet à décembre) et 6 la dernière.
+
 ## Quiz
 
 ### Emprunt de 50 000 D, 10 %, 5 ans. Intérêt de la première année ?
@@ -389,5 +441,19 @@ A: Valeur comptable nette = valeur d'origine moins amortissements cumulés.
    <details><summary>Solution</summary>
 
    A1 = 13 189.874 - 5 000 = 8 189.874. A3 = A1 * 1.1^2 = 8 189.874 * 1.21 = 9 909.748. Somme des intérêts = 5 * 13 189.874 - 50 000 = 15 949.37.
+
+   </details>
+
+2. Le 2/1/2025, une société emprunte 80 000 D à 9 %, remboursable par 5 annuités constantes. Complète les années 1, 3 et 5 du tableau.
+   <details><summary>Solution</summary>
+
+   a = 7 200 / (1 - 1.09^-5) = 20 567.397. Année 1 : intérêt 7 200, A1 = 13 367.397, CRFP 66 632.603. Année 3 : A3 = A1 * 1.09^2 = 15 881.804, intérêt 4 685.593, CRDP 52 062.141, CRFP 36 180.337. Année 5 : A5 = 18 869.171, intérêt 1 698.225, CRDP 18 869.171, CRFP 0.
+
+   </details>
+
+3. Une machine a un net à payer de 57 121 D (timbre 1 D, TVA 19 %). Elle est achetée le 1/7/2025 et amortie sur 4 ans. Donne l'amortissement de 2025 et de 2029.
+   <details><summary>Solution</summary>
+
+   Base = (57 121 - 1) / 1.19 = 48 000. Taux 25 %, donc une année pleine vaut 12 000. 2025 : 48 000 * 25 % * 6/12 = 6 000. 2029 : 48 000 - 6 000 - 3 * 12 000 = 6 000.
 
    </details>

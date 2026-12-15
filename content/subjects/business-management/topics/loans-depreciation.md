@@ -95,6 +95,40 @@ The depreciation base is the **HT value**, because the company recovers the VAT.
 
 **Check the result:** the last CRFP is 0, and A3 = A1 * 1.08^2 = 8 876.832 * 1.1664 = 10 353.937.
 
+### Worked example: only years 1, 3 and 5, then an invoice to depreciate
+
+**Task** (exam style): on 2/1/2025 a company borrows 80 000 D at 9 % a year, repaid by 5 constant annuities. Compute the annuity and fill only years 1, 3 and 5 of the table. Then, on 1/7/2025, it buys a machine with a net to pay of 57 121 D (stamp 1 D, VAT 19 %, remise 4 %), depreciated over 4 years. Give its depreciation table.
+
+**Step 1: the annuity.** 1.09^-5 = 0.649931, so the bracket is 0.350069. a = 80 000 * 0.09 / 0.350069 = 7 200 / 0.350069 = **20 567.397 D**.
+
+**Step 2: year 1.** Interest = 80 000 * 9 % = 7 200. A1 = 20 567.397 - 7 200 = 13 367.397. CRFP = 66 632.603.
+
+**Step 3: jump to year 3.** A3 = A1 * 1.09^2 = 13 367.397 * 1.1881 = 15 881.804. Interest = a - A3 = 4 685.593. CRDP = interest / i = 4 685.593 / 0.09 = 52 062.14. Dividing by 0.09 magnifies the rounding, so the full table shows 52 062.141. CRFP = 52 062.141 - 15 881.804 = 36 180.337.
+
+**Step 4: jump to year 5.** A5 = A1 * 1.09^4 = 18 869.171. Interest = 20 567.397 - 18 869.171 = 1 698.226, so CRDP = 18 869.171 and CRFP = 0. The full table gives 1 698.225 for this interest: one millime of rounding.
+
+| Year | CRDP | Interest | Amortisation | Annuity | CRFP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 80 000 | 7 200 | 13 367.397 | 20 567.397 | 66 632.603 |
+| 3 | 52 062.141 | 4 685.593 | 15 881.804 | 20 567.397 | 36 180.337 |
+| 5 | 18 869.171 | 1 698.225 | 18 869.171 | 20 567.397 | 0 |
+
+Sum of interest = 5 * 20 567.397 - 80 000 = **22 836.985 D** (the interest column adds up to 22 836.983, rounding again).
+
+**Step 5: the machine's base.** Remove the stamp: 57 120. Remove VAT: 57 120 / 1.19 = **48 000**, the net HT. That is the base. The gross was 48 000 / 0.96 = 50 000, but the base is the net after the remise.
+
+**Step 6: its depreciation.** Rate = 100 / 4 = 25 %, so a full year gives 12 000. 2025 runs 6 months (July to December): 6 000. Then 2026, 2027 and 2028 give 12 000 each. 2029 takes the rest, the first 6 months: 48 000 - 6 000 - 36 000 = 6 000.
+
+| Year | Depreciation | Cumulated | VCN |
+| --- | --- | --- | --- |
+| 2025 | 6 000 | 6 000 | 42 000 |
+| 2026 | 12 000 | 18 000 | 30 000 |
+| 2027 | 12 000 | 30 000 | 18 000 |
+| 2028 | 12 000 | 42 000 | 6 000 |
+| 2029 | 6 000 | 48 000 | 0 |
+
+**Check the result:** year 5's CRFP is 0, and the last VCN is 0.
+
 ### Common mistakes
 
 - **Computing the interest on the original loan every year.** Interest uses the CRDP of that year, which falls each year.
@@ -105,6 +139,8 @@ The depreciation base is the **HT value**, because the company recovers the VAT.
 - **Depreciating the TTC value.** The base is the HT value, because the company recovers the VAT.
 - **Letting the cumulated depreciation pass the original value.** The last year only takes what is left.
 - **Mixing the two meanings of "amortissement".** For a loan, it is the part of the debt repaid. For equipment, it is the loss of value (depreciation).
+- **Rounding the annuity too early.** Keep three decimals in a. With fewer, the last CRFP drifts away from 0.
+- **Taking the gross price as the base.** When the invoice has a remise, the base is the net HT after the remise, not the gross.
 
 ### In one sentence
 
@@ -289,6 +325,13 @@ The last VCN is 0. That is your check, just like the last CRFP of a loan.
 4. Last year = V0 - everything before.
 5. Cumulated, then VCN = V0 - cumulated. The last VCN is 0.
 
+### Exam recipe: "depreciate an asset from its invoice"
+
+1. Start from the net to pay. Subtract the 1 D stamp.
+2. Divide by 1.19. The result is the net HT: this is V0.
+3. Do not divide by the remise: the base is the price really paid, without VAT.
+4. Then follow the "depreciation table" recipe.
+
 ### Exam-style exercise, solved slowly
 
 **Exercise.**
@@ -372,6 +415,15 @@ A: V0 * rate * 3/12 (three months).
 Q: VCN means what?
 A: Net book value = original value minus cumulated depreciation.
 
+Q: How do you find the CRDP of year k without writing the whole table?
+A: A(k) = A1 * (1 + i)^(k-1), interest = a - A(k), then CRDP = interest / i.
+
+Q: The exam gives the net to pay of an asset. What is the depreciation base?
+A: Net to pay minus the 1 D stamp, divided by 1.19: the net HT.
+
+Q: Asset bought on 1 July, straight line over 4 years. How many months count in the first and the last year?
+A: 6 months in the first year (July to December) and 6 in the last.
+
 ## Quiz
 
 ### Loan 50 000 D, 10 %, 5 years. First year interest?
@@ -392,5 +444,19 @@ A: Net book value = original value minus cumulated depreciation.
    <details><summary>Solution</summary>
 
    A1 = 13 189.874 - 5 000 = 8 189.874. A3 = A1 * 1.1^2 = 8 189.874 * 1.21 = 9 909.748. Sum of interest = 5 * 13 189.874 - 50 000 = 15 949.37.
+
+   </details>
+
+2. On 2/1/2025 a company borrows 80 000 D at 9 %, repaid by 5 constant annuities. Fill years 1, 3 and 5 of the table.
+   <details><summary>Solution</summary>
+
+   a = 7 200 / (1 - 1.09^-5) = 20 567.397. Year 1: interest 7 200, A1 = 13 367.397, CRFP 66 632.603. Year 3: A3 = A1 * 1.09^2 = 15 881.804, interest 4 685.593, CRDP 52 062.141, CRFP 36 180.337. Year 5: A5 = 18 869.171, interest 1 698.225, CRDP 18 869.171, CRFP 0.
+
+   </details>
+
+3. A machine has a net to pay of 57 121 D (stamp 1 D, VAT 19 %). It is bought on 1/7/2025 and depreciated over 4 years. Give the depreciation of 2025 and of 2029.
+   <details><summary>Solution</summary>
+
+   Base = (57 121 - 1) / 1.19 = 48 000. Rate 25 %, so a full year is 12 000. 2025: 48 000 * 25 % * 6/12 = 6 000. 2029: 48 000 - 6 000 - 3 * 12 000 = 6 000.
 
    </details>
