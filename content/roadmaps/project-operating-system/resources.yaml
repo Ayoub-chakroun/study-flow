@@ -1,0 +1,133 @@
+# Deep resources for the operating system project, one card per topic or milestone.
+# A card with "stage" belongs to that milestone (counted from 1) and needs a "title".
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: system-calls-processes
+    how: "A program can't touch hardware or other programs' memory; it asks the kernel through a system call, a special instruction that switches the CPU into kernel mode at a fixed entry point. fork copies the calling process, exec replaces its program with a new one, and wait lets the parent sleep until a child ends. A shell is just a loop of fork, exec and wait, with pipes and redirects set up in between."
+    resources:
+      - title: "OSTEP: Process API (chapter 5)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf
+        do: "Read it and run every code example, then do the homework at the end."
+        answers: "What exactly do fork, exec and wait do, and why are they separate calls?"
+      - title: "OSTEP: Limited direct execution (chapter 6)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf
+        do: "Read it and draw the steps of one system call on paper."
+        answers: "How does the kernel stay in control while programs run directly on the CPU?"
+    exercises:
+      - task: "Write a program that calls fork once and prints its pid and the value fork returned, from both processes."
+        check: "Two lines appear: the child sees 0, the parent sees the child's pid. The order can change from run to run."
+      - task: "In your shell, run `ls | wc -l` but forget to close the pipe's write end in the parent."
+        check: "wc never ends, because it waits for end of input while the parent still holds the write end open."
+  - topic: mutual-exclusion
+    how: "When two threads update the same counter, each does read, add and write in separate steps, and a switch between those steps loses an update. A lock makes the whole update one step that only one thread can be inside. Real locks need help from the hardware, an atomic instruction like test-and-set, because the check and the set must happen as one."
+    resources:
+      - title: "OSTEP: Concurrency and threads (chapter 26)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf
+        do: "Run the counter example with two threads and big loop counts."
+        answers: "Why does adding 1 twice sometimes add only 1?"
+      - title: "OSTEP: Locks (chapter 28)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf
+        do: "Read up to spin locks built on test-and-set, and do the homework."
+        answers: "How is a lock built from a hardware instruction?"
+    exercises:
+      - task: "Run two threads that each add 1 to a shared counter a million times, without a lock."
+        check: "The total is usually below two million and changes between runs. With a mutex around the add, it is exactly two million."
+      - task: "Write a lock as `while (flag) ; flag = 1;` and test it with the same counter."
+        check: "It still loses updates, because both threads can see flag as 0 before either sets it. You need an atomic test-and-set."
+  - stage: 2
+    title: "A computer from logic gates"
+    how: "Every part of a CPU is built from one gate, NAND, wired into adders, multiplexers and memory cells. The CPU repeats one cycle: fetch the instruction the program counter points to, decode it, run it in the ALU and write the result. Once you've built that cycle yourself, a kernel is just a program that this loop runs."
+    resources:
+      - title: "nand2tetris course"
+        url: https://www.nand2tetris.org/course
+        do: "Do projects 1 to 5 in the free hardware simulator, in order."
+        answers: "How do gates become an ALU, memory and a working CPU?"
+      - title: "Ben Eater: Build an 8-bit computer"
+        url: https://eater.net/8bit
+        do: "Watch the videos on the clock, registers and control logic."
+        answers: "What does a CPU's fetch and execute cycle look like on real wires?"
+    exercises:
+      - task: "Build a Xor chip using only Nand gates, and run the given test script."
+        check: "The simulator says the comparison ended successfully. Four Nand gates are enough."
+      - task: "Trace by hand what the CPU does for the instruction `D=M` when A holds 5."
+        check: "It reads RAM[5] into the D register and moves the program counter to the next instruction."
+  - topic: c-pointers-memory
+    how: "A pointer is just a number: the address of some bytes. C trusts you completely, so reading past the end of an array or using memory after free doesn't stop the program, it quietly corrupts something else and crashes later. malloc hands out blocks from a heap and free gives them back; your allocator does the same with a free list. Tools like AddressSanitizer and Valgrind catch these mistakes when they happen instead of much later."
+    resources:
+      - title: "Beej's Guide to C Programming"
+        url: https://beej.us/guide/bgc/html/
+        do: "Read the chapters on pointers, arrays, structs and manual memory allocation, and type every example."
+        answers: "What does a pointer hold, and how do arrays and pointers relate?"
+      - title: "Clang: AddressSanitizer"
+        url: https://clang.llvm.org/docs/AddressSanitizer.html
+        do: "Build every exercise with -fsanitize=address -g from now on."
+        answers: "How do I find a memory bug at the line that caused it?"
+      - title: "Beej's Quick Guide to GDB"
+        url: https://beej.us/guide/bggdb/
+        do: "Set a breakpoint, step through your linked list code and print pointers."
+        answers: "How do I see what my program is doing when it crashes?"
+    exercises:
+      - task: "Free a linked list with `for (n = head; n; n = n->next) free(n);` and run it under AddressSanitizer."
+        check: "It reports heap-use-after-free, because n->next is read after free(n). Save next in a variable before freeing."
+      - task: "In your allocator, free two neighbouring blocks, then ask for one block as big as both together."
+        check: "It only succeeds if free merges (coalesces) neighbouring blocks. Without that, memory fills with small useless pieces."
+  - stage: 4
+    title: "Change a real kernel (xv6)"
+    how: "xv6 is a small Unix kernel written for teaching, small enough to read whole. Each lab makes you add one real feature, so you learn where things live: system calls go through a table, page tables translate every address in three levels, and traps save the user's registers before the kernel runs. Read the matching chapter of the xv6 book before each lab, not after."
+    resources:
+      - title: "MIT 6.1810: Operating System Engineering"
+        url: https://pdos.csail.mit.edu/6.1810/
+        do: "Open the latest schedule, set up the tools, then do the util, syscall, pgtbl, traps and cow labs in order."
+        answers: "How do system calls, page tables, traps and fork work inside a real kernel?"
+      - title: "xv6 source code on GitHub"
+        url: https://github.com/mit-pdos/xv6-riscv
+        do: "Follow one system call through user/usys.pl, kernel/trampoline.S, kernel/trap.c and kernel/syscall.c."
+        answers: "Which files does a system call pass through, in order?"
+    exercises:
+      - task: "Add a system call that returns the number of processes, and call it from a user program."
+        check: "You changed the syscall table and numbers, the user stub list and user.h, and the program prints the right count."
+      - task: "Before writing copy-on-write fork, write down what should happen on the first write to a shared page."
+        check: "A page fault, then the kernel copies the page, maps the copy writable for that process only and lowers the old page's reference count."
+  - stage: 5
+    title: "Boot your own kernel"
+    how: "At power on the firmware loads a bootloader, which puts the CPU in the right mode, loads your kernel into memory and jumps to its entry point. Before C code can run you need a stack, and nothing else exists yet: no printf, no memory allocator, no interrupts. The GDT describes memory segments and the IDT tells the CPU which function to run for each interrupt."
+    resources:
+      - title: "OSDev wiki: Bare Bones"
+        url: https://wiki.osdev.org/Bare_Bones
+        do: "Build the cross-compiler first, then follow the page until your kernel prints in QEMU."
+        answers: "What is the smallest kernel that boots and prints?"
+      - title: "OSDev wiki: Limine Bare Bones"
+        url: https://wiki.osdev.org/Limine_Bare_Bones
+        do: "Read it as the 64-bit path, if you'd rather start in long mode."
+        answers: "How does a modern bootloader hand control to a 64-bit kernel?"
+      - title: "OSDev wiki: Kernel debugging"
+        url: https://wiki.osdev.org/Kernel_Debugging
+        do: "Connect gdb to QEMU before you need it."
+        answers: "How do I step through my kernel when it crashes with no message?"
+    exercises:
+      - task: "Divide by zero on purpose before and after you load your IDT."
+        check: "Before, QEMU resets in a loop (a triple fault). After, your handler runs and prints the exception."
+      - task: "Print to the serial port and run QEMU with -serial stdio."
+        check: "Your text appears in the terminal, which also works when the screen output is broken."
+  - stage: 6
+    title: "The big build, one experiment at a time"
+    how: "Build each part with a small research loop. Write a short problem brief, read how xv6 and the OSDev wiki solve it, state one testable guess (for example, a timer interrupt every 10 ms lets two tasks print in turns), build the smallest test, measure, and decide. Paging, task switching and the file system each break everything if added together, so never add the next one before the last one passes its test."
+    resources:
+      - title: "OSTEP: Paging (chapters 18 to 20)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf
+        do: "Read chapter 18, then the TLB and smaller tables chapters linked from the book page."
+        answers: "What is in a page table entry, and how does an address become a physical one?"
+      - title: "OSDev wiki: Paging"
+        url: https://wiki.osdev.org/Paging
+        do: "Read it with your CPU's manual pages next to it, then set up identity mapping first."
+        answers: "How do I turn paging on without crashing on the next instruction?"
+      - title: "OSTEP: File system implementation (chapter 40)"
+        url: https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf
+        do: "Read it before you design your file system, and copy its simple layout."
+        answers: "How do inodes, directories and data blocks fit on a disk?"
+    exercises:
+      - task: "Before adding task switching, write your brief: the problem, how xv6 does it, your one guess and the test that proves it."
+        check: "The test is something you can see, like two tasks printing A and B alternately, and you wrote it before any code."
+      - task: "Map one page, write to it, unmap it, then read it again."
+        check: "The read causes a page fault, and your handler prints the faulting address from the CR2 register."

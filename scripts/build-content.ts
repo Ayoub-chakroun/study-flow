@@ -210,7 +210,7 @@ for (const [id, fr] of Object.entries(french)) {
 }
 
 /**
- * Reads a roadmap's resources.yaml: one card per topic with how it works, deep links and exercises.
+ * Reads a roadmap's resources.yaml: one card per topic (or per stage, for milestones with no lesson) with how it works, deep links and exercises.
  * Each problem is reported with the card's topic, so a typo points straight at the line to fix.
  */
 function readDeep(file: string): DeepCard[] {
@@ -223,8 +223,10 @@ function readDeep(file: string): DeepCard[] {
   const text = (x: unknown) => typeof x === 'string' && x.trim() !== '';
   return data.cards.flatMap((raw, i): DeepCard[] => {
     const c = raw as Partial<DeepCard>;
-    const where = `card ${i + 1} (${c?.topic ?? 'no topic'})`;
-    if (!text(c?.topic)) return (fail(file, `${where}: missing "topic"`), []);
+    const where = `card ${i + 1} (${c?.topic ?? c?.title ?? 'no topic'})`;
+    const byStage = Number.isInteger(c?.stage) && (c.stage as number) > 0;
+    if (!text(c?.topic) && !byStage) return (fail(file, `${where}: needs a "topic" or a "stage" number`), []);
+    if (byStage && !text(c.title)) return (fail(file, `${where}: a stage card needs a "title"`), []);
     const resources = Array.isArray(c.resources) ? c.resources : [];
     const exercises = Array.isArray(c.exercises) ? c.exercises : [];
     if (resources.length === 0) fail(file, `${where}: needs at least one resource`);
@@ -233,7 +235,8 @@ function readDeep(file: string): DeepCard[] {
       if (typeof r?.url !== 'string' || !r.url.startsWith('https://')) fail(file, `${where}: "${r?.title}" needs an https:// url`);
     }
     for (const e of exercises) if (!text(e?.task) || !text(e?.check)) fail(file, `${where}: each exercise needs "task" and "check"`);
-    return [{ topic: c.topic as string, how: text(c.how) ? c.how : undefined, resources, exercises }];
+    const id = byStage ? { stage: c.stage, title: c.title } : { topic: c.topic as string };
+    return [{ ...id, how: text(c.how) ? c.how : undefined, resources, exercises }];
   });
 }
 
@@ -245,20 +248,28 @@ for (const file of files.filter((f) => /(subject|roadmap)\.ya?ml$/.test(f))) {
   }
   if (path.basename(file).startsWith('roadmap')) {
     const deep = readDeep(path.join(path.dirname(file), 'resources.yaml'));
-    const stageTopics = new Set(((data.stages as Roadmap['stages']) ?? []).flatMap((st) => st.topics ?? []));
-    for (const c of deep) if (!stageTopics.has(c.topic)) errors.push(`roadmap "${data.id}" resources.yaml: topic "${c.topic}" is not in any stage`);
+    const stages = (data.stages as Roadmap['stages']) ?? [];
+    const stageTopics = new Set(stages.flatMap((st) => st.topics ?? []));
+    for (const c of deep) {
+      if (c.stage && c.stage > stages.length) errors.push(`roadmap "${data.id}" resources.yaml: there is no stage ${c.stage}`);
+      if (c.topic && !stageTopics.has(c.topic)) errors.push(`roadmap "${data.id}" resources.yaml: topic "${c.topic}" is not in any stage`);
+    }
+    const cardsFor = (st: Roadmap['stages'][number], n: number) => {
+      const own = deep.filter((c) => (c.stage ? c.stage === n : st.topics?.includes(c.topic as string)));
+      return own.length > 0 ? own : undefined;
+    };
     roadmaps.push({
       id: String(data.id),
       title: String(data.title ?? data.id),
       kind: String(data.kind ?? 'stack'),
       lang: String(data.lang ?? 'en'),
-      stages: ((data.stages as Roadmap['stages']) ?? []).map((st) => ({
+      stages: stages.map((st, i) => ({
         ...st,
         // YAML reads "Name: https://..." as a one-key map, so turn it back into a line.
         resources: st.resources?.map((x: unknown) =>
           x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k}: ${v}`).join(' ') : x,
         ) as string[] | undefined,
-        deep: deep.some((c) => st.topics?.includes(c.topic)) ? deep.filter((c) => st.topics?.includes(c.topic)) : undefined,
+        deep: cardsFor(st, i + 1),
       })),
       meta: data,
     });

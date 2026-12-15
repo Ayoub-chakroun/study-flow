@@ -147,8 +147,8 @@ function DeepCards({ cards }: { cards: DeepCard[] }) {
   return (
     <div className="deep">
       {cards.map((c) => (
-        <details key={c.topic} className="deep-card">
-          <summary>{tr('Go deeper: {topic}', { topic: content.topics[c.topic]?.title ?? c.topic })}</summary>
+        <details key={c.topic ?? c.title} className="deep-card">
+          <summary>{tr('Go deeper: {topic}', { topic: c.title ?? (c.topic && content.topics[c.topic]?.title) ?? c.topic ?? '' })}</summary>
           {c.how && (
             <div className="deep-how">
               <strong>{tr('How it works')}</strong>

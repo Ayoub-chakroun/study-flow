@@ -5,6 +5,21 @@ lang: en
 summary: The goal is a small programming language of your own, first run by a tree-walking interpreter, then compiled to bytecode for a fast virtual machine. This follows the free book Crafting Interpreters, which builds the language Lox twice (jlox in Java, clox in C). Your Java course is enough for the first half. You need Java, a C compiler for the second half, and patience for bugs.
 outcome: explain and build every stage of a language implementation, scanner, parser, resolver, interpreter, bytecode compiler, virtual machine and garbage collector.
 capstone: Your own language. Start with Lox as the book builds it, then change the syntax and add one feature of your own (for example lists, a for-in loop or string interpolation). Finish with a syntax guide and three programs written in it.
+job_ready:
+  expected:
+    - "Be clear about what this project is for: compiler engineer jobs exist but are few and mostly want a master's degree or years of experience. What this project really proves is that you can build a large, layered program that works, and that you understand how languages run your code."
+    - Explain each phase of your implementation and show its output, from tokens to bytecode.
+    - Write and keep a test suite of sample programs that catches mistakes in every phase.
+    - Debug memory problems in C, and measure a speed-up instead of guessing it.
+  portfolio:
+    - "After stages 1 and 2: the language description page and your scanner with tests. Short, but it shows you plan before coding."
+    - "After stages 3 to 5: the tree-walking interpreter with closures and your own feature, with a test suite. A solid portfolio piece already."
+    - "After stages 6 and 7: the bytecode VM with a garbage collector, the measured speed-up over the tree-walker, a syntax guide and three example programs. This is the main piece."
+    - "Say clearly in the README what came from the book and what you designed yourself. Interviewers know Crafting Interpreters, so your own feature and your measurements are what count."
+  reality:
+    - "Few junior jobs build compilers. The realistic doors are internships in compiler, tooling or developer-tools teams, and jobs that touch languages indirectly: linters, code formatters, query engines, game scripting and IDE tooling."
+    - "For ordinary developer jobs this project still impresses, because it shows you can finish something hard. Pair it with one practical project so employers also see the everyday skills they hire for."
+    - "There is very little freelance work here for beginners. Small paid jobs like writing a parser for a file format or a domain-specific language do exist, but they come through contacts, not platforms."
 stages:
   - title: How it works
     hours: 10

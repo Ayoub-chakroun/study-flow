@@ -5,6 +5,22 @@ lang: en
 summary: The goal is a small app that uses AI to do one narrow job well, and numbers that prove how well. The model is the easy part. Clean data, a clear task, good retrieval and honest testing are the real work. You need Python and an API key for a language model.
 outcome: ship an AI feature that real people use, with a measured quality score, a cost per request and a plan for its mistakes.
 capstone: An app that does one narrow job, for example answering questions about your university's rules from its documents. It has a web page, retrieval over real documents, an eval set of at least 50 cases, and a dashboard of quality, cost and speed.
+job_ready:
+  expected:
+    - "Be clear about the market: many people put AI on their CV, so what stands out is a product with measured quality, a known cost and honest limits. The realistic jobs are software or back-end developers who build AI features. Research and model-training jobs usually ask for a master's degree or more."
+    - Call model APIs safely, with structured output, validation, retries and a cost you can state per request.
+    - Build retrieval over real documents and measure whether it finds the right parts.
+    - Write evals, compare a change before and after, and explain what your product gets wrong and how you handle it.
+  portfolio:
+    - "After stages 1 to 3: the A* solver and the k-NN or k-means project with a held-out test score. Good practice, small as portfolio pieces."
+    - "After stages 4 and 5: the assistant answering from real documents with sources, plus your retrieval score. Already worth showing."
+    - "After stage 6: the live page, the eval results before and after your improvements, the cost per request and a list of known failure types. This is the main piece."
+    - "What makes it count: real documents, a public eval set, and numbers in the README. A chat wrapper with no evals counts for little, because reviewers see many."
+  reality:
+    - "AI tools and models change every few months, so specific APIs age fast. Evals, retrieval and clean software habits stay useful, so put those first."
+    - "Most first jobs that use this project are still ordinary developer jobs, where you become the person who adds AI features well. Apply to those, not only to jobs with AI in the title."
+    - "Internships in AI teams are popular; apply early and show your eval numbers instead of listing tools."
+    - "Freelance work exists: a document assistant for a small business, sorting emails or extracting data from forms. Clients care about accuracy, privacy of their documents and running cost, so show your eval method and a monthly cost estimate."
 stages:
   - title: How it works
     hours: 10

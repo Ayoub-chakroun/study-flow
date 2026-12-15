@@ -1,0 +1,132 @@
+# Deep resources for the AI product project, one card per topic or milestone.
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: llm-basics
+    how: "A language model predicts the next token, a piece of a word, from all the tokens before it, and repeats that to write a whole answer. It learned those predictions from huge amounts of text, so it sounds sure even when it is wrong, and it knows nothing after its training data unless you put it in the prompt. The prompt, plus anything you add like documents, is all it sees, inside a limited context window."
+    resources:
+      - title: "3Blue1Brown: Transformers, the tech behind LLMs"
+        url: https://www.3blue1brown.com/lessons/gpt
+        do: "Watch it and the attention lesson after it."
+        answers: "What happens inside a transformer when it predicts the next token?"
+      - title: "Andrej Karpathy: Intro to large language models"
+        url: https://www.youtube.com/watch?v=zjkBMFhNj_g
+        do: "Watch the first half, on how models are trained and why they make things up."
+        answers: "Where do a model's knowledge and its mistakes come from?"
+      - title: "Jay Alammar: The illustrated transformer"
+        url: https://jalammar.github.io/illustrated-transformer/
+        do: "Read it with a pen and redraw the attention step."
+        answers: "How does attention let each token look at the others?"
+    exercises:
+      - task: "Ask a model about something that happened after its training cutoff, then paste a short news text into the prompt and ask again."
+        check: "The first answer is wrong, vague or refuses; the second uses the text. That's the whole idea behind retrieval."
+      - task: "Write your product's narrow job as one sentence, with 20 real example questions and the answer you'd accept for each."
+        check: "Each question has a clear right or wrong answer someone else could judge. These 20 become your first evaluation set."
+  - topic: a-star-search
+    how: "A search keeps a list of states it still has to look at, called the frontier, and always takes the most promising one next. A* ranks each state by the cost so far plus a guess of the cost left. If the guess never overestimates, the first time A* reaches the goal it has the cheapest path. Minimax does the same kind of search for two-player games, assuming the opponent always picks the move worst for you, and alpha-beta skips branches that can't change the answer."
+    resources:
+      - title: "Red Blob Games: Introduction to A*"
+        url: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+        do: "Play with every interactive diagram, from breadth-first search to A*."
+        answers: "Why does A* find the shortest path faster than breadth-first search?"
+      - title: "Red Blob Games: Implementation of A*"
+        url: https://www.redblobgames.com/pathfinding/a-star/implementation.html
+        do: "Write the code yourself from the explanation, then compare with theirs."
+        answers: "Which data structures make A* fast, and what does the priority queue hold?"
+      - title: "Chess Programming Wiki: Alpha-Beta"
+        url: https://www.chessprogramming.org/Alpha-Beta
+        do: "Read how alpha and beta bounds cut branches, then trace the example tree by hand."
+        answers: "Why can alpha-beta skip moves without changing minimax's answer?"
+    exercises:
+      - task: "Run your A* on a grid with the heuristic set to 0, then with Manhattan distance, and count how many cells each one expands."
+        check: "Both find a path of the same length, but Manhattan distance expands far fewer cells. With 0 it behaves like Dijkstra."
+      - task: "Make your heuristic return the distance times 10, and look at the path."
+        check: "It runs faster but can return a longer path, because the guess now overestimates and A* stops being optimal."
+  - topic: data-exploration-pandas
+    how: "A DataFrame is a set of columns, each stored as a NumPy array of one type, so whole-column operations run in compiled code instead of a Python loop. Operations between two Series line up rows by their index labels, not by position, and fill missing matches with NaN. groupby splits rows into groups, applies a function to each and combines the results."
+    resources:
+      - title: "Wes McKinney: Python for Data Analysis, 3rd edition (free online)"
+        url: https://wesmckinney.com/book/
+        do: "Read chapters 5 (getting started with pandas), 7 (data cleaning) and 10 (aggregation and group operations)."
+        answers: "How does pandas work, from the person who wrote it?"
+      - title: "pandas user guide: Group by"
+        url: https://pandas.pydata.org/docs/user_guide/groupby.html
+        do: "Read split-apply-combine, aggregation and transformation."
+        answers: "How do I summarise data per category or per month?"
+      - title: "Kaggle Learn: Pandas"
+        url: https://www.kaggle.com/learn/pandas
+        do: "Do all the lessons; each exercise checks your answer (free account)."
+        answers: "Can I clean and summarise a table without looking anything up?"
+    exercises:
+      - task: "Sum a 1-million-row column with a Python for loop, then with df['amount'].sum(), and time both."
+        check: "The pandas version is tens to hundreds of times faster, because the loop runs in compiled code."
+      - task: "Add pd.Series([1, 2], index=['a', 'b']) and pd.Series([10, 20], index=['b', 'c'])."
+        check: "a is NaN, b is 12, c is NaN: the values were matched by label, not position."
+  - topic: classification-clustering
+    how: "Classification learns from labelled examples to put new ones in a class; k-NN simply looks at the k closest known examples and takes the majority. Clustering, like k-means, groups examples with no labels by moving k centres until each point sits with its nearest centre. Both depend on distance, so features on very different scales must be scaled first, and a score only counts on data the model never saw."
+    resources:
+      - title: "scikit-learn: Nearest neighbors"
+        url: https://scikit-learn.org/stable/modules/neighbors.html
+        do: "Read the classification part and run the example."
+        answers: "How does k-NN decide a class, and what does k change?"
+      - title: "scikit-learn: Clustering"
+        url: https://scikit-learn.org/stable/modules/clustering.html
+        do: "Read the k-means section and its limits."
+        answers: "How does k-means find groups, and when does it fail?"
+      - title: "Google: Machine learning crash course"
+        url: https://developers.google.com/machine-learning/crash-course
+        do: "Do the modules on datasets, generalization and classification."
+        answers: "Why must I test on data the model never saw?"
+    exercises:
+      - task: "Train k-NN on your dataset, score it on the training data, then on a held-out 20 percent."
+        check: "The training score is higher, often near perfect with k = 1. Only the held-out score tells you how good the model is."
+      - task: "Run k-NN with and without scaling the features first."
+        check: "If one feature has much bigger numbers, scaling changes the score clearly, because that feature no longer drowns out the others."
+  - topic: llm-apis-structured-output
+    how: "You call a model over HTTP with a system prompt that sets the job, the user's message and settings like the model name and the maximum length. To use the answer in code, ask for structured output that follows a JSON schema, and validate it anyway. With tool use, the model replies with a request to call one of your functions; your code runs it and sends back the result, and that loop is what people call an agent."
+    resources:
+      - title: "Anthropic: Building effective agents"
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        do: "Read it before you build anything with tools, and pick the simplest pattern that works."
+        answers: "When do I need an agent, and when is one well-written call enough?"
+      - title: "OpenAI: Structured outputs"
+        url: https://developers.openai.com/api/docs/guides/structured-outputs
+        do: "Read how a JSON schema constrains the answer, whichever provider you use."
+        answers: "How do I get answers my code can parse every time?"
+    exercises:
+      - task: "Ask for a JSON answer with a schema, then feed your code a reply with a missing field."
+        check: "Your code rejects it with a clear message and retries or reports it, instead of crashing later."
+      - task: "Log the input and output tokens of 10 typical requests and work out the cost per request from your provider's price page."
+        check: "You have one number per request, and you know which part of the prompt costs the most."
+  - topic: rag-embeddings
+    how: "Retrieval puts the right pieces of your documents into the prompt. Documents are split into chunks, each turned into an embedding, a list of numbers where similar meanings sit close together. A question is embedded the same way, the closest chunks are retrieved, and the model answers from them and cites them. Most bad answers come from bad retrieval, so measure retrieval on its own."
+    resources:
+      - title: "Sentence Transformers documentation"
+        url: https://sbert.net/
+        do: "Do the quickstart, then the semantic search example on your own documents."
+        answers: "How do I turn text into embeddings and find the closest ones?"
+      - title: "Stanford: Introduction to Information Retrieval"
+        url: https://nlp.stanford.edu/IR-book/
+        do: "Read chapter 8 on evaluation: precision, recall and ranked results."
+        answers: "How do I measure whether my search finds the right chunks?"
+    exercises:
+      - task: "For your 20 questions, mark which chunk holds the answer, then check whether it is in your top 5 results."
+        check: "You get one number, the share of questions whose answer chunk is in the top 5. Improve that before touching the prompt."
+      - task: "Change the chunk size from small to large and measure again."
+        check: "The number changes. Keep the size that scores best on your questions, not the default."
+  - topic: llm-evals
+    how: "An eval is a test set for an AI feature: real questions, what a good answer must contain and a way to score it. Some checks are plain code, like whether the cited source is real; others need a person or a careful judging prompt. Without evals every change is a guess; with them you can say a change raised the score from 70 to 85 percent."
+    resources:
+      - title: "Hamel Husain: Your AI product needs evals"
+        url: https://hamel.dev/blog/posts/evals/
+        do: "Read it, then sort your failures into types before writing any check."
+        answers: "How do I build evals that catch the mistakes my product really makes?"
+      - title: "Anthropic: Building effective agents"
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        do: "Reread the part on testing in a sandbox and on clear success criteria."
+        answers: "How do I know my AI feature is good enough to ship?"
+    exercises:
+      - task: "Run your 20 questions through the product and score each answer as right, wrong or no answer."
+        check: "You have a score before any improvement. Keep it, because your project shows before and after."
+      - task: "Make one change, like a better prompt or bigger chunks, and run the same eval again."
+        check: "You can say whether the score went up, and which questions changed. If you can't, the eval is too vague."
