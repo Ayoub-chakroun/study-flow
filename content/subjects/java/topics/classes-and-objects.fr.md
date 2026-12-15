@@ -639,6 +639,124 @@ for (Point p : points) {
 
 Un détail compte : `new Cercle(b, 2)` range la référence `b`, pas une copie. Si tu appelles ensuite `b.setX(10)`, le centre du cercle bouge aussi.
 
+### Schéma d'examen : une classe qui vend dans une limite
+
+L'exercice de 12 points du DS 2025, `SalleCinema`, est une classe avec une capacité, un prix et un compteur de ventes. La question 5 de la partie Practice le résout. Voici le même schéma sur un nouvel exemple, avec une méthode de plus et une trace complète du programme de test.
+
+**Énoncé.** Écris `Bus` avec `numero` (int), `destination` (String), `nbPlaces` (int), `prixBillet` (double) et `nbBilletsVendus` (int). Les quatre premiers sont fixés à la création, et les billets vendus partent de 0. Ajoute les accesseurs de la destination et du prix, et ces méthodes :
+
+- `placesLibres()` : les places encore libres.
+- `reserver(int n)` : refuse avec un message si `n` dépasse les places libres. Sinon, elle compte les billets et affiche le montant à payer.
+- `reserver()` : réserve une place.
+- `annuler(int n)` : rend `n` billets, refusé si moins ont été vendus.
+- `recette()` : retourne l'argent encaissé jusqu'ici.
+
+Test : bus 7 pour Sousse, 45 places, 2,3 DT le billet. Réserve 12, réserve 1, affiche la recette, annule 4, réserve 40, réserve 36, puis affiche la recette avec 2 décimales.
+
+**Décision 1 : attributs et types.** Les nombres de places sont `int`, le prix est `double`, la destination est `String`. Tous `private`.
+
+**Décision 2 : le constructeur.** « Fixés à la création » veut dire quatre paramètres. « Partent de 0 » veut dire `nbBilletsVendus = 0` dans le constructeur.
+
+**Décision 3 : les places libres se calculent, elles ne se stockent pas.** Un deuxième attribut devrait être mis à jour à trois endroits, et un jour il serait faux. `nbPlaces - nbBilletsVendus` est toujours juste.
+
+**Décision 4 : tester d'abord, modifier ensuite.** Chaque méthode qui change le compteur vérifie d'abord sa limite. Le changement va seulement dans le `else`.
+
+**Décision 5 : une règle, écrite une seule fois.** `reserver()` appelle `reserver(1)`. Les deux méthodes ont le même nom et des paramètres différents : c'est la surcharge.
+
+**Décision 6 : `recette()` retourne.** L'énoncé dit « retourne », donc elle renvoie un `double` et n'affiche rien.
+
+```java
+public class Bus {
+    private int numero;
+    private String destination;
+    private int nbPlaces;
+    private double prixBillet;
+    private int nbBilletsVendus;
+
+    public Bus(int numero, String destination, int nbPlaces, double prixBillet) {
+        this.numero = numero;
+        this.destination = destination;
+        this.nbPlaces = nbPlaces;
+        this.prixBillet = prixBillet;
+        this.nbBilletsVendus = 0;
+    }
+
+    public String getDestination() { return destination; }
+    public double getPrixBillet() { return prixBillet; }
+
+    public int placesLibres() {
+        return nbPlaces - nbBilletsVendus;
+    }
+
+    public void reserver(int n) {
+        if (n <= 0 || n > placesLibres()) {
+            System.out.println("Reservation refusee : " + placesLibres() + " places libres.");
+        } else {
+            nbBilletsVendus += n;
+            System.out.println("A payer : " + n * prixBillet + " DT");
+        }
+    }
+
+    public void reserver() {
+        reserver(1);
+    }
+
+    public void annuler(int n) {
+        if (n <= 0 || n > nbBilletsVendus) {
+            System.out.println("Annulation refusee.");
+        } else {
+            nbBilletsVendus -= n;
+            System.out.println("Rembourse : " + n * prixBillet + " DT");
+        }
+    }
+
+    public double recette() {
+        return nbBilletsVendus * prixBillet;
+    }
+}
+```
+
+```java
+public class TestBus {
+    public static void main(String[] args) {
+        Bus b = new Bus(7, "Sousse", 45, 2.3);
+        b.reserver(12);
+        b.reserver();
+        System.out.println(b.recette());
+        b.annuler(4);
+        b.reserver(40);
+        b.reserver(36);
+        System.out.printf("%.2f%n", b.recette());
+    }
+}
+```
+
+```text
+A payer : 27.599999999999998 DT
+A payer : 2.3 DT
+29.9
+Rembourse : 9.2 DT
+Reservation refusee : 36 places libres.
+A payer : 82.8 DT
+103.50
+```
+
+**La trace, ligne par ligne.**
+
+| Appel | Libres avant | Vendus après | Affiché |
+| --- | --- | --- | --- |
+| `reserver(12)` | 45 | 12 | A payer : 27.599999999999998 DT |
+| `reserver()` | 33 | 13 | A payer : 2.3 DT |
+| `recette()` | 32 | 13 | 29.9 |
+| `annuler(4)` | 32 | 9 | Rembourse : 9.2 DT |
+| `reserver(40)` | 36 | 9 | refusé, 36 places libres |
+| `reserver(36)` | 36 | 45 | A payer : 82.8 DT |
+| `recette()` | 0 | 45 | 103.50 |
+
+Pourquoi 27.599999999999998 et pas 27,6 ? Le nombre 2,3 ne se stocke pas exactement en binaire, donc $12 \times 2{,}3$ porte une toute petite erreur. Le code est juste. Sur la copie, écris 27,6 et dis que c'est un effet d'arrondi. Pour afficher un montant propre, utilise `printf("%.2f", ...)`.
+
+**En une phrase :** une classe à compteur reçoit ses valeurs fixes dans le constructeur, démarre son compteur à 0, vérifie la limite avant chaque changement, et calcule des valeurs comme les places libres au lieu de les stocker.
+
 ### Erreurs fréquentes
 
 - **Un type de retour sur un constructeur.** `public void Point()` est une méthode, pas un constructeur. L'objet garde ses valeurs par défaut.
@@ -649,6 +767,10 @@ Un détail compte : `new Cercle(b, 2)` range la référence `b`, pas une copie. 
 - **Attendre qu'une méthode modifie un `int` passé en argument.** Elle modifie une copie. Renvoie plutôt la nouvelle valeur.
 - **Comparer deux objets avec `==`.** Cela compare des adresses. Deux points qui se ressemblent restent `!=`.
 - **Surcharger par le seul type de retour.** Le compilateur refuse : la méthode est « already defined ».
+- **Mettre à jour le compteur avant de vérifier la limite.** Une vente refusée serait quand même comptée. Teste d'abord, modifie dans le `else`.
+- **Stocker les places libres dans un deuxième attribut.** Il finit par être faux. Calcule-les à partir de la capacité et des places vendues.
+- **Afficher dans une méthode qui doit retourner.** « Retourne le chiffre d'affaires » veut dire `return` d'un `double`.
+- **Recopier la règle de vente dans la méthode d'une place.** Appelle `reserver(1)`, pour que la règle soit à un seul endroit.
 
 ### En une phrase
 
@@ -1236,6 +1358,27 @@ null
 
 Le premier `emprunter()` prend le seul exemplaire (1 devient 0). Le second trouve 0 et affiche l'erreur. `retourner()` le ramène à 1. « Nana » n'est pas dans la bibliothèque, donc la recherche rend `null`.
 
+### Méthode pour l'examen : tracer un programme de test à la main
+
+Les examens finissent souvent par « écrire le programme principal » et attendent que tu saches ce qu'il affiche.
+
+1. **Dessine un tableau.** Une ligne par appel. Colonnes : le compteur avant, le compteur après, ce qui s'affiche.
+2. **Pars du constructeur.** Le compteur commence à sa première valeur, souvent 0.
+3. **Pour chaque vente,** calcule ce qui est libre, compare avec la demande, et change le compteur seulement si la demande tient.
+4. **Un appel refusé** affiche son message et ne change rien.
+5. **L'argent, c'est nombre × prix.** Avec un prix comme 2,3 ou 5,9, Java peut afficher une longue décimale comme 27.599999999999998. Sur la copie, écris 27,6 et dis pourquoi.
+
+<details><summary>Essaie : un Bus de 10 places à 2 DT. reserver(4); reserver(7); annuler(2); reserver(7); Qu'est-ce qui s'affiche, et que retourne recette() ?</summary>
+
+- `reserver(4)` : 10 libres, accepté, « A payer : 8.0 DT ». Vendus : 4.
+- `reserver(7)` : 6 libres, refusé, « Reservation refusee : 6 places libres. » Vendus : toujours 4.
+- `annuler(2)` : « Rembourse : 4.0 DT ». Vendus : 2.
+- `reserver(7)` : 8 libres, accepté, « A payer : 14.0 DT ». Vendus : 9.
+
+`recette()` retourne $9 \times 2 = 18{,}0$.
+
+</details>
+
 ### À retenir
 
 - Les attributs sont `private`. Les méthodes que les autres utilisent sont `public`.
@@ -1245,6 +1388,9 @@ Le premier `emprunter()` prend le seul exemplaire (1 devient 0). Le second trouv
 - Une méthode reçoit des copies : un type primitif ne change pas chez l'appelant, mais le contenu d'un objet si.
 - Un tableau d'objets plus un compteur : on ajoute à l'indice `compteur`, on boucle jusqu'à `compteur`.
 - UML : `-` privé, `+` public, le type après les deux-points.
+- « Fixé à la création » veut dire paramètre du constructeur. « Part de zéro » veut dire le mettre à 0 dans le constructeur.
+- Vérifie d'abord la limite, puis change le compteur.
+- Une valeur qu'on peut calculer, comme les places libres ou la recette, est une méthode, pas un attribut.
 
 ## Key points
 
@@ -1307,6 +1453,18 @@ A: S'il s'agit du même objet en mémoire, pas si leurs attributs sont égaux.
 Q: Pourquoi écrire un setter plutôt qu'un attribut public ?
 A: Le setter peut vérifier la nouvelle valeur et refuser une mauvaise, et l'attribut reste privé.
 
+Q: Une méthode doit refuser une vente plus grande que les places libres. Dans quel ordre l'écrire ?
+A: D'abord tester `n > placesLibres()` et afficher le refus. Seulement dans le `else`, ajouter `n` au compteur et afficher le montant.
+
+Q: Pourquoi écrire `placesLibres()` comme une méthode plutôt qu'un attribut ?
+A: Elle se calcule à partir de la capacité et des places vendues, donc elle n'est jamais en retard.
+
+Q: Java affiche `27.599999999999998` pour `12 * 2.3`. Le code est-il faux ?
+A: Non. 2,3 ne se stocke pas exactement en binaire. `System.out.printf("%.2f", x)` affiche 27,60.
+
+Q: Comment écrire `vendreUnePlace()` sans recopier la règle de vente ?
+A: Appelle l'autre méthode : `vendreDesPlaces(1);`.
+
 ## Quiz
 
 ### Une classe déclare seulement `Point(int x, int y)`. `new Point()` est-il permis ?
@@ -1351,6 +1509,12 @@ A: Le setter peut vérifier la nouvelle valeur et refuser une mauvaise, et l'att
 - [x] Une méthode ordinaire nommée `Voiture`
 - [ ] Une erreur de compilation
 > Un constructeur n'a pas de type de retour. Avec `void`, c'est une méthode, et `new Voiture()` ne l'exécute pas.
+
+### Un bus a 12 places à 1,5 DT. Après `reserver(5); reserver(8); reserver(); annuler(3); reserver(8);` que retourne `recette()` ?
+- [x] 16.5
+- [ ] 24.0
+- [ ] 12.0
+> `reserver(8)` est refusé (7 libres). Ensuite 6 sont vendus, `annuler(3)` en laisse 3, et le dernier `reserver(8)` tient (9 libres). Cela fait 11 billets : $11 \times 1{,}5 = 16{,}5$.
 
 ## Practice
 
