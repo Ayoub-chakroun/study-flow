@@ -1,0 +1,231 @@
+# Deep resources for the TypeScript roadmap, one card per topic.
+# how: the mechanism in a few sentences, the part tutorials skip.
+# resources: what to read or watch (do) and the question it answers (answers).
+# exercises: a task you can do, and a check that tells you whether you got it right.
+cards:
+  - topic: javascript-basics
+    how: "JavaScript runs on one thread with a call stack. Callbacks from timers, network and events wait in task queues, and promise callbacks wait in a microtask queue that is emptied after every task. The event loop only takes the next task when the stack is empty, and the page only repaints between tasks, so one long loop freezes everything."
+    resources:
+      - title: "Philip Roberts: What the heck is the event loop anyway? (JSConf EU)"
+        url: https://www.youtube.com/watch?v=8aGhZQkoFbQ
+        do: "Watch the whole talk (about 26 minutes)."
+        answers: "Where does a setTimeout callback wait, and why does it run late?"
+      - title: "Jake Archibald: In The Loop (JSConf.Asia)"
+        url: https://www.youtube.com/watch?v=cCOL7MC4Pl0
+        do: "Watch it after the first talk; it adds rendering and microtasks."
+        answers: "Why do promises run before timers, and when does the page repaint?"
+      - title: "javascript.info: The JavaScript language"
+        url: https://javascript.info/first-steps
+        do: "Work through the fundamentals and the chapters on closures and promises, with the tasks at the end of each."
+        answers: "How do scope, closures and async/await actually work?"
+    exercises:
+      - task: "Predict the output, then run it: `console.log(1); setTimeout(() => console.log(2)); Promise.resolve().then(() => console.log(3)); console.log(4);`"
+        check: "1, 4, 3, 2. Sync code first, then the microtask (promise), then the task (timeout)."
+      - task: "Write a loop that keeps the thread busy for 3 seconds after a button click, and try to scroll or type while it runs."
+        check: "The page freezes for 3 seconds. Splitting the work into chunks with setTimeout or a Web Worker keeps it responsive."
+
+  - topic: javascript-arrays-objects
+    how: "Variables hold references to objects, not copies, so two names can point at the same array. Property lookup walks the prototype chain: if the object doesn't have the key, JavaScript asks its prototype, and so on up to Object.prototype. map, filter and reduce are ordinary functions that take a function, which is why they compose."
+    resources:
+      - title: "Eloquent JavaScript, chapter 4: Data structures"
+        url: https://eloquentjavascript.net/04_data.html
+        do: "Read it and do the exercises at the end (range, reverse, list)."
+        answers: "What does it mean that objects are references?"
+      - title: "Eloquent JavaScript, chapter 5: Higher-order functions"
+        url: https://eloquentjavascript.net/05_higher_order.html
+        do: "Read it and do the flattening and 'everything' exercises."
+        answers: "How do map, filter and reduce work inside?"
+      - title: "MDN: Object prototypes"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Object_prototypes
+        do: "Read it and try every example in the console."
+        answers: "Where does a method like toString come from if I never wrote it?"
+    exercises:
+      - task: "Write your own `myMap(array, fn)` and `myFilter(array, fn)` with a plain for loop, then check them against the real ones on [1, 2, 3]."
+        check: "myMap([1,2,3], x => x * 2) gives [2,4,6] and the original array is unchanged."
+      - task: "Run `const a = [1]; const b = a; b.push(2);` and then `const c = [...a]; c.push(3);`. Log a after each step."
+        check: "[1, 2] after the first (same array), still [1, 2] after the second (the spread made a copy)."
+
+  - topic: typescript-types
+    how: "TypeScript checks shapes, not names: any object with the right properties fits a type (structural typing). Inside an if, typeof, in or a check on a shared tag property narrows a union to the members that can still be there. All types are erased when compiling, so nothing is checked at runtime; data from an API must be validated by your own code."
+    resources:
+      - title: "TypeScript handbook: Narrowing"
+        url: https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+        do: "Read it fully, including discriminated unions and the never check."
+        answers: "How does TypeScript know which member of a union I have here?"
+      - title: "TypeScript handbook: Generics"
+        url: https://www.typescriptlang.org/docs/handbook/2/generics.html
+        do: "Read it and rewrite each example without looking."
+        answers: "How do I write one function that keeps the type of what goes in?"
+      - title: "TypeScript handbook: Type compatibility"
+        url: https://www.typescriptlang.org/docs/handbook/type-compatibility.html
+        do: "Read the start about structural typing."
+        answers: "Why does an object of another type pass my function's check?"
+      - title: "type-challenges"
+        url: https://github.com/type-challenges/type-challenges
+        do: "Do the warm-up and the easy challenges in the online playground; each one has tests."
+        answers: "Can I really write types, not only read them?"
+    exercises:
+      - task: "Model a payment as `{ kind: 'card'; last4: string } | { kind: 'cash' }` and write a function that returns a label for each, with a `never` check in the default case."
+        check: "Adding a third kind makes the compiler point at the default case until you handle it."
+      - task: "Write `function first<T>(items: T[]): T | undefined` and hover the result of first(['a']) and first([1])."
+        check: "The editor shows string | undefined and number | undefined."
+      - task: "Fetch a note from the API with `const note = (await res.json()) as Note`, then make the API return a note without a title."
+        check: "It compiles, then crashes or shows undefined at run time, because `as` only silences the compiler. Parsing with a Zod schema catches the bad shape at the edge."
+
+  - topic: js-tooling
+    how: "Browsers load ES modules natively, following import statements as separate requests. In development, Vite serves your files as native modules and only transforms the one you changed, which is why it starts fast; for production it bundles everything with Rollup so the browser downloads a few optimized files. TypeScript itself only checks types; Vite strips them without checking, so tsc still runs in the build."
+    resources:
+      - title: "Vite: Why Vite"
+        url: https://vite.dev/guide/why.html
+        do: "Read it, then the 'Features' page."
+        answers: "Why is the dev server fast, and why is there still a build step?"
+      - title: "MDN: JavaScript modules"
+        url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+        do: "Read it and try the examples with a plain HTML file."
+        answers: "What does import do in the browser without any tool?"
+      - title: "TSConfig reference: strict"
+        url: https://www.typescriptlang.org/tsconfig/#strict
+        do: "Read what each strict flag turns on."
+        answers: "What exactly does strict mode catch?"
+    exercises:
+      - task: "Create a Vite project, write a type error, and run the dev server, then npm run build."
+        check: "The dev page still loads (Vite strips types), but the build fails at tsc -b with the error."
+      - task: "Open the network tab on the dev server, then on npm run preview."
+        check: "Dev loads many separate module files; preview loads a few hashed bundles from dist/assets."
+
+  - topic: testing-in-practice
+    how: "A test runner like Vitest finds test files, runs each test in isolation and reports which assertions failed. Testing Library renders a component into a fake DOM and lets you find elements the way a user would, by role and label, so tests break when the user-visible behaviour breaks. A mock replaces a dependency (the network, the clock) so the test is fast and repeatable."
+    resources:
+      - title: "Vitest: Getting started"
+        url: https://vitest.dev/guide/
+        do: "Read the guide pages on writing tests and mocking."
+        answers: "How do I set up and run tests in a Vite project?"
+      - title: "Testing Library: Guiding principles"
+        url: https://testing-library.com/docs/guiding-principles
+        do: "Read it, then the page 'About queries' and its priority list."
+        answers: "Why getByRole instead of a CSS selector?"
+      - title: "Martin Fowler: Mocks Aren't Stubs"
+        url: https://martinfowler.com/articles/mocksArentStubs.html
+        do: "Read up to the section on classical and mockist testing."
+        answers: "When should I fake a dependency, and with which kind of double?"
+      - title: "Playwright: Installation"
+        url: https://playwright.dev/docs/intro
+        do: "Follow it and write one test that signs up in your app."
+        answers: "How do I test the whole app in a real browser?"
+      - title: "Vitest: Testing types"
+        url: https://vitest.dev/guide/testing-types
+        do: "Read it and write one type test for the shared package."
+        answers: "How do I test that a type stays correct, not just a value?"
+    exercises:
+      - task: "Test the new note form with Testing Library: type a title, click Add, and check the new note is shown."
+        check: "The test uses getByRole and getByLabelText only, and it fails if you remove the input's label."
+      - task: "Write a test for code that uses Date.now(), then fix it with vi.useFakeTimers and vi.setSystemTime."
+        check: "The test passes on any day you run it."
+
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+      - title: "Node.js: The event loop, timers and process.nextTick()"
+        url: https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+        do: "Read it after the MDN overview."
+        answers: "How does one Node process answer many requests at the same time?"
+      - title: "Zod documentation"
+        url: https://zod.dev/
+        do: "Read the basic usage and the page on inferring types from a schema."
+        answers: "How do I check at run time that a request body really matches my TypeScript type?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Design the endpoints for the notes app (list, add, edit, delete) with methods and status codes."
+        check: "GET /notes 200, POST /notes 201 with a Location header, PUT or PATCH /notes/:id 200, DELETE /notes/:id 204, and 404 for an unknown id."
+
+  - topic: sql-in-practice
+    how: "The database turns your SQL into a plan: which index to use, in what order to join, which algorithm. An index is a sorted B-tree, so a lookup or range scan on its leading column takes a few page reads instead of reading the whole table. A transaction groups changes so they all happen or none do, and the isolation level decides what other transactions can see in the meantime."
+    resources:
+      - title: "Use The Index, Luke"
+        url: https://use-the-index-luke.com/
+        do: "Read the chapters on the anatomy of an index and the where clause."
+        answers: "Why is this query slow, and which index would help?"
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch the lectures on indexes (B+ trees), query execution and concurrency control."
+        answers: "How does a database work inside, below the SQL?"
+      - title: "PostgreSQL docs: Transactions"
+        url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+        do: "Read it, then the chapter on transaction isolation."
+        answers: "What happens to half-done changes when something fails?"
+      - title: "SQLBolt"
+        url: https://sqlbolt.com/
+        do: "Do every lesson; each one checks your query."
+        answers: "Can I write joins and group by without looking anything up?"
+    exercises:
+      - task: "In Postgres, fill a table with 1 million rows, run `EXPLAIN ANALYZE SELECT * FROM t WHERE email = '...'`, then add an index on email and run it again."
+        check: "The plan changes from Seq Scan to Index Scan and the time drops from many milliseconds to well under one."
+      - task: "Open two psql sessions. In the first, BEGIN and update a row without committing. Read that row in the second."
+        check: "The second session still sees the old value until the first one commits."
+
+  - topic: react-components-state
+    how: "A component is a function that React calls to get a description of the UI. Calling a state setter doesn't change the variable; it queues a re-render, and in that render useState returns the new value, so each render sees a fixed snapshot. React compares the new tree with the old one and keeps a component's state only while it stays at the same position with the same type and key."
+    resources:
+      - title: "react.dev: Render and commit"
+        url: https://react.dev/learn/render-and-commit
+        do: "Read it, then the next pages in order up to 'Updating arrays in state', with the challenges."
+        answers: "What does React do between my setState call and the screen changing?"
+      - title: "react.dev: State as a snapshot"
+        url: https://react.dev/learn/state-as-a-snapshot
+        do: "Read it and do all the challenges."
+        answers: "Why does count still show the old value right after setCount?"
+      - title: "react.dev: Preserving and resetting state"
+        url: https://react.dev/learn/preserving-and-resetting-state
+        do: "Read it and do the challenges."
+        answers: "Why did my input keep its text when I switched to another item?"
+      - title: "react.dev: Thinking in React"
+        url: https://react.dev/learn/thinking-in-react
+        do: "Follow the five steps on your own screen, not the example."
+        answers: "Where should each piece of state live?"
+    exercises:
+      - task: "Write a button whose handler calls `setCount(count + 1)` three times. Then change it to `setCount(c => c + 1)` three times."
+        check: "The first adds 1 per click (all three read the same snapshot), the second adds 3."
+      - task: "Render `<input />` inside a component, and switch between two items by changing a prop. Then add `key={item.id}`."
+        check: "Without the key the typed text stays; with it React treats each item as a new input and clears it."
+
+  - topic: react-data-forms
+    how: "An effect runs after React has updated the screen, to sync with something outside React like the network. Each render has its own effect, and the cleanup of the previous one runs first, which is how you cancel a stale request. Anything you can compute from props or state during render doesn't need an effect at all."
+    resources:
+      - title: "react.dev: Synchronizing with Effects"
+        url: https://react.dev/learn/synchronizing-with-effects
+        do: "Read it, including fetching data and the challenges."
+        answers: "When does an effect run, and why does it run twice in development?"
+      - title: "react.dev: You Might Not Need an Effect"
+        url: https://react.dev/learn/you-might-not-need-an-effect
+        do: "Read every case and do the challenges."
+        answers: "Which of my effects should be plain code in render or in an event handler?"
+      - title: "react.dev: Reacting to input with state"
+        url: https://react.dev/learn/reacting-to-input-with-state
+        do: "Read it and do the challenges."
+        answers: "How do I model a form's loading, error and success states?"
+      - title: "TanStack Query: Overview"
+        url: https://tanstack.com/query/latest/docs/framework/react/overview
+        do: "Read the overview and 'Important defaults'."
+        answers: "What do real apps add on top of fetch in an effect (cache, retries, refetch)?"
+    exercises:
+      - task: "Fetch /users/:id in an effect, change the id quickly, and slow the network to 3G in the dev tools."
+        check: "Without cleanup an older response can overwrite the newer one. An ignore flag or AbortController in the cleanup fixes it."
+      - task: "Find an effect that does setFullName(first + ' ' + last) and remove it."
+        check: "Computing fullName during render shows the same result with one render less and no flash of the old value."

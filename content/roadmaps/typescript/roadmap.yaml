@@ -5,6 +5,28 @@ lang: en
 summary: TypeScript is JavaScript with types. It runs in the browser and on servers, so one language covers a whole app. This path takes you from the JavaScript base to a typed full stack project with tests.
 outcome: write strict, well-typed TypeScript for both the front end and a Node back end, with tooling and tests set up the way teams do.
 capstone: A typed notes app. A shared package of types, a Node API and a React front end that both use those types, so changing a field shows every place to fix.
+job_ready:
+  expected:
+    - "Nobody hires a 'TypeScript developer' as such. The jobs are front-end, full stack or Node back-end roles where TypeScript is the language, so you need one of those sides as well."
+    - Turn on strict mode in a real project and fix the errors without reaching for any or as.
+    - Model data with unions and generics so wrong states can't be written, and read the type errors from libraries like React or Express.
+    - Validate everything that comes from outside (requests, API responses, files) at run time, because types disappear when the code runs.
+    - Set up and fix a project's tooling yourself, like tsconfig, a bundler, the linter and the test runner, instead of copying configs you don't understand.
+    - Work in a codebase with Git, pull requests and reviews, and explain your own project's choices in an interview while solving easy coding problems.
+  portfolio:
+    - "After stages 1 to 3: practice only. Typed scripts and a configured repo show you're learning, not that you can be hired."
+    - "After stages 4 and 5: the notes API with Postgres, shared types, input validation and tests. It starts to count once it runs with one command from the README."
+    - "After stage 6: the full notes app deployed with CI, where changing a shared type breaks the build in both the API and the web app. Show that in the README; it's the whole point of this path."
+    - "Then one project for a real person, or a fix merged into an open-source TypeScript library. A merged pull request in a project others use is strong proof that you can work in someone else's code."
+    - "What makes a project count: strict mode on, no any in your own code, a live link, tests in CI and a README that explains the structure."
+    - "What counts for little: tutorial clones and repositories where most types are any. Reviewers check that first."
+  reality:
+    - "TypeScript is now the default in most new JavaScript jobs, so it's expected rather than a bonus. It won't make you stand out alone; the projects and the interview do."
+    - "Entry-level front-end and full stack roles are crowded, and many applicants have the same tutorial projects. Most applications get no answer; that's normal and not a verdict on you."
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
+    - "Internships are the most realistic first step. Apply months ahead, to many companies, and follow up once. An end-of-studies internship that goes well often turns into the first job offer."
+    - "Freelance clients rarely ask for TypeScript by name. They ask for a website, a dashboard or a fix, and the language is your choice. Start with people you know; platforms full of low prices rarely work for beginners without reviews."
+    - "Clients check examples of similar work, a fixed price with a deadline, clear and fast replies, and whether you'll be there when it breaks."
 stages:
   - title: JavaScript first
     hours: 30
