@@ -69,47 +69,324 @@ Odoo Community is a resident ERP (installed on your own server). Odoo Online is 
 
 **Module structure.** An Odoo module is a folder. The usual content, from general Odoo practice and not from the course slides, is: a manifest file (`__manifest__.py`) with name, version and dependencies, Python `models`, XML `views`, `security` files for access rights, and optional `data`.
 
-## Learn (beginner)
+### Two comparisons the exam asks
 
-### Three floors
+The 2026 exam asked two "what is the difference" questions. Answer each one with what the two things describe, what they are made of and one example.
 
-Think of a restaurant.
+| | Technical architecture | Modular architecture |
+| --- | --- | --- |
+| Question it answers | On what does the ERP run? | How is the ERP cut into parts? |
+| Made of | Hardware, servers, tiers, network | Modules: stock, sales, finance, HR |
+| Example | Three tier on the company's intranet | Sales, stock and accounting modules over one database |
 
-- The **dining room** is the presentation: what the client sees and touches (the screen).
-- The **kitchen** is the application layer: it receives orders, cooks, sends the plate back (processing).
-- The **pantry** is the database: all the ingredients are stored there.
+| | Layered architecture (three tier) | SOA |
+| --- | --- | --- |
+| Cut by | Technical role | Business service |
+| The pieces | Presentation, application, database | Small independent services, such as a stock service or an invoice service |
+| How pieces talk | Each layer calls the next one | Standard messages in XML, whatever the network |
+| Strength | Screens, processing and data are kept apart | Easy to customise and to reuse a service |
 
-The client never goes to the pantry. They ask the waiter, the kitchen takes what it needs. That is three tier.
+SOA is not a fourth tier. It cuts the business level itself into services.
 
-### SOA is a team of specialists
+<details><summary>Check yourself: a company wants to add a new loyalty-card function without touching the rest of its ERP. Which style helps most?</summary>
 
-Instead of one big cook doing everything, you have a team: one person for salads, one for grills, one for desserts. They speak through standard order slips. If you want a new dessert, you only change the dessert person. That is **SOA**. The order slips are written in **XML**, a shared language everyone understands.
-
-### Web and cloud
-
-Web based means "use it from a browser". Cloud means the kitchen and pantry are in another building owned by a company. You pay less for equipment and can work from anywhere. The price is trust: your data lives at someone else's place.
-
-### Modules and processes
-
-A module is a department program: stock, sales, HR. A process is a story that crosses departments. For example "sell a product": the sales module takes the order, the stock module prepares it, the accounting module invoices it. Every step uses the same database.
-
-### Odoo in three words
-
-PostgreSQL (the pantry), Odoo server (the kitchen), web browser (the dining room).
-
-### Check yourself
-
-Four technical architectures?
-
-<details><summary>Answer</summary>
-
-Three tier, web based, SOA, cloud.
+SOA. The loyalty card becomes one more service that talks to the others through standard XML messages.
 
 </details>
 
+### Words from the QCM
+
+The 2026 DS had 30 multiple-choice questions. Several of them test these words about modules and technology.
+
+| Word | Meaning |
+| --- | --- |
+| CRM | Customer Relationship Management: the module for customer relations |
+| SCM | Supply Chain Management: the module for logistics flows and suppliers |
+| Client-server | The technical base of an ERP: clients send requests to a server |
+| EAI | Enterprise Application Integration: tools that connect existing applications |
+| Workflow | Automation of information flows and tasks between people and modules |
+| SaaS | Software as a Service: the ERP is rented and used online |
+
+The printed key of the 2026 DS reads EAI as "Automation". The course term is **Application**, so choose that option when it is offered.
+
+<details><summary>Check yourself: which module manages the logistics flows?</summary>
+
+SCM, Supply Chain Management. CRM is for customer relations.
+
+</details>
+
+### Odoo: four characteristics and a module
+
+When the exam asks for **four characteristics of Odoo**, give these:
+
+1. **Open source**: the Community edition is free and its code is open.
+2. **Modular**: you install only the apps you need (sales, stock, accounting).
+3. **Three tier**: a PostgreSQL database, the Odoo server with its ORM, and a web client in the browser.
+4. **Resident or hosted**: Community runs on your own server, Odoo Online is hosted.
+
+You can add a fifth: it suits SMEs, with a fast implementation close to the standard (OIM).
+
+An **Odoo module** is a folder. The slides only give the three components, so this layout comes from general Odoo practice. Here is a module called `bakery_orders`:
+
+```
+bakery_orders/
+├── __init__.py
+├── __manifest__.py
+├── models/
+│   ├── __init__.py
+│   └── bakery_order.py
+├── views/
+│   └── bakery_order_views.xml
+├── security/
+│   └── ir.model.access.csv
+└── data/
+    └── bakery_data.xml
+```
+
+- `__manifest__.py` describes the module: name, version, dependencies and the list of data files.
+- `models/` holds the Python classes that define the data and the business rules. The ORM turns them into PostgreSQL tables.
+- `views/` holds the XML screens: forms, lists and menus.
+- `security/` holds the access rights.
+- `data/` holds optional starting data.
+
+The manifest is a Python dictionary:
+
+```python
+{
+    'name': 'Bakery Orders',
+    'version': '1.0',
+    'depends': ['base', 'sale'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/bakery_order_views.xml',
+    ],
+}
+```
+
+<details><summary>Check yourself: which file says that the module needs the sales app?</summary>
+
+`__manifest__.py`, in its `depends` list (`'sale'`).
+
+</details>
+
+### Worked example: the architecture of a sports shop chain
+
+**Task** (2026 exam style): SportLine has six shops and one central warehouse. Shop staff must use the ERP on tablets. Later, SportLine wants to add a loyalty-card service without changing the rest. It chooses Odoo Community.
+
+1. What is the difference between the technical and the modular architecture of SportLine's ERP?
+2. Which technical styles fit the tablets and the future loyalty service?
+3. Which modules take part in the process "sell a bike in a shop"?
+4. Give four characteristics of Odoo.
+5. Give the structure of a module `sportline_loyalty`.
+
+**Step 1: technical versus modular.** The technical architecture is what the ERP runs on: SportLine's server, the network linking the six shops, and the three tiers. The modular architecture is how the ERP is cut: sales, stock, accounting and CRM modules, all over one database.
+
+**Step 2: the styles.** Tablets in the shops need a **web based** architecture: staff use a browser. The loyalty service fits **SOA**: it is one more service that talks through XML messages. If SportLine has no server room, a cloud server would also give access from anywhere, but its data would be kept by a third party.
+
+**Step 3: the modules.** Follow the sale. The sales module records the sale, the stock module takes the bike out of stock, the accounting module records the payment, and the CRM module adds the points to the client's file. The four modules share one database.
+
+**Step 4: Odoo.** Open source (Community), modular, three tier (PostgreSQL, Odoo server with ORM, web client), and resident since SportLine chose Community.
+
+**Step 5: the module.** A folder `sportline_loyalty/` with `__init__.py`, `__manifest__.py` (name, version, depends, data), `models/` (for example `loyalty_card.py`), `views/` (the XML forms and menus), `security/` (the access rights) and an optional `data/`.
+
+**Check the result.** Each answer names the two sides of the comparison or the full list the question asks for. Question 4 has exactly four characteristics, each with a short reason.
+
+### Common mistakes
+
+- **Answering "technical or modular" with one definition only.** Give both sides and one example of each.
+- **Calling SOA a fourth tier.** SOA cuts the business level into services. It is not a layer on top of the three tiers.
+- **Saying the web client reads PostgreSQL.** Only the Odoo server talks to the database, through the ORM.
+- **Calling Odoo Community hosted.** Community is resident. Odoo Online is the hosted one.
+- **Reading EAI as "Enterprise Application Automation".** It is Enterprise Application Integration.
+- **Swapping CRM and SCM.** CRM is for customers. SCM is for logistics and suppliers.
+- **Forgetting the manifest** when you describe an Odoo module. It is the file that makes the folder a module.
+
 ### In one sentence
 
-An ERP can be seen as a technical architecture (tiers, web, SOA, cloud), cut into modules that implement functions, all over one database on one server.
+An ERP runs on a technical architecture (three tier, web, SOA, cloud) and is cut into modules over one database. Odoo is the open source, three tier example.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Tell the technical architecture from the modular and the functional one, with an example.
+- Explain three tier and compare it with SOA.
+- Pick web or cloud for a short case, and give one risk.
+- Give the meaning of CRM, SCM, EAI, SaaS and workflow.
+- Give four characteristics of Odoo and the structure of an Odoo module.
+
+### Step 1: three ways to look at one ERP
+
+Think of a house.
+
+- The **technical** architecture is the foundations, the pipes and the wires: the servers and the network.
+- The **modular** architecture is the rooms: stock, sales, finance, HR.
+- The **functional** architecture is what you do in each room: invoicing, payroll, purchasing.
+
+All three describe the same ERP from a different side.
+
+<details><summary>Try it: "the ERP runs on a server in the company's basement". Which architecture is that about?</summary>
+
+The technical architecture, because it talks about the server, not about the modules.
+
+</details>
+
+### Step 2: three tier
+
+Think of a restaurant.
+
+| Tier | Restaurant | ERP |
+| --- | --- | --- |
+| 1. Presentation | The dining room | The screen the user sees |
+| 2. Application | The kitchen | The processing: compute, check, answer |
+| 3. Database | The pantry | All the company's data |
+
+The client never walks into the pantry. The kitchen fetches what it needs. In the same way, the user's screen never reads the database directly.
+
+<details><summary>Try it: in which tier is the total of an invoice computed?</summary>
+
+Tier 2, the application tier. It does the processing and then sends the result to the screen.
+
+</details>
+
+### Step 3: web and cloud
+
+**Web based** means the ERP is used through a browser, over the Internet. Phones and tablets work too.
+
+**Cloud** means the ERP server is in a data centre owned by another company. You buy less hardware and can work from anywhere. The price is trust: your data lives at someone else's place.
+
+<details><summary>Try it: give one risk of a cloud ERP.</summary>
+
+The company must trust a third party with its data.
+
+</details>
+
+### Step 4: SOA
+
+**SOA** means Service Oriented Architecture. Instead of one big cook, the kitchen has specialists: one for salads, one for grills, one for desserts. They pass standard order slips. To add a new dessert, you only change the dessert specialist.
+
+In an ERP, each specialist is a **service** (stock, invoicing). The order slips are messages in **XML**, a shared format.
+
+<details><summary>Try it: why is an ERP built with SOA easier to change?</summary>
+
+Because each service is independent. You change or add one service, and the others keep talking to it through the same standard messages.
+
+</details>
+
+### Step 5: modules and processes
+
+A **module** is the program of one activity: stock, sales, HR. A **process** is a chain of steps that crosses several modules.
+
+Example: "sell a product". The sales module takes the order. The stock module prepares it. The accounting module records the invoice. All three use the same database, so nobody types the order twice.
+
+<details><summary>Try it: which modules take part in "pay a supplier"?</summary>
+
+Purchasing (the order and the receipt) and accounting (the invoice and the payment).
+
+</details>
+
+### Step 6: the words of the QCM
+
+| Word | Say it like this |
+| --- | --- |
+| CRM | The module for customer relations |
+| SCM | The module for logistics flows and suppliers |
+| EAI | Enterprise Application Integration: connects existing applications |
+| Workflow | The automatic flow of tasks from one person to the next |
+| SaaS | Software as a Service: you rent the ERP online |
+| Client-server | The base of the technical architecture |
+
+<details><summary>Try it: what does EAI stand for?</summary>
+
+Enterprise Application Integration. The I is integration, not automation.
+
+</details>
+
+### Step 7: Odoo's three parts
+
+| Part | Role | Restaurant |
+| --- | --- | --- |
+| PostgreSQL | Stores the data and most of the settings | The pantry |
+| Odoo server, with the ORM | Holds the business logic and talks to PostgreSQL | The kitchen |
+| Web client | Shows forms and lists in the browser | The dining room |
+
+The **ORM** (object relational mapping) is the translator between Python objects and database tables.
+
+<details><summary>Try it: can the browser read PostgreSQL directly?</summary>
+
+No. The browser asks the Odoo server, and only the server, through the ORM, talks to PostgreSQL.
+
+</details>
+
+### Step 8: an Odoo module
+
+A module is a folder. Its parts:
+
+- `__manifest__.py`: the module's identity card (name, version, dependencies, data files);
+- `models/`: Python files that define the data;
+- `views/`: XML files that define the screens;
+- `security/`: who may read or change the data;
+- `data/`: optional starting data.
+
+<details><summary>Try it: which file lists the other modules this one needs?</summary>
+
+`__manifest__.py`, in its `depends` list.
+
+</details>
+
+### Exam recipe: "difference between technical and modular architecture"
+
+1. Technical: the infrastructure the ERP runs on (servers, network, tiers).
+2. Modular: how the ERP is cut into connected modules (stock, sales, finance).
+3. Give one example of each.
+4. Add that all modules share the single database.
+
+### Exam recipe: "layered architecture versus SOA"
+
+1. Layers cut by technical role: presentation, application, database.
+2. SOA cuts the business level into independent services.
+3. SOA services talk through standard XML messages, whatever the network.
+4. Conclude: SOA makes customising and reusing services easier.
+
+### Exam recipe: "Odoo characteristics and module structure"
+
+1. Four characteristics: open source, modular, three tier, resident or hosted.
+2. Name the three tiers: PostgreSQL, Odoo server with ORM, web client.
+3. Module: a folder with `__manifest__.py`, `models`, `views`, `security` and optional `data`.
+4. Say what each part holds in a few words.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** A dairy company has three plants and 40 sales representatives who visit shops. The representatives must take orders on their phones. The company picks Odoo Community.
+
+1. What is the difference between the technical and the modular architecture of an ERP?
+2. What is the difference between a layered architecture and SOA?
+3. Which technical style lets the representatives use their phones? Give one risk if the server is in the cloud.
+4. Give four characteristics of Odoo.
+5. Explain the structure of a module `dairy_visits` that records the visits.
+
+**Solution.**
+
+1. **Technical versus modular.** The technical architecture is the infrastructure: the servers, the network between the three plants and the tiers. The modular architecture is the cutting of the ERP into modules, such as sales, stock and production, all connected to one database.
+
+2. **Layers versus SOA.** Layers cut the system by technical role: presentation, application, database. SOA cuts the business level into independent services that exchange standard XML messages. SOA makes customisation and reuse easier.
+
+3. **Phones.** A web based architecture, because the representatives use a browser on their phones. If the server is in the cloud, the company must trust a third party with its data.
+
+4. **Odoo.** Open source, modular, three tier (PostgreSQL, Odoo server with ORM, web client), and resident in its Community edition.
+
+5. **The module.** A folder `dairy_visits/`. Its `__manifest__.py` gives the name, version, dependencies (for example `sale`) and data files. `models/` defines the visit data in Python. `views/` holds the XML forms and lists. `security/` sets who may see the visits. `data/` is optional.
+
+**Answer:** two comparisons with both sides, web based for the phones with the cloud trust risk, four Odoo characteristics, and a module folder with manifest, models, views and security.
+
+### Remember this
+
+- Three architectures: technical (what it runs on), modular (how it is cut), functional (what each module does).
+- Three tier: presentation, application, database.
+- SOA: independent services, standard XML messages, easy to change.
+- CRM = customers, SCM = logistics, EAI = Enterprise Application Integration.
+- Odoo: PostgreSQL + Odoo server with ORM + web client. Community is resident.
+- Odoo module: `__manifest__.py`, `models`, `views`, `security`, `data`.
 
 ## Key points
 
@@ -121,6 +398,7 @@ An ERP can be seen as a technical architecture (tiers, web, SOA, cloud), cut int
 - Processes cross departments and reach clients and suppliers.
 - ERP server: single database, access management, traceability.
 - Odoo: PostgreSQL + Odoo server with ORM + JavaScript web client.
+- Odoo module: a folder with `__manifest__.py`, `models` (Python), `views` (XML), `security` and optional `data`.
 
 ## Cards
 
@@ -157,6 +435,21 @@ A: PostgreSQL database server, Odoo application server with the ORM, and the web
 Q: Drawback of cloud ERP?
 A: The company must trust a third party to manage its data.
 
+Q: Four characteristics of Odoo?
+A: Open source (Community), modular, three tier (PostgreSQL, Odoo server with ORM, web client), and resident or hosted.
+
+Q: What is inside an Odoo module folder?
+A: `__manifest__.py`, `__init__.py`, `models` (Python data and rules), `views` (XML screens), `security` (access rights) and optional `data`.
+
+Q: What does `__manifest__.py` contain?
+A: The module's name, version, dependencies (`depends`) and the list of data files to load.
+
+Q: Is SOA a fourth tier?
+A: No. SOA cuts the business level into independent services that talk through standard XML messages.
+
+Q: CRM or SCM: which module handles logistics flows?
+A: SCM (Supply Chain Management). CRM handles customer relations.
+
 ## Quiz
 
 ### Which technology permits service integration in modern ERP?
@@ -190,6 +483,18 @@ A: The company must trust a third party to manage its data.
 - [ ] Proprietary
 > It is installed in-house. Odoo Online is the hosted version.
 
+### Which file lists the modules an Odoo module depends on?
+- [x] `__manifest__.py`
+- [ ] A file in `views/`
+- [ ] `ir.model.access.csv`
+> The `depends` key of the manifest lists them.
+
+### Shop staff must use the ERP on tablets. Which technical style fits best?
+- [ ] A single desktop application
+- [x] Web based
+- [ ] A separate database per shop
+> A browser on a tablet reaches a web based ERP.
+
 ## Practice
 
 1. Explain the difference between the technical architecture and the modular architecture of an ERP.
@@ -203,5 +508,14 @@ A: The company must trust a third party to manage its data.
    <details><summary>Solution</summary>
 
    A web based architecture (browser access through the Internet) and a cloud hosted ERP server, because both give access from any device without local installation.
+
+   </details>
+
+3. Explain the difference between a layered architecture and SOA, then give four characteristics of Odoo.
+   <details><summary>Solution</summary>
+
+   A layered (three tier) architecture cuts the system by technical role: presentation, application, database. SOA cuts the business level into small independent services that exchange standard XML messages, whatever the network, so services are easy to customise and reuse.
+
+   Odoo is open source (Community), modular, built on three tiers (PostgreSQL, the Odoo server with its ORM, the web client), and resident (Community) or hosted (Odoo Online).
 
    </details>
