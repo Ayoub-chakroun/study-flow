@@ -1,0 +1,305 @@
+# Deep resources for the Python roadmap, one card per topic.
+# how: the mechanism in a few sentences, the part tutorials skip.
+# resources: what to read or watch (do) and the question it answers (answers).
+# exercises: a task you can do, and a check that tells you whether you got it right.
+cards:
+  - topic: l1-py-types-operators
+    how: "A Python variable is a name attached to an object, and the object carries the type, not the name. Integers grow as large as memory allows, while floats are 64-bit binary fractions, so 0.1 can't be stored exactly. / always gives a float, // rounds down toward minus infinity, and % follows the same rule so that (a // b) * b + a % b == a."
+    resources:
+      - title: "Harvard CS50's Introduction to Programming with Python"
+        url: https://cs50.harvard.edu/python/
+        do: "Watch lectures 0 to 2 and do the problem sets; check50 tests every answer."
+        answers: "Can I write small programs on my own, with feedback on each one?"
+      - title: "Python tutorial: An informal introduction to Python"
+        url: https://docs.python.org/3/tutorial/introduction.html
+        do: "Read it with an interpreter open and type every example."
+        answers: "What do numbers, strings and operators really do?"
+      - title: "Python tutorial: Floating-point arithmetic, issues and limitations"
+        url: https://docs.python.org/3/tutorial/floatingpoint.html
+        do: "Read it fully."
+        answers: "Why is 0.1 + 0.2 not 0.3, and what should I use for money?"
+    exercises:
+      - task: "Run `0.1 + 0.2 == 0.3`, then the same with `from decimal import Decimal` and Decimal('0.1')."
+        check: "False with floats, True with Decimal built from strings. Money in the tracker should use Decimal or whole cents."
+      - task: "Predict, then run: `7 // 2`, `-7 // 2`, `-7 % 2`, `2 ** 100`."
+        check: "3, -4, 1, and a 31-digit integer with no overflow."
+
+  - topic: l1-py-conditions
+    how: "if doesn't need a boolean: every object is either truthy or falsy, and 0, empty strings, empty collections and None are falsy. and and or stop as soon as the answer is known and return one of their operands, not True or False. That's why `name or 'guest'` works as a default."
+    resources:
+      - title: "Python docs: Truth value testing"
+        url: https://docs.python.org/3/library/stdtypes.html#truth-value-testing
+        do: "Read it and the boolean operations section right after."
+        answers: "Which values count as false, and what do and and or return?"
+      - title: "Python tutorial: More control flow tools"
+        url: https://docs.python.org/3/tutorial/controlflow.html
+        do: "Read the if and match sections."
+        answers: "How do if, elif and match work?"
+      - title: "Harvard CS50's Introduction to Programming with Python"
+        url: https://cs50.harvard.edu/python/
+        do: "Do the problem set for lecture 1 (conditionals)."
+        answers: "Can I turn a rule written in words into correct conditions?"
+    exercises:
+      - task: "Write `x = 5` then `if x == 1 or 2: print('yes')`."
+        check: "It prints yes, because it reads as (x == 1) or 2, and 2 is truthy. Write `x in (1, 2)` instead."
+      - task: "Run `print([] or 'empty')`, `print(0 and 1/0)` and `print('a' and 'b')`."
+        check: "empty, 0 (the division never runs), and b."
+
+  - topic: l1-py-loops
+    how: "A for loop asks the object for an iterator and calls next() on it until it raises StopIteration, so the same loop works on lists, files, dictionaries and generators. range doesn't build a list; it computes each number when asked. A loop's else runs only if the loop wasn't stopped by break."
+    resources:
+      - title: "Ned Batchelder: Loop like a native (PyCon 2013)"
+        url: https://www.youtube.com/watch?v=EnSu9hHGq5o
+        do: "Watch the whole talk."
+        answers: "How does for really work, and how do I stop writing index loops?"
+      - title: "Python tutorial: More control flow tools"
+        url: https://docs.python.org/3/tutorial/controlflow.html
+        do: "Read the for, range, break, continue and loop else sections."
+        answers: "What can a loop do besides counting?"
+      - title: "Python glossary: iterator"
+        url: https://docs.python.org/3/glossary.html#term-iterator
+        do: "Read the iterator and iterable entries."
+        answers: "What is the difference between an iterable and an iterator?"
+    exercises:
+      - task: "Remove every even number from [2, 4, 6, 7] with a for loop that calls remove() on the same list."
+        check: "You get [4, 7], not [7]: the list shifts under the loop. Build a new list instead, like [x for x in nums if x % 2]."
+      - task: "Search a list for a value with for, break and a loop else that prints 'not found'."
+        check: "The else prints only when the value is missing, with no flag variable needed."
+
+  - topic: l1-py-collections
+    how: "A list is a resizable array of references: appending at the end is fast, inserting at the front moves every item. A dict and a set are hash tables, so looking up a key takes about the same time with 10 items or 10 million. Putting the same list into two places shares it, because only the reference is copied."
+    resources:
+      - title: "Python tutorial: Data structures"
+        url: https://docs.python.org/3/tutorial/datastructures.html
+        do: "Read it fully, including comprehensions, sets and dictionaries."
+        answers: "What can each collection do, and how do I loop over it?"
+      - title: "Python docs: Time complexity of operations on built-in types"
+        url: https://docs.python.org/3/library/time-complexity.html
+        do: "Look up append, insert, in and pop for list, set and dict."
+        answers: "Which operations are fast and which get slower as the collection grows?"
+      - title: "Ned Batchelder: Facts and myths about Python names and values"
+        url: https://nedbatchelder.com/text/names.html
+        do: "Read it fully."
+        answers: "Why did changing one list change another one?"
+    exercises:
+      - task: "Run `grid = [[0] * 3] * 3; grid[0][0] = 1; print(grid)`."
+        check: "All three rows show 1, because they're the same list three times. Use [[0] * 3 for _ in range(3)]."
+      - task: "Time `99999 in data` with data as a list of 100,000 numbers, then as a set (use timeit)."
+        check: "The set is thousands of times faster, because the list checks items one by one."
+
+  - topic: python-basics
+    how: "Everything in Python is an object, including functions, classes and modules. Importing a module runs its file once and caches it, which is why code at the top level of a module runs on import. == compares values through __eq__, while is checks whether two names point at the very same object."
+    resources:
+      - title: "Python tutorial: Modules"
+        url: https://docs.python.org/3/tutorial/modules.html
+        do: "Read it, including the part on __name__ == '__main__'."
+        answers: "What happens when I import a file?"
+      - title: "Python reference: Data model"
+        url: https://docs.python.org/3/reference/datamodel.html
+        do: "Read section 3.1 (objects, values and types) and skim the special method names."
+        answers: "What is an object in Python, and how do operators call methods?"
+      - title: "Harvard CS50's Introduction to Programming with Python"
+        url: https://cs50.harvard.edu/python/
+        do: "Do the problem sets for lectures 3 to 5 (exceptions, libraries, unit tests)."
+        answers: "Can I structure a program across modules and test it?"
+    exercises:
+      - task: "Put `print('loaded')` at the top of a module and import it twice from another file."
+        check: "It prints once: the second import uses the cached module in sys.modules."
+      - task: "Compare `[1, 2] == [1, 2]` with `[1, 2] is [1, 2]`."
+        check: "True, then False: equal values, but two different objects. Use is only for None."
+
+  - topic: python-collections-functions
+    how: "def creates a function object when that line runs, and default values are evaluated once at that moment, so a mutable default is shared between calls. A function that uses a variable from an enclosing function keeps a reference to that variable (a closure), not a copy of its value. *args and **kwargs collect extra positional and keyword arguments into a tuple and a dict."
+    resources:
+      - title: "Python tutorial: More on defining functions"
+        url: https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions
+        do: "Read it fully, including default values, keyword arguments and lambda."
+        answers: "How do arguments get matched to parameters?"
+      - title: "Python FAQ: Why are default values shared between objects?"
+        url: https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects
+        do: "Read it, then the FAQ entries around it."
+        answers: "Why does my function remember items from the last call?"
+      - title: "Ned Batchelder: Python names and values (PyCon 2015 talk)"
+        url: https://nedbatchelder.com/text/names1.html
+        do: "Watch the whole talk."
+        answers: "What exactly is passed to a function, and when does it get changed?"
+    exercises:
+      - task: "Write `def add(item, items=[]): items.append(item); return items` and call add(1) then add(2)."
+        check: "The second call returns [1, 2]. Use items=None and create the list inside the function."
+      - task: "Build `fs = [lambda: i for i in range(3)]` and print [f() for f in fs]."
+        check: "[2, 2, 2]: each lambda reads i when called, not when created. `lambda i=i: i` captures the value."
+
+  - topic: python-idioms
+    how: "A generator function pauses at each yield and keeps its local state, so it produces items one at a time instead of building a whole list in memory. A with block calls the object's __enter__ and __exit__, which guarantees cleanup even when an exception is raised. Python favours trying an operation and handling the exception (EAFP) over checking first, because the check can go stale."
+    resources:
+      - title: "Raymond Hettinger: Transforming code into beautiful, idiomatic Python (PyCon 2013)"
+        url: https://www.youtube.com/watch?v=OSGv2VnC0go
+        do: "Watch it and rewrite one of your own scripts with what you learn."
+        answers: "What does idiomatic Python look like, and why is it faster to read?"
+      - title: "Python docs: itertools"
+        url: https://docs.python.org/3/library/itertools.html
+        do: "Read the function list and the recipes section."
+        answers: "Which loops are already written for me?"
+      - title: "Python docs: dataclasses"
+        url: https://docs.python.org/3/library/dataclasses.html
+        do: "Read the module overview, field() and frozen."
+        answers: "How do I make a small data class without boilerplate?"
+      - title: "Python docs: contextlib"
+        url: https://docs.python.org/3/library/contextlib.html
+        do: "Read contextmanager and suppress."
+        answers: "How do I write my own with block?"
+    exercises:
+      - task: "Read a 1 GB CSV with a generator that yields one parsed row at a time, and watch memory in the task manager. Then do it with readlines()."
+        check: "The generator stays at a few megabytes; readlines() loads the whole file into memory."
+      - task: "Write a `timer()` context manager with @contextmanager that prints how long its block took, and raise an exception inside the block."
+        check: "The time still prints, because the code after yield runs in a finally."
+
+  - topic: python-tooling-testing
+    how: "A virtual environment is a folder with its own python and site-packages, so each project gets its own versions of libraries. A lock file records the exact version of every package, so the same install works on every machine and in CI. pytest rewrites your assert statements so a failure shows both values, and fixtures build what each test needs and clean it up after."
+    resources:
+      - title: "Python Packaging User Guide: Installing packages"
+        url: https://packaging.python.org/en/latest/tutorials/installing-packages/
+        do: "Read it, including the virtual environments part."
+        answers: "Where do packages go, and why do I need a virtual environment?"
+      - title: "uv documentation"
+        url: https://docs.astral.sh/uv/
+        do: "Read the guide on working on projects and the concept page on locking."
+        answers: "How do I manage a project's dependencies and lock file?"
+      - title: "pytest: Get started"
+        url: https://docs.pytest.org/en/stable/getting-started.html
+        do: "Read it, then the 'How to use fixtures' guide."
+        answers: "How do I write tests and share setup between them?"
+      - title: "mypy: Getting started"
+        url: https://mypy.readthedocs.io/en/stable/getting_started.html
+        do: "Read it and run mypy --strict on the tracker."
+        answers: "What do type hints catch before the code runs?"
+    exercises:
+      - task: "Run `python -c 'import sys; print(sys.prefix)'` inside and outside your virtual environment."
+        check: "The two paths differ; inside, it points at the project's .venv folder."
+      - task: "Write a function that returns a category or None, then use the result's .upper() without a check, and run mypy."
+        check: "mypy reports that the value may be None, before you ever run the code."
+
+  - topic: data-exploration-pandas
+    how: "A DataFrame is a set of columns, each stored as a NumPy array of one type, so whole-column operations run in compiled code instead of a Python loop. Operations between two Series line up rows by their index labels, not by position, and fill missing matches with NaN. groupby splits rows into groups, applies a function to each and combines the results."
+    resources:
+      - title: "Wes McKinney: Python for Data Analysis, 3rd edition (free online)"
+        url: https://wesmckinney.com/book/
+        do: "Read chapters 5 (getting started with pandas), 7 (data cleaning) and 10 (aggregation and group operations)."
+        answers: "How does pandas work, from the person who wrote it?"
+      - title: "pandas user guide: Group by"
+        url: https://pandas.pydata.org/docs/user_guide/groupby.html
+        do: "Read split-apply-combine, aggregation and transformation."
+        answers: "How do I summarise data per category or per month?"
+      - title: "Kaggle Learn: Pandas"
+        url: https://www.kaggle.com/learn/pandas
+        do: "Do all the lessons; each exercise checks your answer (free account)."
+        answers: "Can I clean and summarise a table without looking anything up?"
+    exercises:
+      - task: "Sum a 1-million-row column with a Python for loop, then with df['amount'].sum(), and time both."
+        check: "The pandas version is tens to hundreds of times faster, because the loop runs in compiled code."
+      - task: "Add pd.Series([1, 2], index=['a', 'b']) and pd.Series([10, 20], index=['b', 'c'])."
+        check: "a is NaN, b is 12, c is NaN: the values were matched by label, not position."
+
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+      - title: "FastAPI: Concurrency and async / await"
+        url: https://fastapi.tiangolo.com/async/
+        do: "Read it fully, then the first chapters of the FastAPI tutorial."
+        answers: "When should a FastAPI endpoint be async def, and what happens if it blocks?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Design the endpoints for the finance tracker's transactions (list, add, edit, delete) with methods and status codes."
+        check: "GET /transactions 200, POST /transactions 201 with a Location header, PUT or PATCH /transactions/:id 200, DELETE /transactions/:id 204, and 404 for an unknown id."
+
+  - topic: sql-in-practice
+    how: "The database turns your SQL into a plan: which index to use, in what order to join, which algorithm. An index is a sorted B-tree, so a lookup or range scan on its leading column takes a few page reads instead of reading the whole table. A transaction groups changes so they all happen or none do, and the isolation level decides what other transactions can see in the meantime."
+    resources:
+      - title: "Use The Index, Luke"
+        url: https://use-the-index-luke.com/
+        do: "Read the chapters on the anatomy of an index and the where clause."
+        answers: "Why is this query slow, and which index would help?"
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch the lectures on indexes (B+ trees), query execution and concurrency control."
+        answers: "How does a database work inside, below the SQL?"
+      - title: "PostgreSQL docs: Transactions"
+        url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+        do: "Read it, then the chapter on transaction isolation."
+        answers: "What happens to half-done changes when something fails?"
+      - title: "SQLBolt"
+        url: https://sqlbolt.com/
+        do: "Do every lesson; each one checks your query."
+        answers: "Can I write joins and group by without looking anything up?"
+    exercises:
+      - task: "In Postgres, fill a table with 1 million rows, run `EXPLAIN ANALYZE SELECT * FROM t WHERE email = '...'`, then add an index on email and run it again."
+        check: "The plan changes from Seq Scan to Index Scan and the time drops from many milliseconds to well under one."
+      - task: "Open two psql sessions. In the first, BEGIN and update a row without committing. Read that row in the second."
+        check: "The second session still sees the old value until the first one commits."
+
+  - topic: api-auth-security
+    how: "A server can't trust anything the browser sends, so after login it hands out a session id or signed token and checks it on every request. A session cookie set with HttpOnly, Secure and SameSite can't be read by scripts and isn't sent by other sites' forms, which blocks most cookie theft and CSRF. Passwords are stored as slow salted hashes (bcrypt, Argon2), so a leaked database doesn't reveal them."
+    resources:
+      - title: "OWASP Top 10"
+        url: https://top10.owasp.org/
+        do: "Read the top five entries with their examples."
+        answers: "Which mistakes actually get web apps hacked?"
+      - title: "OWASP: Session Management Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+        do: "Read the cookie attributes and session lifetime sections."
+        answers: "Which cookie flags do I need, and why each one?"
+      - title: "OWASP: Password Storage Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+        do: "Read it fully."
+        answers: "Why not SHA-256, and what are salt and work factor for?"
+      - title: "PortSwigger Web Security Academy"
+        url: https://portswigger.net/web-security
+        do: "Do the apprentice labs on authentication, SQL injection and CSRF (free account)."
+        answers: "What does an attack on my own app look like from the attacker's side?"
+    exercises:
+      - task: "Log in to your app, open the dev tools console and run `document.cookie`."
+        check: "If your session cookie shows up, it's missing HttpOnly and any injected script could steal it."
+      - task: "Hash the same password twice with bcrypt (or argon2-cffi in Python) and compare the outputs."
+        check: "The two hashes differ because each has its own salt, yet checking the password succeeds against both."
+
+  - topic: python-concurrency
+    how: "In standard CPython, the global interpreter lock lets only one thread run Python bytecode at a time, so threads speed up waiting on the network or disk but not number crunching; processes get around it by each having their own interpreter. asyncio runs many tasks in one thread and switches only at await, so one blocking call freezes all of them. Measure with a profiler before changing anything, because the slow part is rarely where you guess."
+    resources:
+      - title: "David Beazley: Python concurrency from the ground up (PyCon 2015)"
+        url: https://www.youtube.com/watch?v=MCs5OvhV9S4
+        do: "Watch the whole talk; he builds threads, processes and async from scratch."
+        answers: "What do threads, processes and async each really do?"
+      - title: "Python docs: concurrent.futures"
+        url: https://docs.python.org/3/library/concurrent.futures.html
+        do: "Read the ThreadPoolExecutor and ProcessPoolExecutor examples."
+        answers: "How do I run work in parallel with the least code?"
+      - title: "Python docs: asyncio"
+        url: https://docs.python.org/3/library/asyncio.html
+        do: "Read the coroutines and tasks page."
+        answers: "How do async and await work, and what is an event loop?"
+      - title: "Python docs: profile and cProfile"
+        url: https://docs.python.org/3/library/profile.html
+        do: "Read it and profile the CSV import with cProfile."
+        answers: "Where does my program actually spend its time?"
+    exercises:
+      - task: "Run a CPU-heavy function 4 times with a ThreadPoolExecutor, then with a ProcessPoolExecutor, and time both."
+        check: "Threads take about as long as running them one after another; processes are close to 4 times faster on 4 cores."
+      - task: "Inside an async function, call time.sleep(2) while other tasks run, then replace it with await asyncio.sleep(2)."
+        check: "time.sleep freezes every task for 2 seconds; asyncio.sleep lets them run."
