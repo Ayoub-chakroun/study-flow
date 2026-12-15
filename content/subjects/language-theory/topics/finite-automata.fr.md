@@ -119,65 +119,268 @@ La suite du chapitre lève les deux restrictions : un **AFN** peut être incompl
 2. Depuis un ensemble $M$ avec le symbole $a$, on va vers l'union des $\delta(q, a)$ pour $q \in M$.
 3. On répète jusqu'à ce qu'aucun nouvel ensemble n'apparaisse. Un ensemble est final s'il contient un état final de l'AFN.
 
+### Construire un AFD à partir d'une description
+
+Pour construire un automate pour un langage, donne à chaque état **une seule chose à retenir** sur ce qui a été lu. Nomme l'état par ce sens, comme « rien lu encore » ou « la dernière lettre est lue ».
+
+Remplis ensuite le reste :
+
+1. L'état initial veut dire « rien lu encore ».
+2. Depuis chaque état, trace une flèche par lettre, vers l'état dont le sens est maintenant vrai.
+3. Un état est final si le mot peut s'arrêter là.
+4. Envoie chaque mouvement qui casse le modèle vers un état poubelle.
+
+Exemple : les mots sur $\{a, b\}$ qui commencent par $ab$. L'état 0 veut dire « rien lu », 1 « $a$ lu », 2 « $ab$ lu, n'importe quoi peut suivre ». Donc $0 \xrightarrow{a} 1 \xrightarrow{b} 2$, l'état 2 boucle sur $a$ et $b$, et seul 2 est final. Tous les autres mouvements vont à la poubelle.
+
+<details><summary>Vérifie-toi : construis un AFD sur {a, b} pour les mots avec exactement un b.</summary>
+
+L'état $q_0$ veut dire « pas encore de $b$ » et boucle sur $a$. Lire $b$ mène à $q_1$, « un $b$ », qui est final et boucle sur $a$. Un deuxième $b$ mène de $q_1$ à la poubelle. Cet automate reconnaît $a^*ba^*$.
+
+</details>
+
+### L'union de deux langages
+
+$L_1 \cup L_2$ contient les mots qui sont dans $L_1$, dans $L_2$, ou dans les deux. Si $e_1$ et $e_2$ sont leurs expressions, $e_1 + e_2$ est une expression de l'union. L'union de deux langages réguliers est toujours régulière.
+
+Pour avoir un seul automate, ajoute un **nouvel état initial** $\iota$. Recopie sur $\iota$ chaque flèche qui sort du départ du premier automate, et chaque flèche qui sort du départ du second. Rends $\iota$ final si l'un des deux départs était final.
+
+Le résultat peut avoir deux flèches de même lettre qui sortent de $\iota$ : c'est alors un AFN. La construction par sous-ensembles le transforme en AFD.
+
+<details><summary>Vérifie-toi : quels mots sont à la fois dans b*a*b et dans ab* ?</summary>
+
+Seulement $ab$. Dans $b^*a^*b$, le mot doit finir par exactement un $b$ après le bloc de $a$. Donc $abb$ n'y est pas, et $ab$ est le seul mot de $ab^*$ qui convient.
+
+</details>
+
+### Exemple résolu : deux automates et leur union
+
+**Énoncé.** Sur $\{a, b\}$, soit $L_1 = \{ b^n a^m b \mid n, m \ge 0 \}$ et $L_2 = \{ a b^n \mid n \ge 0 \}$.
+
+1. Construire un AFD pour $L_1$.
+2. Construire un AFD pour $L_2$.
+3. Décrire $L_3 = L_1 \cup L_2$.
+
+**Étape 1 : ce que $L_1$ doit retenir.** Un mot de $L_1$, ce sont des $b$, puis des $a$, puis un dernier $b$. Quatre sens suffisent :
+
+- $p_0$ : rien lu encore.
+- $p_1$ : seulement des $b$ jusqu'ici, au moins un. Le dernier peut être le $b$ final, donc $p_1$ est final.
+- $p_2$ : au moins un $a$ lu, on attend le $b$ final.
+- $p_3$ : le $b$ final après le bloc de $a$ est lu. Il est final, et rien ne peut suivre.
+
+| État | sur a | sur b |
+| --- | --- | --- |
+| $p_0$ | $p_2$ | $p_1$ |
+| $p_1$ (final) | $p_2$ | $p_1$ |
+| $p_2$ | $p_2$ | $p_3$ |
+| $p_3$ (final) | poubelle | poubelle |
+
+Le mot $b$ seul est dans $L_1$, avec $n = m = 0$ : c'est pour cela que $p_1$ est final. Pour rendre l'automate complet, ajoute la poubelle $p_4$, qui boucle sur $a$ et $b$.
+
+**Étape 2 : $L_2$.** L'état $q_0$ est le départ, et $q_1$ veut dire « le premier $a$ est lu ». Flèches : $q_0 \xrightarrow{a} q_1$ et $q_1 \xrightarrow{b} q_1$. Seul $q_1$ est final. Un $b$ depuis $q_0$, ou un $a$ depuis $q_1$, mène à la poubelle.
+
+```mermaid
+flowchart LR
+  p0((p0)) -- a --> p2((p2))
+  p0 -- b --> p1(((p1)))
+  p1 -- b --> p1
+  p1 -- a --> p2
+  p2 -- a --> p2
+  p2 -- b --> p3(((p3)))
+  q0((q0)) -- a --> q1(((q1)))
+  q1 -- b --> q1
+```
+
+<p class="caption">Les doubles cercles sont finaux. La poubelle et ses flèches sont omises pour garder le dessin petit.</p>
+
+**Étape 3 : l'union.** $L_3$ est l'ensemble des mots $b^n a^m b$, avec les mots $ab^n$. En expression : $b^*a^*b + ab^*$. Le mot $ab$ est dans les deux langages. $L_3$ est régulier, car l'union de deux langages réguliers est régulière.
+
+**Vérifie le résultat.** $bab$ fait $p_0 \to p_1 \to p_2 \to p_3$ et il est accepté. $ba$ s'arrête en $p_2$, qui n'est pas final, et il n'est pas dans $L_2$ non plus. Tester chaque mot jusqu'à la longueur 10 donne la même réponse pour les automates et pour les expressions.
+
 ### Erreurs fréquentes
 
 - Dire qu'un diagramme est déterministe alors qu'une transition manque. Dans ce cours, déterministe signifie **complet et non ambigu**.
 - Dessiner l'état poubelle en double cercle.
 - Accepter un mot parce que le chemin passe par un état final. Seul l'état après le **dernier** symbole compte.
 - Oublier la colonne FIN dans une table de transition.
-
-## Learn (beginner)
-
-### Une machine qui ne dit que oui ou non
-
-Imagine un tourniquet qui lit un code de ticket caractère par caractère. Il a quelques positions (états) et passe de l'une à l'autre selon le caractère lu. Quand le code se termine, une lumière verte signifie « accepté », une rouge « rejeté ». C'est un automate fini.
-
-### Lire le dessin
-
-- Les cercles sont des **états**. La petite flèche montre où on commence.
-- Les flèches sont des **transitions** : « si tu lis ce symbole, va là ».
-- Un double cercle est un état **final** : si tu termines là, le mot est accepté.
-
-Pour tester un mot, pose ton doigt sur l'état de départ et suis une flèche par symbole. Quand le mot est fini, regarde où est ton doigt.
-
-### La table, c'est le même dessin
-
-Une table est plus facile à vérifier qu'un dessin. Chaque ligne est un état, chaque colonne un symbole, et la case dit où aller. La colonne FIN dit ce qui se passe quand le mot se termine : ACCEPTE pour un état final, ERREUR sinon.
-
-### Exactement une flèche : déterministe
-
-Pour qu'une machine n'hésite jamais, chaque état a besoin d'**exactement une** flèche par symbole. Zéro flèche veut dire qu'elle ne sait pas quoi faire (pas complet). Deux flèches veut dire qu'elle ne peut pas choisir (ambigu). Exactement une veut dire **déterministe**.
-
-S'il manque des flèches, ajoute un état « poubelle ». Toutes les flèches manquantes y vont, et une fois dans la poubelle, on y reste et le mot est rejeté.
-
-### Exemple : « un ou plusieurs b, puis un a, puis des b »
-
-États $\alpha$ (départ), $\beta$, $\gamma$ (final) et la poubelle $\delta$ :
-
-- $\alpha \xrightarrow{b} \beta$, $\beta \xrightarrow{b} \beta$ : au moins un $b$.
-- $\beta \xrightarrow{a} \gamma$ : exactement un $a$.
-- $\gamma \xrightarrow{b} \gamma$ : un nombre quelconque de $b$.
-- Toutes les autres flèches vont vers $\delta$.
-
-`bbab` est accepté. `ab` est rejeté : depuis $\alpha$, un $a$ va directement à la poubelle.
-
-### Vérifie-toi
-
-<details><summary>Quand le mot vide est-il accepté ?</summary>
-
-Quand l'état initial est aussi un état final. Aucun symbole n'est lu, donc on reste au départ.
-
-</details>
-
-<details><summary>Un état a deux flèches étiquetées a. L'automate est-il déterministe ?</summary>
-
-Non, il est ambigu. Déterministe demande exactement une flèche par symbole.
-
-</details>
+- **Rendre $p_1$ non final dans $b^*a^*b$.** Le mot $b$ seul est dans le langage, avec $n = m = 0$.
+- **Laisser des flèches après une dernière lettre imposée.** Dans $b^*a^*b$, rien ne peut suivre le dernier $b$ : chaque flèche depuis $p_3$ va à la poubelle.
+- **Dessiner une union avec deux états initiaux.** Un automate a un seul état initial. Ajoute-en un nouveau qui recopie les flèches des deux départs.
 
 ### En une phrase
 
-Un AFD $(S, \Sigma, \delta, \iota, F)$ a exactement une flèche par état et par symbole, et accepte un mot si sa lecture depuis $\iota$ se termine dans un état final.
+Construis un AFD en donnant à chaque état une seule chose à retenir, une flèche par lettre, et une poubelle pour le reste. Pour une union, écris $e_1 + e_2$, ou ajoute un nouveau départ qui recopie les deux départs.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Tester si un mot est accepté, en suivant les flèches.
+- Dire si un diagramme est complet, non ambigu et déterministe.
+- Construire un AFD et sa table pour un langage comme $b^*a^*b$.
+- Décrire l'union de deux langages, avec son expression.
+
+### Étape 1 : une machine qui ne dit que oui ou non
+
+Imagine un tourniquet qui lit un code de ticket un caractère à la fois. Il a quelques positions, appelées **états**, et passe de l'une à l'autre selon le caractère lu. Quand le code se termine, une lumière verte veut dire « accepté » et une rouge « refusé ».
+
+C'est un **automate fini**. Sa seule mémoire est l'état où il se trouve. Il ne revient jamais en arrière, et il n'écrit jamais rien.
+
+<details><summary>Essaie : pourquoi une telle machine ne peut-elle pas compter jusqu'à n'importe quel nombre ?</summary>
+
+Elle a un nombre fixe d'états, et chaque état est sa seule mémoire. Pour retenir n'importe quel compte, il lui faudrait un nouvel état par nombre, donc une infinité.
+
+</details>
+
+### Étape 2 : lire le dessin et tester un mot
+
+- Les cercles sont les **états**. Une petite flèche marque l'état **initial**, où tu commences.
+- Les flèches sont les **transitions** : « si tu lis cette lettre, va là ».
+- Un double cercle est un état **final** : si le mot finit là, il est accepté.
+
+Pour tester un mot, pose ton doigt sur l'état initial. Suis une flèche par lettre. Quand le mot est fini, regarde où est ton doigt : final veut dire accepté.
+
+Exemple : les états $\alpha$ (départ), $\beta$, $\gamma$ (final), avec $\alpha \xrightarrow{b} \beta$, $\beta \xrightarrow{b} \beta$, $\beta \xrightarrow{a} \gamma$ et $\gamma \xrightarrow{b} \gamma$. Pour $bbab$ : $\alpha \to \beta \to \beta \to \gamma \to \gamma$. Il finit en $\gamma$, donc il est accepté.
+
+<details><summary>Essaie : bba est-il accepté ? Et bb ?</summary>
+
+$bba$ : $\alpha \to \beta \to \beta \to \gamma$, final, donc accepté. $bb$ : $\alpha \to \beta \to \beta$. Le mot finit en $\beta$, qui n'est pas final, donc il est refusé. Passer près d'un état final ne compte pas.
+
+</details>
+
+### Étape 3 : la table, c'est le même dessin
+
+Une table est plus facile à vérifier qu'un dessin. Chaque ligne est un état, chaque colonne une lettre, et la case dit où aller. La colonne FIN dit ce qui se passe quand le mot se termine : ACCEPTE pour un état final, ERREUR pour les autres.
+
+| État | a | b | FIN |
+| --- | --- | --- | --- |
+| $\alpha$ | $\delta$ | $\beta$ | ERREUR |
+| $\beta$ | $\gamma$ | $\beta$ | ERREUR |
+| $\gamma$ | $\delta$ | $\gamma$ | ACCEPTE |
+| $\delta$ | $\delta$ | $\delta$ | ERREUR |
+
+La ligne $\alpha$ dit : lire $a$ mène à $\delta$, lire $b$ mène à $\beta$. Ici $\delta$ est un état poubelle, expliqué à l'étape suivante.
+
+<details><summary>Essaie : avec la table, où finit ab ?</summary>
+
+En $\delta$. Depuis $\alpha$, $a$ mène à $\delta$, et $\delta$ reste sur lui-même avec $b$. La case FIN de $\delta$ est ERREUR, donc $ab$ est refusé.
+
+</details>
+
+### Étape 4 : exactement une flèche par lettre
+
+Pour une machine qui n'hésite jamais, chaque état a besoin d'**exactement une** flèche pour chaque lettre.
+
+- Zéro flèche pour une lettre : la machine est bloquée. Elle n'est **pas complète**.
+- Deux flèches pour la même lettre : elle ne peut pas choisir. Elle est **ambiguë**.
+- Exactement une flèche : elle est **déterministe** (complète et non ambiguë).
+
+Pour remplir les flèches manquantes, ajoute un **état poubelle**. Il n'est pas final, et il boucle sur chaque lettre. Chaque flèche manquante y va, et une fois là, le mot est refusé.
+
+<details><summary>Essaie : un état n'a pas de flèche pour b, et un autre a deux flèches pour a. Qu'est-ce qui ne va pas ?</summary>
+
+Le premier casse la complétude, le second casse la non-ambiguïté. Le diagramme n'est donc pas déterministe. Une poubelle règle le premier problème, mais le second demande la construction par sous-ensembles.
+
+</details>
+
+### Étape 5 : construire un AFD à partir d'une description
+
+Donne à chaque état une seule chose à retenir. Prends « exactement un $b$ » sur $\{a, b\}$ :
+
+1. $q_0$ veut dire « pas encore de $b$ ». C'est le départ. Lire $a$ ne change rien, donc $q_0 \xrightarrow{a} q_0$.
+2. Lire $b$ veut dire « un $b$ » : $q_0 \xrightarrow{b} q_1$.
+3. En $q_1$, d'autres $a$ ne changent rien : $q_1 \xrightarrow{a} q_1$. Le mot peut s'arrêter ici, donc $q_1$ est final.
+4. Un deuxième $b$ casse la règle : $q_1 \xrightarrow{b}$ poubelle.
+
+```mermaid
+flowchart LR
+  q0((q0)) -- a --> q0
+  q0 -- b --> q1(((q1)))
+  q1 -- a --> q1
+  q1 -- b --> s((poubelle))
+  s -- a, b --> s
+```
+
+<p class="caption">Chaque état est un seul fait : « pas encore de b », « un b », ou « trop de b ».</p>
+
+<details><summary>Essaie : construis un AFD sur {a, b} pour les mots qui commencent par ab.</summary>
+
+0 veut dire « rien lu », 1 « $a$ lu », 2 « $ab$ lu ». Flèches : $0 \xrightarrow{a} 1$, $1 \xrightarrow{b} 2$, et 2 boucle sur $a$ et $b$. Seul 2 est final. Un $b$ depuis 0, ou un $a$ depuis 1, mène à la poubelle.
+
+</details>
+
+### Étape 6 : l'union de deux langages
+
+L'**union** $L_1 \cup L_2$ contient chaque mot qui est dans $L_1$ ou dans $L_2$, ou dans les deux. Avec des expressions, écris simplement $e_1 + e_2$.
+
+Par exemple, $L_1 = ab^*a$ et $L_2 = bb^*$ donnent $L_1 \cup L_2 = ab^*a + bb^*$. Un mot de $L_1$ commence par $a$ et un mot de $L_2$ par $b$, donc aucun mot n'est dans les deux.
+
+Pour un seul automate, ajoute un nouvel état de départ. Recopie dessus les flèches des deux anciens départs. Il est final si l'un des anciens départs était final.
+
+<details><summary>Essaie : l'union de deux langages réguliers est-elle toujours régulière ?</summary>
+
+Oui. Si $e_1$ et $e_2$ sont des expressions régulières, $e_1 + e_2$ est aussi une expression régulière.
+
+</details>
+
+### Méthode pour l'examen : construire un AFD à partir d'une description
+
+1. Écris le langage sous forme de modèle, comme $b^*a^*b$.
+2. Liste ce que la machine doit retenir, un sens par état.
+3. Trace une flèche par lettre depuis chaque état.
+4. Rends final chaque état où le mot peut s'arrêter. Vérifie le mot le plus court, comme $b$.
+5. Envoie chaque mouvement qui casse le modèle à la poubelle, puis écris la table.
+6. Teste deux mots qui doivent être acceptés et un qui ne doit pas l'être.
+
+### Méthode pour l'examen : tester un mot, ou vérifier le déterminisme
+
+1. Pars de l'état initial, suis une flèche par lettre.
+2. Accepte seulement si le dernier état est final.
+3. Pour le déterminisme, vérifie chaque case de la table : exactement un état dans chacune.
+
+### Méthode pour l'examen : l'union $L_1 \cup L_2$
+
+1. Décris-la en mots : les mots de $L_1$, avec les mots de $L_2$.
+2. Écris l'expression $e_1 + e_2$.
+3. Dis quels mots sont dans les deux, s'il y en a.
+4. Dis qu'elle est régulière, car l'union de deux langages réguliers est régulière.
+5. Si un automate est demandé, ajoute un nouveau départ qui recopie les deux départs.
+
+### Exercice type examen, résolu lentement
+
+**Énoncé.** Sur $\{a, b\}$, soit $L_1 = \{ a b^n a \mid n \ge 0 \}$ et $L_2 = \{ b^n \mid n \ge 1 \}$.
+
+1. Construire un AFD pour $L_1$.
+2. Construire un AFD pour $L_2$.
+3. Décrire $L_1 \cup L_2$.
+
+**Question 1, ce qu'il faut retenir.** Un mot de $L_1$, c'est un $a$, des $b$, puis un dernier $a$.
+
+- État 0 : rien lu. Lire $a$ mène à 1. Lire $b$ casse le modèle, donc mène à la poubelle.
+- État 1 : le premier $a$ est lu. Chaque $b$ nous garde en 1. Le dernier $a$ mène à 2.
+- État 2 : le dernier $a$ est lu. Il est final. Tout ce qui suit mène à la poubelle.
+
+| État | a | b | FIN |
+| --- | --- | --- | --- |
+| 0 | 1 | poubelle | ERREUR |
+| 1 | 2 | 1 | ERREUR |
+| 2 (final) | poubelle | poubelle | ACCEPTE |
+| poubelle | poubelle | poubelle | ERREUR |
+
+Test : $abba$ fait $0 \to 1 \to 1 \to 1 \to 2$, accepté. $ab$ s'arrête en 1, qui n'est pas final, donc il est refusé.
+
+**Question 2.** L'état 0 est le départ. Lire $b$ mène à 3, « au moins un $b$ », qui est final et boucle sur $b$. Un $a$ depuis 0 ou depuis 3 mène à la poubelle. Le départ n'est pas final, car $n \ge 1$ exclut le mot vide.
+
+**Question 3.** $L_1 \cup L_2$ est l'ensemble des mots $ab^na$, avec les mots faits d'un ou plusieurs $b$. En expression : $ab^*a + bb^*$. Aucun mot n'est dans les deux, car l'un commence par $a$ et l'autre par $b$. L'union est régulière.
+
+Un seul automate pour l'union : les états 0, 1, 2 et 3 ci-dessus, avec 2 et 3 finaux. Depuis le départ commun 0, $a$ mène à 1 et $b$ mène à 3. Les deux flèches ont des lettres différentes, donc le résultat reste déterministe.
+
+### À retenir
+
+- Accepte seulement si le dernier état est final ; $\varepsilon$ est accepté quand le départ est final.
+- Déterministe veut dire exactement une flèche par état et par lettre.
+- Une poubelle n'est pas finale et boucle sur chaque lettre.
+- Construis un AFD avec un sens par état, et vérifie le mot le plus court.
+- Union : $e_1 + e_2$, et elle est toujours régulière.
 
 ## Key points
 
@@ -222,6 +425,21 @@ A: Il devrait compter sans limite, mais il n'a qu'un nombre fini d'états.
 Q: Comment transformer un AFN en AFD ?
 A: Construction par sous-ensembles : chaque état de l'AFD est un ensemble d'états de l'AFN ; un ensemble est final s'il contient un état final de l'AFN.
 
+Q: Quand tu construis un AFD à partir d'une description, que représente chaque état ?
+A: Une seule chose à retenir sur ce qui a été lu, comme « seulement des $b$ jusqu'ici ».
+
+Q: États d'un AFD pour $b^*a^*b$ ?
+A: $p_0$ départ, $p_1$ seulement des $b$ lus (final), $p_2$ des $a$ lus, $p_3$ dernier $b$ lu (final), plus une poubelle.
+
+Q: Le mot $b$ est-il dans $\{b^n a^m b \mid n, m \ge 0\}$ ?
+A: Oui, avec $n = m = 0$.
+
+Q: Expression de $L_1 \cup L_2$ ?
+A: $e_1 + e_2$, où $e_1$ et $e_2$ décrivent $L_1$ et $L_2$.
+
+Q: Comment construire un seul automate pour $L_1 \cup L_2$ ?
+A: Ajoute un nouvel état initial qui recopie les flèches des deux départs, final si l'un des départs l'était, puis déterminise si besoin.
+
 ## Quiz
 
 ### Un diagramme sur $\{a, b\}$ a un état sans flèche étiquetée $b$. Il est :
@@ -248,6 +466,18 @@ A: Construction par sous-ensembles : chaque état de l'AFD est un ensemble d'ét
 - [x] Les expressions bien parenthésées
 > Vérifier les parenthèses demande de compter sans limite.
 
+### Quels mots sont à la fois dans $b^*a^*b$ et dans $ab^*$ ?
+- [x] Seulement $ab$
+- [ ] $ab$ et $abb$
+- [ ] Aucun
+> $abb$ n'est pas dans $b^*a^*b$ : après le bloc de $a$, un seul $b$ peut venir.
+
+### Pour construire un automate de $L_1 \cup L_2$, tu...
+- [ ] gardes deux états initiaux
+- [x] ajoutes un nouvel état initial qui recopie les flèches des deux départs
+- [ ] relies les états finaux du premier au départ du second
+> Le troisième choix construit la concaténation. Un automate a exactement un état initial.
+
 ## Practice
 
 1. Dessine un AFD sur $\{a, b\}$ pour les mots avec un nombre pair de $b$. Donne son quintuplet.
@@ -273,5 +503,37 @@ A: Construction par sous-ensembles : chaque état de l'AFD est un ensemble d'ét
    <details><summary>Solution</summary>
 
    Départ $\{0\}$ : $a \to \{0,1\}$, $b \to \{0\}$. Depuis $\{0,1\}$ : $a \to \{0,1\}$, $b \to \{0,2\}$. Depuis $\{0,2\}$ : $a \to \{0,1\}$, $b \to \{0\}$. L'ensemble final est $\{0,2\}$. Il reconnaît les mots qui se terminent par $ab$.
+
+   </details>
+4. Construis un AFD sur $\{a, b\}$ pour $\{a^n b^m \mid n \ge 1, m \ge 1\}$, avec sa table.
+   <details><summary>Solution</summary>
+
+   0 est le départ, 1 veut dire « au moins un $a$ », 2 « au moins un $b$ après les $a$ ». Seul 2 est final.
+
+   | État | a | b | FIN |
+   | --- | --- | --- | --- |
+   | 0 | 1 | poubelle | ERREUR |
+   | 1 | 1 | 2 | ERREUR |
+   | 2 (final) | poubelle | 2 | ACCEPTE |
+   | poubelle | poubelle | poubelle | ERREUR |
+
+   </details>
+5. Construis un seul AFD pour $b^*a^*b + ab^*$, l'union de l'exemple résolu.
+   <details><summary>Solution</summary>
+
+   Ajoute un départ $s$ qui recopie les flèches de $p_0$ et $q_0$ : $s \xrightarrow{a} \{p_2, q_1\}$ et $s \xrightarrow{b} \{p_1\}$. Applique ensuite la construction par sous-ensembles. Un ensemble est final s'il contient $p_1$, $p_3$ ou $q_1$.
+
+   | Ensemble | a | b | Final |
+   | --- | --- | --- | --- |
+   | $\{s\}$ | $\{p_2, q_1\}$ | $\{p_1\}$ | non |
+   | $\{p_2, q_1\}$ | $\{p_2\}$ | $\{p_3, q_1\}$ | oui |
+   | $\{p_1\}$ | $\{p_2\}$ | $\{p_1\}$ | oui |
+   | $\{p_2\}$ | $\{p_2\}$ | $\{p_3\}$ | non |
+   | $\{p_3, q_1\}$ | $\emptyset$ | $\{q_1\}$ | oui |
+   | $\{p_3\}$ | $\emptyset$ | $\emptyset$ | oui |
+   | $\{q_1\}$ | $\emptyset$ | $\{q_1\}$ | oui |
+   | $\emptyset$ | $\emptyset$ | $\emptyset$ | non |
+
+   L'ensemble vide est la poubelle. $\{p_2, q_1\}$ est final car le mot $a$ est dans $L_2$.
 
    </details>
