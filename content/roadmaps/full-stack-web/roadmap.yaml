@@ -5,6 +5,30 @@ lang: en
 summary: A full stack developer builds both halves of a web app, the pages people use and the server behind them. This path goes HTML and CSS, then JavaScript, TypeScript and React for the front end, then a typed API and database, then tests and deployment.
 outcome: build a complete web app on your own, from a design to a live, tested site with accounts and a database.
 capstone: A shared budget app. People sign up, add expenses, split them with friends and see charts by month. It starts as one HTML page and grows into a React and TypeScript app with its own API, database, tests and a live link.
+job_ready:
+  expected:
+    - Add a feature to a codebase you didn't write, and find a bug with the debugger and the network tab instead of guessing.
+    - Use JavaScript, TypeScript and React past the tutorial level, with loading, error and empty states on every screen.
+    - Build a REST API with SQL joins, input checks and login, and explain why each check sits on the server.
+    - Work with Git branches and pull requests, write a clear description, and change your code after review.
+    - Test your own code, run it in CI and deploy it without help.
+    - Explain every choice in your own projects in an interview, and solve easy coding problems with arrays, strings and hash maps while talking.
+    - Read English docs and error messages on your own; most answers are only there.
+  portfolio:
+    - "After stages 1 to 3: practice only. Static pages and small scripts show you're learning, not that you can be hired."
+    - "After stage 4: the budget app's React front end, with real loading and error states. Still not enough alone."
+    - "After stages 5 to 7: the whole budget app with accounts, a database, tests, CI and a live link. This is your main piece."
+    - "Then one project for a real person, like a local shop, a club or an association, used by real people. This counts more than any clone and is how freelance starts."
+    - "What makes a project count: a live link, a README with a screenshot and setup steps, a clean commit history and tests that run in CI."
+    - "What counts for little: todo apps and copies of Netflix or Spotify from a video. Recruiters see hundreds of them."
+  reality:
+    - "Entry-level web development is one of the most crowded corners of tech. Many applicants have the same tutorial projects, and most applications get no answer. That's normal and not a verdict on you."
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
+    - "Internships are the most realistic first step. Apply months before the period, to many companies, and follow up once. A summer internship or your end-of-studies internship often turns into the first job offer."
+    - "Employers check whether you can code live without freezing, explain your own project in depth, and work in a team with Git and reviews. A degree gets you past filters; projects and the interview decide."
+    - "Freelance platforms like Upwork and Fiverr are full of low prices, and beginners with no reviews rarely win jobs there. First clients usually come from people you know."
+    - "Your first freelance jobs will be small: a landing page, a fix, a change to a WordPress or Shopify site. Full apps come after reviews and repeat clients."
+    - "Clients check examples of similar work, how fast and clearly you reply, a fixed price with a deadline, and whether you'll be there to fix it later. They rarely care which framework you use."
 stages:
   - title: The page itself
     hours: 30

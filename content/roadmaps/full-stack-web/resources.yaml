@@ -1,0 +1,393 @@
+# Deep resources for the full stack web roadmap, one card per topic.
+# how: the mechanism in a few sentences, the part tutorials skip.
+# resources: what to read or watch (do) and the question it answers (answers).
+# exercises: a task you can do, and a check that tells you whether you got it right.
+cards:
+  - topic: html-structure-forms
+    how: "The browser parses HTML into a DOM tree, then builds an accessibility tree from it. Screen readers, keyboard focus and form autofill read that second tree, so a `<button>` comes with a role, a name, focus and Enter/Space handling for free, while a clickable `<div>` has none of them. A form submit is a plain HTTP request: the browser collects every named control into key=value pairs and sends them with the form's method to its action URL."
+    resources:
+      - title: "MDN: Structuring content with HTML"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content
+        do: "Read the modules on document structure and on forms, and do the assessments."
+        answers: "Which element should I use, and what does it give me for free?"
+      - title: "MDN: Web forms"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms
+        do: "Read 'Sending form data' and 'Client-side form validation'."
+        answers: "What exactly does the browser send when a form is submitted?"
+      - title: "web.dev: Learn Accessibility"
+        url: https://web.dev/learn/accessibility
+        do: "Read the chapters on the accessibility tree, ARIA and focus."
+        answers: "How does a screen reader see my page?"
+    exercises:
+      - task: "Build a sign up form with email, password and a submit button, with no JavaScript. Submit it with the browser's network tab open."
+        check: "The request shows email=...&password=... in the URL for GET or in the body for POST. A field without a name attribute is missing from it."
+      - task: "Make a clickable div that opens a menu, then try to use it with Tab and Enter only."
+        check: "Tab skips it and Enter does nothing. Replacing it with a button fixes both with no extra code."
+
+  - topic: css-essentials
+    how: "For every element, the browser collects all matching rules and picks one value per property through the cascade: origin and importance first, then specificity, then source order. Then layout runs: each box gets a size from its formatting context (block flow, flex or grid), and flex distributes the free space with flex-grow and flex-shrink. Most 'CSS is random' moments are one of these two steps."
+    resources:
+      - title: "web.dev: Learn CSS"
+        url: https://web.dev/learn/css
+        do: "Read the box model, cascade, specificity, flexbox and grid chapters."
+        answers: "Why did this rule win over that one?"
+      - title: "Josh Comeau: An interactive guide to Flexbox"
+        url: https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/
+        do: "Play with every demo, especially flex-grow and flex-shrink."
+        answers: "How does flexbox decide each item's width?"
+      - title: "Josh Comeau: An interactive guide to CSS Grid"
+        url: https://www.joshwcomeau.com/css/interactive-guide-to-grid/
+        do: "Rebuild the layouts from the demos yourself."
+        answers: "When is grid a better fit than flexbox?"
+    exercises:
+      - task: "Write `#a p { color: red }` and `.box p.note { color: blue }` for the same paragraph. Predict the color before you look."
+        check: "Red. One id (1,0,0 against 0,2,1 for the second) beats any number of classes."
+      - task: "Put three items in a flex row: one with flex: 1, one with flex: 2, one with a fixed 100px width, in a 700px container."
+        check: "The free 600px splits 1 to 2, so 200px and 400px. The browser's layout panel shows the same numbers."
+
+  - topic: javascript-basics
+    how: "JavaScript runs on one thread with a call stack. Callbacks from timers, network and events wait in task queues, and promise callbacks wait in a microtask queue that is emptied after every task. The event loop only takes the next task when the stack is empty, and the page only repaints between tasks, so one long loop freezes everything."
+    resources:
+      - title: "Philip Roberts: What the heck is the event loop anyway? (JSConf EU)"
+        url: https://www.youtube.com/watch?v=8aGhZQkoFbQ
+        do: "Watch the whole talk (about 26 minutes)."
+        answers: "Where does a setTimeout callback wait, and why does it run late?"
+      - title: "Jake Archibald: In The Loop (JSConf.Asia)"
+        url: https://www.youtube.com/watch?v=cCOL7MC4Pl0
+        do: "Watch it after the first talk; it adds rendering and microtasks."
+        answers: "Why do promises run before timers, and when does the page repaint?"
+      - title: "javascript.info: The JavaScript language"
+        url: https://javascript.info/first-steps
+        do: "Work through the fundamentals and the chapters on closures and promises, with the tasks at the end of each."
+        answers: "How do scope, closures and async/await actually work?"
+    exercises:
+      - task: "Predict the output, then run it: `console.log(1); setTimeout(() => console.log(2)); Promise.resolve().then(() => console.log(3)); console.log(4);`"
+        check: "1, 4, 3, 2. Sync code first, then the microtask (promise), then the task (timeout)."
+      - task: "Write a loop that keeps the thread busy for 3 seconds after a button click, and try to scroll or type while it runs."
+        check: "The page freezes for 3 seconds. Splitting the work into chunks with setTimeout or a Web Worker keeps it responsive."
+
+  - topic: javascript-arrays-objects
+    how: "Variables hold references to objects, not copies, so two names can point at the same array. Property lookup walks the prototype chain: if the object doesn't have the key, JavaScript asks its prototype, and so on up to Object.prototype. map, filter and reduce are ordinary functions that take a function, which is why they compose."
+    resources:
+      - title: "Eloquent JavaScript, chapter 4: Data structures"
+        url: https://eloquentjavascript.net/04_data.html
+        do: "Read it and do the exercises at the end (range, reverse, list)."
+        answers: "What does it mean that objects are references?"
+      - title: "Eloquent JavaScript, chapter 5: Higher-order functions"
+        url: https://eloquentjavascript.net/05_higher_order.html
+        do: "Read it and do the flattening and 'everything' exercises."
+        answers: "How do map, filter and reduce work inside?"
+      - title: "MDN: Object prototypes"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Object_prototypes
+        do: "Read it and try every example in the console."
+        answers: "Where does a method like toString come from if I never wrote it?"
+    exercises:
+      - task: "Write your own `myMap(array, fn)` and `myFilter(array, fn)` with a plain for loop, then check them against the real ones on [1, 2, 3]."
+        check: "myMap([1,2,3], x => x * 2) gives [2,4,6] and the original array is unchanged."
+      - task: "Run `const a = [1]; const b = a; b.push(2);` and then `const c = [...a]; c.push(3);`. Log a after each step."
+        check: "[1, 2] after the first (same array), still [1, 2] after the second (the spread made a copy)."
+
+  - topic: typescript-types
+    how: "TypeScript checks shapes, not names: any object with the right properties fits a type (structural typing). Inside an if, typeof, in or a check on a shared tag property narrows a union to the members that can still be there. All types are erased when compiling, so nothing is checked at runtime; data from an API must be validated by your own code."
+    resources:
+      - title: "TypeScript handbook: Narrowing"
+        url: https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+        do: "Read it fully, including discriminated unions and the never check."
+        answers: "How does TypeScript know which member of a union I have here?"
+      - title: "TypeScript handbook: Generics"
+        url: https://www.typescriptlang.org/docs/handbook/2/generics.html
+        do: "Read it and rewrite each example without looking."
+        answers: "How do I write one function that keeps the type of what goes in?"
+      - title: "TypeScript handbook: Type compatibility"
+        url: https://www.typescriptlang.org/docs/handbook/type-compatibility.html
+        do: "Read the start about structural typing."
+        answers: "Why does an object of another type pass my function's check?"
+      - title: "type-challenges"
+        url: https://github.com/type-challenges/type-challenges
+        do: "Do the warm-up and the easy challenges in the online playground; each one has tests."
+        answers: "Can I really write types, not only read them?"
+    exercises:
+      - task: "Model a payment as `{ kind: 'card'; last4: string } | { kind: 'cash' }` and write a function that returns a label for each, with a `never` check in the default case."
+        check: "Adding a third kind makes the compiler point at the default case until you handle it."
+      - task: "Write `function first<T>(items: T[]): T | undefined` and hover the result of first(['a']) and first([1])."
+        check: "The editor shows string | undefined and number | undefined."
+
+  - topic: js-tooling
+    how: "Browsers load ES modules natively, following import statements as separate requests. In development, Vite serves your files as native modules and only transforms the one you changed, which is why it starts fast; for production it bundles everything with Rollup so the browser downloads a few optimized files. TypeScript itself only checks types; Vite strips them without checking, so tsc still runs in the build."
+    resources:
+      - title: "Vite: Why Vite"
+        url: https://vite.dev/guide/why.html
+        do: "Read it, then the 'Features' page."
+        answers: "Why is the dev server fast, and why is there still a build step?"
+      - title: "MDN: JavaScript modules"
+        url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+        do: "Read it and try the examples with a plain HTML file."
+        answers: "What does import do in the browser without any tool?"
+      - title: "TSConfig reference: strict"
+        url: https://www.typescriptlang.org/tsconfig/#strict
+        do: "Read what each strict flag turns on."
+        answers: "What exactly does strict mode catch?"
+    exercises:
+      - task: "Create a Vite project, write a type error, and run the dev server, then npm run build."
+        check: "The dev page still loads (Vite strips types), but the build fails at tsc -b with the error."
+      - task: "Open the network tab on the dev server, then on npm run preview."
+        check: "Dev loads many separate module files; preview loads a few hashed bundles from dist/assets."
+
+  - topic: react-components-state
+    how: "A component is a function that React calls to get a description of the UI. Calling a state setter doesn't change the variable; it queues a re-render, and in that render useState returns the new value, so each render sees a fixed snapshot. React compares the new tree with the old one and keeps a component's state only while it stays at the same position with the same type and key."
+    resources:
+      - title: "react.dev: Render and commit"
+        url: https://react.dev/learn/render-and-commit
+        do: "Read it, then the next pages in order up to 'Updating arrays in state', with the challenges."
+        answers: "What does React do between my setState call and the screen changing?"
+      - title: "react.dev: State as a snapshot"
+        url: https://react.dev/learn/state-as-a-snapshot
+        do: "Read it and do all the challenges."
+        answers: "Why does count still show the old value right after setCount?"
+      - title: "react.dev: Preserving and resetting state"
+        url: https://react.dev/learn/preserving-and-resetting-state
+        do: "Read it and do the challenges."
+        answers: "Why did my input keep its text when I switched to another item?"
+      - title: "react.dev: Thinking in React"
+        url: https://react.dev/learn/thinking-in-react
+        do: "Follow the five steps on your own screen, not the example."
+        answers: "Where should each piece of state live?"
+    exercises:
+      - task: "Write a button whose handler calls `setCount(count + 1)` three times. Then change it to `setCount(c => c + 1)` three times."
+        check: "The first adds 1 per click (all three read the same snapshot), the second adds 3."
+      - task: "Render `<input />` inside a component, and switch between two items by changing a prop. Then add `key={item.id}`."
+        check: "Without the key the typed text stays; with it React treats each item as a new input and clears it."
+
+  - topic: react-data-forms
+    how: "An effect runs after React has updated the screen, to sync with something outside React like the network. Each render has its own effect, and the cleanup of the previous one runs first, which is how you cancel a stale request. Anything you can compute from props or state during render doesn't need an effect at all."
+    resources:
+      - title: "react.dev: Synchronizing with Effects"
+        url: https://react.dev/learn/synchronizing-with-effects
+        do: "Read it, including fetching data and the challenges."
+        answers: "When does an effect run, and why does it run twice in development?"
+      - title: "react.dev: You Might Not Need an Effect"
+        url: https://react.dev/learn/you-might-not-need-an-effect
+        do: "Read every case and do the challenges."
+        answers: "Which of my effects should be plain code in render or in an event handler?"
+      - title: "react.dev: Reacting to input with state"
+        url: https://react.dev/learn/reacting-to-input-with-state
+        do: "Read it and do the challenges."
+        answers: "How do I model a form's loading, error and success states?"
+      - title: "TanStack Query: Overview"
+        url: https://tanstack.com/query/latest/docs/framework/react/overview
+        do: "Read the overview and 'Important defaults'."
+        answers: "What do real apps add on top of fetch in an effect (cache, retries, refetch)?"
+    exercises:
+      - task: "Fetch /users/:id in an effect, change the id quickly, and slow the network to 3G in the dev tools."
+        check: "Without cleanup an older response can overwrite the newer one. An ignore flag or AbortController in the cleanup fixes it."
+      - task: "Find an effect that does setFullName(first + ' ' + last) and remove it."
+        check: "Computing fullName during render shows the same result with one render less and no flash of the old value."
+
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Design the endpoints for the budget app's expenses (list, add, edit, delete) with methods and status codes."
+        check: "GET /expenses 200, POST /expenses 201 with a Location header, PUT or PATCH /expenses/:id 200, DELETE /expenses/:id 204, and 404 for an unknown id."
+
+  - topic: api-auth-security
+    how: "A server can't trust anything the browser sends, so after login it hands out a session id or signed token and checks it on every request. A session cookie set with HttpOnly, Secure and SameSite can't be read by scripts and isn't sent by other sites' forms, which blocks most cookie theft and CSRF. Passwords are stored as slow salted hashes (bcrypt, Argon2), so a leaked database doesn't reveal them."
+    resources:
+      - title: "OWASP Top 10"
+        url: https://top10.owasp.org/
+        do: "Read the top five entries with their examples."
+        answers: "Which mistakes actually get web apps hacked?"
+      - title: "OWASP: Session Management Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+        do: "Read the cookie attributes and session lifetime sections."
+        answers: "Which cookie flags do I need, and why each one?"
+      - title: "OWASP: Password Storage Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+        do: "Read it fully."
+        answers: "Why not SHA-256, and what are salt and work factor for?"
+      - title: "PortSwigger Web Security Academy"
+        url: https://portswigger.net/web-security
+        do: "Do the apprentice labs on authentication, SQL injection and CSRF (free account)."
+        answers: "What does an attack on my own app look like from the attacker's side?"
+    exercises:
+      - task: "Log in to your app, open the dev tools console and run `document.cookie`."
+        check: "If your session cookie shows up, it's missing HttpOnly and any injected script could steal it."
+      - task: "Hash the same password twice with bcrypt and compare the outputs."
+        check: "The two hashes differ because each has its own salt, yet bcrypt.compare accepts the password for both."
+
+  - topic: sql-in-practice
+    how: "The database turns your SQL into a plan: which index to use, in what order to join, which algorithm. An index is a sorted B-tree, so a lookup or range scan on its leading column takes a few page reads instead of reading the whole table. A transaction groups changes so they all happen or none do, and the isolation level decides what other transactions can see in the meantime."
+    resources:
+      - title: "Use The Index, Luke"
+        url: https://use-the-index-luke.com/
+        do: "Read the chapters on the anatomy of an index and the where clause."
+        answers: "Why is this query slow, and which index would help?"
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch the lectures on indexes (B+ trees), query execution and concurrency control."
+        answers: "How does a database work inside, below the SQL?"
+      - title: "PostgreSQL docs: Transactions"
+        url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+        do: "Read it, then the chapter on transaction isolation."
+        answers: "What happens to half-done changes when something fails?"
+      - title: "SQLBolt"
+        url: https://sqlbolt.com/
+        do: "Do every lesson; each one checks your query."
+        answers: "Can I write joins and group by without looking anything up?"
+    exercises:
+      - task: "In Postgres, fill a table with 1 million rows, run `EXPLAIN ANALYZE SELECT * FROM t WHERE email = '...'`, then add an index on email and run it again."
+        check: "The plan changes from Seq Scan to Index Scan and the time drops from many milliseconds to well under one."
+      - task: "Open two psql sessions. In the first, BEGIN and update a row without committing. Read that row in the second."
+        check: "The second session still sees the old value until the first one commits."
+
+  - topic: php-sessions-database
+    how: "HTTP has no memory, so PHP gives each visitor a random session id in a cookie and keeps their data in a file on the server under that id. A prepared statement sends the SQL and the values separately, so the database never reads a value as SQL code; string concatenation mixes them, which is SQL injection."
+    resources:
+      - title: "PHP manual: Sessions"
+        url: https://www.php.net/manual/en/book.session.php
+        do: "Read the introduction, basic usage and the session security pages."
+        answers: "Where is session data stored, and how does PHP find it again?"
+      - title: "PHP manual: Prepared statements and stored procedures"
+        url: https://www.php.net/manual/en/pdo.prepared-statements.php
+        do: "Read it and run the examples."
+        answers: "How do I pass user input to a query safely?"
+      - title: "OWASP: SQL Injection Prevention Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+        do: "Read the primary defenses section."
+        answers: "Why does escaping by hand fail where prepared statements don't?"
+    exercises:
+      - task: "Write a login query by concatenating the username, then log in with the username `' OR '1'='1' -- `."
+        check: "You get in without a password. With a prepared statement the same input simply matches no user."
+      - task: "Call session_start(), store a value, and find the session file and the PHPSESSID cookie."
+        check: "The cookie value matches the file name (sess_<id>) in the folder that session_save_path() returns."
+
+  - topic: testing-fundamentals
+    how: "A test runs a piece of code with chosen inputs and compares the result with what you expect. Unit tests are fast and pinpoint the broken function but miss wiring mistakes; integration and end-to-end tests catch those but are slower and break more often. Good tests check behaviour through the public interface, so a refactor that keeps the behaviour keeps the tests green."
+    resources:
+      - title: "Martin Fowler: The Practical Test Pyramid"
+        url: https://martinfowler.com/articles/practical-test-pyramid.html
+        do: "Read it fully; it walks a real app from unit to end-to-end tests."
+        answers: "How many tests of each kind, and what goes where?"
+      - title: "Software Engineering at Google, chapter 12: Unit Testing"
+        url: https://abseil.io/resources/swe-book/html/ch12.html
+        do: "Read it, then chapter 11 if you want the overview."
+        answers: "What makes a test easy to maintain instead of brittle?"
+      - title: "Kent C. Dodds: The Testing Trophy"
+        url: https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications
+        do: "Read it and compare it with the pyramid."
+        answers: "Why do many front-end teams write mostly integration tests?"
+    exercises:
+      - task: "Write tests for a function that splits an expense between n people, including 0 people and amounts that don't divide evenly."
+        check: "Your tests should force a decision for 10 split 3 ways (3.33, 3.33, 3.34?) and for n = 0. If they don't, they miss the edge cases."
+      - task: "Rename a private helper used by a function you tested."
+        check: "If a test breaks, it was testing the implementation, not the behaviour."
+
+  - topic: testing-in-practice
+    how: "A test runner like Vitest finds test files, runs each test in isolation and reports which assertions failed. Testing Library renders a component into a fake DOM and lets you find elements the way a user would, by role and label, so tests break when the user-visible behaviour breaks. A mock replaces a dependency (the network, the clock) so the test is fast and repeatable."
+    resources:
+      - title: "Vitest: Getting started"
+        url: https://vitest.dev/guide/
+        do: "Read the guide pages on writing tests and mocking."
+        answers: "How do I set up and run tests in a Vite project?"
+      - title: "Testing Library: Guiding principles"
+        url: https://testing-library.com/docs/guiding-principles
+        do: "Read it, then the page 'About queries' and its priority list."
+        answers: "Why getByRole instead of a CSS selector?"
+      - title: "Martin Fowler: Mocks Aren't Stubs"
+        url: https://martinfowler.com/articles/mocksArentStubs.html
+        do: "Read up to the section on classical and mockist testing."
+        answers: "When should I fake a dependency, and with which kind of double?"
+      - title: "Playwright: Installation"
+        url: https://playwright.dev/docs/intro
+        do: "Follow it and write one test that signs up in your app."
+        answers: "How do I test the whole app in a real browser?"
+    exercises:
+      - task: "Test the expense form with Testing Library: type an amount, click Add, and check the new row is shown."
+        check: "The test uses getByRole and getByLabelText only, and it fails if you remove the input's label."
+      - task: "Write a test for code that uses Date.now(), then fix it with vi.useFakeTimers and vi.setSystemTime."
+        check: "The test passes on any day you run it."
+
+  - topic: git-team-workflow
+    how: "Git stores snapshots, not diffs: each commit points to a tree of your files and to its parent commits. A branch is only a small file holding one commit's id, so creating one is instant. Merge adds a commit with two parents; rebase copies your commits onto a new base with new ids, which is why you never rebase commits others already have."
+    resources:
+      - title: "Pro Git, chapter 3: Git Branching"
+        url: https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell
+        do: "Read the whole chapter, including rebasing."
+        answers: "What is a branch, really, and what does a merge do?"
+      - title: "Pro Git, chapter 10: Git Internals"
+        url: https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain
+        do: "Read 10.1 to 10.3 and follow along in a test repo."
+        answers: "What is inside the .git folder?"
+      - title: "MIT Missing Semester: Version Control (Git)"
+        url: https://missing.csail.mit.edu/2020/version-control/
+        do: "Watch the lecture and do the exercises."
+        answers: "How does Git's data model explain every command?"
+      - title: "Learn Git Branching"
+        url: https://learngitbranching.js.org/
+        do: "Do the main levels; the tool checks each solution."
+        answers: "Can I predict what rebase and cherry-pick will do to the graph?"
+    exercises:
+      - task: "Make a commit, then run `cat .git/HEAD`, `cat .git/refs/heads/main` and `git cat-file -p <that id>`."
+        check: "HEAD names the branch, the branch file holds one commit id, and the commit shows a tree, a parent, an author and your message."
+      - task: "Create a conflict on purpose: change the same line on two branches and merge."
+        check: "Git stops with markers <<<<<<< and >>>>>>> in the file; after you edit and commit, the merge commit has two parents (git log --graph)."
+
+  - topic: ci-cd-github-actions
+    how: "On each push GitHub reads your workflow YAML, starts a fresh virtual machine for each job and runs the steps in order; any step that exits with a non-zero code fails the job. Because the machine starts empty every time, the workflow proves the project builds from the repository alone. Deployment is one more job that runs only on main and only after the test job passes."
+    resources:
+      - title: "GitHub docs: Understanding GitHub Actions"
+        url: https://docs.github.com/en/actions/get-started/understand-github-actions
+        do: "Read it, then the quickstart."
+        answers: "What are workflows, jobs, steps and runners?"
+      - title: "GitHub docs: Workflow syntax"
+        url: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+        do: "Read on, jobs.needs, if and strategy.matrix."
+        answers: "How do I run deploy only after tests pass, and only on main?"
+      - title: "Martin Fowler: Continuous Integration"
+        url: https://martinfowler.com/articles/continuousIntegration.html
+        do: "Read the practices section."
+        answers: "Why integrate small changes often, and what does CI really buy a team?"
+    exercises:
+      - task: "Add a workflow that runs npm ci, the linter and the tests on every push, then push a commit with a failing test."
+        check: "The commit gets a red cross on GitHub and the log points at the failing test."
+      - task: "Add a deploy job with needs: test and if: github.ref == 'refs/heads/main', and push to another branch."
+        check: "On the other branch the deploy job shows as skipped; on main it runs after the tests."
+
+  - topic: docker-basics
+    how: "A container is a normal Linux process that the kernel isolates with namespaces (its own view of files, processes and network) and limits with cgroups; there is no second operating system. An image is a stack of read-only layers, one per Dockerfile instruction, and Docker reuses a cached layer until an instruction or its files change. That is why copying package.json and installing before copying the source makes rebuilds fast."
+    resources:
+      - title: "Docker docs: Get started"
+        url: https://docs.docker.com/get-started/
+        do: "Do the 'Docker concepts' section and the workshop."
+        answers: "What are images, containers, volumes and ports?"
+      - title: "Docker docs: Build cache"
+        url: https://docs.docker.com/build/cache/
+        do: "Read it, then the page on multi-stage builds."
+        answers: "Why does my image rebuild everything when I change one file?"
+      - title: "Julia Evans: What even is a container"
+        url: https://jvns.ca/blog/2016/10/10/what-even-is-a-container/
+        do: "Read it."
+        answers: "What does the kernel actually do to make a container?"
+    exercises:
+      - task: "Write a Dockerfile for the API that copies everything, then installs. Change one source file and rebuild. Then copy package*.json and run npm ci before copying the source, and rebuild again."
+        check: "In the second version, the npm ci step shows CACHED after a source change."
+      - task: "Run a container with `sleep 1000`, then run `ps aux | grep sleep` on the host (Linux) and `ps` inside the container."
+        check: "The host sees it as an ordinary process; inside, it is one of very few processes, with a low PID."

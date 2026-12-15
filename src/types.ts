@@ -64,7 +64,16 @@ export type Stage = {
   resources?: string[];
   /** Questions to answer out loud in your own words, the way an interviewer would ask them. */
   questions?: string[];
+  /** Deep resource cards for this stage's topics, from the roadmap's resources.yaml. */
+  deep?: DeepCard[];
 };
+
+/** One link in a deep resource card: what to read or watch, and the question it answers. */
+export type DeepResource = { title: string; url: string; do?: string; answers?: string };
+/** A hands-on task, and the check that tells you whether you got it right (hidden until asked). */
+export type DeepExercise = { task: string; check: string };
+/** Per topic: how it works inside, where to learn it properly, and how to check yourself. */
+export type DeepCard = { topic: string; how?: string; resources: DeepResource[]; exercises: DeepExercise[] };
 
 export type Roadmap = {
   id: string;

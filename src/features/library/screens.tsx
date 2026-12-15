@@ -6,6 +6,7 @@ import { Placeholder } from '../../core/Placeholder';
 import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { Sources } from '../../core/Sources';
+import type { DeepCard, Meta } from '../../types';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
@@ -140,6 +141,76 @@ function Resource({ line }: { line: string }) {
   return <li>{m ? <a href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a> : line}</li>;
 }
 
+/** Per topic: how it works inside, the best places to learn it, and exercises whose check stays hidden until asked. */
+function DeepCards({ cards }: { cards: DeepCard[] }) {
+  const tr = useT();
+  return (
+    <div className="deep">
+      {cards.map((c) => (
+        <details key={c.topic} className="deep-card">
+          <summary>{tr('Go deeper: {topic}', { topic: content.topics[c.topic]?.title ?? c.topic })}</summary>
+          {c.how && (
+            <div className="deep-how">
+              <strong>{tr('How it works')}</strong>
+              <RichText>{c.how}</RichText>
+            </div>
+          )}
+          <strong>{tr('Learn it from the source')}</strong>
+          <ul className="deep-links">
+            {c.resources.map((r) => (
+              <li key={r.url}>
+                <a href={r.url} target="_blank" rel="noreferrer">{r.title} <span aria-hidden="true">↗</span></a>
+                {r.do && <span className="deep-do">{r.do}</span>}
+                {r.answers && <span className="deep-answers">{tr('Answers:')} {r.answers}</span>}
+              </li>
+            ))}
+          </ul>
+          {c.exercises.length > 0 && (
+            <>
+              <strong>{tr('Do it yourself')}</strong>
+              <ol className="deep-exercises">
+                {c.exercises.map((e) => (
+                  <li key={e.task}>
+                    <RichText>{e.task}</RichText>
+                    <details className="deep-check">
+                      <summary>{tr('Show the check')}</summary>
+                      <RichText>{e.check}</RichText>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** The honest "what it takes to get hired" part of a roadmap, from job_ready: in roadmap.yaml. */
+function JobReady({ meta }: { meta: Meta }) {
+  const tr = useT();
+  const raw = (meta.job_ready ?? {}) as Record<string, unknown>;
+  const list = (k: string) => (Array.isArray(raw[k]) ? (raw[k] as unknown[]).filter((x): x is string => typeof x === 'string') : []);
+  const parts = [
+    { key: 'expected', title: tr('What a junior is expected to do') },
+    { key: 'portfolio', title: tr('What to show, stage by stage') },
+    { key: 'reality', title: tr('Internships and freelance, honestly') },
+  ].filter((p) => list(p.key).length > 0);
+  if (parts.length === 0) return null;
+  return (
+    <section className="job-ready">
+      <h2 className="section-title">{tr('Getting hired')}</h2>
+      {parts.map((p) => (
+        <details key={p.key} className="job-part">
+          <summary>{p.title}</summary>
+          <ul>{list(p.key).map((x) => <li key={x}>{x}</li>)}</ul>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 function StageChecks({ roadmapId, items }: { roadmapId: string; items: string[] }) {
   const { checks } = useProgress();
   const tr = useT();
@@ -203,6 +274,7 @@ export function RoadmapScreen() {
               {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
               {st.goal && <p className="stage-goal">{st.goal}</p>}
               <TopicRows ids={st.topics ?? []} />
+              {st.deep && <DeepCards cards={st.deep} />}
               {st.checks && st.checks.length > 0 && <StageChecks roadmapId={r.id} items={st.checks} />}
               {st.project && (
                 <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
@@ -224,6 +296,7 @@ export function RoadmapScreen() {
           </li>
         ))}
       </ol>
+      <JobReady meta={r.meta} />
     </main>
   );
 }
