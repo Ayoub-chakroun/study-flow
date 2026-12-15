@@ -1013,3 +1013,12 @@ a.today-subject { display: block; color: var(--ink); }
 
 /* Shelves use the width a big screen gives them */
 .page-wide { max-width: 1120px; }
+
+.roadmap-here { margin: 12px 0 0; padding: 10px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.stage-body > summary { cursor: pointer; list-style: none; }
+.stage-body > summary::-webkit-details-marker { display: none; }
+.stage-body > summary .stage-title::after { content: ' ▸'; color: var(--muted); font-size: 0.9rem; }
+.stage-body[open] > summary .stage-title::after { content: ' ▾'; }
+.stage-done .stage-title { color: var(--muted); }
+.go-deeper { margin: 12px 0 0; }
+.go-deeper > summary { cursor: pointer; font-weight: 600; color: var(--blue); }

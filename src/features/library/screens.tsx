@@ -248,6 +248,10 @@ export function RoadmapScreen() {
   const ticked = all.filter((c) => checks[checkKey(r.id, c)]).length;
   const hours = r.stages.reduce((n, st) => n + (st.hours ?? 0), 0);
   const text = (key: string) => (typeof r.meta[key] === 'string' ? (r.meta[key] as string) : undefined);
+  const stageDone = (i: number) => (r.stages[i].checks ?? []).every((c) => checks[checkKey(r.id, c)]);
+  const current = r.stages.findIndex((_, i) => !stageDone(i));
+  const here = current >= 0 ? r.stages[current] : undefined;
+  const nextStep = here && (here.checks ?? []).find((c) => !checks[checkKey(r.id, c)]);
   return (
     <main className="page" style={spine(r.kind)}>
       <Link to="/courses?shelf=beyond" className="back">{tr('Courses')}</Link>
@@ -264,37 +268,53 @@ export function RoadmapScreen() {
             {hours > 0 && tr('about {n} hours of work', { n: hours })}
           </p>
         )}
+        <p className="roadmap-here">
+          {here
+            ? <><strong>{tr('You are here: stage {n}, {title}.', { n: current + 1, title: here.title })}</strong>{nextStep && <> {tr('Next: {step}', { step: nextStep })}</>}</>
+            : <strong>{tr('Every stage is done.')}</strong>}
+        </p>
       </header>
       <ol className="path">
-        {r.stages.map((st, i) => (
-          <li key={st.title} className="stage">
-            <span className="stage-marker" aria-hidden="true">{i + 1}</span>
-            <div>
-              <h2 className="stage-title">{st.title}</h2>
-              {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
-              {st.goal && <p className="stage-goal">{st.goal}</p>}
-              <TopicRows ids={st.topics ?? []} />
-              {st.deep && <DeepCards cards={st.deep} />}
-              {st.checks && st.checks.length > 0 && <StageChecks roadmapId={r.id} items={st.checks} />}
-              {st.project && (
-                <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
-              )}
-              {st.questions && st.questions.length > 0 && (
-                <details className="questions">
-                  <summary>{tr('Say it out loud ({n} questions)', { n: st.questions.length })}</summary>
-                  <p className="questions-hint">{tr('Answer each one in your own words, as if an interviewer asked. If you get stuck, reread the lesson.')}</p>
-                  <ol>{st.questions.map((q) => <li key={q}>{q}</li>)}</ol>
-                </details>
-              )}
-              {st.resources && st.resources.length > 0 && (
-                <div className="resources">
-                  <strong>{tr('Read or watch:')}</strong>
-                  <ul>{st.resources.map((line) => <Resource key={line} line={line} />)}</ul>
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
+        {r.stages.map((st, i) => {
+          const done = stageDone(i);
+          const deeper = (st.deep?.length ?? 0) + (st.questions?.length ?? 0) + (st.resources?.length ?? 0);
+          return (
+            <li key={st.title} className={done ? 'stage stage-done' : 'stage'}>
+              <span className="stage-marker" aria-hidden="true">{done ? '✓' : i + 1}</span>
+              <details className="stage-body" open={i === current}>
+                <summary>
+                  <h2 className="stage-title">{st.title}</h2>
+                  {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
+                </summary>
+                {st.goal && <p className="stage-goal">{st.goal}</p>}
+                {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} />}
+                {st.project && (
+                  <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
+                )}
+                {st.checks && st.checks.length > 0 && <StageChecks roadmapId={r.id} items={st.checks} />}
+                {deeper > 0 && (
+                  <details className="go-deeper">
+                    <summary>{tr('Go deeper')}</summary>
+                    {st.deep && <DeepCards cards={st.deep} />}
+                    {st.questions && st.questions.length > 0 && (
+                      <details className="questions">
+                        <summary>{tr('Say it out loud ({n} questions)', { n: st.questions.length })}</summary>
+                        <p className="questions-hint">{tr('Answer each one in your own words, as if an interviewer asked. If you get stuck, reread the lesson.')}</p>
+                        <ol>{st.questions.map((q) => <li key={q}>{q}</li>)}</ol>
+                      </details>
+                    )}
+                    {st.resources && st.resources.length > 0 && (
+                      <div className="resources">
+                        <strong>{tr('Read or watch:')}</strong>
+                        <ul>{st.resources.map((line) => <Resource key={line} line={line} />)}</ul>
+                      </div>
+                    )}
+                  </details>
+                )}
+              </details>
+            </li>
+          );
+        })}
       </ol>
       <JobReady meta={r.meta} />
     </main>
