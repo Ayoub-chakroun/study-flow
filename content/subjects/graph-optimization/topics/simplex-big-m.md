@@ -89,59 +89,314 @@ Answer: $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 
 **Unbounded (course).** $\max Z = 10x_1 + 14x_2$ with $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Nothing stops $x_1$ from growing. In the table, the column with $C_j - Z_j = 10$ has entries $(0, -1, -1)$: no leaving variable, so the maximum is $+\infty$.
 
+### What each exam question asks
+
+The past papers ask the same chain of questions every time. Here is what each one wants.
+
+| Question | What to write |
+| --- | --- |
+| Put the problem in standard form | One equation per constraint: $+$ slack for $\le$, $-$ surplus for $\ge$, nothing for $=$. All variables $\ge 0$. |
+| Can we get an initial basic solution? Why? | No, as soon as one row is $\ge$ or $=$. At the origin its surplus would equal $-b$, which is negative. |
+| Introduce the artificial variables | Add $+a_i$ to every $\ge$ and $=$ row. Add $-Ma_i$ (max) or $+Ma_i$ (min) to $Z$. |
+| First basic feasible solution | Basic: the slacks of the $\le$ rows and the $a_i$, equal to their $b$. Non-basic: all the others, equal to 0. Give $Z$. |
+| Initial tableau | One row per basic variable, then the $Z_j$ row and the $C_j - Z_j$ row. |
+| Pivot to the optimum | At each iteration: entering variable, leaving variable, the new point and its $Z$. |
+
+The papers write the artificial variables $a_i$ and the surplus variables $e_i$. The course writes them $t_i$ and $x_3, x_4, \dots$. Both are fine.
+
+### Computing the $Z_j$ row with $M$
+
+$Z_j$ is the sum, down column $j$, of "$C_B$ of the row times the entry". With $M$ in $C_B$, keep the $M$ terms and the plain numbers apart.
+
+Course example (max), first table: under $x_2$ the column is $(2, 1, 3)$ and $C_B = (-M, -M, 0)$. So $Z_2 = -2M - M + 0 = -3M$, and $C_2 - Z_2 = 5 + 3M$.
+
+The $b$ cell of the $Z_j$ row is the current value of $Z$. While it contains $M$, an artificial variable is still in the basis, and the point is not a real solution yet.
+
+<details><summary>Check yourself: first table of a min problem, C_B = (M, M), column of x1 = (1, 1), c1 = 24. What is C1 − Z1?</summary>
+
+$Z_1 = M + M = 2M$, so $C_1 - Z_1 = 24 - 2M$. It is negative, so $x_1$ is a candidate to enter in a minimisation.
+
+</details>
+
+### Worked example: a max problem with a $\ge$ constraint
+
+**Task.** $\max Z = 3x_1 + 4x_2$ subject to $x_1 + x_2 \le 10$ (1), $x_1 + 3x_2 \le 18$ (2), $2x_1 + x_2 \ge 8$ (3) and $x_1, x_2 \ge 0$. Solve it with the Big M method and give the quantities to produce.
+
+**Step 1: standard form.**
+
+- (1): $x_1 + x_2 + s_1 = 10$
+- (2): $x_1 + 3x_2 + s_2 = 18$
+- (3): $2x_1 + x_2 - e_3 + a_3 = 8$
+- $\max Z = 3x_1 + 4x_2 - Ma_3$
+
+**Step 2: why an artificial variable.** At the origin, row (3) without $a_3$ gives $e_3 = -8$, which is negative. So $e_3$ cannot start the basis, and $a_3$ does that job.
+
+**Step 3: first table.** Basic: $s_1 = 10$, $s_2 = 18$, $a_3 = 8$. Non-basic: $x_1 = x_2 = e_3 = 0$. $Z = -8M$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 10 | 1 | 1 | 1 | 0 | 0 | 0 |
+| 0 | $s_2$ | 18 | 1 | 3 | 0 | 1 | 0 | 0 |
+| $-M$ | $a_3$ | 8 | 2 | 1 | 0 | 0 | -1 | 1 |
+| | $Z_j$ | $-8M$ | $-2M$ | $-M$ | 0 | 0 | $M$ | $-M$ |
+| | $C_j - Z_j$ | | $3 + 2M$ | $4 + M$ | 0 | 0 | $-M$ | 0 |
+
+$3 + 2M$ is the largest, because $2M > M$. So $x_1$ enters. Ratios: $10/1 = 10$, $18/1 = 18$, $8/2 = 4$. The smallest is 4, so $a_3$ leaves, and the pivot is 2.
+
+**Step 4: iteration 1.** The point is $(4, 0)$ with $Z = 12$. The artificial variable is gone, so this point is feasible.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 6 | 0 | 1/2 | 1 | 0 | 1/2 | -1/2 |
+| 0 | $s_2$ | 14 | 0 | 5/2 | 0 | 1 | 1/2 | -1/2 |
+| 3 | $x_1$ | 4 | 1 | 1/2 | 0 | 0 | -1/2 | 1/2 |
+| | $Z_j$ | 12 | 3 | 3/2 | 0 | 0 | -3/2 | 3/2 |
+| | $C_j - Z_j$ | | 0 | 5/2 | 0 | 0 | 3/2 | $-3/2 - M$ |
+
+$x_2$ enters, since $5/2$ is the largest. Ratios: $6/(1/2) = 12$, $14/(5/2) = 5.6$, $4/(1/2) = 8$. So $s_2$ leaves, and the pivot is $5/2$.
+
+**Step 5: iteration 2.** The point is $(1.2, 5.6)$ with $Z = 26$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 16/5 | 0 | 0 | 1 | -1/5 | 2/5 | -2/5 |
+| 4 | $x_2$ | 28/5 | 0 | 1 | 0 | 2/5 | 1/5 | -1/5 |
+| 3 | $x_1$ | 6/5 | 1 | 0 | 0 | -1/5 | -3/5 | 3/5 |
+| | $Z_j$ | 26 | 3 | 4 | 0 | 1 | -1 | 1 |
+| | $C_j - Z_j$ | | 0 | 0 | 0 | -1 | 1 | $-1 - M$ |
+
+$e_3$ enters with $C_j - Z_j = 1$. Its positive entries are $2/5$ and $1/5$. Ratios: $(16/5)/(2/5) = 8$ and $(28/5)/(1/5) = 28$. So $s_1$ leaves.
+
+**Step 6: iteration 3.** Every $C_j - Z_j$ is $\le 0$, so this table is optimal.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $e_3$ | 8 | 0 | 0 | 5/2 | -1/2 | 1 | -1 |
+| 4 | $x_2$ | 4 | 0 | 1 | -1/2 | 1/2 | 0 | 0 |
+| 3 | $x_1$ | 6 | 1 | 0 | 3/2 | -1/2 | 0 | 0 |
+| | $Z_j$ | 34 | 3 | 4 | 5/2 | 1/2 | 0 | 0 |
+| | $C_j - Z_j$ | | 0 | 0 | -5/2 | -1/2 | 0 | $-M$ |
+
+| Iteration | Enters / leaves | Point $(x_1, x_2)$ | $Z$ |
+| --- | --- | --- | --- |
+| 0 | start | $(0, 0)$, not real yet | $-8M$ |
+| 1 | $x_1$ / $a_3$ | $(4, 0)$ | 12 |
+| 2 | $x_2$ / $s_2$ | $(1.2, 5.6)$ | 26 |
+| 3 | $e_3$ / $s_1$ | $(6, 4)$ | **34** |
+
+**Answer.** Produce $x_1 = 6$ and $x_2 = 4$, for $Z = 34$.
+
+**Check the result.** (1): $6 + 4 = 10$, tight. (2): $6 + 12 = 18$, tight. (3): $12 + 4 = 16 \ge 8$, with surplus $e_3 = 8$, as in the table. $Z = 18 + 16 = 34$.
+
 ### Common mistakes
 
-- Writing $+Mt$ in a max problem (it must be $-Mt$), or $-Mt$ in a min problem.
-- Forgetting the surplus variable: a $\ge$ row needs $-x_3$ **and** $+t_1$.
-- Comparing $4 + 2M$ and $5 + 3M$ by the constants. Compare the $M$ part first.
-- Using the max rule (largest positive) in a min problem.
-
-## Learn (beginner)
-
-### Why we need a trick
-
-The simplex always starts at the corner where all real variables are 0. For $x_1 + x_2 \le 30$ that's fine: nothing is used, so the slack is 30. But for $x_1 + x_2 \ge 30$, making nothing is **not allowed**: you must reach at least 30. So the "do nothing" corner is outside the feasible region, and the simplex has no place to start.
-
-### The trick: a fake helper
-
-We invent a helper variable $t$ that pretends to fill the gap at the start: $x_1 + x_2 - x_3 + t = 30$. With $x_1 = x_2 = x_3 = 0$, the helper is $t = 30$, and the equation holds.
-
-But $t$ is fake. It must disappear in the final answer. So we make it terribly expensive: a penalty $M$, a number bigger than anything else in the problem. The simplex hates paying $M$, so it kicks $t$ out of the basis as soon as it can.
-
-### Three kinds of constraint, three recipes
-
-- $\le$: add a slack. Done.
-- $\ge$: subtract a surplus (the extra above the minimum), then add a helper $t$.
-- $=$: add a helper $t$ only.
-
-### Reading numbers with M
-
-$M$ is huge, so $3M$ beats $2M$ whatever the constants are. When you compare $5 + 3M$ with $4 + 2M$, look at the $M$ first. The constants only break a tie.
-
-### How to read the end
-
-- All helpers gone and no improving column: you have the optimum.
-- A helper still positive at the end: the problem has **no solution**. The constraints contradict each other.
-- A column wants to enter but no row can leave: the profit can grow forever (**unbounded**).
-- A zero in the last row under a variable outside the basis: there are **several** best answers.
-
-### Check yourself
-
-<details><summary>Which penalty goes in Z for a minimisation: +Mt or −Mt?</summary>
-
-$+Mt$. In a minimisation a big positive cost is bad, so the simplex removes $t$.
-
-</details>
-
-<details><summary>What does x2 = 3 need: slack, surplus or artificial?</summary>
-
-Only an artificial variable.
-
-</details>
+- **Writing $+Ma$ in a max problem.** The penalty must hurt: $-Ma$ in a max, $+Ma$ in a min.
+- **Forgetting the surplus variable.** A $\ge$ row needs $-e$ **and** $+a$. Without $-e$, the row would force an equality.
+- **Comparing $4 + 2M$ and $5 + 3M$ by the constants.** Compare the $M$ parts first. Constants only break a tie.
+- **Using the max rule in a min problem.** In a min, the most negative $C_j - Z_j$ enters, and you stop when none is negative.
+- **Answering "no" without a reason.** For "can we start a basis?", show the negative value: at the origin, the surplus would be $-b$.
+- **Stopping as soon as the artificial variables leave.** That point is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$.
+- **Taking a ratio on a zero or negative entry.** Only strictly positive entries of the entering column give a ratio.
 
 ### In one sentence
 
-Constraints that the origin doesn't satisfy get a fake variable with a huge penalty $M$, and the simplex pushes it out before finding the real optimum.
+Rows the origin does not satisfy get an artificial variable with a huge penalty $M$; the simplex pushes it out, then finds the real optimum.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Put a problem with $\ge$ or $=$ constraints in standard form, with surplus and artificial variables.
+- Say why the plain simplex cannot start, and prove it in one line.
+- Write the first basic feasible solution and the first table, with $M$ in it.
+- Pivot to the optimum, giving the point and $Z$ at each iteration.
+- Recognise the special cases: no solution, unbounded, several optima.
+
+### Step 1: why the plain simplex gets stuck
+
+The simplex walks from corner to corner of the feasible region. It always starts at the corner where every real variable is 0. We call that corner the **origin**, the point $(0, 0)$.
+
+For $x_1 + x_2 \le 30$, the origin is fine: you use nothing, so 30 is left over. For $x_1 + x_2 \ge 30$, the origin breaks the rule, because $0 \ge 30$ is false. It is like a club that asks for at least 30 visits: zero visits do not count.
+
+<details><summary>Try it: is the origin allowed for 3x1 + 2x2 ≥ 6? For x1 − x2 ≤ 4?</summary>
+
+For $3x_1 + 2x_2 \ge 6$: no, because $0 \ge 6$ is false. For $x_1 - x_2 \le 4$: yes, because $0 \le 4$ is true. Only the first one needs the trick of this lesson.
+
+</details>
+
+### Step 2: three kinds of constraint, three extra variables
+
+Each inequality becomes an equation by adding a variable that measures the gap.
+
+- A **slack** $s$ is what is left over under a $\le$ limit: $x_1 + x_2 + s_1 = 30$.
+- A **surplus** $e$ is the extra above a $\ge$ minimum. It comes with a minus sign: $x_1 + x_2 - e_1 = 30$.
+- An $=$ row has no gap, so it gets no gap variable.
+
+Now put the origin in $x_1 + x_2 - e_1 = 30$. You get $-e_1 = 30$, so $e_1 = -30$. A variable can never be negative, so the surplus cannot start the table. This is the exact answer to "can we get an initial basic solution?".
+
+<details><summary>Try it: write 2x1 + x2 ≥ 8 as an equation. What would e be at the origin?</summary>
+
+$2x_1 + x_2 - e = 8$. At the origin, $-e = 8$, so $e = -8$. That is not allowed, so this row cannot start the table on its own.
+
+</details>
+
+### Step 3: the artificial helper and its penalty
+
+An **artificial variable** $a$ is a fake helper that fills the gap at the start: $x_1 + x_2 - e_1 + a_1 = 30$. At the origin, $a_1 = 30$, and every variable is positive. Every $\ge$ row and every $=$ row gets one. The course also writes it $t$.
+
+The helper is fake, so it must be gone at the end. We give it a huge cost $M$, bigger than any number in the problem. Think of a parking fine of a million: you move the car as soon as you can.
+
+- In a **max**: add $-Ma$ to $Z$, because it eats the profit.
+- In a **min**: add $+Ma$ to $Z$, because it adds cost.
+
+<details><summary>Try it: write Z for min Z = 10x1 + 15x2 with two artificial variables.</summary>
+
+$\min Z = 10x_1 + 15x_2 + Ma_1 + Ma_2$. It is a plus sign, because a minimisation hates a big cost and will push $a_1$ and $a_2$ out.
+
+</details>
+
+### Step 4: the first table
+
+The first **basis** is the list of variables that are not zero at the start. It holds the slack of each $\le$ row and the artificial variable of each other row. These are the **basic** variables. All the others are **non-basic**, and they equal 0.
+
+Example: $\min Z = 10x_1 + 15x_2$, with $x_1 + x_2 \ge 8$ and $x_1 + 3x_2 \ge 12$. Basic: $a_1 = 8$ and $a_2 = 12$. Non-basic: $x_1 = x_2 = e_1 = e_2 = 0$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $a_1$ | $a_2$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $M$ | $a_1$ | 8 | 1 | 1 | -1 | 0 | 1 | 0 |
+| $M$ | $a_2$ | 12 | 1 | 3 | 0 | -1 | 0 | 1 |
+| | $Z_j$ | $20M$ | $2M$ | $4M$ | $-M$ | $-M$ | $M$ | $M$ |
+| | $C_j - Z_j$ | | $10 - 2M$ | $15 - 4M$ | $M$ | $M$ | 0 | 0 |
+
+Line by line: the $C_B$ column holds the cost of each basic variable, here $M$ and $M$. Under $x_1$, $Z_1 = M \times 1 + M \times 1 = 2M$, so $C_1 - Z_1 = 10 - 2M$. The $b$ cell of the $Z_j$ row is $8M + 12M = 20M$, the current $Z$.
+
+<details><summary>Try it: check the x2 column. What are Z2 and C2 − Z2?</summary>
+
+$Z_2 = M \times 1 + M \times 3 = 4M$, so $C_2 - Z_2 = 15 - 4M$. You multiply each entry by the $C_B$ of its own row.
+
+</details>
+
+### Step 5: who enters, comparing numbers with M
+
+$M$ is huge, so the $M$ part decides. $15 - 4M$ is more negative than $10 - 2M$, because $-4M$ is far below $-2M$. Constants only matter when the $M$ parts are equal.
+
+- **Max**: the largest positive $C_j - Z_j$ enters. Stop when all are $\le 0$.
+- **Min**: the most negative $C_j - Z_j$ enters. Stop when all are $\ge 0$.
+
+In the example, it is a min, so $x_2$ enters with $15 - 4M$.
+
+<details><summary>Try it: in a max, which is larger, 6 + 3M or 8 + 2M?</summary>
+
+$6 + 3M$, because $3M > 2M$ and $M$ is huge. The 8 does not matter here.
+
+</details>
+
+### Step 6: who leaves, and the new table
+
+For each row with a **strictly positive** entry in the entering column, divide $b$ by that entry. The row with the smallest ratio leaves. Its entry in the entering column is the **pivot**.
+
+In the example: ratios $8/1 = 8$ and $12/3 = 4$. So $a_2$ leaves, and the pivot is 3.
+
+Divide the pivot row by the pivot. Every other cell $a$ follows the **rectangle rule**: $a' = a - (b \times c) / \text{pivot}$. Here $b$ sits in the pivot row, in the column of $a$. And $c$ sits in the pivot column, in the row of $a$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $a_1$ | $a_2$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $M$ | $a_1$ | 4 | 2/3 | 0 | -1 | 1/3 | 1 | -1/3 |
+| 15 | $x_2$ | 4 | 1/3 | 1 | 0 | -1/3 | 0 | 1/3 |
+| | $Z_j$ | $60 + 4M$ | $5 + \frac{2}{3}M$ | 15 | $-M$ | $-5 + \frac{1}{3}M$ | $M$ | $5 - \frac{1}{3}M$ |
+| | $C_j - Z_j$ | | $5 - \frac{2}{3}M$ | 0 | $M$ | $5 - \frac{1}{3}M$ | 0 | $-5 + \frac{4}{3}M$ |
+
+Line by line: the $x_2$ row is the old $a_2$ row divided by 3. In the $a_1$ row, under $x_1$: $1 - (1 \times 1)/3 = 2/3$. Under $b$: $8 - (12 \times 1)/3 = 4$. The $C_B$ of the new row is 15, the cost of $x_2$.
+
+<details><summary>Try it: in the a1 row, compute the new e2 cell with the rectangle rule.</summary>
+
+Old value 0. In the pivot row, column $e_2$: $b = -1$. In the pivot column, row $a_1$: $c = 1$. So $0 - (-1 \times 1)/3 = 1/3$, as in the table.
+
+</details>
+
+### Step 7: reading the end
+
+- All artificial variables gone and no improving column: this is the **optimum**. Basic variables are read in the $b$ column. Non-basic variables are 0.
+- An artificial variable still in the basis with a positive value: **no feasible solution**. The constraints contradict each other.
+- A column wants to enter, but none of its entries is positive: **unbounded**. $Z$ can grow forever.
+- At the optimum, a non-basic variable has $C_j - Z_j = 0$: **several optimal solutions**.
+
+<details><summary>Try it: the last table of a max has all C_j − Z_j ≤ 0, but a2 = 2 is still basic. What do you conclude?</summary>
+
+There is no feasible solution. The simplex cannot improve anymore, yet it still needs the fake helper to satisfy a constraint. So no real point satisfies all the constraints.
+
+</details>
+
+### Exam recipe: standard form and "can we start?"
+
+1. Make every $b \ge 0$. If needed, multiply the row by $-1$ and flip the sign.
+2. $\le$: add $+s$. $\ge$: add $-e + a$. $=$: add $+a$.
+3. Add the penalty to $Z$: $-Ma$ in a max, $+Ma$ in a min.
+4. "Can we start?" No for each $\ge$ row: at the origin its surplus equals $-b$, which is negative.
+
+### Exam recipe: first solution and first table
+
+1. Basic variables: the slacks of the $\le$ rows and the $a$ of the other rows. Each equals its $b$.
+2. Non-basic variables: all the others, equal to 0. Give $Z$, which contains $M$.
+3. Draw the table: $C_B$, B, b, then one column per variable.
+4. Fill $Z_j$ (sum of $C_B$ times the column), then $C_j - Z_j$.
+
+### Exam recipe: pivot to the optimum
+
+1. Entering: the largest positive $C_j - Z_j$ (max) or the most negative (min). Look at the $M$ part first.
+2. Leaving: the smallest ratio $b$ / entry, on strictly positive entries only.
+3. Divide the pivot row by the pivot. Use the rectangle rule for every other cell.
+4. After each iteration, write the point and its $Z$.
+5. Stop when no column improves $Z$. Check every constraint with the final point.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** $\min Z = 10x_1 + 15x_2$ subject to $x_1 + x_2 \ge 8$, $x_1 + 3x_2 \ge 12$ and $x_1, x_2 \ge 0$.
+
+1. Put the problem in standard form.
+2. Can we get an initial basic solution from it? Why?
+3. Add the artificial variables, give the first basic feasible solution and the first table.
+4. Pivot to the optimum, with the solution and $Z$ at each iteration.
+
+**1. Standard form.** Both rows are $\ge$, so each gets a surplus with a minus sign: $x_1 + x_2 - e_1 = 8$ and $x_1 + 3x_2 - e_2 = 12$, with $x_1, x_2, e_1, e_2 \ge 0$.
+
+**2. No.** At the origin, $e_1 = -8$ and $e_2 = -12$, which are negative. The columns of $e_1$ and $e_2$ hold $-1$, so they cannot form the starting basis.
+
+**3. Big M.** Add $a_1$ and $a_2$: $x_1 + x_2 - e_1 + a_1 = 8$ and $x_1 + 3x_2 - e_2 + a_2 = 12$. It is a min, so $\min Z = 10x_1 + 15x_2 + Ma_1 + Ma_2$.
+
+First basic feasible solution: basic $a_1 = 8$ and $a_2 = 12$. Non-basic $x_1 = x_2 = e_1 = e_2 = 0$. $Z = 20M$. The first table is the one of Step 4.
+
+**4. Iteration 1.** It is a min, so the most negative $C_j - Z_j$ enters: $15 - 4M$, so $x_2$. Ratios $8/1 = 8$ and $12/3 = 4$, so $a_2$ leaves. The new table is the one of Step 6. Point $(0, 4)$, $Z = 60 + 4M$. It still contains $M$, because $a_1 = 4$ is still basic.
+
+**Iteration 2.** Under $x_1$: $5 - \frac{2}{3}M$. Under $e_2$: $5 - \frac{1}{3}M$. The first has the bigger negative $M$ part, so $x_1$ enters. Ratios: $4/(2/3) = 6$ and $4/(1/3) = 12$. So $a_1$ leaves, and the pivot is $2/3$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $a_1$ | $a_2$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | $x_1$ | 6 | 1 | 0 | -3/2 | 1/2 | 3/2 | -1/2 |
+| 15 | $x_2$ | 2 | 0 | 1 | 1/2 | -1/2 | -1/2 | 1/2 |
+| | $Z_j$ | 90 | 10 | 15 | -15/2 | -5/2 | 15/2 | 5/2 |
+| | $C_j - Z_j$ | | 0 | 0 | 15/2 | 5/2 | $M - 15/2$ | $M - 5/2$ |
+
+Every $C_j - Z_j$ is $\ge 0$, so this is optimal for a min. Both artificial variables have left.
+
+**Answer.** $x_1 = 6$, $x_2 = 2$, $Z = 60 + 30 = 90$.
+
+| Iteration | Enters / leaves | Point | $Z$ |
+| --- | --- | --- | --- |
+| 0 | start | $(0, 0)$, not real | $20M$ |
+| 1 | $x_2$ / $a_2$ | $(0, 4)$, not real yet | $60 + 4M$ |
+| 2 | $x_1$ / $a_1$ | $(6, 2)$ | **90** |
+
+**Check.** $6 + 2 = 8$ and $6 + 6 = 12$: both constraints are tight. On a graph, the corners are $(0, 8)$, $(6, 2)$ and $(12, 0)$, with costs 120, 90 and 120. The smallest is 90.
+
+### Remember this
+
+- $\le$: $+s$. $\ge$: $-e + a$. $=$: $+a$.
+- Penalty: $-Ma$ in a max, $+Ma$ in a min.
+- Compare the $M$ parts first.
+- Max: largest positive enters. Min: most negative enters.
+- Ratios only on strictly positive entries. The smallest leaves.
+- An artificial variable still positive at the end means no solution.
 
 ## Key points
 
@@ -183,6 +438,18 @@ A: A column can enter but has no strictly positive entry, so no variable can lea
 Q: How does the table show multiple optimal solutions?
 A: A non-basic variable has $C_j - Z_j = 0$ at the optimum.
 
+Q: Why can't the simplex start with the surplus of $x_1 + x_2 \ge 30$?
+A: At the origin the surplus would be $-30$, and every variable must be $\ge 0$.
+
+Q: In the first Big M table, which variables are basic?
+A: The slack of each $\le$ row and the artificial variable of each $\ge$ or $=$ row.
+
+Q: How do you compute $Z_j$ in a column?
+A: Multiply each entry by the $C_B$ of its row and add them, keeping the $M$ terms apart.
+
+Q: The artificial variables have just left the basis. Is the point optimal?
+A: Not yet. It is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$.
+
 ## Quiz
 
 ### What do you add to $x_1 + 2x_2 \ge 40$?
@@ -209,6 +476,18 @@ A: A non-basic variable has $C_j - Z_j = 0$ at the optimum.
 - [ ] There is no feasible solution
 > Bringing $x_2$ into the basis changes the point but not $Z$.
 
+### In a min problem, the first $C_j - Z_j$ row is $10 - 2M$, $15 - 4M$, $M$, $M$. Which variable enters?
+- [ ] $x_1$
+- [x] $x_2$
+- [ ] None, the table is optimal
+> In a min, the most negative enters. $-4M$ is more negative than $-2M$.
+
+### At the end, all $C_j - Z_j$ allow no improvement, but $a_2 = 2$ is still basic. What does it mean?
+- [ ] The optimum is reached
+- [ ] The problem is unbounded
+- [x] There is no feasible solution
+> The fake helper is still needed to satisfy a constraint, so no real point works.
+
 ## Practice
 
 1. Write the standard form with Big M: $\min Z = 3x_1 + 2x_2$, s.c. $x_1 + x_2 \ge 4$, $x_1 \le 3$, $x_1 + 3x_2 = 6$.
@@ -229,5 +508,29 @@ A: A non-basic variable has $C_j - Z_j = 0$ at the optimum.
    <details><summary>Solution</summary>
 
    The corners of the (unbounded) region are $(0, 30)$, $(20, 10)$ and $(40, 0)$. Costs: $600$, $680$, $960$. The minimum is $(0, 30)$ with $Z = 600$, the same as the simplex.
+
+   </details>
+
+4. Solve with the Big M method, giving each iteration: $\max Z = 2x_1 + 5x_2$ with $x_1 + x_2 \le 8$, $x_1 \ge 2$, $x_2 \le 5$ and $x_1, x_2 \ge 0$.
+   <details><summary>Solution</summary>
+
+   Standard form: $x_1 + x_2 + s_1 = 8$, $x_1 - e_2 + a_2 = 2$, $x_2 + s_3 = 5$, and $\max Z = 2x_1 + 5x_2 - Ma_2$. First basis: $s_1 = 8$, $a_2 = 2$, $s_3 = 5$, with $Z = -2M$.
+
+   - Iteration 1: $C_j - Z_j$ is $2 + M$ under $x_1$ and 5 under $x_2$. $x_1$ enters, because of its $M$. Ratios 8 and 2: $a_2$ leaves. Point $(2, 0)$, $Z = 4$.
+   - Iteration 2: $x_2$ enters with 5. Ratios $6/1 = 6$ and $5/1 = 5$: $s_3$ leaves. Point $(2, 5)$, $Z = 29$.
+   - Iteration 3: $e_2$ enters with 2. Only the $s_1$ row has a positive entry, ratio 1: $s_1$ leaves. Point $(3, 5)$, $Z = 31$.
+
+   The last row is $0, 0, -2, -3, 0, -M$ (under $x_1, x_2, s_1, s_3, e_2, a_2$), so it is optimal: $x_1 = 3$, $x_2 = 5$, $Z = 31$. Check: $3 + 5 = 8$, $3 \ge 2$ with surplus 1, $5 \le 5$.
+
+   </details>
+
+5. Show with the Big M table that $\max Z = x_1 + x_2$ with $x_1 + x_2 \le 2$, $x_1 + x_2 \ge 4$ and $x_1, x_2 \ge 0$ has no solution.
+   <details><summary>Solution</summary>
+
+   Standard form: $x_1 + x_2 + s_1 = 2$ and $x_1 + x_2 - e_2 + a_2 = 4$, with $\max Z = x_1 + x_2 - Ma_2$. First basis: $s_1 = 2$, $a_2 = 4$.
+
+   $x_1$ enters with $1 + M$ (tied with $x_2$, take the first). Ratios $2/1 = 2$ and $4/1 = 4$: $s_1$ leaves. New basis: $x_1 = 2$, $a_2 = 2$. The last row is $0, 0, -1 - M, -M, 0$, so nothing can improve.
+
+   The table stops with $a_2 = 2 > 0$ in the basis, so there is no feasible solution. It makes sense: $x_1 + x_2$ cannot be at most 2 and at least 4.
 
    </details>

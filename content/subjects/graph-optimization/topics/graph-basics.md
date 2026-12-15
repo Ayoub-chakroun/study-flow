@@ -96,63 +96,318 @@ Königsberg has four land zones with degrees 3, 5, 3, 3: four odd vertices, so t
 - Each column of the incidence matrix has exactly one $+1$ and one $-1$. It's used in linear programming (flow constraints).
 - Real graphs are usually sparse ($m \ll n^2$), so successor lists are the default. In Python: `G = {1: [(2,5), (3,2)], 2: [(3,1)]}`.
 
+### Connected components with a breadth-first search
+
+Exams give a graph as two lists, $V$ and $E$, then ask whether it is connected. On paper, the safe method is a **breadth-first search** (BFS). It starts at one vertex, visits all its neighbours, then their neighbours, and so on. A **queue** (first in, first out) holds the vertices waiting to be explored.
+
+Every vertex the BFS reaches is in the same connected component as the start. If a vertex is never reached, the graph is **not** connected. Start a new BFS from that vertex to get the next component, and repeat until every vertex is placed.
+
+The **BFS spanning tree** keeps only the edges that discovered a new vertex. A component with $k$ vertices has a tree with $k - 1$ edges. The lesson on graph traversal covers BFS in more detail.
+
+<details><summary>Check yourself: a graph has 8 vertices, and a BFS from A reaches only 5 of them. Is it connected?</summary>
+
+No. Three vertices cannot be reached from A, so there is no chain from A to them. The graph has at least 2 connected components.
+
+</details>
+
+### Finding strongly connected components by hand
+
+For a directed graph, take a vertex $v$. List the vertices $v$ can reach by following the arrows (its **forward set**). Then list the vertices that can reach $v$ (its **backward set**). The strongly connected component of $v$ is the intersection of the two sets.
+
+Example: successors $1: 2$; $2: 3, 4$; $3: 1$; $4: 5$; $5: 6$; $6: 4, 7$; $7$: none.
+
+```mermaid
+graph LR
+  1 --> 2
+  2 --> 3
+  3 --> 1
+  2 --> 4
+  4 --> 5
+  5 --> 6
+  6 --> 4
+  6 --> 7
+```
+<p class="caption">Two circuits, 1-2-3 and 4-5-6, joined by the one-way arc 2 → 4.</p>
+
+| Vertex | Forward set | Backward set | Component |
+| --- | --- | --- | --- |
+| 1 | $\{1, 2, 3, 4, 5, 6, 7\}$ | $\{1, 2, 3\}$ | $\{1, 2, 3\}$ |
+| 4 | $\{4, 5, 6, 7\}$ | $\{1, 2, 3, 4, 5, 6\}$ | $\{4, 5, 6\}$ |
+| 7 | $\{7\}$ | all 7 vertices | $\{7\}$ |
+
+So the graph has 3 strongly connected components. It is not strongly connected: 7 has no successor, so it reaches nobody.
+
+<details><summary>Check yourself: successors a: b, b: a, c, and c has none. What are the strongly connected components?</summary>
+
+$\{a, b\}$ and $\{c\}$. a and b reach each other. c reaches nobody, so it is alone.
+
+</details>
+
+### Three proofs that come back in exams
+
+**Sum of the degrees.** Each edge has two ends, so it adds 1 to the degree of each end. Over the $m$ edges, the sum of the degrees is $2m$, an even number. Use it to show a situation is impossible: 7 people with 3 friends each give $21$, which is odd.
+
+**Two vertices with the same degree** (simple graph, $n \ge 2$). A degree is between $0$ and $n - 1$, so $n$ values for $n$ vertices. But $0$ and $n - 1$ cannot both appear: a vertex of degree $n - 1$ is linked to everyone, so nobody has degree 0. That leaves $n - 1$ values for $n$ vertices, so two vertices share one. This is the **pigeonhole principle**: $n$ letters in $n - 1$ boxes put two letters in one box.
+
+**No bridge when every degree is even.** A **bridge** is an edge whose removal disconnects the graph. Suppose the graph is connected with all degrees even, and $\{u, v\}$ is a bridge. Remove it, and look at the piece containing $u$. Only $u$ has an odd degree there, so the degrees in that piece add up to an odd number. That contradicts the sum $2m$, so there is no bridge.
+
+<details><summary>Check yourself: can a simple graph with 5 vertices have the degrees 0, 1, 2, 3, 4?</summary>
+
+No. The vertex of degree 4 is linked to all 4 others, so no vertex can have degree 0. This is the case the pigeonhole proof rules out.
+
+</details>
+
+### Counting graphs and graphs of states
+
+**Counting.** With $n$ labelled vertices and no loops, there are $n(n-1)/2$ possible edges, each present or not. So there are $2^{n(n-1)/2}$ undirected graphs. A directed graph has $n(n-1)$ possible arcs, so $2^{n(n-1)}$ graphs. For $n = 3$: 8 undirected and 64 directed.
+
+**Graphs of states.** A puzzle becomes a graph: each **state** is a vertex, and each allowed move is an arc. Solving the puzzle means finding a path from the start state to the goal. TD 4 does this with two containers of 5 and 3 litres: a state is the pair of amounts, and you look for a path from $(0, 0)$ to a state holding 4 litres.
+
+### Worked example: is the graph connected?
+
+**Task.** $V = \{A, B, C, D, E, F, G, H, I\}$ and $E = \{AB, AD, BD, BE, CF, FG, CG, GH\}$. Draw the graph, give the degrees, say whether it is connected, run a BFS from A, and give all the connected components.
+
+**Step 1: draw it.** Draw each vertex once, then each edge. I has no edge, but it is still a vertex.
+
+```mermaid
+graph LR
+  A --- B
+  A --- D
+  B --- D
+  B --- E
+  C --- F
+  F --- G
+  C --- G
+  G --- H
+  I
+```
+<p class="caption">Two triangles, A-B-D and C-F-G, each with a hanging vertex, plus the isolated vertex I.</p>
+
+**Step 2: degrees.** A 2, B 3, D 2, E 1, C 2, F 2, G 3, H 1, I 0. Sum: $16 = 2 \times 8$, which matches the 8 edges.
+
+**Step 3: connected?** No. No edge joins $\{A, B, D, E\}$ to $\{C, F, G, H\}$, and I has no edge at all. For example, there is no chain from A to C.
+
+**Step 4: BFS from A**, taking neighbours in alphabetical order.
+
+| Step | Vertex taken from the queue | New vertices | Queue after |
+| --- | --- | --- | --- |
+| 1 | A | B, D | B, D |
+| 2 | B | E (A and D are already seen) | D, E |
+| 3 | D | none | E |
+| 4 | E | none | empty |
+
+Order of discovery: A, B, D, E. BFS tree: AB, AD, BE. The edge BD is not in the tree: it links two vertices already discovered.
+
+**Step 5: the other components.** Start again from C: order C, F, G, H, with tree CF, CG, GH. Then I is still left: it forms a component alone.
+
+**Check the result.** Components $\{A, B, D, E\}$, $\{C, F, G, H\}$ and $\{I\}$: three pieces that together hold all 9 vertices. Each tree has one edge fewer than its component: 3, 3 and 0 edges.
+
 ### Common mistakes
 
-- Calling a chain a path: a path must follow the arcs in their direction.
-- Thinking "connected" means "strongly connected" for a directed graph.
-- Forgetting that Euler's theorem needs a **connected** graph.
-- Mixing up induced subgraph (fewer vertices, all their arcs) and partial graph (all vertices, fewer arcs).
-
-## Learn (beginner)
-
-### A graph is a map of links
-
-Draw dots for things and lines for links between them. Cities and roads, friends on a social network, or tasks in a project with "do A before B". That drawing is a graph. The dots are **vertices**, the lines are **edges**. If a line has an arrow (a one-way street), it's an **arc** and the graph is **directed**.
-
-### Counting links: degrees
-
-The **degree** of a vertex is how many lines touch it. With arrows, you split it: arrows leaving ($d^+$, out-degree) and arrows arriving ($d^-$, in-degree).
-
-Here's a fun fact you can use in exams: add all the degrees and you get **twice the number of edges**. Each edge has two ends, so it is counted twice. That's why the total is always even.
-
-### Walking in a graph
-
-- A **chain** is a walk that ignores the arrows. A **path** follows them, like driving with one-way streets.
-- If the walk comes back to its start, a chain becomes a **cycle** and a path becomes a **circuit**.
-- The **distance** between two vertices is the smallest number of steps between them.
-
-### Euler and the bridges
-
-In 1736, the town of Königsberg had seven bridges. People asked: can you walk across each bridge exactly once? Euler turned land zones into vertices and bridges into edges. Each time you pass through a zone, you use two bridges, one to arrive and one to leave. So only the start and the end can have an odd number of bridges. Königsberg had four odd zones, so the walk was impossible.
-
-The rule: **0 odd vertices** means you can do a loop; **2 odd vertices** means you can do a walk from one odd vertex to the other; more means impossible.
-
-### All in one piece?
-
-A graph is **connected** if you can get from any vertex to any other (ignoring arrows). With arrows, **strongly connected** is stricter: you must be able to go and come back following the arrows. A one-way road from A to B makes the graph connected, but not strongly connected.
-
-### How a computer stores it
-
-- **Adjacency matrix**: a grid of $n \times n$ boxes, with a 1 where there's an arc. Fast to check one arc, but it wastes space on big sparse graphs.
-- **Successor lists**: for each vertex, the list of where its arrows go. Small and fast to walk through. That's what most programs use.
-
-### Check yourself
-
-<details><summary>Is there a simple graph with 5 vertices of degrees 3, 3, 3, 3, 3?</summary>
-
-No. The sum is 15, which is odd, but the sum of degrees must be $2m$.
-
-</details>
-
-<details><summary>A connected graph has degrees 2, 2, 4, 3, 3. Can you draw it without lifting the pen?</summary>
-
-Yes, as an Eulerian chain: there are exactly 2 odd vertices. Start at one degree-3 vertex and finish at the other.
-
-</details>
+- **Calling a chain a path.** A path must follow the arcs in their direction. A chain ignores it.
+- **Thinking "connected" means "strongly connected".** For a directed graph, strongly connected also needs a way back along the arrows.
+- **Forgetting that Euler's theorem needs a connected graph.** Check connectivity before counting odd vertices.
+- **Mixing up induced subgraph and partial graph.** Induced: fewer vertices, all their arcs. Partial: all vertices, fewer arcs.
+- **Forgetting isolated vertices.** A vertex with no edge is still a vertex, and it is a connected component on its own.
+- **Putting every edge in the BFS tree.** Only edges that discover a new vertex go in. A component with $k$ vertices gives $k - 1$ tree edges.
+- **Skipping the key step of the same-degree proof.** Say why the degrees 0 and $n - 1$ cannot both appear. Without it, there is no proof.
+- **Joining two vertices in one strongly connected component with a one-way link.** They must reach each other in both directions.
 
 ### In one sentence
 
-A graph is vertices plus links; degrees add up to $2m$, Euler needs 0 or 2 odd vertices, and successor lists are the usual way to store it.
+A graph is vertices plus links: the degrees add up to $2m$, a BFS finds the components, and Euler needs 0 or 2 odd vertices.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Draw a graph from its lists of vertices and edges, and give every degree.
+- Say whether a graph is connected, and list its connected components with a BFS.
+- Find the strongly connected components of a directed graph.
+- Prove the classic degree facts: the sum is $2m$, and two vertices share a degree.
+- Say whether a drawing can be traced without lifting the pen.
+
+### Step 1: dots and lines
+
+A **graph** is a set of dots, called **vertices**, and lines between them, called **edges**. Think of towns and the roads between them. If a line is one-way, like a one-way street, it is an **arc**, and the graph is **directed**.
+
+Exams give a graph as lists. $V = \{1, 2, 3\}$ lists the vertices. $E = \{(1,2), (2,3)\}$ lists the edges: one line from 1 to 2, one from 2 to 3. To draw it, put each vertex once, then each edge.
+
+<details><summary>Try it: V = {1, 2, 3, 4} and E = {(1,2), (2,3)}. What is special about vertex 4?</summary>
+
+No edge touches it. It is an **isolated** vertex. It still belongs to the graph, so you must draw it.
+
+</details>
+
+### Step 2: degrees and their sum
+
+The **degree** of a vertex is the number of edges touching it. With $E = \{(1,2), (2,3)\}$: vertex 1 has degree 1, vertex 2 has degree 2, vertex 3 has degree 1.
+
+Now add the degrees: $1 + 2 + 1 = 4$, which is twice the 2 edges. This always happens. Each edge has two ends, so it is counted twice.
+
+So the sum of the degrees is $2m$, where $m$ is the number of edges. This is the **handshake lemma**: in a room, the handshakes counted by each person add up to twice the real number of handshakes.
+
+<details><summary>Try it: can 9 people each have exactly 5 friends in the group?</summary>
+
+No. The degrees would add up to $9 \times 5 = 45$, an odd number. The sum must be $2m$, which is even.
+
+</details>
+
+### Step 3: walking in a graph
+
+- A **chain** is a walk along edges, ignoring the arrows.
+- A **path** is a walk that follows the arrows.
+- A chain that comes back to its start is a **cycle**. A path that comes back is a **circuit**.
+
+<details><summary>Try it: there is an arc 1 → 2 and an arc 2 → 3. Is 3, 2, 1 a path?</summary>
+
+No, because it goes against the arrows. It is a chain, since a chain ignores the direction.
+
+</details>
+
+### Step 4: in one piece or not? (BFS)
+
+A graph is **connected** if there is a chain between any two vertices. Each separate piece is a **connected component**.
+
+To find the pieces, use a **breadth-first search** (BFS). Picture a ripple on water: first the start vertex, then its neighbours, then their neighbours. A **queue** keeps the order, like a line at the bakery: first in, first out.
+
+Example: $V = \{1, 2, 3, 4, 5\}$, $E = \{(1,2), (2,3), (4,5)\}$. BFS from 1:
+
+| Step | Taken from the queue | New vertices | Queue after |
+| --- | --- | --- | --- |
+| 1 | 1 | 2 | 2 |
+| 2 | 2 | 3 | 3 |
+| 3 | 3 | none | empty |
+
+Line by line: 1 discovers 2. Then 2 discovers 3 (1 is already seen). Then 3 has no new neighbour, and the queue is empty. The BFS reached $\{1, 2, 3\}$, so that is one component. 4 was never reached, so start again from 4: you get $\{4, 5\}$. Two components, so the graph is not connected.
+
+<details><summary>Try it: in this example, which edges form the BFS tree from 1?</summary>
+
+$(1,2)$ and $(2,3)$: each discovered a new vertex. The component has 3 vertices, so its tree has $3 - 1 = 2$ edges.
+
+</details>
+
+### Step 5: with arrows, strongly connected
+
+With one-way arcs, ask more: can you go from $u$ to $v$ **and** come back, following the arrows? If yes for every pair, the graph is **strongly connected**. A group of vertices that all reach each other is a **strongly connected component**.
+
+To find the component of a vertex $v$: list who $v$ reaches (forward), list who reaches $v$ (backward), and keep the vertices in both lists.
+
+<details><summary>Try it: arcs 1 → 2, 2 → 1, 2 → 3. What is the component of 1?</summary>
+
+Forward from 1: $\{1, 2, 3\}$. Backward to 1: $\{1, 2\}$. Both lists share $\{1, 2\}$. Vertex 3 is reached but cannot come back, so it is alone.
+
+</details>
+
+### Step 6: two vertices with the same degree
+
+In a simple graph (no loops, no double edges) with $n$ vertices, a degree can only be $0, 1, \dots, n - 1$. That is $n$ values for $n$ vertices, so it seems each vertex could have its own.
+
+But $0$ and $n - 1$ cannot both appear. A vertex of degree $n - 1$ is linked to every other vertex, so nobody has degree 0. Only $n - 1$ values remain for $n$ vertices. This is the **pigeonhole principle**: 5 pigeons in 4 holes put two pigeons in one hole. So two vertices share a degree.
+
+<details><summary>Try it: why can't a 4-vertex simple graph have degrees 0, 1, 2, 3?</summary>
+
+The vertex of degree 3 is linked to the 3 others. So none of them has degree 0, which contradicts the 0.
+
+</details>
+
+### Step 7: drawing without lifting the pen (Euler)
+
+Each time your pen passes through a vertex, it uses two edges: one to arrive, one to leave. So only the start and the end can have an odd degree. For a **connected** graph:
+
+- 0 odd vertices: you can draw it and come back to the start.
+- 2 odd vertices: you can draw it, from one odd vertex to the other.
+- More: impossible.
+
+<details><summary>Try it: a connected graph has degrees 2, 3, 3, 2. Can you draw it in one stroke?</summary>
+
+Yes. Exactly 2 vertices are odd, so start at one degree-3 vertex and finish at the other.
+
+</details>
+
+### Step 8: storing a graph
+
+- **Adjacency matrix**: a grid with a 1 in row $i$, column $j$ when there is an arc from $i$ to $j$.
+- **Successor lists**: for each vertex, the list of where its arrows go. Small and quick, so programs use it most.
+
+<details><summary>Try it: arcs 1 → 2 and 1 → 3. What is the successor list of 1?</summary>
+
+$\{2, 3\}$. Row 1 of the adjacency matrix would be $(0, 1, 1)$.
+
+</details>
+
+### Exam recipe: connected or not, and the components
+
+1. Draw every vertex, isolated ones included, then every edge.
+2. Run a BFS from the first vertex. Fill a table: vertex taken, new vertices, queue.
+3. Give the order of discovery and the tree edges (those that found a new vertex).
+4. The reached vertices form one component. If some are left, start a new BFS from one of them.
+5. Conclude: one component means connected. More means not connected, and list them all.
+
+### Exam recipe: degree questions
+
+1. Is a situation possible? Add the degrees. An odd sum means impossible.
+2. Two vertices with the same degree? Write the pigeonhole proof: values from 0 to $n - 1$, but not 0 and $n - 1$ together, so $n - 1$ values for $n$ vertices.
+3. Check a degree list: a degree of $n - 1$ forbids a degree of 0.
+
+### Exam recipe: strongly connected components
+
+1. Draw the arcs from the successor lists.
+2. Take a vertex not yet placed. Find its forward set and its backward set.
+3. Its component is the intersection. Mark those vertices as placed.
+4. Repeat until every vertex is placed. One component means strongly connected.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Undirected graph $G$ with $V = \{1, 2, 3, 4, 5, 6, 7\}$ and $E = \{(1,2), (1,5), (2,5), (3,4), (3,6), (4,6), (6,7)\}$.
+
+1. Draw $G$.
+2. Give the degrees and check their sum.
+3. Is $G$ connected?
+4. Run a BFS from 1: order of discovery and BFS tree.
+5. Give all the connected components.
+6. Find two vertices with the same degree, and explain why it always happens.
+
+**1. Drawing.**
+
+```mermaid
+graph LR
+  1 --- 2
+  1 --- 5
+  2 --- 5
+  3 --- 4
+  3 --- 6
+  4 --- 6
+  6 --- 7
+```
+<p class="caption">A triangle 1-2-5, and a triangle 3-4-6 with 7 hanging from 6.</p>
+
+**2. Degrees.** 1: 2, 2: 2, 5: 2, 3: 2, 4: 2, 6: 3, 7: 1. Sum: $14 = 2 \times 7$, matching the 7 edges.
+
+**3. Connected?** No. No edge joins $\{1, 2, 5\}$ to $\{3, 4, 6, 7\}$. For example, there is no chain from 1 to 3.
+
+**4. BFS from 1.**
+
+| Step | Taken from the queue | New vertices | Queue after |
+| --- | --- | --- | --- |
+| 1 | 1 | 2, 5 | 2, 5 |
+| 2 | 2 | none (1 and 5 are seen) | 5 |
+| 3 | 5 | none | empty |
+
+Order: 1, 2, 5. Tree: $(1,2)$ and $(1,5)$. The edge $(2,5)$ is left out: both ends were already discovered.
+
+**5. Components.** The first is $\{1, 2, 5\}$. Start again from 3: 3 discovers 4 and 6, then 6 discovers 7. Order 3, 4, 6, 7, tree $(3,4)$, $(3,6)$, $(6,7)$. The second component is $\{3, 4, 6, 7\}$. Every vertex is placed, so $G$ has exactly 2 components.
+
+**6. Same degree.** Vertices 1 and 2 both have degree 2. It always happens in a simple graph with $n \ge 2$ vertices: degrees go from 0 to $n - 1$, but 0 and $n - 1$ cannot both appear. So $n$ vertices share at most $n - 1$ values, and two of them are equal.
+
+### Remember this
+
+- Sum of the degrees $= 2m$, so it is always even.
+- BFS: a queue, neighbours first. Reached vertices form one component.
+- A tree of a component with $k$ vertices has $k - 1$ edges.
+- Strongly connected component: forward set $\cap$ backward set.
+- Same degree: 0 and $n - 1$ cannot both appear, then pigeonhole.
+- Euler (connected graph): 0 or 2 odd vertices.
 
 ## Key points
 
@@ -206,6 +461,21 @@ A: $\Theta(n^2)$ and $\Theta(n + m)$.
 Q: Edges in the complete graph $K_n$?
 A: $n(n-1)/2$.
 
+Q: How does a BFS show that a graph is not connected?
+A: Some vertex is never reached from the start, so the reached vertices form only one of several components.
+
+Q: How many edges does the BFS tree of a component with $k$ vertices have?
+A: $k - 1$.
+
+Q: How do you find the strongly connected component of a vertex $v$ by hand?
+A: Take the vertices $v$ reaches and the vertices that reach $v$. Their intersection is the component.
+
+Q: Why does a simple graph with $n \ge 2$ vertices always have two vertices of the same degree?
+A: Degrees go from 0 to $n - 1$, but 0 and $n - 1$ cannot both appear, so $n$ vertices share at most $n - 1$ values.
+
+Q: How many undirected simple graphs are there on $n$ labelled vertices?
+A: $2^{n(n-1)/2}$: each of the $n(n-1)/2$ pairs has an edge or not.
+
 ## Quiz
 
 ### In $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$, what is $d^+(1)$?
@@ -238,6 +508,18 @@ A: $n(n-1)/2$.
 - [ ] Incidence matrix
 > The graph is sparse: lists take $\Theta(n + m)$, the matrix $10^8$ cells.
 
+### $V = \{A, B, C, D, E, F\}$ and $E = \{AB, AC, BC, CD, EF\}$. How many connected components?
+- [ ] 1
+- [x] 2
+- [ ] 3
+> A BFS from A reaches A, B, C, D. A new BFS from E reaches E, F. Every vertex is placed.
+
+### Arcs $1 \to 2$, $2 \to 1$, $2 \to 3$. What are the strongly connected components?
+- [ ] $\{1, 2, 3\}$
+- [x] $\{1, 2\}$ and $\{3\}$
+- [ ] $\{1\}$, $\{2\}$ and $\{3\}$
+> 1 and 2 reach each other. 3 has no successor, so it cannot come back.
+
 ## Practice
 
 1. Does a simple graph with degrees 4, 4, 3, 2, 1 exist?
@@ -258,5 +540,36 @@ A: $n(n-1)/2$.
    <details><summary>Solution</summary>
 
    $6 \times 5 / 2 = 15$ edges. Every vertex has degree 5, which is odd, so there is no Eulerian cycle (and no Eulerian chain either, since 6 vertices are odd).
+
+   </details>
+
+4. $V = \{P, Q, R, S, T, U\}$ and $E = \{PQ, QR, PR, ST\}$. Run a BFS from P (alphabetical order), then give all the connected components.
+   <details><summary>Solution</summary>
+
+   P discovers Q and R. Q and R find nothing new. Order P, Q, R, tree PQ and PR. A new BFS from S gives S, T with tree ST. U has no edge, so it is alone.
+
+   Components: $\{P, Q, R\}$, $\{S, T\}$ and $\{U\}$. The graph is not connected. Check: degrees 2, 2, 2, 1, 1, 0 add up to $8 = 2 \times 4$.
+
+   </details>
+
+5. Directed graph with successor lists $a: b$; $b: c$; $c: a, d$; $d: e$; $e: d$; $f: e$. Is it strongly connected? Give its strongly connected components.
+   <details><summary>Solution</summary>
+
+   Not strongly connected: from d you only reach e, so d cannot reach a.
+
+   - a: forward $\{a, b, c, d, e\}$, backward $\{a, b, c\}$, so $\{a, b, c\}$.
+   - d: forward $\{d, e\}$, backward $\{a, b, c, d, e, f\}$, so $\{d, e\}$.
+   - f: nobody reaches f, so $\{f\}$.
+
+   Three components: $\{a, b, c\}$, $\{d, e\}$ and $\{f\}$.
+
+   </details>
+
+6. How many undirected and directed simple graphs exist on 4 labelled vertices? Can 11 people each have exactly 3 friends in the group?
+   <details><summary>Solution</summary>
+
+   4 vertices give $4 \times 3 / 2 = 6$ pairs, so $2^6 = 64$ undirected graphs. They give $4 \times 3 = 12$ ordered pairs, so $2^{12} = 4096$ directed graphs.
+
+   The 11 people are not possible: the degrees would add up to $11 \times 3 = 33$, an odd number, but the sum must be $2m$.
 
    </details>

@@ -62,61 +62,238 @@ Lecture : un kg de plus de matière $p$ vaut 20 D. Une heure de plus de machine 
 
 Cela permet de trouver la solution d'un problème à partir de l'autre.
 
-### Erreurs fréquentes
+### Une contrainte $\ge$ dans un max
 
-- Oublier d'échanger max et min.
-- Mal transposer la matrice.
+Les problèmes d'examen mélangent souvent des contraintes $\le$ et $\ge$. Le tableau des règles plus haut attend un max avec des lignes $\le$. Commence donc par transformer chaque ligne $\ge$ en ligne $\le$ : multiplie-la par $-1$, second membre compris.
 
-## Learn (beginner)
+Exemple de l'examen 2026 : $3x_1 + 2x_2 \ge 2690$ devient $-3x_1 - 2x_2 \le -2690$. Sa variable duale $y_3 \ge 0$ reçoit alors $-3$, $-2$ dans les contraintes duales et $-2690$ dans $W$.
 
-### Les deux faces d'une même pièce
+Les manuels donnent aussi un raccourci : dans un max, une ligne $\ge$ donne une variable $y_i \le 0$. On obtient le même dual. La transformation ci-dessus est plus sûre à l'examen, car tu n'utilises que le tableau du cours.
 
-Le propriétaire de l'usine demande : « Combien d'unités dois-je fabriquer ? » C'est le primal.
+<details><summary>Vérifie-toi : max Z = 2x1 + x2 avec x1 + x2 ≥ 3. Que devient la ligne avant de passer au dual ?</summary>
 
-Un acheteur demande : « Quel est le prix le plus bas que je peux proposer pour les matières et le temps machine de l'usine ? » Le propriétaire ne doit pas y perdre par rapport à la production. C'est le dual. Les variables de l'acheteur sont des prix.
-
-Au meilleur point, les deux questions donnent le même nombre : 280.
-
-### Comment construire le dual
-
-Suis le tableau, étape par étape.
-
-1. Max devient min.
-2. Chaque contrainte du primal devient une variable duale.
-3. Chaque variable du primal devient une contrainte duale.
-4. Les bénéfices $50, 60$ passent aux seconds membres. Les limites $10, 36, 8$ passent dans l'objectif.
-5. Retourne le tableau des nombres : les lignes deviennent des colonnes.
-
-### Les prix fictifs
-
-La réponse duale $(20, 0, 10)$ dit combien vaut chaque ressource.
-
-- La matière $p$ est précieuse : 20 D par kg supplémentaire.
-- Le temps machine est précieux : 10 D par heure supplémentaire.
-- La matière $q$ ne vaut rien de plus, car il en reste déjà 6 kg.
-
-### Pourquoi le reste a un prix nul
-
-Si tu n'épuises pas une ressource, en avoir plus ne change rien. Son prix est donc 0. C'est le principe des écarts complémentaires en mots simples.
-
-### Erreurs des étudiants
-
-- Confondre quelle ligne du tableau devient quelle contrainte duale.
-- S'attendre à ce que les deux réponses diffèrent. Elles sont toujours égales à l'optimum.
-
-### Vérifie-toi
-
-Que deviennent $c$ et $b$ dans le dual ?
-
-<details><summary>Réponse</summary>
-
-Ils échangent leurs rôles : $b$ devient l'objectif et $c$ devient le second membre.
+$-x_1 - x_2 \le -3$. Sa variable duale $y \ge 0$ apparaît en $-3y$ dans $W$, et avec $-1$, $-1$ dans les deux contraintes duales.
 
 </details>
 
+### Trouver la solution duale à partir de l'optimum primal
+
+Les sujets donnent ou demandent l'optimum primal, puis demandent d'« en déduire » la solution duale. Les écarts complémentaires transforment cela en un petit système d'équations.
+
+1. Vérifie chaque contrainte primale à l'optimum. Si elle a un écart (ou un surplus) $> 0$, son $y_i = 0$.
+2. Pour chaque $x_j > 0$, écris la contrainte duale $j$ comme une **égalité**.
+3. Résous le petit système pour les $y_i$ restants.
+4. Vérifie que chaque $y_i \ge 0$ et que $W = Z$.
+
+Tu peux aussi lire les valeurs duales dans le tableau final du simplexe d'un max avec des lignes $\le$. $y_i$ est le $Z_j$ sous l'écart $s_i$, donc le $C_j - Z_j$ à cet endroit vaut $-y_i$. Pour l'usine, la ligne $Z_j$ montre 20, 0 et 10 sous les trois écarts.
+
+<details><summary>Vérifie-toi : à l'optimum d'un max, la dernière ligne montre C_j − Z_j = −3 sous s1 et −1 sous s2. Que valent y1 et y2 ?</summary>
+
+$y_1 = 3$ et $y_2 = 1$. Le $C_j - Z_j$ sous un écart est l'opposé de la valeur duale.
+
+</details>
+
+### Exemple résolu : dual d'un problème mixte et sa solution
+
+**Énoncé.** $\max Z = 4x_1 + 3x_2$ sous les contraintes $2x_1 + x_2 \le 20$ (1), $x_1 + 3x_2 \le 30$ (2), $x_1 + x_2 \ge 6$ (3) et $x_1, x_2 \ge 0$. Le simplexe donne $x_1 = 6$, $x_2 = 8$, $Z = 48$. Écrire le dual et en déduire sa solution.
+
+**Étape 1 : écrire chaque ligne en $\le$.** Les lignes (1) et (2) conviennent. La ligne (3) devient $-x_1 - x_2 \le -6$.
+
+**Étape 2 : construire le dual.** Une variable par ligne : $y_1, y_2, y_3 \ge 0$. Le max devient un min, les seconds membres vont dans $W$, et les colonnes de $x_1$ et $x_2$ deviennent les lignes duales.
+
+$$
+\min W = 20y_1 + 30y_2 - 6y_3
+$$
+
+- $2y_1 + y_2 - y_3 \ge 4$ (colonne de $x_1$)
+- $y_1 + 3y_2 - y_3 \ge 3$ (colonne de $x_2$)
+- $y_1, y_2, y_3 \ge 0$
+
+**Étape 3 : quelles contraintes sont saturées ?** (1) : $12 + 8 = 20$, saturée. (2) : $6 + 24 = 30$, saturée. (3) : $6 + 8 = 14 \ge 6$, surplus 8. Donc $y_3 = 0$.
+
+**Étape 4 : les variables positives.** $x_1 = 6 > 0$ et $x_2 = 8 > 0$, donc les deux contraintes duales sont des égalités :
+
+- $2y_1 + y_2 = 4$
+- $y_1 + 3y_2 = 3$
+
+La première donne $y_2 = 4 - 2y_1$. Alors $y_1 + 12 - 6y_1 = 3$, donc $5y_1 = 9$ et $y_1 = 9/5 = 1{,}8$. Puis $y_2 = 4 - 3{,}6 = 0{,}4$.
+
+**Étape 5 : sens.** Une unité de plus de la ressource (1) vaut 1,8. Une unité de plus de la ressource (2) vaut 0,4. Le minimum (3) est déjà dépassé, donc son prix est 0.
+
+**Vérifie le résultat.** Tous les $y_i \ge 0$. $W = 20 \times 1{,}8 + 30 \times 0{,}4 - 0 = 36 + 12 = 48 = Z$. Le tableau final du simplexe est d'accord : il montre $C_j - Z_j = -9/5$ sous $s_1$ et $-2/5$ sous $s_2$.
+
+### Erreurs fréquentes
+
+- **Oublier d'échanger max et min.** Un primal max donne toujours un dual min, et inversement.
+- **Mal transposer la matrice.** Le coefficient de $x_j$ dans la ligne $i$ devient le coefficient de $y_i$ dans la ligne duale $j$. Lis le primal par colonnes.
+- **Garder une ligne $\ge$ telle quelle dans un max.** Multiplie-la d'abord par $-1$, sinon les signes du dual seront faux.
+- **Oublier le signe moins sur $b$ après la transformation.** $-x_1 - x_2 \le -6$ met $-6y_3$ dans $W$, pas $+6y_3$.
+- **Poser $y_i = 0$ pour une contrainte saturée.** Seule une contrainte avec un écart $> 0$ impose $y_i = 0$. Une contrainte saturée a souvent $y_i > 0$.
+- **Ne pas vérifier $W = Z$.** Cette vérification d'une ligne attrape la plupart des erreurs.
+
 ### En une phrase
 
-Le dual transforme « combien fabriquer » en « combien vaut chaque ressource », et les deux donnent la même valeur optimale.
+Échange max et min, échange $b$ et $c$, transpose la matrice, puis trouve la solution duale avec les écarts complémentaires et vérifie que $W = Z$.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Écrire le dual d'un max ou d'un min, même avec une contrainte $\ge$.
+- Déduire la solution duale de l'optimum primal.
+- Lire les valeurs duales dans le tableau final du simplexe.
+- Expliquer ce qu'une valeur duale veut dire pour une ressource.
+
+### Étape 1 : les deux faces d'une même pièce
+
+Le **primal** est le problème qu'on te donne. Le patron d'une usine se demande : « Combien d'unités dois-je fabriquer pour gagner le plus ? »
+
+Le **dual** est un problème jumeau, construit avec les mêmes nombres. Un acheteur veut toutes les ressources de l'usine et cherche le prix juste le plus bas. Le patron doit gagner au moins autant en les vendant qu'en produisant. Les variables $y_i$ de l'acheteur sont des prix.
+
+Au meilleur point, les deux questions donnent le même nombre. Pour l'usine de la leçon normale, les deux donnent 280.
+
+<details><summary>Essaie : dans le dual, que représente chaque variable y_i ?</summary>
+
+Le prix d'une unité de la ressource $i$, celle de la contrainte primale $i$. C'est pour cela qu'il y a un $y_i$ par contrainte primale.
+
+</details>
+
+### Étape 2 : compter ce que tu vas écrire
+
+- Chaque **contrainte** primale donne une **variable** duale.
+- Chaque **variable** primale donne une **contrainte** duale.
+
+Donc un primal avec 3 contraintes et 2 variables a un dual avec 3 variables et 2 contraintes. Compte d'abord : cela te donne la forme de ta réponse.
+
+<details><summary>Essaie : un primal a 2 contraintes et 4 variables. Quelle est la forme de son dual ?</summary>
+
+2 variables ($y_1, y_2$) et 4 contraintes, une par variable primale.
+
+</details>
+
+### Étape 3 : construire le dual, ligne par ligne
+
+Prends $\max Z = 50x_1 + 60x_2$ avec $2x_1 + 2x_2 \le 10$ et $9x_1 + 4x_2 \le 36$.
+
+1. Le max devient un min : $\min W$.
+2. Les seconds membres 10 et 36 deviennent les coûts de $W$ : $W = 10y_1 + 36y_2$.
+3. Lis la colonne de $x_1$ dans le primal : 2 et 9. Elle donne la première ligne duale, avec le profit 50 à droite : $2y_1 + 9y_2 \ge 50$.
+4. Pareil pour $x_2$ : colonne 2 et 4, profit 60. Donc $2y_1 + 4y_2 \ge 60$.
+5. Tous les $y_i \ge 0$.
+
+Les signes suivent un motif : un max avec des lignes $\le$ donne un min avec des lignes $\ge$.
+
+<details><summary>Essaie : écris le dual de max Z = 3x1 + x2 avec x1 + x2 ≤ 4 et 2x1 + x2 ≤ 6.</summary>
+
+$\min W = 4y_1 + 6y_2$ avec $y_1 + 2y_2 \ge 3$ (colonne de $x_1$), $y_1 + y_2 \ge 1$ (colonne de $x_2$) et $y_1, y_2 \ge 0$.
+
+</details>
+
+### Étape 4 : une ligne $\ge$ dans un max
+
+La recette de l'étape 3 demande un max avec seulement des lignes $\le$. Une ligne $\ge$ la casse. Multiplie donc cette ligne par $-1$, des deux côtés, et le signe s'inverse.
+
+Exemple : $x_1 \ge 2$ devient $-x_1 \le -2$. Sa variable duale $y_3 \ge 0$ apparaît en $-2y_3$ dans $W$, et avec le coefficient $-1$ dans la ligne duale de $x_1$.
+
+<details><summary>Essaie : que devient 3x1 + 2x2 ≥ 2690 ?</summary>
+
+$-3x_1 - 2x_2 \le -2690$. Chaque nombre change de signe, second membre compris.
+
+</details>
+
+### Étape 5 : les deux réponses sont égales
+
+Pour des points réalisables, le profit primal $Z$ n'est jamais au-dessus du coût dual $W$ (pour un primal max). C'est la **dualité faible** : le prix de l'acheteur est un plafond pour le profit du patron.
+
+À l'optimum, les deux se rejoignent : $Z = W$. C'est la **dualité forte**. Donc une fois la solution duale trouvée, calculer $W$ vérifie ton travail.
+
+<details><summary>Essaie : un primal max a Z = 21 à l'optimum. Que vaut le W optimal du dual ?</summary>
+
+21 aussi. Si tu trouves une autre valeur, il y a une erreur quelque part.
+
+</details>
+
+### Étape 6 : les écarts complémentaires en mots simples
+
+Deux règles simples relient les deux solutions. On les appelle les **écarts complémentaires**.
+
+- Une ressource qui n'est pas épuisée a un prix 0. Si une contrainte a un écart $> 0$, son $y_i = 0$.
+- Un produit que tu fabriques est « payé au juste prix ». Si $x_j > 0$, sa contrainte duale est une égalité.
+
+Ces règles te donnent des équations, et les résoudre donne la solution duale.
+
+<details><summary>Essaie : à l'optimum, x1 + x2 ≤ 8 donne 3 + 5 = 8. Peux-tu dire y1 = 0 ?</summary>
+
+Non. La contrainte est saturée (pas d'écart), donc la première règle ne dit rien. Seule une contrainte avec un écart impose son $y_i$ à 0.
+
+</details>
+
+### Étape 7 : ce que veut dire une valeur duale
+
+$y_i$ est le **prix fictif** de la ressource $i$ : de combien $Z$ grandirait avec une unité de plus de cette ressource. Un prix de 1,5 veut dire qu'une unité de plus ajoute 1,5 au profit.
+
+Dans le tableau final du simplexe d'un max avec des lignes $\le$, tu peux le lire directement. C'est le $Z_j$ sous l'écart $s_i$, qui est l'opposé du $C_j - Z_j$ à cet endroit.
+
+<details><summary>Essaie : la dernière ligne montre C_j − Z_j = −3/2 sous s1. Quel est le prix fictif de la ressource 1 ?</summary>
+
+$3/2 = 1{,}5$. Une unité de plus de la ressource 1 ajouterait 1,5 au profit.
+
+</details>
+
+### Méthode pour l'examen : écrire le dual
+
+1. Un max avec des lignes $\ge$ ? Multiplie chaque ligne $\ge$ par $-1$. (Pour un min, mets de la même façon toutes les lignes en $\ge$.)
+2. Un $y_i \ge 0$ par ligne. Le max devient un min, ou le min devient un max.
+3. Objectif : les seconds membres $b_i$ fois $y_i$.
+4. Une ligne duale par variable primale : sa colonne de coefficients, avec $c_j$ à droite.
+5. Signe des lignes duales : $\ge$ pour un dual min, $\le$ pour un dual max.
+
+### Méthode pour l'examen : déduire la solution duale
+
+1. Mets l'optimum primal dans chaque contrainte. Note lesquelles sont saturées et lesquelles ont un écart.
+2. Écart $> 0$ : ce $y_i = 0$.
+3. $x_j > 0$ : la ligne duale $j$ devient une égalité.
+4. Résous le système. Vérifie $y_i \ge 0$ et $W = Z$.
+5. Dis ce que veut dire chaque $y_i$ : la valeur d'une unité de plus de la ressource $i$.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** $\max Z = 2x_1 + 3x_2$ sous les contraintes $x_1 + x_2 \le 8$ (1), $x_1 + 3x_2 \le 18$ (2), $x_1 \ge 2$ (3) et $x_1, x_2 \ge 0$. Le simplexe donne $x_1 = 3$, $x_2 = 5$.
+
+1. Vérifier la solution et donner $Z$.
+2. Écrire le dual.
+3. En déduire la solution duale et l'expliquer.
+
+**1. Vérification.** (1) : $3 + 5 = 8$, saturée. (2) : $3 + 15 = 18$, saturée. (3) : $3 \ge 2$, surplus 1. Toutes les contraintes sont respectées. $Z = 6 + 15 = 21$.
+
+**2. Dual.** La ligne (3) est $\ge$ dans un max, donc elle devient $-x_1 \le -2$. Trois lignes donnent $y_1, y_2, y_3 \ge 0$. Deux variables donnent deux lignes duales.
+
+$$
+\min W = 8y_1 + 18y_2 - 2y_3
+$$
+
+- La colonne de $x_1$ est $(1, 1, -1)$, profit 2 : $y_1 + y_2 - y_3 \ge 2$.
+- La colonne de $x_2$ est $(1, 3, 0)$, profit 3 : $y_1 + 3y_2 \ge 3$.
+- $y_1, y_2, y_3 \ge 0$.
+
+**3. Solution duale.** La ligne (3) a un surplus de 1, donc $y_3 = 0$. $x_1$ et $x_2$ sont tous deux positifs, donc les deux lignes duales sont des égalités :
+
+- $y_1 + y_2 = 2$
+- $y_1 + 3y_2 = 3$
+
+Soustrais la première de la seconde : $2y_2 = 1$, donc $y_2 = 0{,}5$. Puis $y_1 = 2 - 0{,}5 = 1{,}5$.
+
+**Vérification.** $W = 8 \times 1{,}5 + 18 \times 0{,}5 - 0 = 12 + 9 = 21 = Z$. Tous les $y_i \ge 0$.
+
+**Sens.** Une unité de plus de la ressource (1) ajoute 1,5 au profit, et une unité de plus de la ressource (2) ajoute 0,5. Le minimum $x_1 \ge 2$ est déjà dépassé, donc l'assouplir ne vaut rien.
+
+### À retenir
+
+- Une variable duale par contrainte, une contrainte duale par variable.
+- Le max devient un min. $b$ et $c$ s'échangent. Lis le primal par colonnes.
+- Dans un max, multiplie d'abord chaque ligne $\ge$ par $-1$.
+- Écart $> 0$ donne $y_i = 0$. $x_j > 0$ donne une égalité.
+- À l'optimum, $W = Z$. Vérifie-le toujours.
 
 ## Key points
 
@@ -153,6 +330,18 @@ A: Une contrainte non saturée a une variable duale nulle, et une variable duale
 Q: Optimum du dual de l'usine ?
 A: $y = (20, 0, 10)$ avec $W = 280$.
 
+Q: Que fais-tu d'une contrainte $\ge$ dans un max avant d'écrire le dual ?
+A: Tu la multiplies par $-1$, second membre compris, pour obtenir une contrainte $\le$.
+
+Q: Une variable primale est $> 0$ à l'optimum. Que t'apprend-elle sur le dual ?
+A: Sa contrainte duale est saturée : c'est une égalité.
+
+Q: Comment déduire la solution duale de l'optimum primal ?
+A: Pose $y_i = 0$ pour chaque contrainte avec un écart, écris les lignes duales des $x_j$ positifs en égalités, résous, et vérifie $W = Z$.
+
+Q: Où lis-tu $y_i$ dans le tableau final d'un max avec des lignes $\le$ ?
+A: Dans la ligne $Z_j$ sous l'écart $s_i$. Le $C_j - Z_j$ à cet endroit vaut $-y_i$.
+
 ## Quiz
 
 ### Le primal est un $\max$ avec trois contraintes $\le$ et deux variables. Combien de variables et de contraintes dans le dual ?
@@ -179,6 +368,18 @@ A: $y = (20, 0, 10)$ avec $W = 280$.
 - [ ] $Z > W$
 > Dualité forte : les deux valeurs optimales sont les mêmes.
 
+### À l'optimum primal $(6, 8)$, la contrainte $x_1 + x_2 \ge 6$ donne 14. Que vaut sa variable duale ?
+- [x] 0
+- [ ] 8
+- [ ] On ne peut pas savoir
+> La contrainte a un surplus de 8, donc les écarts complémentaires donnent $y_3 = 0$.
+
+### La dernière ligne d'un max montre $C_j - Z_j = -9/5$ sous l'écart $s_1$. Que vaut $y_1$ ?
+- [ ] $-9/5$
+- [x] $9/5$
+- [ ] 0
+> Sous un écart, $C_j - Z_j = -y_i$, donc $y_1 = 9/5 = 1{,}8$.
+
 ## Practice
 
 1. Écris le dual de $\min Z = 20x_1 + 40x_2$ avec $2x_1 + x_2 \ge 16$, $x_1 + x_2 \ge 12$, $x_1 + 3x_2 \ge 18$ et $x_1, x_2 \ge 0$.
@@ -192,5 +393,25 @@ A: $y = (20, 0, 10)$ avec $W = 280$.
    <details><summary>Solution</summary>
 
    Première contrainte : $40 + 0 + 10 = 50 \ge 50$. Deuxième : $40 + 0 + 20 = 60 \ge 60$. Les deux sont vérifiées avec égalité. $W = 200 + 0 + 80 = 280$.
+
+   </details>
+
+3. L'optimum de $\min Z = 6x_1 + 4x_2$ avec $x_1 + x_2 \ge 5$, $2x_1 + x_2 \ge 6$ et $x_1, x_2 \ge 0$ est $x_1 = 1$, $x_2 = 4$. Écris le dual et déduis sa solution.
+   <details><summary>Solution</summary>
+
+   Le primal est un min avec des lignes $\ge$, donc le dual est un max avec des lignes $\le$ : $\max W = 5y_1 + 6y_2$ avec $y_1 + 2y_2 \le 6$, $y_1 + y_2 \le 4$ et $y_1, y_2 \ge 0$.
+
+   $Z = 6 + 16 = 22$. Les deux contraintes sont saturées ($1 + 4 = 5$ et $2 + 4 = 6$), donc aucun $y_i$ n'est forcé à 0. Les deux $x_j$ sont positifs, donc $y_1 + 2y_2 = 6$ et $y_1 + y_2 = 4$. La soustraction donne $y_2 = 2$, puis $y_1 = 2$. Vérification : $W = 10 + 12 = 22 = Z$.
+
+   </details>
+
+4. Type examen. $\max Z = 5x_1 + 4x_2$ avec $x_1 + x_2 \le 10$ (1), $2x_1 + x_2 \le 16$ (2), $x_1 + 2x_2 \ge 8$ (3) et $x_1, x_2 \ge 0$. Le simplexe donne $x_1 = 6$, $x_2 = 4$. Écris le dual, déduis sa solution et explique-la.
+   <details><summary>Solution</summary>
+
+   La ligne (3) devient $-x_1 - 2x_2 \le -8$. Dual : $\min W = 10y_1 + 16y_2 - 8y_3$ avec $y_1 + 2y_2 - y_3 \ge 5$, $y_1 + y_2 - 2y_3 \ge 4$ et $y_1, y_2, y_3 \ge 0$.
+
+   $Z = 30 + 16 = 46$. La ligne (3) donne $6 + 8 = 14$, surplus 6, donc $y_3 = 0$. Les lignes (1) et (2) sont saturées. Les deux $x_j > 0$, donc $y_1 + 2y_2 = 5$ et $y_1 + y_2 = 4$. La soustraction donne $y_2 = 1$, puis $y_1 = 3$.
+
+   Vérification : $W = 30 + 16 - 0 = 46 = Z$. Une unité de plus de la ressource (1) vaut 3, une de plus de la ressource (2) vaut 1, et le minimum (3) vaut 0.
 
    </details>
