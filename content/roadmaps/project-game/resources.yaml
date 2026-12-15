@@ -1,0 +1,137 @@
+# Deep resources for the game project, one card per topic or milestone.
+# A card with "stage" belongs to that milestone (counted from 1) and needs a "title".
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: game-loop
+    how: "A game runs one loop many times a second: read input, update the world, draw it. Frames don't all take the same time, so movement is multiplied by delta, the seconds since the last frame, or the game runs faster on a faster computer. Physics usually runs on a fixed step, for example 60 times a second, because collisions behave differently with different step sizes."
+    resources:
+      - title: "Game Programming Patterns: Game loop"
+        url: https://gameprogrammingpatterns.com/game-loop.html
+        do: "Read it all, including the variable and fixed time step versions."
+        answers: "Why does a game loop need delta time or a fixed step?"
+      - title: "Godot docs: Idle and physics processing"
+        url: https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html
+        do: "Read it and note which code goes in _process and which in _physics_process."
+        answers: "Where does Godot hide the game loop, and where does my code go?"
+    exercises:
+      - task: "Move a sprite with `position.x += 5` in _process, then cap the game at 30 and at 144 frames per second."
+        check: "It moves about five times faster at 144 than at 30. With `position.x += 300 * delta` it moves at the same speed in both."
+      - task: "Move a fast ball with physics into a thin wall and raise its speed until it passes through."
+        check: "At some speed it goes through the wall in one step. That's tunnelling, and it is why fast objects need continuous collision detection or a smaller step."
+  - topic: godot-basics
+    how: "In Godot everything is a tree of nodes, and a scene is a saved branch of nodes you can reuse, like a player or an enemy. Nodes talk through signals: a button or an area sends a signal and any script can connect to it, so parts don't need to know about each other. Scripts are attached to nodes and run when the node is in the tree."
+    resources:
+      - title: "Godot docs: Your first 2D game"
+        url: https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html
+        do: "Finish it, then rebuild the player scene from memory without looking."
+        answers: "How do scenes, scripts and signals make a small complete game?"
+      - title: "Godot docs: Using signals"
+        url: https://docs.godotengine.org/en/stable/getting_started/step_by_step/signals.html
+        do: "Read it and connect one signal in the editor and one in code."
+        answers: "How do two nodes talk without holding a reference to each other?"
+    exercises:
+      - task: "Make the enemy scene emit a `died` signal and have the score label listen to it, without the enemy knowing the label exists."
+        check: "The enemy script has no reference to the label, and deleting the label doesn't break the enemy."
+      - task: "Spawn 20 enemies from one scene with instantiate() and add_child()."
+        check: "All 20 appear and move on their own, and changing the scene file changes all of them."
+  - stage: 2
+    title: "Pong: movement, collision and score"
+    how: "Pong is small but has the whole skeleton of a game: input moves a paddle, the ball moves on its own, a collision changes its direction, and leaving the screen changes the score and resets the round. Use CharacterBody2D or Area2D for simple shapes; you don't need full physics. Make the bounce angle depend on where the ball hits the paddle, or the game is boring."
+    resources:
+      - title: "Godot docs: Physics introduction"
+        url: https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html
+        do: "Read the parts on collision objects, layers and masks."
+        answers: "Which body type should a paddle and a ball be, and how do they detect each other?"
+      - title: "Godot demo projects"
+        url: https://github.com/godotengine/godot-demo-projects
+        do: "Only after your own Pong works, open a small 2D demo from the 2d folder and compare how it is organised."
+        answers: "How does the engine team structure a tiny complete game?"
+    exercises:
+      - task: "Hit the ball with the top, middle and bottom of the paddle."
+        check: "It leaves at three different angles. If it always leaves at the same angle, the bounce ignores where it hit."
+      - task: "Let the ball pass a paddle five times in a row."
+        check: "The score goes up each time, the ball restarts from the centre, and nothing keeps moving off screen."
+  - stage: 3
+    title: "A dodging game: spawning, losing and restarting"
+    how: "This milestone adds the parts every game needs: things that appear over time, a way to lose, rising difficulty and a clean restart. A restart bug, where old enemies or the old score survive, is the most common mistake, so keep the game's state in one place you can reset. Difficulty is usually one number, like spawn rate, that grows with time."
+    resources:
+      - title: "Game Programming Patterns: Object pool"
+        url: https://gameprogrammingpatterns.com/object-pool.html
+        do: "Read it, then decide whether your falling objects need a pool."
+        answers: "When does creating and deleting many objects become a problem?"
+      - title: "Juice it or lose it (talk)"
+        url: https://www.youtube.com/watch?v=Fy0aCDmgnxg
+        do: "Watch it, then add three small effects to your game and nothing more."
+        answers: "Why do small effects make the same game feel much better?"
+    exercises:
+      - task: "Lose, restart and lose again five times in a row."
+        check: "Each run starts the same: score 0, no leftover objects, the same starting difficulty."
+      - task: "Log the spawn rate every 10 seconds for two minutes."
+        check: "It rises smoothly and stops at a maximum you chose, so the game gets hard but stays possible."
+  - stage: 4
+    title: "Plan a game you can finish"
+    how: "Most first games die because the plan is too big, not because the code is too hard. Write a one-page design doc: the core loop in one sentence, what the player does every 10 seconds, how they win and lose, and the list of features cut into must, should and later. Then size it so the must list fits in half your time."
+    resources:
+      - title: "Derek Yu: Finishing a game"
+        url: https://makegames.tumblr.com/post/1136623767/finishing-a-game
+        do: "Read it, then cut your feature list again."
+        answers: "Why do games go unfinished, and what habits get them done?"
+      - title: "itch.io game jams"
+        url: https://itch.io/jams
+        do: "Play three small jam games in your chosen kind and note what each one left out."
+        answers: "How small can a complete, fun game be?"
+    exercises:
+      - task: "Write your game's core loop in one sentence and show it to someone who hasn't heard of the game."
+        check: "They can tell you what the player does without asking a question."
+      - task: "Estimate each must-have feature in hours and add them up."
+        check: "The total fits in half your planned time. If not, cut features until it does."
+  - topic: state-activity-diagrams
+    how: "A player, an enemy or a menu is always in one state, like idle, running, jumping or dead, and only some moves between states are allowed. Drawing the states and arrows first, then coding one state at a time, removes the classic bugs like jumping again in mid-air. In code this is a state machine: each state handles input its own way."
+    resources:
+      - title: "Game Programming Patterns: State"
+        url: https://gameprogrammingpatterns.com/state.html
+        do: "Read it and redraw the heroine's state diagram for your own player."
+        answers: "How does a state machine stop impossible moves like a double jump?"
+    exercises:
+      - task: "Draw your player's state diagram with every arrow and the input that causes it, then press jump twice quickly in the game."
+        check: "There is no arrow from jumping to jumping, and the game agrees: the second press does nothing."
+      - task: "Get hit while attacking, then while already dead."
+        check: "Each case follows an arrow on your diagram. If something happens that has no arrow, the code and the diagram disagree."
+  - topic: a-star-search
+    how: "A search keeps a list of states it still has to look at, called the frontier, and always takes the most promising one next. A* ranks each state by the cost so far plus a guess of the cost left. If the guess never overestimates, the first time A* reaches the goal it has the cheapest path. Minimax does the same kind of search for two-player games, assuming the opponent always picks the move worst for you, and alpha-beta skips branches that can't change the answer."
+    resources:
+      - title: "Red Blob Games: Introduction to A*"
+        url: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+        do: "Play with every interactive diagram, from breadth-first search to A*."
+        answers: "Why does A* find the shortest path faster than breadth-first search?"
+      - title: "Red Blob Games: Implementation of A*"
+        url: https://www.redblobgames.com/pathfinding/a-star/implementation.html
+        do: "Write the code yourself from the explanation, then compare with theirs."
+        answers: "Which data structures make A* fast, and what does the priority queue hold?"
+      - title: "Chess Programming Wiki: Alpha-Beta"
+        url: https://www.chessprogramming.org/Alpha-Beta
+        do: "Read how alpha and beta bounds cut branches, then trace the example tree by hand."
+        answers: "Why can alpha-beta skip moves without changing minimax's answer?"
+    exercises:
+      - task: "Run your A* on a grid with the heuristic set to 0, then with Manhattan distance, and count how many cells each one expands."
+        check: "Both find a path of the same length, but Manhattan distance expands far fewer cells. With 0 it behaves like Dijkstra."
+      - task: "Make your heuristic return the distance times 10, and look at the path."
+        check: "It runs faster but can return a longer path, because the guess now overestimates and A* stops being optimal."
+  - stage: 7
+    title: "Polish and publish"
+    how: "The last 10 percent of a game takes a big share of the time: menus, settings, saving, sound and fixing what strangers find. Watch real players without helping them; where they get stuck is your bug list. Publish a web build so people can play in one click, then ship one update from their feedback."
+    resources:
+      - title: "Godot docs: Exporting for the web"
+        url: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
+        do: "Export a web build early, not on the last day, and test it in two browsers."
+        answers: "How do I get a Godot game playable in a browser?"
+      - title: "itch.io: Creator getting started"
+        url: https://itch.io/docs/creators/getting-started
+        do: "Set up your page with screenshots, a short description and controls."
+        answers: "What does a game page need so people actually try the game?"
+    exercises:
+      - task: "Watch three people play your game for five minutes each without saying anything, and write down every moment they hesitate."
+        check: "You have a list of at least five concrete problems, and you fix the ones that more than one person hit."
+      - task: "Quit in the middle of a level and open the game again."
+        check: "Your save brings back what you promised it would, and a missing or broken save file doesn't crash the game."

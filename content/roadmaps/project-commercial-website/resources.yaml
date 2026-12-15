@@ -1,0 +1,223 @@
+# Deep resources for the commercial website project, one card per topic or milestone.
+# A card with "stage" belongs to that milestone (counted from 1) and needs a "title".
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: agile-scrum
+    how: "Agile works in short cycles so the team gets feedback from users early instead of after months. Scrum gives that a fixed shape: a backlog in priority order, sprints of one to four weeks, a review of what was built and a retrospective on how the team worked. For DevOps it matters because the pipeline is what makes small, frequent releases possible."
+    resources:
+      - title: "The Scrum Guide"
+        url: https://scrumguides.org/scrum-guide.html
+        do: "Read it fully; it is short and it is the official definition."
+        answers: "What are the roles, events and artifacts, exactly?"
+      - title: "Manifesto for Agile Software Development"
+        url: https://agilemanifesto.org/
+        do: "Read the four values and the twelve principles."
+        answers: "What was agile meant to fix?"
+      - title: "Atlassian: Agile coach"
+        url: https://www.atlassian.com/agile
+        do: "Read the Scrum, kanban and user stories sections."
+        answers: "How do real teams run sprints and boards day to day?"
+    exercises:
+      - task: "Write the capstone's backlog as user stories, each with acceptance criteria, ordered by priority."
+        check: "Each story can be finished and shown in under a week, and its criteria can be checked with a yes or no."
+      - task: "Run a one-week sprint on your capstone and write a short retrospective."
+        check: "The retrospective names one thing to change next sprint, and the next sprint actually changes it."
+  - topic: html-structure-forms
+    how: "The browser parses HTML into a DOM tree, then builds an accessibility tree from it. Screen readers, keyboard focus and form autofill read that second tree, so a `<button>` comes with a role, a name, focus and Enter/Space handling for free, while a clickable `<div>` has none of them. A form submit is a plain HTTP request: the browser collects every named control into key=value pairs and sends them with the form's method to its action URL."
+    resources:
+      - title: "MDN: Structuring content with HTML"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content
+        do: "Read the modules on document structure and on forms, and do the assessments."
+        answers: "Which element should I use, and what does it give me for free?"
+      - title: "MDN: Web forms"
+        url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms
+        do: "Read 'Sending form data' and 'Client-side form validation'."
+        answers: "What exactly does the browser send when a form is submitted?"
+      - title: "web.dev: Learn Accessibility"
+        url: https://web.dev/learn/accessibility
+        do: "Read the chapters on the accessibility tree, ARIA and focus."
+        answers: "How does a screen reader see my page?"
+    exercises:
+      - task: "Build a sign up form with email, password and a submit button, with no JavaScript. Submit it with the browser's network tab open."
+        check: "The request shows email=...&password=... in the URL for GET or in the body for POST. A field without a name attribute is missing from it."
+      - task: "Make a clickable div that opens a menu, then try to use it with Tab and Enter only."
+        check: "Tab skips it and Enter does nothing. Replacing it with a button fixes both with no extra code."
+  - topic: css-essentials
+    how: "For every element, the browser collects all matching rules and picks one value per property through the cascade: origin and importance first, then specificity, then source order. Then layout runs: each box gets a size from its formatting context (block flow, flex or grid), and flex distributes the free space with flex-grow and flex-shrink. Most 'CSS is random' moments are one of these two steps."
+    resources:
+      - title: "web.dev: Learn CSS"
+        url: https://web.dev/learn/css
+        do: "Read the box model, cascade, specificity, flexbox and grid chapters."
+        answers: "Why did this rule win over that one?"
+      - title: "Josh Comeau: An interactive guide to Flexbox"
+        url: https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/
+        do: "Play with every demo, especially flex-grow and flex-shrink."
+        answers: "How does flexbox decide each item's width?"
+      - title: "Josh Comeau: An interactive guide to CSS Grid"
+        url: https://www.joshwcomeau.com/css/interactive-guide-to-grid/
+        do: "Rebuild the layouts from the demos yourself."
+        answers: "When is grid a better fit than flexbox?"
+    exercises:
+      - task: "Write `#a p { color: red }` and `.box p.note { color: blue }` for the same paragraph. Predict the color before you look."
+        check: "Red. One id (1,0,0 against 0,2,1 for the second) beats any number of classes."
+      - task: "Put three items in a flex row: one with flex: 1, one with flex: 2, one with a fixed 100px width, in a 700px container."
+        check: "The free 600px splits 1 to 2, so 200px and 400px. The browser's layout panel shows the same numbers."
+  - topic: javascript-basics
+    how: "JavaScript runs on one thread with a call stack. Callbacks from timers, network and events wait in task queues, and promise callbacks wait in a microtask queue that is emptied after every task. The event loop only takes the next task when the stack is empty, and the page only repaints between tasks, so one long loop freezes everything."
+    resources:
+      - title: "Philip Roberts: What the heck is the event loop anyway? (JSConf EU)"
+        url: https://www.youtube.com/watch?v=8aGhZQkoFbQ
+        do: "Watch the whole talk (about 26 minutes)."
+        answers: "Where does a setTimeout callback wait, and why does it run late?"
+      - title: "Jake Archibald: In The Loop (JSConf.Asia)"
+        url: https://www.youtube.com/watch?v=cCOL7MC4Pl0
+        do: "Watch it after the first talk; it adds rendering and microtasks."
+        answers: "Why do promises run before timers, and when does the page repaint?"
+      - title: "javascript.info: The JavaScript language"
+        url: https://javascript.info/first-steps
+        do: "Work through the fundamentals and the chapters on closures and promises, with the tasks at the end of each."
+        answers: "How do scope, closures and async/await actually work?"
+    exercises:
+      - task: "Predict the output, then run it: `console.log(1); setTimeout(() => console.log(2)); Promise.resolve().then(() => console.log(3)); console.log(4);`"
+        check: "1, 4, 3, 2. Sync code first, then the microtask (promise), then the task (timeout)."
+      - task: "Write a loop that keeps the thread busy for 3 seconds after a button click, and try to scroll or type while it runs."
+        check: "The page freezes for 3 seconds. Splitting the work into chunks with setTimeout or a Web Worker keeps it responsive."
+  - topic: php-sessions-database
+    how: "HTTP has no memory, so PHP gives each visitor a random session id in a cookie and keeps their data in a file on the server under that id. A prepared statement sends the SQL and the values separately, so the database never reads a value as SQL code; string concatenation mixes them, which is SQL injection."
+    resources:
+      - title: "PHP manual: Sessions"
+        url: https://www.php.net/manual/en/book.session.php
+        do: "Read the introduction, basic usage and the session security pages."
+        answers: "Where is session data stored, and how does PHP find it again?"
+      - title: "PHP manual: Prepared statements and stored procedures"
+        url: https://www.php.net/manual/en/pdo.prepared-statements.php
+        do: "Read it and run the examples."
+        answers: "How do I pass user input to a query safely?"
+      - title: "OWASP: SQL Injection Prevention Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+        do: "Read the primary defenses section."
+        answers: "Why does escaping by hand fail where prepared statements don't?"
+    exercises:
+      - task: "Write a login query by concatenating the username, then log in with the username `' OR '1'='1' -- `."
+        check: "You get in without a password. With a prepared statement the same input simply matches no user."
+      - task: "Call session_start(), store a value, and find the session file and the PHPSESSID cookie."
+        check: "The cookie value matches the file name (sess_<id>) in the folder that session_save_path() returns."
+  - topic: api-auth-security
+    how: "A server can't trust anything the browser sends, so after login it hands out a session id or signed token and checks it on every request. A session cookie set with HttpOnly, Secure and SameSite can't be read by scripts and isn't sent by other sites' forms, which blocks most cookie theft and CSRF. Passwords are stored as slow salted hashes (bcrypt, Argon2), so a leaked database doesn't reveal them."
+    resources:
+      - title: "OWASP Top 10"
+        url: https://top10.owasp.org/
+        do: "Read the top five entries with their examples."
+        answers: "Which mistakes actually get web apps hacked?"
+      - title: "OWASP: Session Management Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+        do: "Read the cookie attributes and session lifetime sections."
+        answers: "Which cookie flags do I need, and why each one?"
+      - title: "OWASP: Password Storage Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+        do: "Read it fully."
+        answers: "Why not SHA-256, and what are salt and work factor for?"
+      - title: "PortSwigger Web Security Academy"
+        url: https://portswigger.net/web-security
+        do: "Do the apprentice labs on authentication, SQL injection and CSRF (free account)."
+        answers: "What does an attack on my own app look like from the attacker's side?"
+    exercises:
+      - task: "Log in to your app, open the dev tools console and run `document.cookie`."
+        check: "If your session cookie shows up, it's missing HttpOnly and any injected script could steal it."
+      - task: "Hash the same password twice with bcrypt and compare the outputs."
+        check: "The two hashes differ because each has its own salt, yet bcrypt.compare accepts the password for both."
+  - topic: caching-background-jobs
+    how: "A cache keeps a copy of a slow answer in fast storage like memory or Redis, and the hard part is deciding when the copy is stale: a time limit, or deleting it when the data changes. A background job moves slow work, like sending the order email, out of the request into a queue that a worker reads, so checkout stays fast even when the mail server is slow."
+    resources:
+      - title: "Redis docs"
+        url: https://redis.io/docs/latest/develop/
+        do: "Read the data types overview and the page on key expiration."
+        answers: "What can I store in Redis, and how does a key expire?"
+    exercises:
+      - task: "Cache the product list for 60 seconds, then change a price directly in the database."
+        check: "The old price shows for up to 60 seconds. Deleting the cached copy when a product is saved fixes it."
+      - task: "Make the email step sleep for 5 seconds, then place an order with and without a queue."
+        check: "Without a queue checkout takes over 5 seconds. With one it returns at once and the email arrives a few seconds later."
+
+  - stage: 5
+    title: "Payments that never charge twice"
+    how: "Your shop never sees a card number: the payment provider shows its own form or page, and your server only gets back a result. The browser can lie or close too early, so an order is paid only when the provider's webhook, a signed message from the provider's server, says so. Networks fail and messages repeat, so every payment request carries an idempotency key and every webhook handler must be safe to run twice."
+    resources:
+      - title: "Stripe docs: Receive events with webhooks"
+        url: https://docs.stripe.com/webhooks
+        do: "Read the parts on verifying signatures and handling the same event twice."
+        answers: "How does my server learn that a payment really went through?"
+      - title: "Stripe docs: Idempotent requests"
+        url: https://docs.stripe.com/api/idempotent_requests
+        do: "Read it and send one test request twice with the same key."
+        answers: "How do I retry a request without charging the customer twice?"
+      - title: "Stripe docs: Testing"
+        url: https://docs.stripe.com/testing
+        do: "Use the test cards for a success, a decline and a card that needs extra checks."
+        answers: "How do I test every payment outcome without real money?"
+    exercises:
+      - task: "Send the same test webhook event to your server twice."
+        check: "The order is marked paid once and the customer gets one email, because your handler checks whether it already handled that event."
+      - task: "Pay with a test card, then close the browser before the success page loads."
+        check: "The order still ends up paid, because the webhook marks it, not the success page."
+  - topic: data-processing-rights-duties
+    how: "Personal data is anything that points to a person: name, email, address, order history. The rules come down to collecting only what you need, saying why on a privacy page, protecting it, keeping it only as long as needed and letting people see or delete theirs. In Tunisia the law is organic law 2004-63 and its authority is the INPDP; if you sell to customers in the EU, the GDPR applies to you too."
+    resources:
+      - title: "CNIL: GDPR developer guide"
+        url: https://github.com/LINCnil/GDPR-Developer-Guide
+        do: "Read the sheets on minimising data, user rights, security and data retention."
+        answers: "What does data protection mean in the code and database I write?"
+      - title: "GDPR text, by article"
+        url: https://gdpr-info.eu/
+        do: "Read articles 5, 6 and 15 to 17, and compare them with your privacy page."
+        answers: "What principles and rights must my shop respect?"
+    exercises:
+      - task: "List every personal field your shop stores, with why you need it and how long you keep it."
+        check: "Every field has a reason tied to taking or delivering an order or the law, and anything without a reason is removed."
+      - task: "Pretend a customer asks for all their data, and export it."
+        check: "You can do it from the admin panel or a script within minutes, and the export includes their orders and account details."
+  - topic: testing-in-practice
+    how: "A test runner like Vitest finds test files, runs each test in isolation and reports which assertions failed. Testing Library renders a component into a fake DOM and lets you find elements the way a user would, by role and label, so tests break when the user-visible behaviour breaks. A mock replaces a dependency (the network, the clock) so the test is fast and repeatable."
+    resources:
+      - title: "Vitest: Getting started"
+        url: https://vitest.dev/guide/
+        do: "Read the guide pages on writing tests and mocking."
+        answers: "How do I set up and run tests in a Vite project?"
+      - title: "Testing Library: Guiding principles"
+        url: https://testing-library.com/docs/guiding-principles
+        do: "Read it, then the page 'About queries' and its priority list."
+        answers: "Why getByRole instead of a CSS selector?"
+      - title: "Martin Fowler: Mocks Aren't Stubs"
+        url: https://martinfowler.com/articles/mocksArentStubs.html
+        do: "Read up to the section on classical and mockist testing."
+        answers: "When should I fake a dependency, and with which kind of double?"
+      - title: "Playwright: Installation"
+        url: https://playwright.dev/docs/intro
+        do: "Follow it and write one test that signs up in your app."
+        answers: "How do I test the whole app in a real browser?"
+    exercises:
+      - task: "Test the expense form with Testing Library: type an amount, click Add, and check the new row is shown."
+        check: "The test uses getByRole and getByLabelText only, and it fails if you remove the input's label."
+      - task: "Write a test for code that uses Date.now(), then fix it with vi.useFakeTimers and vi.setSystemTime."
+        check: "The test passes on any day you run it."
+  - topic: ci-cd-github-actions
+    how: "On each push GitHub reads your workflow YAML, starts a fresh virtual machine for each job and runs the steps in order; any step that exits with a non-zero code fails the job. Because the machine starts empty every time, the workflow proves the project builds from the repository alone. Deployment is one more job that runs only on main and only after the test job passes."
+    resources:
+      - title: "GitHub docs: Understanding GitHub Actions"
+        url: https://docs.github.com/en/actions/get-started/understand-github-actions
+        do: "Read it, then the quickstart."
+        answers: "What are workflows, jobs, steps and runners?"
+      - title: "GitHub docs: Workflow syntax"
+        url: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+        do: "Read on, jobs.needs, if and strategy.matrix."
+        answers: "How do I run deploy only after tests pass, and only on main?"
+      - title: "Martin Fowler: Continuous Integration"
+        url: https://martinfowler.com/articles/continuousIntegration.html
+        do: "Read the practices section."
+        answers: "Why integrate small changes often, and what does CI really buy a team?"
+    exercises:
+      - task: "Add a workflow that runs npm ci, the linter and the tests on every push, then push a commit with a failing test."
+        check: "The commit gets a red cross on GitHub and the log points at the failing test."
+      - task: "Add a deploy job with needs: test and if: github.ref == 'refs/heads/main', and push to another branch."
+        check: "On the other branch the deploy job shows as skipped; on main it runs after the tests."

@@ -73,7 +73,7 @@ export type DeepResource = { title: string; url: string; do?: string; answers?: 
 /** A hands-on task, and the check that tells you whether you got it right (hidden until asked). */
 export type DeepExercise = { task: string; check: string };
 /** Per topic: how it works inside, where to learn it properly, and how to check yourself. */
-export type DeepCard = { topic: string; how?: string; resources: DeepResource[]; exercises: DeepExercise[] };
+export type DeepCard = { topic?: string; stage?: number; title?: string; how?: string; resources: DeepResource[]; exercises: DeepExercise[] };
 
 export type Roadmap = {
   id: string;

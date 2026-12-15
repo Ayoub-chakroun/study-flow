@@ -1,0 +1,138 @@
+# Deep resources for the compiler project, one card per topic or milestone.
+# A card with "stage" belongs to that milestone (counted from 1) and needs a "title".
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: compilation-phases
+    how: "Each phase turns one form into the next: text into tokens, tokens into a syntax tree, the tree into checked meaning, then into something that runs. Every phase only trusts the one before it, so a bug is easiest to find by printing the output of each phase. Work on every milestone with a small research loop: a problem brief, how clox or a real language does it, one testable guess, the smallest test, a measurement and a decision."
+    resources:
+      - title: "Crafting Interpreters: A map of the territory"
+        url: https://craftinginterpreters.com/a-map-of-the-territory.html
+        do: "Read it and draw the phases of jlox and clox side by side."
+        answers: "What does each phase take in and give out?"
+      - title: "Crafting Interpreters: The Lox language"
+        url: https://craftinginterpreters.com/the-lox-language.html
+        do: "Read it, then write your own language's one-page description in the same style."
+        answers: "What does a small language need to describe before anyone builds it?"
+    exercises:
+      - task: "Write a research brief for your first milestone: the problem, how jlox solves it, one guess you can test and the test."
+        check: "The guess can be proven wrong by a test, for example: every token type in my sample program is scanned with the right line number."
+      - task: "Write 10 sample programs in your language before building anything, including 3 that must give errors."
+        check: "Each has the output or error message you expect written next to it. These become your test suite."
+  - topic: lexical-analysis
+    how: "A scanner reads characters one at a time and groups them into tokens, always taking the longest match, so `>=` is one token and not two. Keywords are scanned like names and then looked up in a table. Each token keeps its line number, so every later error can point at the right place."
+    resources:
+      - title: "Crafting Interpreters: Scanning (chapter 4)"
+        url: https://craftinginterpreters.com/scanning.html
+        do: "Build the scanner as you read, then do the challenges at the end."
+        answers: "How does a scanner decide where one token ends?"
+      - title: "regex101"
+        url: https://regex101.com/
+        do: "Write the pattern for your numbers and names and test them on tricky input."
+        answers: "Does my token pattern match what I think it matches?"
+    exercises:
+      - task: "Scan `orchid = or 12.5.` and print every token."
+        check: "You get the name orchid, not the keyword or followed by chid, then =, the keyword or, the number 12.5 and a dot."
+      - task: "Scan a string that is never closed."
+        check: "You get one error with the line where the string started, and the scanner keeps going instead of crashing."
+  - topic: ll1-parsing
+    how: "Recursive descent writes one function per grammar rule, and each function calls the functions for the rules inside it. Precedence comes from the order of the rules: lower precedence rules call higher ones, so `1 + 2 * 3` builds the multiplication deeper in the tree. Left recursion makes such a parser loop forever, which is why the grammar uses loops instead."
+    resources:
+      - title: "Crafting Interpreters: Representing code (chapter 5)"
+        url: https://craftinginterpreters.com/representing-code.html
+        do: "Read it and write the tree printer."
+        answers: "What does a syntax tree look like, and how does a grammar describe it?"
+      - title: "Crafting Interpreters: Parsing expressions (chapter 6)"
+        url: https://craftinginterpreters.com/parsing-expressions.html
+        do: "Build the parser and its error recovery, then do the challenges."
+        answers: "How does recursive descent turn precedence rules into code?"
+    exercises:
+      - task: "Parse `1 - 2 - 3` and print the tree."
+        check: "It is ((1 - 2) - 3). If you get (1 - (2 - 3)), your loop builds the tree the wrong way round."
+      - task: "Write `expr -> expr \"+\" term` directly as a function and run it."
+        check: "It recurses forever and overflows the stack, because the function calls itself before reading any token."
+  - topic: tree-walk-interpreter
+    how: "The interpreter visits each node of the tree and returns its value, so running the program is a walk over the tree. Variables live in environments, tables that point to their parent table, so an inner block sees outer names but its own names disappear when the block ends."
+    resources:
+      - title: "Crafting Interpreters: Evaluating expressions (chapter 7)"
+        url: https://craftinginterpreters.com/evaluating-expressions.html
+        do: "Build it, including the runtime errors for wrong types."
+        answers: "How does walking a tree compute a value?"
+      - title: "Crafting Interpreters: Statements and state (chapter 8)"
+        url: https://craftinginterpreters.com/statements-and-state.html
+        do: "Build environments and blocks, then do the challenges."
+        answers: "How do variables and nested scopes work at run time?"
+    exercises:
+      - task: "Run `var a = 1; { var a = a + 1; print a; }`."
+        check: "Lox reports an error for reading a local variable in its own initializer once the resolver exists. Before that, decide and test what your language does."
+      - task: "Run `print 1 + \"a\";`."
+        check: "You get a runtime error with the line number, not a crash of your interpreter."
+  - topic: interpreter-functions-closures
+    how: "A function value keeps a pointer to the environment where it was created, which is what makes a closure. Calling it makes a new environment whose parent is that saved one, not the caller's. A resolver pass before running decides which scope each name refers to, so a closure doesn't see a variable declared later with the same name."
+    resources:
+      - title: "Crafting Interpreters: Functions (chapter 10)"
+        url: https://craftinginterpreters.com/functions.html
+        do: "Build calls, return and closures, then the challenges."
+        answers: "How do calls, return values and closures work in an interpreter?"
+      - title: "Crafting Interpreters: Resolving and binding (chapter 11)"
+        url: https://craftinginterpreters.com/resolving-and-binding.html
+        do: "Read the bug it fixes first, reproduce it, then build the resolver."
+        answers: "Why does a closure need a separate resolving pass?"
+    exercises:
+      - task: "Write a makeCounter function that returns a closure, call it three times and print the results."
+        check: "It prints 1, 2 and 3. If it prints 1 every time, each call makes a new environment instead of keeping the captured one."
+      - task: "Run `fun fib(n) { if (n < 2) return n; return fib(n - 1) + fib(n - 2); } print fib(25);` and time it."
+        check: "It prints 75025. Keep the time: milestone 5 needs it to be at least five times faster."
+  - stage: 6
+    title: "A bytecode virtual machine"
+    how: "Instead of walking a tree, the compiler writes a flat list of small instructions, and the virtual machine runs them in a loop with a stack: push values, pop two, push the result. Flat arrays use the CPU cache far better than pointers between tree nodes, which is most of the speed-up. In C every value and every string is your job, so the memory habits from the pointers topic matter here."
+    resources:
+      - title: "Crafting Interpreters: Chunks of bytecode (chapter 14)"
+        url: https://craftinginterpreters.com/chunks-of-bytecode.html
+        do: "Build the chunk and the disassembler, and keep the disassembler forever."
+        answers: "What does compiled bytecode look like in memory?"
+      - title: "Crafting Interpreters: A virtual machine (chapter 15)"
+        url: https://craftinginterpreters.com/a-virtual-machine.html
+        do: "Build the stack machine and trace each instruction as it runs."
+        answers: "How does a stack machine run instructions in a loop?"
+    exercises:
+      - task: "Disassemble the bytecode for `-(1 + 2) * 3`."
+        check: "Constants 1 and 2, ADD, NEGATE, constant 3, MULTIPLY. The tree is gone; the order of operations is the order of instructions."
+      - task: "Time fib(25) on the VM and on the tree-walker with the same machine and build mode."
+        check: "The VM is at least five times faster. If not, check that you built C with optimizations on."
+  - topic: c-pointers-memory
+    how: "A pointer is just a number: the address of some bytes. C trusts you completely, so reading past the end of an array or using memory after free doesn't stop the program, it quietly corrupts something else and crashes later. malloc hands out blocks from a heap and free gives them back; your allocator does the same with a free list. Tools like AddressSanitizer and Valgrind catch these mistakes when they happen instead of much later."
+    resources:
+      - title: "Beej's Guide to C Programming"
+        url: https://beej.us/guide/bgc/html/
+        do: "Read the chapters on pointers, arrays, structs and manual memory allocation, and type every example."
+        answers: "What does a pointer hold, and how do arrays and pointers relate?"
+      - title: "Clang: AddressSanitizer"
+        url: https://clang.llvm.org/docs/AddressSanitizer.html
+        do: "Build every exercise with -fsanitize=address -g from now on."
+        answers: "How do I find a memory bug at the line that caused it?"
+      - title: "Beej's Quick Guide to GDB"
+        url: https://beej.us/guide/bggdb/
+        do: "Set a breakpoint, step through your linked list code and print pointers."
+        answers: "How do I see what my program is doing when it crashes?"
+    exercises:
+      - task: "Free a linked list with `for (n = head; n; n = n->next) free(n);` and run it under AddressSanitizer."
+        check: "It reports heap-use-after-free, because n->next is read after free(n). Save next in a variable before freeing."
+      - task: "In your allocator, free two neighbouring blocks, then ask for one block as big as both together."
+        check: "It only succeeds if free merges (coalesces) neighbouring blocks. Without that, memory fills with small useless pieces."
+  - topic: gc-mark-sweep
+    how: "A garbage collector frees what no one can reach. Mark starts from the roots, the stack and global variables, and follows every pointer, marking each object it finds. Sweep walks every object ever allocated and frees the unmarked ones. A bug here doesn't crash at once; it frees something still in use, and that breaks much later."
+    resources:
+      - title: "Crafting Interpreters: Garbage collection (chapter 26)"
+        url: https://craftinginterpreters.com/garbage-collection.html
+        do: "Build it, including the stress mode that collects on every allocation."
+        answers: "How does mark and sweep find and free unreachable objects?"
+      - title: "Bob Nystrom: Baby's first garbage collector"
+        url: https://journal.stuffwithstuff.com/2013/12/08/babys-first-garbage-collector/
+        do: "Write this tiny collector in one sitting before you touch clox."
+        answers: "What is the smallest mark and sweep collector that works?"
+    exercises:
+      - task: "Turn on stress mode (collect before every allocation) and run all your test programs."
+        check: "All tests still pass. A crash or wrong output means some object isn't reachable from a root while it's still in use."
+      - task: "Print how many bytes are allocated before and after each collection while a loop builds strings."
+        check: "The number goes up and comes back down instead of growing forever."

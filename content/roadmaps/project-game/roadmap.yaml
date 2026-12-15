@@ -5,6 +5,22 @@ lang: en
 summary: The goal is one finished game that other people can play and enjoy. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind and plan a game you can really finish. You need Godot (free) and a few free art and sound packs.
 outcome: take a game from idea to a published, polished release that strangers play.
 capstone: One finished 2D game, planned in a short design document, built in milestones, tested by real players and published on itch.io.
+job_ready:
+  expected:
+    - "Be clear about the market: game studios get many applicants for few junior jobs, pay is often lower than in other software jobs, and layoffs are common. Most people who get in show finished, playable games, not unfinished big ideas."
+    - Finish and publish a small game, then improve it from real players' feedback.
+    - Structure a game so features can be added without breaking others, with scenes, signals and state machines.
+    - Work with designers and artists through a plan, milestones and version control.
+  portfolio:
+    - "After stages 1 to 3: Pong and the dodging game on itch.io. Small, but finished and playable in a browser, which already counts."
+    - "After stages 4 to 6: the design doc and a grey-box build of your game's core loop. Show the doc; it proves you can plan and cut scope."
+    - "After stage 7: the published game with a page, screenshots, a short trailer or GIF, and the update you shipped after feedback. This is the main piece."
+    - "Game jams count a lot: a few finished jam games show you can ship under a deadline and work in a team."
+  reality:
+    - "A first job is more realistic at smaller studios, mobile or casual game companies, and companies that use game engines for other things, like training simulators or 3D visualisation."
+    - "Many people in games start in a related job, like QA testing, or work as ordinary developers and make games on the side. Both are honest paths, and the second keeps your income stable."
+    - "Selling your own game rarely pays at first. Treat sales as a bonus and the game as proof of skill."
+    - "Freelance work for beginners exists but is small: porting a game to the web, fixing bugs in someone's Godot project or making a simple game for an event or a brand. It comes mostly from game jam and community contacts."
 stages:
   - title: How it works
     hours: 15

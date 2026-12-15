@@ -5,6 +5,22 @@ lang: en
 summary: The goal is a small kernel that boots in an emulator, runs several tasks in turns, protects memory and has a shell. It is the hardest project here, so you first change a real teaching OS (xv6, from MIT's course 6.1810) before writing your own. You need Linux or WSL, QEMU, a C compiler and patience with very little output.
 outcome: explain how processes, system calls, memory pages, interrupts and file systems work, because you have built each one.
 capstone: Your own kernel. It boots in QEMU, handles the keyboard and timer, has paged memory, switches between tasks, and runs a shell with ls, cat and echo on a simple file system.
+job_ready:
+  expected:
+    - "Be clear about what this project is for: it makes you understand computers deeply, but almost nobody is hired to write a hobby kernel. The jobs it points to are embedded and firmware development, systems programming in C or C++, drivers, and later kernel or performance work. Those roles also expect solid C, debugging and usually some electronics or a specific platform."
+    - Explain processes, system calls, virtual memory, interrupts and locks from your own code, not from slides.
+    - Debug a crash with gdb and read a stack trace, a register dump or a memory map without panic.
+    - Read a large unfamiliar C codebase, like xv6 or Linux, and find where a feature lives.
+  portfolio:
+    - "After stages 1 to 3: your shell and your allocator in C, tested under AddressSanitizer. Already useful for any C job."
+    - "After stage 4: your xv6 lab solutions with a short note per lab on what you changed and why. Keep the repository private if the course asks you to, and show the notes instead."
+    - "After stages 5 and 6: your kernel booting in QEMU, with a README, a diagram of memory and a short video. This is the piece that starts conversations in interviews."
+    - "Each research brief you wrote (problem, guess, test, result) is evidence of how you think. Put two of them in the README."
+  reality:
+    - "Kernel and OS developer jobs are few and rarely open to juniors. Embedded and firmware jobs are more common and more realistic, and this project plus C and some microcontroller work is a good start for them."
+    - "This project mostly helps you stand out among students, for internships at companies that build hardware, compilers, databases or cloud infrastructure. It is not a quick way to a first job; a web or back-end project gets more interviews."
+    - "It's the hardest project here. Many people never finish a kernel, and that's fine: a well-documented xv6 lab set and a kernel that boots and switches tasks already show a lot."
+    - "There is almost no freelance work in this area for beginners. Embedded freelance work exists, but it needs real hardware experience first."
 stages:
   - title: How it works
     hours: 25
