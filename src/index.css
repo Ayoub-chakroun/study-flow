@@ -563,6 +563,22 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .questions-hint { margin: 4px 0; color: var(--muted); }
 .questions ol { margin: 4px 0 0; padding-left: 1.4rem; }
 .questions li { margin: 2px 0; }
+.deep { margin: 10px 0 0; font-size: 0.95rem; }
+.deep-card { margin: 6px 0; padding: 8px 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.deep-card > summary { cursor: pointer; font-weight: 600; }
+.deep-card strong { display: block; margin: 10px 0 2px; }
+.deep-how { margin-top: 6px; }
+.deep-links, .deep-exercises { margin: 4px 0 0; padding-left: 1.3rem; }
+.deep-links li, .deep-exercises li { margin: 6px 0; }
+.deep-links a { color: var(--blue); }
+.deep-do, .deep-answers { display: block; }
+.deep-answers { color: var(--muted); }
+.deep-check > summary { cursor: pointer; color: var(--blue); }
+.job-ready { margin: 28px 0 0; }
+.job-part { margin: 8px 0; }
+.job-part > summary { cursor: pointer; font-weight: 600; }
+.job-part ul { margin: 4px 0 0; padding-left: 1.2rem; }
+.job-part li { margin: 4px 0; }
 
 .subject-head .lede { margin: 12px 0 14px; }
 
