@@ -84,6 +84,21 @@ ALTER TABLE EMPLOYE  MODIFY (Grade NOT NULL);   -- NOT NULL passe par MODIFY
 | `ORA-02437` | la clé primaire ne peut pas être ajoutée : il y a des doublons ou des NULL |
 | `ORA-02298` | la clé étrangère ne peut pas être ajoutée : une valeur n'a pas de parent |
 | `ORA-02293` | le check ne peut pas être ajouté : une ligne viole la condition |
+| `ORA-02270` | la clé étrangère ne peut pas être ajoutée : la colonne visée n'est pas encore une clé primaire |
+
+**Clés ajoutées après la création : les clés primaires d'abord.** Le DS de 2025 crée les tables sans clés, puis te demande de les ajouter. Une clé étrangère ne peut pointer que vers une colonne qui est déjà clé primaire, donc ajoute d'abord toutes les clés primaires. Dans l'autre ordre, Oracle refuse la clé étrangère avec `ORA-02270`.
+
+```sql
+ALTER TABLE Lecteur ADD CONSTRAINT pk_lecteur PRIMARY KEY (idLect);   -- d'abord la clé du parent
+ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_lecteur
+  FOREIGN KEY (idLect) REFERENCES Lecteur(idLect);                    -- puis la flèche
+```
+
+<details><summary>Vérifie-toi : tu ajoutes la clé étrangère d'Emprunt vers Livre avant que Livre ait une clé primaire. Que se passe-t-il, et comment corriger ?</summary>
+
+Oracle refuse (`ORA-02270`), car la flèche n'a rien sur quoi arriver. Ajoute d'abord `pk_livre` sur Livre, puis ajoute de nouveau la clé étrangère.
+
+</details>
 
 Supprimer une contrainte demande son **nom**, sauf la clé primaire, qui est unique par table :
 
@@ -190,6 +205,7 @@ Les machines existantes reçoivent 'VALIDE', donc le check est accepté tout de 
 - Supprimer une clé primaire ou une table référencée sans `CASCADE` ou `CASCADE CONSTRAINTS`.
 - Ajouter une contrainte alors que de mauvaises lignes sont encore dans la table. Corrige d'abord les lignes.
 - Confondre `DROP TABLE` (la table disparaît) et `DELETE` (seules les lignes partent).
+- Ajouter une clé étrangère avant la clé primaire qu'elle vise. Oracle refuse avec `ORA-02270`, donc ajoute d'abord la clé primaire du parent.
 
 ### En une phrase
 
@@ -357,6 +373,14 @@ Oracle refuse (`ORA-02437`), car une clé doit être unique. Supprime ou renumé
 
 </details>
 
+**Quand les tables n'ont aucune clé**, ajoute d'abord toutes les clés primaires, puis les clés étrangères. Une clé étrangère est une flèche, et la flèche a besoin d'une clé à l'autre bout. Dans l'autre ordre, Oracle refuse avec `ORA-02270`.
+
+<details><summary>Essaie : trois tables sans clés, Lecteur, Livre et Emprunt. Emprunt pointe vers les deux autres. Dans quel ordre ajoutes-tu les cinq clés ?</summary>
+
+D'abord les trois clés primaires : Lecteur, Livre, et la clé à deux colonnes d'Emprunt. Ensuite les deux clés étrangères d'Emprunt. Ainsi, chaque clé étrangère trouve une clé primaire à l'autre bout.
+
+</details>
+
 ### Étape 9 : DROP CONSTRAINT, supprimer une règle
 
 Tu supprimes une règle par son **nom**. C'est pour ça qu'on nomme les règles.
@@ -434,6 +458,7 @@ Dans EMPLOYE. P1 et EMPLOYE sont la même table.
 4. Pour « plus petit », coupe d'abord les valeurs longues avec `UPDATE ... SUBSTR`.
 5. Pour une nouvelle règle, demande-toi : les lignes déjà là la respectent-elles ?
 6. Pour une suppression, demande-toi : quelque chose pointe-t-il vers ça ? Si oui, ajoute `CASCADE` ou `CASCADE CONSTRAINTS`.
+7. Pour « ajouter les clés primaires et étrangères » sur des tables qui n'en ont aucune : toutes les clés primaires d'abord, puis les clés étrangères.
 
 ### Exercice type examen, résolu lentement
 
@@ -541,6 +566,9 @@ A: La commande est refusée, parce que d'autres tables dépendent encore d'elle.
 Q: DROP TABLE ou DELETE ?
 A: DROP TABLE supprime la structure et les lignes. DELETE supprime seulement des lignes.
 
+Q: Tu ajoutes des clés à des tables créées sans aucune clé. Dans quel ordre ?
+A: Toutes les clés primaires d'abord, puis les clés étrangères. Une clé étrangère a besoin d'une clé primaire à l'autre bout, sinon Oracle refuse (`ORA-02270`).
+
 ## Quiz
 
 ### Quelle commande ajoute une colonne ?
@@ -602,5 +630,29 @@ A: DROP TABLE supprime la structure et les lignes. DELETE supprime seulement des
    ```
 
    Le premier `UPDATE` coupe les prénoms qui ne tiendraient pas en 15. Le deuxième `UPDATE` remplit d'abord les noms vides, sinon `NOT NULL` est refusé.
+
+   </details>
+4. Dans le style du DS de 2025. Une bibliothèque gère les lecteurs, les livres et les emprunts. (a) Crée les tables Lecteur(idLect, nom, prenom, ville), Livre(idLivre, titre, nbPages) et Emprunt(idLect, idLivre, duree), sans contraintes. (b) Ajoute les clés primaires et étrangères. (c) Un emprunt dure entre 1 et 30 jours. (d) Ajoute une colonne telephone à Lecteur. (e) Supprime la table Livre à la fin.
+   <details><summary>Solution</summary>
+
+   ```sql
+   CREATE TABLE Lecteur (idLect NUMBER(6), nom VARCHAR2(30), prenom VARCHAR2(30), ville VARCHAR2(30));
+   CREATE TABLE Livre   (idLivre NUMBER(6), titre VARCHAR2(60), nbPages NUMBER(5));
+   CREATE TABLE Emprunt (idLect NUMBER(6), idLivre NUMBER(6), duree NUMBER(3));
+
+   ALTER TABLE Lecteur ADD CONSTRAINT pk_lecteur PRIMARY KEY (idLect);
+   ALTER TABLE Livre   ADD CONSTRAINT pk_livre   PRIMARY KEY (idLivre);
+   ALTER TABLE Emprunt ADD CONSTRAINT pk_emprunt PRIMARY KEY (idLect, idLivre);
+   ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_lecteur FOREIGN KEY (idLect)  REFERENCES Lecteur(idLect);
+   ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_livre   FOREIGN KEY (idLivre) REFERENCES Livre(idLivre);
+
+   ALTER TABLE Emprunt ADD CONSTRAINT ck_duree CHECK (duree BETWEEN 1 AND 30);
+   ALTER TABLE Lecteur ADD (telephone VARCHAR2(15));
+   DROP TABLE Livre CASCADE CONSTRAINTS;
+   ```
+
+   Les clés primaires viennent avant les clés étrangères. La clé d'Emprunt a deux colonnes, une ligne par lecteur et par livre, comme Inscription dans le DS de 2025.
+
+   La dernière question est le piège. Emprunt pointe vers Livre, donc un simple `DROP TABLE Livre` est refusé (`ORA-02449`). `CASCADE CONSTRAINTS` supprime d'abord `fk_emp_livre`, et Emprunt garde ses lignes.
 
    </details>
