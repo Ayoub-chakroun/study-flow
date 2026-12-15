@@ -200,6 +200,49 @@ Le cours utilise deux niveaux pour les fichiers :
 
 Les options signifient : ouvrir en écriture seule, créer le fichier s'il manque, le vider s'il existe. `0666` donne les droits de lecture et d'écriture à tous (avant le umask).
 
+### Processus zombies et waitpid()
+
+Un **zombie** est le contraire d'un orphelin : le fils est terminé, mais son père n'a pas encore appelé `wait()`.
+
+- Le fils ne s'exécute plus, et sa mémoire est libérée.
+- Le noyau garde une petite entrée avec son PID et son code de retour, pour que le père puisse encore les lire.
+- `ps` l'affiche avec l'état `Z` et le mot `<defunct>`.
+
+L'entrée disparaît quand le père appelle `wait()`. Si le père se termine sans attendre, init adopte le zombie et le récupère. Beaucoup de zombies peuvent remplir la table des processus, donc un père doit toujours attendre ses fils.
+
+`wait(&status)` récupère **n'importe quel** fils terminé. Pour attendre un fils précis, on utilise `waitpid()` :
+
+```c
+pid_t waitpid(pid_t pid, int *status, int options);
+```
+
+- `pid > 0` : attendre ce fils seulement. `pid = -1` : attendre n'importe quel fils, comme `wait()`.
+- `options = 0` : bloquer jusqu'à la fin du fils. `WNOHANG` : ne pas bloquer ; renvoie 0 si le fils tourne encore.
+
+Lors d'une vraie exécution, le fils s'est terminé tout de suite et le père a dormi 2 secondes avant d'appeler `ps`. Le fils apparaissait avec l'état `Z` et `<defunct>`.
+
+### fork() et le tampon de sortie
+
+`printf` n'écrit pas tout de suite. Il garde d'abord le texte dans un tampon, dans la mémoire du processus. Le tampon est écrit à un `\n` (sur un terminal), quand il est plein, ou à la fin du processus.
+
+`fork()` copie toute la mémoire, tampon compris. Donc un texte encore dans le tampon est affiché par les deux processus.
+
+```c
+printf("A");      /* pas de \n : "A" reste dans le tampon */
+fork();
+printf("B\n");
+```
+
+Une vraie exécution a affiché `AB` deux fois : chaque processus avait sa propre copie de "A". Avec `printf("A\n")` sur un terminal, "A" est écrit avant le fork et n'apparaît qu'une fois.
+
+Quand la sortie va dans un fichier ou un tube, même `\n` ne vide pas le tampon, et "A" apparaît de nouveau deux fois. Par prudence, appelle `fflush(stdout)` juste avant `fork()`.
+
+<details><summary>Vérifie-toi : un fils est terminé, et son père tourne dans une longue boucle sans appeler wait(). Qu'est-ce que le fils ?</summary>
+
+Un zombie. Il est fini, mais son entrée reste jusqu'à ce que le père appelle `wait()` ou `waitpid()`.
+
+</details>
+
 ### Exemple résolu : compter les processus et les lignes
 
 **Énoncé** (style examen) : combien de lignes ce programme affiche-t-il, et lesquelles ?
@@ -232,6 +275,30 @@ C
 
 L'ordre peut changer d'une exécution à l'autre, car les processus tournent en parallèle.
 
+### Exemple résolu : un fork dans une boucle
+
+**Énoncé** (style examen) : combien de lignes ce programme affiche-t-il sur un terminal ? Combien de chaque nombre ?
+
+```c
+int main(void) {
+    for (int i = 0; i < 3; i++) {
+        fork();
+        printf("%d\n", i);
+    }
+    return 0;
+}
+```
+
+**Étape 1 : tour i = 0.** 1 processus fait fork, donc il y en a 2. Chacun affiche `0` : **2 lignes**.
+
+**Étape 2 : tour i = 1.** Les deux processus continuent avec leur propre copie de `i`. Chacun fait fork, donc il y en a 4. Chacun affiche `1` : **4 lignes**.
+
+**Étape 3 : tour i = 2.** Les 4 processus font fork, donc il y en a 8. Chacun affiche `2` : **8 lignes**.
+
+**Étape 4 : additionner.** 2 + 4 + 8 = **14 lignes**, avec 8 processus à la fin.
+
+**Vérifie le résultat.** Une vraie exécution sur un terminal a affiché deux `0`, quatre `1` et huit `2`. Envoyé dans un tube, le même programme a affiché 24 lignes, car chaque fils copiait aussi les lignes encore dans le tampon. À l'examen, compte pour un terminal, et parle du tampon si la sortie est redirigée.
+
 ### Erreurs fréquentes
 
 - **Dire que `fork()` renvoie le PID du père dans le fils.** Il renvoie 0 dans le fils. Le fils obtient le PID de son père avec `getppid()`.
@@ -240,6 +307,9 @@ L'ordre peut changer d'une exécution à l'autre, car les processus tournent en 
 - **Croire qu'une ligne après un `exec` réussi s'exécute.** Elle ne s'exécute jamais. Mets un `perror` à cet endroit pour signaler un échec.
 - **Lire `status` directement après `wait()`.** Il est codé. Teste d'abord `WIFEXITED(status)`, puis lis `WEXITSTATUS(status)`.
 - **Croire que les modifications du fils arrivent chez le père.** Après `fork()`, chaque processus a sa propre copie des variables. Le copy-on-write économise la mémoire, il ne partage pas les écritures.
+- **Confondre zombie et orphelin.** Un zombie est un fils mort que son père n'a pas attendu. Un orphelin est un fils vivant dont le père est mort.
+- **Compter seulement les processus quand l'affichage est dans la boucle.** Compte les lignes tour par tour : 2 + 4 + 8, pas 8.
+- **Oublier le tampon.** Un texte affiché sans `\n` avant un `fork()` est affiché par les deux processus.
 
 ### En une phrase
 
@@ -254,6 +324,7 @@ L'ordre peut changer d'une exécution à l'autre, car les processus tournent en 
 - Dessiner l'arbre des processus d'un programme avec plusieurs `fork()`.
 - Dire si une ligne après `exec` s'exécute.
 - Écrire un père qui attend son fils et affiche son code de retour.
+- Expliquer ce qu'est un zombie et attendre un fils précis avec `waitpid()`.
 
 ### Étape 1 : un programme, un processus, le noyau
 
@@ -454,6 +525,38 @@ Faux, car le fils ne s'est pas terminé par `exit` ni par un `return` du `main`.
 
 </details>
 
+### Étape 8 : un fils terminé attend comme zombie
+
+Quand un fils se termine, le noyau garde son code de retour jusqu'à ce que le père le lise. En attendant, le fils est un **zombie** : mort, mais encore listé, avec l'état `Z` dans `ps`.
+
+Le père le supprime en appelant `wait()`. Pour attendre un fils donné, il appelle `waitpid(pid, &status, 0)`.
+
+```c
+int status;
+pid_t a = fork();
+if (a == 0)
+    exit(3);
+waitpid(a, &status, 0);       /* attend ce fils seulement */
+```
+
+<details><summary>Essaie : le père meurt avant son fils. Le fils est-il un zombie ?</summary>
+
+Non. Le fils est encore vivant, c'est donc un orphelin. init l'adopte, et son PPID devient 1.
+
+</details>
+
+### Étape 9 : le texte en attente dans le tampon est copié aussi
+
+`printf` garde le texte dans un tampon et l'écrit plus tard : au `\n` sur un terminal, ou à la fin du processus. `fork()` copie ce tampon.
+
+Donc `printf("A"); fork(); printf("B\n");` affiche `AB` deux fois, car chaque processus écrit sa propre copie de "A". Appelle `fflush(stdout)` avant `fork()` pour l'éviter.
+
+<details><summary>Essaie : qu'affiche `printf("A\n"); fork(); printf("B\n");` sur un terminal ?</summary>
+
+`A` une fois, puis `B` deux fois. Le `\n` a écrit "A" avant le fork, donc le fils copie un tampon vide.
+
+</details>
+
 ### Méthode pour l'examen : compter les processus et les lignes affichées
 
 1. Commence avec un seul processus en haut du `main`.
@@ -469,6 +572,14 @@ Faux, car le fils ne s'est pas terminé par `exit` ni par un `return` du `main`.
 2. Teste `pid == -1` (erreur), `pid == 0` (fils), sinon (père).
 3. Dans le fils : fais le travail, puis `exit(code)`. Si tu appelles exec, ajoute `perror` à la ligne suivante.
 4. Dans le père : `wait(&status);`, puis `if (WIFEXITED(status))` et affiche `WEXITSTATUS(status)`.
+
+### Méthode pour l'examen : un fork dans une boucle
+
+1. Fais un tableau avec une ligne par tour de boucle.
+2. À chaque tour, double le nombre de processus qui atteignent le `fork()`.
+3. Une ligne affichée dans la boucle apparaît une fois par processus de ce tour.
+4. Additionne les lignes du tableau : pour 3 tours, 2 + 4 + 8 = 14 lignes.
+5. Si un fils fait `exit()` ou `break` dans la boucle, il ne fait plus de fork : recompte tour par tour.
 
 ### Exercice type examen, résolu lentement
 
@@ -492,6 +603,27 @@ int main(void) {
 
 **Réponse :** `hello` est affiché 6 fois.
 
+### Deuxième exercice type examen : fork() avec ||
+
+**Exercice.** Combien de fois `x` est-il affiché ?
+
+```c
+int main(void) {
+    if (fork() || fork())
+        fork();
+    printf("x\n");
+    return 0;
+}
+```
+
+1. **Premier `fork()`.** O crée A. Dans O il renvoie un PID (vrai). Dans A il renvoie 0 (faux).
+2. **O et le `||`.** Le côté gauche est vrai, donc `||` s'arrête : O saute le second `fork()`. Le test est vrai, donc O exécute le `fork()` du `if` et crée B.
+3. **A et le `||`.** Le côté gauche est faux, donc A exécute le second `fork()` et crée C. Dans A il renvoie un PID (vrai). Dans C il renvoie 0 (faux).
+4. **Qui entre dans le `if` ?** Le test de A est vrai, donc A fait encore un fork et crée D. Le test de C est faux, donc C le saute.
+5. **Compter.** O, A, B, C et D : 5 processus atteignent `printf`.
+
+**Réponse :** `x` est affiché 5 fois. Une vraie exécution a affiché 5 lignes.
+
 ### À retenir
 
 - `fork()` renvoie 0 dans le fils, le PID du fils dans le père, -1 en cas d'erreur.
@@ -500,6 +632,9 @@ int main(void) {
 - Un exec réussi ne revient jamais ; le PID reste le même.
 - `wait(&status)`, puis `WIFEXITED` avant `WEXITSTATUS`.
 - Un orphelin est adopté par init, PPID 1.
+- Zombie : un fils mort pas encore récupéré par `wait()` ; état `Z`.
+- `waitpid(pid, &status, 0)` attend un fils précis.
+- Un affichage dans une boucle de forks : 2 + 4 + 8 lignes pour 3 tours.
 
 ## Key points
 
@@ -511,6 +646,8 @@ int main(void) {
 - l = liste, v = vecteur, p = PATH, e = environnement.
 - `wait()` bloque le père jusqu'à la fin d'un fils ; décoder avec `WIFEXITED` puis `WEXITSTATUS`.
 - Un orphelin est adopté par init (PID 1).
+- Un zombie est un fils terminé dont le père n'a pas encore lu le code ; `wait()` ou `waitpid()` le supprime.
+- `fork()` copie le tampon de sortie : un texte affiché sans `\n` juste avant apparaît deux fois.
 
 ## Cards
 
@@ -556,6 +693,18 @@ A: Un processus dont le père s'est terminé avant lui. Il est adopté par init 
 Q: Que renvoie open() ?
 A: Un descripteur de fichier (un entier). fopen() renvoie un pointeur FILE, ou NULL en cas d'erreur.
 
+Q: Qu'est-ce qu'un processus zombie ?
+A: Un fils terminé dont le père n'a pas encore appelé wait(). Le noyau garde son PID et son code de retour ; ps affiche l'état Z.
+
+Q: Comment attendre un fils précis ?
+A: waitpid(pid, &status, 0). Avec pid = -1, il attend n'importe quel fils, comme wait(). WNOHANG le fait renvoyer 0 tout de suite si le fils tourne encore.
+
+Q: Pourquoi printf("A"); fork(); affiche-t-il A deux fois ?
+A: "A" est encore dans le tampon de sortie, et fork() copie le tampon. Chaque processus écrit sa propre copie. fflush(stdout) avant fork() l'évite.
+
+Q: for (i = 0; i < 3; i++) { fork(); printf("%d\n", i); } : combien de lignes sur un terminal ?
+A: 2 + 4 + 8 = 14 lignes : deux 0, quatre 1 et huit 2.
+
 ## Quiz
 
 ### Dans le fils, fork() renvoie :
@@ -594,6 +743,19 @@ A: Un descripteur de fichier (un entier). fopen() renvoie un pointeur FILE, ou N
 - [x] 1
 - [ ] Son propre PID
 > Il est adopté par init (PID 1).
+
+### Un fils est terminé et son père n'a pas encore appelé wait(). Le fils est :
+- [ ] Un orphelin
+- [x] Un zombie
+- [ ] Encore en cours d'exécution
+> Son PID et son code de retour restent dans la table des processus jusqu'à ce que le père les récupère.
+
+### Combien de fois « x » est-il affiché par `if (fork() || fork()) fork(); printf("x\n");` ?
+- [ ] 4
+- [x] 5
+- [ ] 6
+- [ ] 8
+> Le `||` saute le second fork dans le processus d'origine ; 5 processus atteignent le printf.
 
 ## Practice
 
@@ -654,5 +816,51 @@ A: Un descripteur de fichier (un entier). fopen() renvoie un pointeur FILE, ou N
    ```
 
    Si `/bin/ls` manque, `execve` renvoie -1. Le fils atteint alors `perror` et affiche une erreur comme « execve: No such file or directory ».
+
+   </details>
+
+3. Écris un programme où le père crée 3 fils dans une boucle. Le fils numéro i (0, 1, 2) se termine tout de suite avec le code 10 + i. Le père attend ensuite chaque fils **dans l'ordre de création** et affiche son code.
+   <details><summary>Solution</summary>
+
+   ```c
+   #include <stdio.h>
+   #include <stdlib.h>
+   #include <unistd.h>
+   #include <sys/wait.h>
+
+   int main(void) {
+       pid_t pids[3];
+       for (int i = 0; i < 3; i++) {
+           pids[i] = fork();
+           if (pids[i] == 0) {
+               exit(10 + i);          /* le fils s'arrête ici */
+           }
+       }
+       for (int i = 0; i < 3; i++) {
+           int status;
+           waitpid(pids[i], &status, 0);
+           if (WIFEXITED(status))
+               printf("Fils %d : code %d\n", i, WEXITSTATUS(status));
+       }
+       return 0;
+   }
+   ```
+
+   Une vraie exécution a affiché :
+
+   ```text
+   Fils 0 : code 10
+   Fils 1 : code 11
+   Fils 2 : code 12
+   ```
+
+   Chaque fils appelle `exit()` dans la boucle, donc il ne fait plus de fork : il n'y a que 3 fils. `waitpid` avec chaque PID gardé fixe l'ordre.
+
+   </details>
+
+4. Combien de lignes affiche `for (int i = 0; i < 2; i++) { fork(); printf("%d\n", i); }` sur un terminal ? Nomme les processus.
+   <details><summary>Solution</summary>
+
+   Tour 0 : O crée A, et les deux affichent `0` (2 lignes). Tour 1 : O crée B et A crée C, et les quatre affichent `1` (4 lignes). Total : 6 lignes, avec 4 processus à la fin.
 
    </details>

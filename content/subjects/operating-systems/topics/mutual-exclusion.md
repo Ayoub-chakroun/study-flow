@@ -170,6 +170,63 @@ While one process is inside, every other process that wants to enter is blocked.
 
 </details>
 
+### Two more proposals seen in exams
+
+Exam questions often give a "nearly right" algorithm and ask whether it works. Two classic ones use only the two flags.
+
+**Proposal A: raise my flag, then wait.**
+
+```c
+flag[i] = true;
+while (flag[j])
+    ;                     /* wait */
+/* section critique */
+flag[i] = false;
+```
+
+Mutual exclusion holds: a process enters only when the other's flag is false, and its own flag is already up. But if P0 and P1 both raise their flags before either tests, both loop forever. This is a **deadlock**.
+
+**Proposal B: wait, then raise my flag.**
+
+```c
+while (flag[j])
+    ;                     /* wait */
+flag[i] = true;
+/* section critique */
+flag[i] = false;
+```
+
+Both processes can test while the two flags are still false, and both enter. Mutual exclusion fails, as with the lock variable.
+
+Peterson is proposal A plus the `turn` variable. When both flags are up, `turn` decides, so nobody waits forever.
+
+### Deadlock and starvation
+
+- **Deadlock** (interblocage): each process waits for something that only another waiting process can give. Nobody ever moves again.
+- **Starvation** (famine): one process waits without end while the others keep moving. The system works, but not for that process.
+
+Condition 4 (no endless wait) forbids both.
+
+### Hardware help: the TSL instruction
+
+Some courses add a hardware solution. Many processors have an instruction that tests and sets a lock in one atomic move, called **TSL** (Test and Set Lock).
+
+```text
+entrer_SC:  TSL R, verrou    | copy verrou into R and set verrou to 1, in one move
+            CMP R, 0         | was the lock free?
+            JNE entrer_SC    | no: try again
+            RET              | yes: enter
+quitter_SC: MOV verrou, 0    | free the lock
+```
+
+The test and the set cannot be split, so the flaw of the lock variable is gone. TSL still waits by looping.
+
+<details><summary>Check yourself: what is the difference between a deadlock and starvation?</summary>
+
+In a deadlock, every process of the group is stuck and nobody moves. In starvation, the others keep moving, but one process never gets its turn.
+
+</details>
+
 ### Worked example: checking a solution against the four conditions
 
 **Task** (exam style): does strict alternation respect the four conditions? Justify each one.
@@ -184,6 +241,31 @@ While one process is inside, every other process that wants to enter is blocked.
 
 **Check the result.** Mutual exclusion holds, but conditions 3 and 4 fail, and the process waits by looping (busy waiting). Peterson's algorithm fixes conditions 3 and 4.
 
+### Worked example: checking proposal A against the four conditions
+
+**Task** (exam style): two processes run `flag[i] = true; while (flag[j]); section critique; flag[i] = false;`, with both flags false at the start. Check the four conditions.
+
+**Step 1: try to block both.** Switch between the processes after each line:
+
+| Line run | flag[0] | flag[1] | Effect |
+|---|---|---|---|
+| P0: flag[0] = true | true | false | P0 wants to enter |
+| P1: flag[1] = true | true | true | P1 wants to enter |
+| P0 tests flag[1] | true | true | true, P0 loops |
+| P1 tests flag[0] | true | true | true, P1 loops |
+
+Nobody can set a flag back to false, so both loop forever.
+
+**Step 2: condition 1, never two inside.** Each process raises its flag before it tests. The one that tests second always sees the other flag up. So two processes are never inside together: **respected**.
+
+**Step 3: condition 2, no speed assumption.** No line depends on speed. **Respected.**
+
+**Step 4: condition 3, a process outside must not block the others.** Outside its section, a process has its flag down, so it blocks nobody. **Respected.**
+
+**Step 5: condition 4, no endless wait.** Step 1 shows both waiting forever. **Violated**: it is a deadlock.
+
+**Check the result.** Mutual exclusion holds, but the algorithm can deadlock, and it waits by looping. Adding `turn`, as in Peterson, breaks the tie.
+
 ### Common mistakes
 
 - **Saying the lock variable ensures mutual exclusion.** It does not: both processes can test `v` before either sets it.
@@ -191,6 +273,9 @@ While one process is inside, every other process that wants to enter is blocked.
 - **Taking the wrong winner in Peterson.** Look at the last value written to `turn`. The process that wrote it last waits.
 - **Calling Peterson free of busy waiting.** The `while` loop keeps testing, so it is busy waiting.
 - **Thinking masking interrupts is fine for user programs.** It is privileged, stops multitasking and can freeze the machine if the section crashes.
+- **Calling an algorithm correct because mutual exclusion holds.** Check condition 4 too: two flags without `turn` can deadlock.
+- **Mixing up deadlock and starvation.** In a deadlock nobody moves; in starvation the others move and one process waits forever.
+- **Writing `turn = i` in Peterson.** Each process must give the turn to the other (`turn = j`). With `turn = i`, both can enter.
 
 ### In one sentence
 
@@ -204,6 +289,7 @@ Only one process at a time may be in a critical section; Peterson achieves this 
 - Say what a critical section is and list the four conditions.
 - Say, for each busy-waiting solution, whether it ensures mutual exclusion and what goes wrong.
 - Say which process enters first in Peterson's algorithm.
+- Spot a deadlock in an algorithm that uses two flags.
 
 ### Step 1: two processes change the same value
 
@@ -358,6 +444,21 @@ P0. The last value is 0, written by P1. P1's test `flag[0] && turn == 0` is true
 
 </details>
 
+### Step 9: two flags, and the order of the lines
+
+A flag says "I want to enter". Where you raise it changes everything.
+
+- **Raise your flag, then wait** until the other's is down: only one can enter. But if both raise their flags at the same moment, both wait forever. That is a **deadlock**.
+- **Wait first, then raise your flag**: both can pass the test before either flag is up, and both enter.
+
+Peterson adds `turn` to break the tie when both flags are up.
+
+<details><summary>Try it: in "flag[i] = true; while (flag[j]);", which condition fails?</summary>
+
+Condition 4. After both raise their flags, both wait forever: a deadlock. Mutual exclusion still holds.
+
+</details>
+
 ### Exam recipe: "does this solution ensure mutual exclusion?"
 
 1. Find the shared variables and the code before the critical section.
@@ -373,6 +474,13 @@ P0. The last value is 0, written by P1. P1's test `flag[0] && turn == 0` is true
 2. Take the **last** value of `turn`.
 3. The process that wrote that value waits; the other enters.
 4. When the one inside sets its flag to false, the waiting one enters.
+
+### Exam recipe: is there a deadlock?
+
+1. Run each process up to its waiting loop, one line at a time, switching after each line.
+2. Write the shared variables after each line in a table.
+3. If every process is stuck in a loop and none can change the variables, it is a deadlock: condition 4 fails.
+4. If one can always go through, look for starvation: can the same process lose every time?
 
 ### Exam-style exercise, solved slowly
 
@@ -396,6 +504,29 @@ Does it ensure mutual exclusion? Does it use busy waiting?
 
 **Answer:** it does not ensure mutual exclusion, and it uses busy waiting.
 
+### Second exam-style exercise: a wrong Peterson
+
+**Exercise.** A student writes Peterson with `turn = i` instead of `turn = j`:
+
+```c
+flag[i] = true;
+turn = i;
+while (flag[j] && turn == j)
+    ;                     /* wait */
+/* section critique */
+flag[i] = false;
+```
+
+Does it ensure mutual exclusion?
+
+1. **P0 starts.** It runs `flag[0] = true; turn = 0;`.
+2. **P0 tests.** `flag[1] && turn == 1`: flag[1] is false, so the test is false and P0 enters.
+3. **P1 starts.** It runs `flag[1] = true; turn = 1;`.
+4. **P1 tests.** `flag[0] && turn == 0`: flag[0] is true, but `turn` is 1, so the test is false. P1 enters too.
+5. **Conclusion.** Both are inside.
+
+**Answer:** no. Each process gives priority to itself, so the waiting test can be false for both. With `turn = j`, the last writer of `turn` waits, as in the real algorithm.
+
 ### Remember this
 
 - `x = x + 1` is read, add, write: a switch in between can lose an update.
@@ -403,6 +534,9 @@ Does it ensure mutual exclusion? Does it use busy waiting?
 - Lock variable: no mutual exclusion (test and set can interleave).
 - Peterson: the process that wrote `turn` last waits.
 - All these solutions wait by looping, which wastes the processor.
+- Flag, then wait: mutual exclusion, but deadlock. Wait, then flag: no mutual exclusion.
+- Deadlock: nobody moves. Starvation: one process waits forever while the others move.
+- In Peterson, `turn = j` (give priority to the other), never `turn = i`.
 
 ## Key points
 
@@ -413,6 +547,9 @@ Does it ensure mutual exclusion? Does it use busy waiting?
 - The simple lock variable fails: both processes can see false and enter.
 - Strict alternation ensures exclusion but breaks condition 3.
 - Peterson: flag[i] = true, turn = j, wait while flag[j] && turn == j. The last to write turn waits.
+- `flag[i] = true; while (flag[j]);` ensures mutual exclusion but can deadlock; testing before raising the flag breaks mutual exclusion.
+- Deadlock: every process waits for another; starvation: one process waits forever while others go on.
+- TSL tests and sets a lock in one atomic instruction, but it still waits by looping.
 
 ## Cards
 
@@ -446,6 +583,18 @@ A: The one who did not write turn last. The last writer gives priority away and 
 Q: What do all busy-waiting solutions lack?
 A: Efficiency: waiting processes burn CPU time. Semaphores and monitors avoid this.
 
+Q: What is a deadlock?
+A: Every process of a group waits for something that only another waiting process can give, so none of them ever moves again.
+
+Q: What is starvation?
+A: One process waits without end while the other processes keep going.
+
+Q: flag[i] = true; while (flag[j]); what is wrong with it?
+A: Mutual exclusion holds, but if both processes raise their flags before testing, both loop forever: a deadlock.
+
+Q: What does the TSL instruction do?
+A: In one atomic move, it copies the lock into a register and sets the lock to 1. The test and the set cannot be split, so two processes cannot both see a free lock.
+
 ## Quiz
 
 ### Which solution does NOT ensure mutual exclusion?
@@ -478,6 +627,18 @@ A: Efficiency: waiting processes burn CPU time. Semaphores and monitors avoid th
 - [ ] Sleep and wakeup
 > The process loops on the while condition.
 
+### Both processes run "flag[i] = true; while (flag[j]);" at the same time. What happens?
+- [ ] Both enter the critical section
+- [x] Both wait forever
+- [ ] P0 always enters first
+> Each one sees the other's flag up: a deadlock. Mutual exclusion still holds.
+
+### In Peterson's algorithm, a student writes turn = i instead of turn = j. Then:
+- [x] Both processes can be in the critical section together
+- [ ] It still works
+- [ ] Both processes wait forever
+> Each process gives priority to itself, so both waiting tests can be false.
+
 ## Practice
 
 1. Two processes increment a shared counter `x = 5` with `x = x + 1`, done as read, add, write. Show an interleaving that ends with 6 instead of 7.
@@ -491,5 +652,14 @@ A: Efficiency: waiting processes burn CPU time. Semaphores and monitors avoid th
    <details><summary>Solution</summary>
 
    The last value of turn is 1 (written by P0). P1 tests `flag[0] && turn == 0`: turn == 0 is false, so P1 enters. P0 tests `flag[1] && turn == 1`: both are true, so P0 waits. When P1 leaves, it sets `flag[1] = false`. P0's condition becomes false and P0 enters.
+
+   </details>
+
+3. Check `while (flag[j]); flag[i] = true; section critique; flag[i] = false;` against conditions 1, 3 and 4. Both flags are false at the start.
+   <details><summary>Solution</summary>
+
+   **Condition 1 fails.** P0 tests flag[1]: false, so it leaves the loop. The system switches before P0 raises its flag. P1 tests flag[0]: false, raises flag[1] and enters. P0 resumes, raises flag[0] and enters too. Both are inside.
+
+   **Conditions 3 and 4 hold.** Outside its section a process has its flag down, so it blocks nobody, and no interleaving leaves both waiting. The algorithm is still wrong, because condition 1 fails, and it waits by looping.
 
    </details>
