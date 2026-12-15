@@ -565,6 +565,9 @@ A: `UPDATE Client SET phone = '+216' || phone;`
 Q: Supprimer les lignes avec un salaire inférieur à 500 ?
 A: `DELETE FROM EMP WHERE SAL < 500;`
 
+Q: Tu dois supprimer des lecteurs qui ont encore des emprunts. Comment ?
+A: Supprime d'abord leurs lignes dans la table enfant (`DELETE FROM Emprunt WHERE idLect IN (SELECT ...)`), puis les lecteurs. Sinon Oracle refuse (`ORA-02292`).
+
 ## Quiz
 
 ### Que fait `UPDATE Client SET city = 'Tunis';` ?
@@ -631,5 +634,28 @@ Utilise `Client(id_client, nom, ville, tel, solde)` avec Karim (Tunis, 450.5), S
    ```
 
    Aucune ligne d'EMP ne change. SALGRADE est une table à part, et le grade d'un employé se trouve en comparant son salaire avec LOSAL et HISAL au moment de la requête.
+
+   </details>
+5. Dans le style du DS de 2025, sur les tables de la bibliothèque Lecteur(idLect, nom, prenom, ville), Livre(idLivre, titre, nbPages) et Emprunt(idLect, idLivre, duree), avec leurs clés. (a) Ajoute le lecteur (id=11, nom='Ben Salah', prenom='Sana', ville='Monastir') et le livre (id=501, titre='SQL facile', nbPages=250). (b) Le livre 'SQL facile' a maintenant 280 pages. (c) Le lecteur 11 emprunte le livre 501 pour 14 jours. (d) Cet emprunt passe à 21 jours. (e) Supprime les lecteurs qui habitent à Monastir.
+   <details><summary>Solution</summary>
+
+   ```sql
+   INSERT INTO Lecteur (idLect, nom, prenom, ville) VALUES (11, 'Ben Salah', 'Sana', 'Monastir');
+   INSERT INTO Livre (idLivre, titre, nbPages) VALUES (501, 'SQL facile', 250);
+
+   UPDATE Livre SET nbPages = 280 WHERE titre = 'SQL facile';
+
+   INSERT INTO Emprunt (idLect, idLivre, duree) VALUES (11, 501, 14);
+
+   UPDATE Emprunt SET duree = 21 WHERE idLect = 11 AND idLivre = 501;
+
+   DELETE FROM Emprunt
+   WHERE idLect IN (SELECT idLect FROM Lecteur WHERE ville = 'Monastir');
+   DELETE FROM Lecteur WHERE ville = 'Monastir';
+   ```
+
+   Les deux parents reçoivent leurs lignes avant l'emprunt qui pointe vers eux. Un emprunt se trouve avec les deux colonnes de la clé, donc le `WHERE` cite `idLect` et `idLivre`.
+
+   La question (e) est le piège. Le lecteur 11 a encore un emprunt, donc supprimer d'abord le lecteur est refusé (`ORA-02292`). Supprime d'abord les enfants, puis le parent.
 
    </details>

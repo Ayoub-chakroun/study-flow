@@ -92,6 +92,21 @@ ALTER TABLE EMPLOYE  MODIFY (Grade NOT NULL);   -- NOT NULL goes through MODIFY
 | `ORA-02437` | the primary key cannot be added: duplicates or NULLs exist |
 | `ORA-02298` | the foreign key cannot be added: a value has no parent |
 | `ORA-02293` | the check cannot be added: a row breaks the condition |
+| `ORA-02270` | the foreign key cannot be added: the column it points to is not a primary key yet |
+
+**Keys added after creation: primary keys first.** The 2025 test creates the tables with no keys, then asks you to add them. A foreign key can only point to a column that is already a primary key, so add every primary key first. In the other order, Oracle refuses the foreign key with `ORA-02270`.
+
+```sql
+ALTER TABLE Lecteur ADD CONSTRAINT pk_lecteur PRIMARY KEY (idLect);   -- the parent's key first
+ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_lecteur
+  FOREIGN KEY (idLect) REFERENCES Lecteur(idLect);                    -- then the arrow
+```
+
+<details><summary>Check yourself: you add Emprunt's foreign key to Livre before Livre has a primary key. What happens, and how do you fix it?</summary>
+
+Oracle refuses (`ORA-02270`), because the arrow has nothing to land on. Add `pk_livre` on Livre first, then add the foreign key again.
+
+</details>
 
 Removing a constraint needs its **name**, except the primary key, which is unique per table:
 
@@ -198,6 +213,7 @@ The existing machines get 'VALIDE', so the check is accepted at once.
 - Dropping a referenced primary key or table without `CASCADE` or `CASCADE CONSTRAINTS`.
 - Adding a constraint while bad rows are still in the table. Correct the rows first.
 - Confusing `DROP TABLE` (the table is gone) with `DELETE` (only rows go).
+- Adding a foreign key before the primary key it points to. Oracle refuses with `ORA-02270`, so add the parent's primary key first.
 
 ### In one sentence
 
@@ -365,6 +381,14 @@ Oracle refuses (`ORA-02437`), because a key must be unique. Delete or renumber o
 
 </details>
 
+**When the tables have no keys at all**, add every primary key first, then the foreign keys. A foreign key is an arrow, and the arrow needs a key at the other end. In the other order, Oracle refuses with `ORA-02270`.
+
+<details><summary>Try it: three tables with no keys, Lecteur, Livre and Emprunt. Emprunt points to the other two. In which order do you add the five keys?</summary>
+
+First the three primary keys: Lecteur, Livre, and Emprunt's two-column key. Then Emprunt's two foreign keys. That way each foreign key finds a primary key at the other end.
+
+</details>
+
 ### Step 9: DROP CONSTRAINT, remove a rule
 
 You remove a rule by its **name**. That is why we name rules.
@@ -442,6 +466,7 @@ In EMPLOYE. P1 and EMPLOYE are the same table.
 4. For "smaller", cut the long values with `UPDATE ... SUBSTR` first.
 5. For a new rule, think: do the rows already there obey it?
 6. For a removal, think: does anything point to it? If yes, add `CASCADE` or `CASCADE CONSTRAINTS`.
+7. For "add the primary and foreign keys" on tables that have none: all the primary keys first, then the foreign keys.
 
 ### Exam-style exercise, solved slowly
 
@@ -550,6 +575,9 @@ A: The command is refused, because other tables still depend on it.
 Q: DROP TABLE versus DELETE?
 A: DROP TABLE removes the structure and the rows. DELETE removes only rows.
 
+Q: You add keys to tables created without any. In which order?
+A: All the primary keys first, then the foreign keys. A foreign key needs a primary key at the other end, or Oracle refuses (`ORA-02270`).
+
 ## Quiz
 
 ### Which command adds a column?
@@ -611,5 +639,29 @@ A: DROP TABLE removes the structure and the rows. DELETE removes only rows.
    ```
 
    The first `UPDATE` cuts the first names that would not fit in 15. The second `UPDATE` fills the empty names first, otherwise `NOT NULL` is refused.
+
+   </details>
+4. In the style of the 2025 test. A library manages readers, books and loans. (a) Create the tables Lecteur(idLect, nom, prenom, ville), Livre(idLivre, titre, nbPages) and Emprunt(idLect, idLivre, duree), with no constraints. (b) Add the primary and foreign keys. (c) A loan lasts between 1 and 30 days. (d) Add a telephone column to Lecteur. (e) Drop the table Livre at the end.
+   <details><summary>Solution</summary>
+
+   ```sql
+   CREATE TABLE Lecteur (idLect NUMBER(6), nom VARCHAR2(30), prenom VARCHAR2(30), ville VARCHAR2(30));
+   CREATE TABLE Livre   (idLivre NUMBER(6), titre VARCHAR2(60), nbPages NUMBER(5));
+   CREATE TABLE Emprunt (idLect NUMBER(6), idLivre NUMBER(6), duree NUMBER(3));
+
+   ALTER TABLE Lecteur ADD CONSTRAINT pk_lecteur PRIMARY KEY (idLect);
+   ALTER TABLE Livre   ADD CONSTRAINT pk_livre   PRIMARY KEY (idLivre);
+   ALTER TABLE Emprunt ADD CONSTRAINT pk_emprunt PRIMARY KEY (idLect, idLivre);
+   ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_lecteur FOREIGN KEY (idLect)  REFERENCES Lecteur(idLect);
+   ALTER TABLE Emprunt ADD CONSTRAINT fk_emp_livre   FOREIGN KEY (idLivre) REFERENCES Livre(idLivre);
+
+   ALTER TABLE Emprunt ADD CONSTRAINT ck_duree CHECK (duree BETWEEN 1 AND 30);
+   ALTER TABLE Lecteur ADD (telephone VARCHAR2(15));
+   DROP TABLE Livre CASCADE CONSTRAINTS;
+   ```
+
+   The primary keys come before the foreign keys. Emprunt's key has two columns, one row per reader and book, like Inscription in the 2025 test.
+
+   The last question is the trap. Emprunt points to Livre, so a plain `DROP TABLE Livre` is refused (`ORA-02449`). `CASCADE CONSTRAINTS` removes `fk_emp_livre` first, and Emprunt keeps its rows.
 
    </details>

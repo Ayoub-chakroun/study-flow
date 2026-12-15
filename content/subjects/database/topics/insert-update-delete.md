@@ -571,6 +571,9 @@ A: `UPDATE Client SET phone = '+216' || phone;`
 Q: Remove rows with a salary under 500?
 A: `DELETE FROM EMP WHERE SAL < 500;`
 
+Q: You must delete readers who still have loans. How?
+A: Delete their rows in the child table first (`DELETE FROM Emprunt WHERE idLect IN (SELECT ...)`), then the readers. Otherwise Oracle refuses (`ORA-02292`).
+
 ## Quiz
 
 ### What does `UPDATE Client SET city = 'Tunis';` do?
@@ -637,5 +640,28 @@ Use `Client(id_client, nom, ville, tel, solde)` with Karim (Tunis, 450.5), Sana 
    ```
 
    No row of EMP changes. SALGRADE is a separate table, and an employee's grade is found by comparing the salary with LOSAL and HISAL when you query.
+
+   </details>
+5. In the style of the 2025 test, on the library tables Lecteur(idLect, nom, prenom, ville), Livre(idLivre, titre, nbPages) and Emprunt(idLect, idLivre, duree), with their keys. (a) Add the reader (id=11, nom='Ben Salah', prenom='Sana', ville='Monastir') and the book (id=501, titre='SQL facile', nbPages=250). (b) The book 'SQL facile' now has 280 pages. (c) Reader 11 borrows book 501 for 14 days. (d) This loan becomes 21 days. (e) Delete the readers who live in Monastir.
+   <details><summary>Solution</summary>
+
+   ```sql
+   INSERT INTO Lecteur (idLect, nom, prenom, ville) VALUES (11, 'Ben Salah', 'Sana', 'Monastir');
+   INSERT INTO Livre (idLivre, titre, nbPages) VALUES (501, 'SQL facile', 250);
+
+   UPDATE Livre SET nbPages = 280 WHERE titre = 'SQL facile';
+
+   INSERT INTO Emprunt (idLect, idLivre, duree) VALUES (11, 501, 14);
+
+   UPDATE Emprunt SET duree = 21 WHERE idLect = 11 AND idLivre = 501;
+
+   DELETE FROM Emprunt
+   WHERE idLect IN (SELECT idLect FROM Lecteur WHERE ville = 'Monastir');
+   DELETE FROM Lecteur WHERE ville = 'Monastir';
+   ```
+
+   The two parents get their rows before the loan that points to them. One loan is found with both key columns, so the `WHERE` names `idLect` and `idLivre`.
+
+   Question (e) is the trap. Reader 11 still has a loan, so deleting the reader first is refused (`ORA-02292`). Delete the children first, then the parent.
 
    </details>
