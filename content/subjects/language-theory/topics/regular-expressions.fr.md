@@ -96,60 +96,274 @@ Le lemme ne prouve que la **non**-régularité. Pour prouver qu'un langage **est
 
 Le théorème de Kleene relie les deux descriptions : un langage est régulier si et seulement si un automate fini le reconnaît. Pour passer d'un automate à une ER, on écrit une équation par état ($L_i = aL_j + \dots$, plus $\varepsilon$ si l'état est final) et on résout avec le **lemme d'Arden** : la solution de $L = aL + b$ est $L = a^*b$.
 
+### Compter avec les expressions
+
+Les examens demandent souvent les mots avec « exactement », « au plus » ou « au moins » un certain nombre d'une lettre. La méthode : écris la lettre comptée autant de fois, puis remplis les trous autour.
+
+Sur $\{a, b\}$, en comptant la lettre $b$ :
+
+| Langage | Expression | Ce qui remplit les trous |
+| --- | --- | --- |
+| Exactement deux $b$ | $a^*ba^*ba^*$ | seulement des $a$ |
+| Au plus deux $b$ | $a^*(b+\varepsilon)a^*(b+\varepsilon)a^*$ | seulement des $a$, et chaque $b$ est facultatif |
+| Au moins deux $b$ | $(a+b)^*b(a+b)^*b(a+b)^*$ | n'importe quoi |
+| Nombre pair de $b$ | $a^*(ba^*ba^*)^*$ | un bloc de deux $b$, répété |
+| Nombre de $b$ multiple de 3 | $a^*(ba^*ba^*ba^*)^*$ | un bloc de trois $b$, répété |
+
+Pour « exactement », les trous ne contiennent que l'autre lettre, donc aucun $b$ de plus ne peut se glisser. Pour « au moins », les trous contiennent n'importe quoi. Pour « au plus », $(b + \varepsilon)$ veut dire « un $b$, ou rien ».
+
+Pour « un multiple de $k$ », regroupe $k$ copies dans un bloc et mets l'étoile sur le bloc. Zéro bloc donne zéro $b$, et zéro est un multiple de tout $k$.
+
+```mermaid
+flowchart TD
+  A[Que dit la question sur la lettre ?] --> B[Exactement k]
+  A --> C[Au moins k]
+  A --> D[Au plus k]
+  A --> E[Un multiple de k]
+  B --> B2[k copies, trous avec seulement l'autre lettre]
+  C --> C2[k copies, trous avec n'importe quoi]
+  D --> D2[k copies facultatives, trous avec seulement l'autre lettre]
+  E --> E2[Un bloc de k copies, avec une étoile]
+```
+
+<p class="caption">Lis d'abord le mot qui compte. C'est lui qui décide de ce qui va dans les trous.</p>
+
+<details><summary>Vérifie-toi : écris une ER pour les mots sur {a, b} avec au plus un a.</summary>
+
+$b^*(a+\varepsilon)b^*$. Le $a$ est facultatif, et les trous ne contiennent que des $b$, donc un deuxième $a$ est impossible.
+
+</details>
+
+### « Chaque x est suivi de y » : construire avec des blocs
+
+Certains langages limitent la place d'une lettre. Construis le mot avec les seuls blocs permis, puis mets l'étoile.
+
+Sur $\{a, b\}$, « chaque $b$ est immédiatement suivi d'un $a$ » permet deux blocs : un $a$ seul, ou la paire $ba$. L'expression est donc $(a+ba)^*$. Un $b$ n'apparaît que dans $ba$, donc il ne peut jamais finir le mot.
+
+De la même façon, « chaque $a$ est immédiatement suivi d'un $b$ » donne $(b+ab)^*$. « Pas deux $a$ de suite » donne $(b+ab)^*(\varepsilon+a)$, car un dernier $a$ peut finir le mot.
+
+<details><summary>Vérifie-toi : le mot bab est-il dans (a + ba)* ?</summary>
+
+Non. Il se coupe en $ba$ puis $b$, et le dernier $b$ n'est pas suivi d'un $a$. Aucun découpage en blocs $a$ et $ba$ n'existe.
+
+</details>
+
+### Lire une expression : quel langage ?
+
+Pour décrire le langage d'une expression, repère les parties **imposées** (une première lettre, une dernière lettre, un facteur) et les parties **libres**. Donne ensuite l'ensemble en mots, deux mots courts dedans et un mot qui n'y est pas.
+
+| Expression | Langage | Dedans | Pas dedans |
+| --- | --- | --- | --- |
+| $b(a+b)^*a$ | commence par $b$, finit par $a$ | $ba$, $bba$ | $ab$ |
+| $(a+b)^*bb(a+b)^*$ | contient le facteur $bb$ | $bb$, $abba$ | $bab$ |
+| $a(aa)^*$ | un nombre impair de $a$ | $a$, $aaa$ | $aa$ |
+| $(a+ab)(b+bb)$ | l'ensemble fini $\{ab, abb, abbb\}$ | $abb$ | $a$ |
+
+À la dernière ligne, le produit donne quatre paires. Mais $a.bb$ et $ab.b$ donnent tous les deux $abb$, donc l'ensemble a trois mots.
+
+### Exemple résolu : cinq langages sur {a, b}
+
+**Énoncé.** Donner une expression régulière pour chaque langage sur $\{a, b\}$ :
+
+1. Les mots avec exactement deux $b$.
+2. Les mots avec au plus un $a$.
+3. Les mots où chaque $b$ est immédiatement suivi d'un $a$.
+4. Les mots avec au moins deux $a$.
+5. Les mots avec un nombre pair de $b$.
+
+**Étape 1 : exactement deux $b$.** Place les deux $b$ et remplis les trois trous avec des $a$ seulement : $a^*ba^*ba^*$.
+
+**Étape 2 : au plus un $a$.** Rends le $a$ facultatif, et remplis les trous avec des $b$ : $b^*(a+\varepsilon)b^*$.
+
+**Étape 3 : chaque $b$ suivi d'un $a$.** Les blocs permis sont $a$ et $ba$ : $(a+ba)^*$.
+
+**Étape 4 : au moins deux $a$.** Place deux $a$, et laisse les trous contenir n'importe quoi : $(a+b)^*a(a+b)^*a(a+b)^*$.
+
+**Étape 5 : nombre pair de $b$.** Un bloc, c'est deux $b$ avec des $a$ autour, répété autant de fois qu'on veut : $a^*(ba^*ba^*)^*$.
+
+**Vérifie le résultat.** Teste de petits mots à la main. Pour 3, $abaa$ est dedans et $bab$ est dehors. Pour 5, $\varepsilon$ et $abab$ sont dedans, et $abbb$ est dehors. Tester chaque mot jusqu'à la longueur 10 avec chaque description ne donne aucune différence.
+
 ### Erreurs fréquentes
 
 - Lire $ab^*$ comme $(ab)^*$. L'étoile ne s'applique qu'au symbole ou à la parenthèse juste avant.
 - Écrire $|$ pour l'union à l'examen. Le cours utilise $+$.
 - Choisir $w$ dans le lemme de l'étoile sans utiliser $|xy| \le p$. C'est cette condition qui force $y$ dans le bloc des $a$.
 - Utiliser le lemme de l'étoile pour « prouver » qu'un langage est régulier. C'est impossible.
-
-## Learn (beginner)
-
-### Qu'est-ce qui rend un langage régulier ?
-
-Un langage régulier est un langage qu'on peut vérifier en ne retenant qu'une quantité **fixe** d'information. « Commence par $a$ » est régulier : on ne regarde que la première lettre. « Autant de $a$ que de $b$ » ne l'est pas : il faudrait compter, et le compte peut grandir sans limite.
-
-### Trois outils pour construire tous les langages réguliers
-
-On part de tout petits langages : le langage vide, $\{\varepsilon\}$, et les lettres seules. Puis on les combine avec trois outils :
-
-- Le **choix** $+$ : « ceci ou cela ». $a + b$ signifie $a$ ou $b$.
-- Le **collage** (concaténation) : « ceci puis cela ». $ab$ signifie $a$ puis $b$.
-- La **répétition** $^*$ : « zéro fois ou plus ». $a^*$ signifie $\varepsilon, a, aa, \dots$
-
-Toute expression régulière est construite avec ces pièces.
-
-### Lire les expressions
-
-L'étoile lie le plus fort, puis le collage, puis le choix. Donc $ab^*$ est « $a$, puis un nombre quelconque de $b$ », alors que $(ab)^*$ répète la paire $ab$. Et $ab + c^*$ est « soit $ab$, soit un nombre quelconque de $c$ ».
-
-### Écrire des expressions
-
-Demande-toi « qu'est-ce qui est imposé ? ». Pour « se termine par $ab$ », seule la fin est imposée, donc on écrit n'importe quoi, puis $ab$ : $(a+b)^*ab$. Pour « exactement trois $a$ », les trois $a$ sont imposés et tout le reste est $b$ : $b^*ab^*ab^*ab^*$.
-
-### Le lemme de l'étoile en mots simples
-
-Une machine finie qui lit un long mot doit revenir dans un état déjà vu. Entre les deux visites, elle a lu un morceau $y$, et elle aurait pu lire $y$ zéro fois, deux fois ou cent fois et finir de la même façon. Donc dans un langage régulier, les longs mots ont un morceau qu'on peut répéter ou supprimer.
-
-Pour $a^nb^n$, ce morceau est dans le bloc des $a$. Supprime-le, et tu obtiens moins de $a$ que de $b$, ce qui n'est pas dans le langage. Donc $a^nb^n$ ne peut pas être régulier.
-
-### Vérifie-toi
-
-<details><summary>Quels mots contient ab + c* : ab, abc, cc, ε ?</summary>
-
-$ab$, $cc$ et $\varepsilon$. Pas $abc$ : le $+$ veut dire « soit $ab$, soit des $c$ », pas les deux.
-
-</details>
-
-<details><summary>Tout langage fini est-il régulier ?</summary>
-
-Oui. On l'écrit comme l'union de ses mots : $\{if, else\} = if + else$.
-
-</details>
+- **Écrire $a^*ba^*ba^*$ pour « au moins deux $b$ ».** Les trous ne contiennent que des $a$, donc un troisième $b$ est impossible. Pour « au moins », les trous sont $(a+b)^*$.
+- **Oublier le cas zéro.** « Un nombre pair de $b$ » contient les mots sans $b$, donc l'étoile doit permettre zéro bloc.
+- **Laisser un $b$ finir le mot dans « chaque $b$ est suivi d'un $a$ ».** Construis le mot avec les seuls blocs $a$ et $ba$.
 
 ### En une phrase
 
-Les langages réguliers sont construits à partir de lettres avec $+$, la concaténation et $^*$ ; les ER les écrivent, et le lemme de l'étoile prouve qu'un langage comme $a^nb^n$ n'en fait pas partie.
+Place les lettres imposées, puis remplis les trous : seulement l'autre lettre pour « exactement », et n'importe quoi pour « au moins ». Utilise $(x + \varepsilon)$ pour « au plus », et un bloc étoilé pour « un multiple de $k$ ».
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Lire une expression régulière et lister les mots qu'elle décrit.
+- Écrire une expression pour « exactement », « au plus » ou « au moins » $k$ copies d'une lettre.
+- Écrire une expression pour « chaque $x$ est suivi de $y$ » et « le nombre est un multiple de $k$ ».
+- Expliquer pourquoi $a^nb^n$ n'est pas régulier, avec le lemme de l'étoile.
+
+### Étape 1 : trois outils pour construire des mots
+
+Une **expression régulière** (ER) est une formule courte pour un ensemble de mots. C'est comme un modèle sur un distributeur de tickets : il dit quels codes sont valides. Elle utilise des lettres et trois outils :
+
+- **Le choix** $+$ : « ceci ou cela ». $a + b$ est l'ensemble $\{a, b\}$.
+- **Le collage** : « ceci, puis cela ». $ab$ est le seul mot $ab$.
+- **L'étoile** $^*$ : « zéro fois ou plus ». $a^*$ est $\{\varepsilon, a, aa, aaa, \dots\}$.
+
+Ici $\varepsilon$ est le **mot vide**, le mot sans aucune lettre. L'étoile le permet toujours, car zéro fois est permis.
+
+<details><summary>Essaie : liste les mots de (a + b)a.</summary>
+
+$aa$ et $ba$. Choisis d'abord $a$ ou $b$, puis colle un $a$ après. Deux choix donnent deux mots.
+
+</details>
+
+### Étape 2 : quel outil passe en premier
+
+Comme $\times$ avant $+$ en calcul, les outils ont une priorité. L'étoile passe d'abord, puis le collage, puis le choix. Les parenthèses changent l'ordre.
+
+- $ab^*$ est « $a$, puis autant de $b$ qu'on veut » : $a$, $ab$, $abb$.
+- $(ab)^*$ répète la paire : $\varepsilon$, $ab$, $abab$.
+- $ab + c^*$ est « soit $ab$, soit des $c$ » : $ab$, $\varepsilon$, $c$, $cc$.
+
+<details><summary>Essaie : abab est-il dans ab* ?</summary>
+
+Non. Dans $ab^*$ l'étoile ne touche que $b$, donc les mots sont un $a$ suivi de $b$ seulement. $abab$ a un deuxième $a$. Il est dans $(ab)^*$.
+
+</details>
+
+### Étape 3 : lire une expression
+
+Coupe l'expression en parties **imposées** et parties **libres**. Une partie imposée doit apparaître. Une partie libre, comme $(a+b)^*$, peut être n'importe quoi, même vide.
+
+Prends $b(a+b)^*a$ :
+
+1. $b$ est imposé au début.
+2. $(a+b)^*$ est libre au milieu.
+3. $a$ est imposé à la fin.
+
+Le langage est donc « les mots qui commencent par $b$ et finissent par $a$ ». Le plus court est $ba$. Le mot $ab$ n'y est pas.
+
+<details><summary>Essaie : babab est-il dans (a + b)*bb(a + b)* ?</summary>
+
+Non. Le facteur $bb$ est imposé : deux $b$ côte à côte. Dans $babab$, chaque $b$ est à côté d'un $a$.
+
+</details>
+
+### Étape 4 : exactement k copies d'une lettre
+
+Pour avoir exactement deux $b$ sur $\{a, b\}$, écris les deux $b$. Puis remplis chaque trou avec $a^*$, pour que les trous ne contiennent que des $a$ :
+
+$$
+a^*\,b\,a^*\,b\,a^*
+$$
+
+Il y a trois trous : avant, entre et après. Chaque $a^*$ peut être vide, donc $bb$ est dans le langage. Un troisième $b$ est impossible, car les trous ne contiennent aucun $b$.
+
+<details><summary>Essaie : écris une ER pour exactement un a, sur {a, b}.</summary>
+
+$b^*ab^*$. Un $a$ imposé, et les deux trous ne contiennent que des $b$.
+
+</details>
+
+### Étape 5 : au moins, au plus
+
+**Au moins deux $b$** : écris les deux $b$, et laisse les trous contenir n'importe quoi : $(a+b)^*b(a+b)^*b(a+b)^*$. D'autres $b$ peuvent apparaître dans les trous, ce que « au moins » permet.
+
+**Au plus deux $b$** : chaque $b$ devient facultatif, avec $(b + \varepsilon)$, « un $b$ ou rien ». Les trous ne contiennent que des $a$ : $a^*(b+\varepsilon)a^*(b+\varepsilon)a^*$. Choisir rien deux fois donne zéro $b$, ce qui compte comme « au plus deux ».
+
+<details><summary>Essaie : écris une ER pour au moins un a, sur {a, b}.</summary>
+
+$(a+b)^*a(a+b)^*$. Un $a$ imposé, et les trous contiennent n'importe quoi. $b^*a(a+b)^*$ est aussi correct : il place le premier $a$.
+
+</details>
+
+### Étape 6 : des blocs que l'on répète
+
+Certains langages sont plus simples avec des blocs. Trouve les blocs permis, puis mets l'étoile.
+
+- **Chaque $b$ immédiatement suivi d'un $a$** : les blocs sont $a$ et $ba$, donc $(a+ba)^*$. Un $b$ n'apparaît que dans $ba$.
+- **Un nombre pair de $b$** : un bloc, c'est deux $b$ avec des $a$, $ba^*ba^*$. Mets $a^*$ devant et l'étoile sur le bloc : $a^*(ba^*ba^*)^*$.
+
+Pour « un multiple de 3 », mets trois $b$ dans le bloc : $a^*(ba^*ba^*ba^*)^*$. Zéro bloc donne zéro $b$, et zéro est un multiple de 3.
+
+<details><summary>Essaie : écris une ER pour « chaque a est immédiatement suivi d'un b », sur {a, b}.</summary>
+
+$(b+ab)^*$. Les blocs permis sont un $b$ seul, ou la paire $ab$. Un $a$ seul ne peut jamais finir le mot.
+
+</details>
+
+### Étape 7 : les langages qui ne sont pas réguliers
+
+Un langage régulier peut être vérifié avec une mémoire **fixe**. « Commence par $a$ » demande un seul regard. « Autant de $a$ que de $b$ » demande un compte qui peut grandir sans limite, donc il n'est pas régulier.
+
+Le **lemme de l'étoile** en fait une preuve. Une machine à $p$ états qui lit $p$ lettres passe deux fois par un même état. Le morceau $y$ lu entre les deux passages forme une boucle. On peut sauter la boucle ou la refaire, et la machine finit pareil.
+
+Pour $a^pb^p$, la boucle est dans les $p$ premières lettres, toutes des $a$. Saute-la, et tu obtiens moins de $a$ que de $b$, ce qui n'est pas dans le langage. Donc $a^nb^n$ n'est pas régulier.
+
+<details><summary>Essaie : le lemme de l'étoile peut-il prouver que a*b* est régulier ?</summary>
+
+Non. Il prouve seulement qu'un langage n'est **pas** régulier. Pour prouver que $a^*b^*$ est régulier, donne son expression ou un automate.
+
+</details>
+
+### Méthode pour l'examen : écrire l'ER d'un langage décrit
+
+1. Repère l'alphabet et la lettre visée par la condition.
+2. Choisis le modèle : exactement, au plus, au moins, blocs, ou multiple de $k$.
+3. Écris les lettres imposées, puis les trous : $a^*$ pour « seulement l'autre lettre », $(a+b)^*$ pour « n'importe quoi ».
+4. Rends les lettres facultatives avec $(x + \varepsilon)$, et mets l'étoile sur les blocs répétés.
+5. Teste deux mots qui doivent être dedans, un qui ne doit pas l'être, et $\varepsilon$.
+
+### Méthode pour l'examen : dire quel langage décrit une ER
+
+1. Marque les parties imposées et les parties libres.
+2. Dis le langage en une phrase (« commence par $b$ et finit par $a$ »).
+3. Donne le mot le plus court, un autre mot, et un mot qui n'y est pas.
+4. Pour une expression finie, liste tous les mots, et compte les doublons une seule fois.
+
+### Méthode pour l'examen : prouver qu'un langage n'est pas régulier
+
+1. Suppose que $L$ est régulier, avec la constante $p$.
+2. Choisis un mot de $L$ de longueur au moins $p$, comme $a^pb^p$.
+3. Utilise $|xy| \le p$ pour dire que $y$ ne contient que la première lettre.
+4. Pompe avec $i = 0$ ou $i = 2$, et montre que le résultat sort de $L$.
+5. Conclus : contradiction, donc $L$ n'est pas régulier.
+
+### Exercice type examen, résolu lentement
+
+**Énoncé.** Donner une expression régulière pour chaque langage sur $\{0, 1\}$ :
+
+1. Les mots avec exactement un 1.
+2. Les mots avec au plus deux 0.
+3. Les mots où chaque 0 est immédiatement suivi d'un 1.
+4. Les mots qui contiennent un 0 et finissent par 1.
+5. Les mots dont la longueur est un multiple de 3.
+
+**1. Exactement un 1.** La lettre comptée est 1, et elle apparaît une fois. Les deux trous ne contiennent que des 0 : $0^*10^*$.
+
+**2. Au plus deux 0.** La lettre comptée est 0. Chaque copie devient facultative, $(0+\varepsilon)$, et les trous ne contiennent que des 1 : $1^*(0+\varepsilon)1^*(0+\varepsilon)1^*$.
+
+**3. Chaque 0 suivi d'un 1.** Les blocs permis sont un 1 seul, et la paire 01. Mets l'étoile : $(1+01)^*$. Un 0 ne peut pas finir le mot, car il n'apparaît que dans 01.
+
+**4. Contient un 0 et finit par 1.** Deux choses sont imposées : un 0 quelque part, et un 1 tout à la fin. Les parties libres entourent le 0 : $(0+1)^*0(0+1)^*1$. Le mot le plus court est $01$.
+
+**5. Longueur multiple de 3.** Un bloc, c'est trois lettres quelconques, $(0+1)(0+1)(0+1)$. Mets l'étoile : $((0+1)(0+1)(0+1))^*$. Le mot vide a la longueur 0, qui est un multiple de 3.
+
+**Vérification.** Pour 3, $1011$ est dedans et $0110$ est dehors, car le dernier 0 n'a rien après lui. Pour 4, $001$ est dedans, et $111$ est dehors car il n'a pas de 0.
+
+### À retenir
+
+- Priorité : l'étoile, puis le collage, puis $+$.
+- Exactement $k$ : les $k$ lettres, avec seulement l'autre lettre dans les trous.
+- Au moins $k$ : les $k$ lettres avec $(a+b)^*$ dans les trous. Au plus $k$ : chaque lettre devient $(x + \varepsilon)$.
+- Places limitées : mets l'étoile sur les blocs permis, comme $(a+ba)^*$.
+- Multiple de $k$ : étoile sur un bloc de $k$ copies ; zéro bloc compte.
+- Le lemme de l'étoile prouve seulement qu'un langage n'est pas régulier.
 
 ## Key points
 
@@ -196,6 +410,21 @@ A: On prend $w = a^pb^p$ ; $y$ est dans le bloc des $a$, donc $xy^0z$ a moins de
 Q: Lemme d'Arden ?
 A: La solution de $L = aL + b$ est $L = a^*b$.
 
+Q: ER pour « au plus deux $b$ » sur $\{a,b\}$ ?
+A: $a^*(b+\varepsilon)a^*(b+\varepsilon)a^*$.
+
+Q: ER pour « au moins deux $b$ » sur $\{a,b\}$ ?
+A: $(a+b)^*b(a+b)^*b(a+b)^*$.
+
+Q: ER pour « chaque $b$ est immédiatement suivi d'un $a$ » sur $\{a,b\}$ ?
+A: $(a+ba)^*$.
+
+Q: ER pour « le nombre de $b$ est un multiple de 3 » sur $\{a,b\}$ ?
+A: $a^*(ba^*ba^*ba^*)^*$.
+
+Q: Quels mots contient $(a+ab)(b+bb)$ ?
+A: $ab$, $abb$, $abbb$. Le mot $abb$ vient de deux paires mais compte une seule fois.
+
 ## Quiz
 
 ### Quel langage dénote $ab + c^*$ ?
@@ -228,6 +457,17 @@ A: La solution de $L = aL + b$ est $L = a^*b$.
 - [ ] Les deux
 > Il donne une propriété que tout langage régulier possède. La violer prouve la non-régularité.
 
+### Quelle ER veut dire « exactement deux $b$ » sur $\{a, b\}$ ?
+- [x] $a^*ba^*ba^*$
+- [ ] $(a+b)^*b(a+b)^*b(a+b)^*$
+- [ ] $(bb)^*$
+> Les trous ne contiennent que des $a$, donc aucun troisième $b$ ne peut apparaître. Le deuxième choix veut dire au moins deux $b$.
+
+### Le mot $bab$ est-il dans $(a+ba)^*$ ?
+- [ ] Oui
+- [x] Non
+> Le dernier $b$ n'est pas suivi d'un $a$. Chaque $b$ doit être dans un bloc $ba$.
+
 ## Practice
 
 1. Écris une ER sur $\{a, b\}$ pour : (a) les mots qui commencent et se terminent par $b$ ; (b) les mots sans deux $a$ consécutifs.
@@ -248,5 +488,17 @@ A: La solution de $L = aL + b$ est $L = a^*b$.
    <details><summary>Solution</summary>
 
    Supposons qu'il le soit, de constante $p$. Prenons $w = a^pba^p$. Comme $|xy| \le p$, $y = a^k$ avec $k \ge 1$, dans le premier bloc. Alors $xy^0z = a^{p-k}ba^p$ a des nombres de $a$ différents de chaque côté, donc il n'est pas dans $L$. Contradiction.
+
+   </details>
+4. Écris une ER sur $\{x, y\}$ pour : (a) chaque $y$ est immédiatement précédé d'un $x$ ; (b) le nombre de $x$ est un multiple de 3 ; (c) au plus trois $y$.
+   <details><summary>Solution</summary>
+
+   (a) $(x+xy)^*$ : les blocs sont un $x$ seul, ou $xy$. (b) $y^*(xy^*xy^*xy^*)^*$ : zéro bloc donne zéro $x$. (c) $x^*(y+\varepsilon)x^*(y+\varepsilon)x^*(y+\varepsilon)x^*$.
+
+   </details>
+5. Décris les langages de $b(a+b)^*a$ et de $(a+b)^*bb(a+b)^*$. Donne deux mots dans chacun, et un mot qui n'y est pas.
+   <details><summary>Solution</summary>
+
+   $b(a+b)^*a$ : les mots qui commencent par $b$ et finissent par $a$, comme $ba$ et $bba$. Le mot $ab$ n'y est pas. $(a+b)^*bb(a+b)^*$ : les mots qui contiennent le facteur $bb$, comme $bb$ et $abba$. Le mot $bab$ n'y est pas.
 
    </details>
