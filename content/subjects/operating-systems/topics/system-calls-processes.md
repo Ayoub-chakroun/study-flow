@@ -206,6 +206,49 @@ The course uses two levels for files:
 
 The flags mean: open for writing only, create the file if missing, empty it if it exists. `0666` gives read and write rights to everyone (before the umask).
 
+### Zombie processes and waitpid()
+
+A **zombie** is the opposite of an orphan: the child has ended, but its parent has not called `wait()` yet.
+
+- The child no longer runs, and its memory is freed.
+- The kernel keeps a small entry with its PID and exit status, so the parent can still read them.
+- `ps` shows it with the state `Z` and the word `<defunct>`.
+
+The entry disappears when the parent calls `wait()`. If the parent ends without waiting, init adopts the zombie and collects it. Many zombies can fill the process table, so a parent should always wait for its children.
+
+`wait(&status)` collects **any** child that ended. To wait for one precise child, use `waitpid()`:
+
+```c
+pid_t waitpid(pid_t pid, int *status, int options);
+```
+
+- `pid > 0`: wait for that child only. `pid = -1`: wait for any child, like `wait()`.
+- `options = 0`: block until the child ends. `WNOHANG`: do not block; return 0 if the child is still running.
+
+A real run, where the child ended at once and the parent slept 2 seconds before calling `ps`, showed the child with state `Z` and `<defunct>`.
+
+### fork() and the output buffer
+
+`printf` does not write at once. It first keeps the text in a buffer, in the process's memory. The buffer is written out at a `\n` (on a terminal), when it is full, or when the process ends.
+
+`fork()` copies the whole memory, buffer included. So text still waiting in the buffer is printed by both processes.
+
+```c
+printf("A");      /* no \n: "A" stays in the buffer */
+fork();
+printf("B\n");
+```
+
+A real run printed `AB` twice: each process had its own copy of "A". With `printf("A\n")` on a terminal, "A" is written before the fork and appears once.
+
+When the output goes into a file or a pipe, even `\n` does not empty the buffer, so "A" appears twice again. To be safe, call `fflush(stdout)` just before `fork()`.
+
+<details><summary>Check yourself: a child has ended, and its parent runs a long loop without calling wait(). What is the child?</summary>
+
+A zombie. It is finished, but its entry stays until the parent calls `wait()` or `waitpid()`.
+
+</details>
+
 ### Worked example: counting the processes and the lines
 
 **Task** (exam style): how many lines does this program print, and which ones?
@@ -238,6 +281,30 @@ C
 
 The order can change from run to run, because the processes run in parallel.
 
+### Worked example: a fork inside a loop
+
+**Task** (exam style): how many lines does this program print on a terminal? How many of each number?
+
+```c
+int main(void) {
+    for (int i = 0; i < 3; i++) {
+        fork();
+        printf("%d\n", i);
+    }
+    return 0;
+}
+```
+
+**Step 1: turn i = 0.** 1 process forks, so there are 2. Each prints `0`: **2 lines**.
+
+**Step 2: turn i = 1.** Both processes go on with their own copy of `i`. Each forks, so there are 4. Each prints `1`: **4 lines**.
+
+**Step 3: turn i = 2.** The 4 processes fork, so there are 8. Each prints `2`: **8 lines**.
+
+**Step 4: add.** 2 + 4 + 8 = **14 lines**, with 8 processes at the end.
+
+**Check the result.** A real run on a terminal printed two `0`, four `1` and eight `2`. Sent into a pipe, the same program printed 24 lines, because each child also copied the lines still in the buffer. On an exam, count for a terminal, and mention the buffer if the output is redirected.
+
 ### Common mistakes
 
 - **Saying `fork()` returns the parent's PID in the child.** It returns 0 in the child. The child gets its parent's PID with `getppid()`.
@@ -246,6 +313,9 @@ The order can change from run to run, because the processes run in parallel.
 - **Expecting a line after a successful `exec` to run.** It never runs. Put `perror` there to report a failure.
 - **Reading `status` directly after `wait()`.** It is encoded. Test `WIFEXITED(status)` first, then read `WEXITSTATUS(status)`.
 - **Thinking the child's changes reach the parent.** After `fork()` each process has its own copy of the variables. Copy-on-write only saves memory; it does not share writes.
+- **Mixing up zombie and orphan.** A zombie is a dead child whose parent has not waited. An orphan is a live child whose parent died.
+- **Counting only the processes when the print is inside the loop.** Count the lines turn by turn: 2 + 4 + 8, not 8.
+- **Forgetting the buffer.** Text printed without `\n` before a `fork()` is printed by both processes.
 
 ### In one sentence
 
@@ -260,6 +330,7 @@ The order can change from run to run, because the processes run in parallel.
 - Draw the process tree of a program with several `fork()` calls.
 - Say whether a line after `exec` runs.
 - Write a parent that waits for its child and prints the child's exit code.
+- Explain what a zombie is and wait for one precise child with `waitpid()`.
 
 ### Step 1: a program, a process, the kernel
 
@@ -460,6 +531,38 @@ False, because the child did not end with `exit` or a `return` from `main`. Do n
 
 </details>
 
+### Step 8: a finished child waits as a zombie
+
+When a child ends, the kernel keeps its exit code until the parent reads it. Until then the child is a **zombie**: dead, but still listed, with the state `Z` in `ps`.
+
+The parent removes it by calling `wait()`. To wait for one given child, it calls `waitpid(pid, &status, 0)`.
+
+```c
+int status;
+pid_t a = fork();
+if (a == 0)
+    exit(3);
+waitpid(a, &status, 0);       /* waits for this child only */
+```
+
+<details><summary>Try it: the parent dies before its child. Is the child a zombie?</summary>
+
+No. The child is still alive, so it is an orphan. init adopts it, and its PPID becomes 1.
+
+</details>
+
+### Step 9: text waiting in the buffer is copied too
+
+`printf` keeps text in a buffer and writes it later: at `\n` on a terminal, or when the process ends. `fork()` copies that buffer.
+
+So `printf("A"); fork(); printf("B\n");` prints `AB` twice, because each process writes its own copy of "A". Call `fflush(stdout)` before `fork()` to avoid it.
+
+<details><summary>Try it: what does `printf("A\n"); fork(); printf("B\n");` print on a terminal?</summary>
+
+`A` once, then `B` twice. The `\n` wrote "A" before the fork, so the child copies an empty buffer.
+
+</details>
+
 ### Exam recipe: count processes and printed lines
 
 1. Start with one process at the top of `main`.
@@ -475,6 +578,14 @@ False, because the child did not end with `exit` or a `return` from `main`. Do n
 2. Test `pid == -1` (error), `pid == 0` (child), else (parent).
 3. In the child: do the work, then `exit(code)`. If you call exec, add `perror` on the next line.
 4. In the parent: `wait(&status);`, then `if (WIFEXITED(status))` and print `WEXITSTATUS(status)`.
+
+### Exam recipe: a fork inside a loop
+
+1. Make a table with one row per turn of the loop.
+2. At each turn, double the number of processes that reach the `fork()`.
+3. A line printed inside the loop appears once per process in that turn.
+4. Add the rows: for 3 turns, 2 + 4 + 8 = 14 lines.
+5. If a child does `exit()` or `break` inside the loop, it stops forking: count again turn by turn.
 
 ### Exam-style exercise, solved slowly
 
@@ -498,6 +609,27 @@ int main(void) {
 
 **Answer:** `hello` is printed 6 times.
 
+### Second exam-style exercise: fork() with ||
+
+**Exercise.** How many times is `x` printed?
+
+```c
+int main(void) {
+    if (fork() || fork())
+        fork();
+    printf("x\n");
+    return 0;
+}
+```
+
+1. **First `fork()`.** O creates A. In O it returns a PID (true). In A it returns 0 (false).
+2. **O and the `||`.** The left side is true, so `||` stops: O skips the second `fork()`. The test is true, so O runs the `fork()` inside the `if` and creates B.
+3. **A and the `||`.** The left side is false, so A runs the second `fork()` and creates C. In A it returns a PID (true). In C it returns 0 (false).
+4. **Who enters the `if`?** A's test is true, so A forks once more and creates D. C's test is false, so C skips it.
+5. **Count.** O, A, B, C and D: 5 processes reach `printf`.
+
+**Answer:** `x` is printed 5 times. A real run printed 5 lines.
+
 ### Remember this
 
 - `fork()` returns 0 in the child, the child's PID in the parent, -1 on error.
@@ -506,6 +638,9 @@ int main(void) {
 - A successful exec never returns; the PID stays the same.
 - `wait(&status)`, then `WIFEXITED` before `WEXITSTATUS`.
 - An orphan is adopted by init, PPID 1.
+- Zombie: a dead child not yet collected by `wait()`; state `Z`.
+- `waitpid(pid, &status, 0)` waits for one precise child.
+- A print inside a loop of forks: 2 + 4 + 8 lines for 3 turns.
 
 ## Key points
 
@@ -517,6 +652,8 @@ int main(void) {
 - l = list, v = vector, p = PATH, e = environment.
 - `wait()` blocks the parent until a child ends; decode with `WIFEXITED` then `WEXITSTATUS`.
 - An orphan is adopted by init (PID 1).
+- A zombie is a finished child whose status the parent has not read yet; `wait()` or `waitpid()` removes it.
+- `fork()` copies the output buffer: text printed without `\n` just before it appears twice.
 
 ## Cards
 
@@ -562,6 +699,18 @@ A: A process whose parent ended first. It is adopted by init, and its PPID becom
 Q: What does open() return?
 A: A file descriptor (an integer). fopen() returns a FILE pointer, or NULL on error.
 
+Q: What is a zombie process?
+A: A child that has ended but whose parent has not called wait() yet. The kernel keeps its PID and exit status; ps shows the state Z.
+
+Q: How do you wait for one precise child?
+A: waitpid(pid, &status, 0). With pid = -1 it waits for any child, like wait(). WNOHANG makes it return 0 at once if the child is still running.
+
+Q: Why does printf("A"); fork(); print A twice?
+A: "A" is still in the output buffer, and fork() copies the buffer. Each process writes its own copy. fflush(stdout) before fork() avoids it.
+
+Q: for (i = 0; i < 3; i++) { fork(); printf("%d\n", i); }: how many lines on a terminal?
+A: 2 + 4 + 8 = 14 lines: two 0, four 1 and eight 2.
+
 ## Quiz
 
 ### In the child, fork() returns:
@@ -600,6 +749,19 @@ A: A file descriptor (an integer). fopen() returns a FILE pointer, or NULL on er
 - [x] 1
 - [ ] Its own PID
 > It is adopted by init (PID 1).
+
+### A child has ended and its parent has not called wait() yet. The child is:
+- [ ] An orphan
+- [x] A zombie
+- [ ] Still running
+> Its PID and exit status stay in the process table until the parent collects them.
+
+### How many times is "x" printed by `if (fork() || fork()) fork(); printf("x\n");`?
+- [ ] 4
+- [x] 5
+- [ ] 6
+- [ ] 8
+> The `||` skips the second fork in the original process; 5 processes reach the printf.
 
 ## Practice
 
@@ -660,5 +822,51 @@ A: A file descriptor (an integer). fopen() returns a FILE pointer, or NULL on er
    ```
 
    If `/bin/ls` is missing, `execve` returns -1. The child then reaches `perror` and prints an error such as "execve: No such file or directory".
+
+   </details>
+
+3. Write a program where the parent creates 3 children in a loop. Child number i (0, 1, 2) ends at once with the code 10 + i. The parent then waits for each child **in creation order** and prints its code.
+   <details><summary>Solution</summary>
+
+   ```c
+   #include <stdio.h>
+   #include <stdlib.h>
+   #include <unistd.h>
+   #include <sys/wait.h>
+
+   int main(void) {
+       pid_t pids[3];
+       for (int i = 0; i < 3; i++) {
+           pids[i] = fork();
+           if (pids[i] == 0) {
+               exit(10 + i);          /* the child stops here */
+           }
+       }
+       for (int i = 0; i < 3; i++) {
+           int status;
+           waitpid(pids[i], &status, 0);
+           if (WIFEXITED(status))
+               printf("Fils %d : code %d\n", i, WEXITSTATUS(status));
+       }
+       return 0;
+   }
+   ```
+
+   A real run printed:
+
+   ```text
+   Fils 0 : code 10
+   Fils 1 : code 11
+   Fils 2 : code 12
+   ```
+
+   Each child calls `exit()` inside the loop, so it never forks again: there are only 3 children. `waitpid` with each saved PID fixes the order.
+
+   </details>
+
+4. How many lines does `for (int i = 0; i < 2; i++) { fork(); printf("%d\n", i); }` print on a terminal? Name the processes.
+   <details><summary>Solution</summary>
+
+   Turn 0: O creates A, and both print `0` (2 lines). Turn 1: O creates B and A creates C, and all four print `1` (4 lines). Total: 6 lines, with 4 processes at the end.
 
    </details>

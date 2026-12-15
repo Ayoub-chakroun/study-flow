@@ -164,6 +164,63 @@ Pendant qu'un processus est dedans, tous les autres qui veulent entrer sont bloq
 
 </details>
 
+### Deux autres propositions vues aux examens
+
+Les sujets d'examen donnent souvent un algorithme « presque juste » et demandent s'il marche. Deux cas classiques n'utilisent que les deux drapeaux `flag`.
+
+**Proposition A : lever mon drapeau, puis attendre.**
+
+```c
+flag[i] = true;
+while (flag[j])
+    ;                     /* attente */
+/* section critique */
+flag[i] = false;
+```
+
+L'exclusion mutuelle est assurée : un processus n'entre que si le drapeau de l'autre est baissé, et le sien est déjà levé. Mais si P0 et P1 lèvent tous les deux leur drapeau avant de tester, les deux bouclent pour toujours. C'est un **interblocage**.
+
+**Proposition B : attendre, puis lever mon drapeau.**
+
+```c
+while (flag[j])
+    ;                     /* attente */
+flag[i] = true;
+/* section critique */
+flag[i] = false;
+```
+
+Les deux processus peuvent tester pendant que les deux drapeaux sont encore à false, et les deux entrent. L'exclusion mutuelle échoue, comme avec la variable verrou.
+
+Peterson, c'est la proposition A plus la variable `turn`. Quand les deux drapeaux sont levés, `turn` décide, donc personne n'attend pour toujours.
+
+### Interblocage et famine
+
+- **Interblocage** (deadlock) : chaque processus attend quelque chose que seul un autre processus en attente peut donner. Plus personne ne bouge.
+- **Famine** (starvation) : un processus attend sans fin pendant que les autres avancent. Le système marche, mais pas pour ce processus.
+
+La condition 4 (pas d'attente sans fin) interdit les deux.
+
+### Aide du matériel : l'instruction TSL
+
+Certains cours ajoutent une solution matérielle. Beaucoup de processeurs ont une instruction qui teste et pose un verrou en un seul geste atomique, appelée **TSL** (Test and Set Lock).
+
+```text
+entrer_SC:  TSL R, verrou    | copie verrou dans R et met verrou à 1, en un seul geste
+            CMP R, 0         | le verrou était-il libre ?
+            JNE entrer_SC    | non : on recommence
+            RET              | oui : on entre
+quitter_SC: MOV verrou, 0    | libère le verrou
+```
+
+Le test et l'affectation ne peuvent plus être séparés, donc le défaut de la variable verrou disparaît. TSL attend quand même en bouclant.
+
+<details><summary>Vérifie-toi : quelle différence entre un interblocage et une famine ?</summary>
+
+Dans un interblocage, tous les processus du groupe sont bloqués et personne ne bouge. Dans une famine, les autres avancent, mais un processus n'a jamais son tour.
+
+</details>
+
 ### Exemple résolu : vérifier une solution avec les quatre conditions
 
 **Énoncé** (style examen) : l'alternance stricte respecte-t-elle les quatre conditions ? Justifie chacune.
@@ -178,6 +235,31 @@ Pendant qu'un processus est dedans, tous les autres qui veulent entrer sont bloq
 
 **Vérifie le résultat.** L'exclusion mutuelle est assurée, mais les conditions 3 et 4 échouent, et le processus attend en bouclant (attente active). L'algorithme de Peterson corrige les conditions 3 et 4.
 
+### Exemple résolu : vérifier la proposition A avec les quatre conditions
+
+**Énoncé** (style examen) : deux processus exécutent `flag[i] = true; while (flag[j]); section critique; flag[i] = false;`, avec les deux drapeaux à false au départ. Vérifie les quatre conditions.
+
+**Étape 1 : essayer de bloquer les deux.** On commute entre les processus après chaque ligne :
+
+| Ligne exécutée | flag[0] | flag[1] | Effet |
+|---|---|---|---|
+| P0 : flag[0] = true | true | false | P0 veut entrer |
+| P1 : flag[1] = true | true | true | P1 veut entrer |
+| P0 teste flag[1] | true | true | vrai, P0 boucle |
+| P1 teste flag[0] | true | true | vrai, P1 boucle |
+
+Personne ne peut remettre un drapeau à false, donc les deux bouclent pour toujours.
+
+**Étape 2 : condition 1, jamais deux à l'intérieur.** Chaque processus lève son drapeau avant de tester. Celui qui teste en second voit toujours l'autre drapeau levé. Donc deux processus ne sont jamais dedans ensemble : **respectée**.
+
+**Étape 3 : condition 2, aucune hypothèse de vitesse.** Aucune ligne ne dépend de la vitesse. **Respectée.**
+
+**Étape 4 : condition 3, un processus dehors ne bloque pas les autres.** Hors de sa section, un processus a son drapeau baissé, donc il ne bloque personne. **Respectée.**
+
+**Étape 5 : condition 4, pas d'attente sans fin.** L'étape 1 montre les deux en attente pour toujours. **Violée** : c'est un interblocage.
+
+**Vérifie le résultat.** L'exclusion mutuelle est assurée, mais l'algorithme peut s'interbloquer, et il attend en bouclant. Ajouter `turn`, comme dans Peterson, départage les deux.
+
 ### Erreurs fréquentes
 
 - **Dire que la variable verrou assure l'exclusion mutuelle.** Non : les deux processus peuvent tester `v` avant que l'un d'eux le mette à vrai.
@@ -185,6 +267,9 @@ Pendant qu'un processus est dedans, tous les autres qui veulent entrer sont bloq
 - **Se tromper de gagnant dans Peterson.** Regarde la dernière valeur écrite dans `turn`. Le processus qui l'a écrite en dernier attend.
 - **Dire que Peterson n'a pas d'attente active.** La boucle `while` teste sans arrêt : c'est de l'attente active.
 - **Croire que masquer les interruptions convient aux programmes utilisateur.** C'est privilégié, ça arrête le multitâche et ça peut figer la machine si la section plante.
+- **Dire qu'un algorithme est correct parce que l'exclusion mutuelle tient.** Vérifie aussi la condition 4 : deux drapeaux sans `turn` peuvent s'interbloquer.
+- **Confondre interblocage et famine.** Dans un interblocage personne ne bouge ; dans une famine les autres avancent et un processus attend pour toujours.
+- **Écrire `turn = i` dans Peterson.** Chaque processus doit donner le tour à l'autre (`turn = j`). Avec `turn = i`, les deux peuvent entrer.
 
 ### En une phrase
 
@@ -198,6 +283,7 @@ Un seul processus à la fois peut être en section critique ; Peterson y arrive 
 - Dire ce qu'est une section critique et citer les quatre conditions.
 - Dire, pour chaque solution à attente active, si elle assure l'exclusion mutuelle et ce qui ne va pas.
 - Dire quel processus entre en premier dans l'algorithme de Peterson.
+- Repérer un interblocage dans un algorithme à deux drapeaux.
 
 ### Étape 1 : deux processus modifient la même valeur
 
@@ -352,6 +438,21 @@ P0. La dernière valeur est 0, écrite par P1. Le test de P1 `flag[0] && turn ==
 
 </details>
 
+### Étape 9 : deux drapeaux, et l'ordre des lignes
+
+Un drapeau dit « je veux entrer ». L'endroit où tu le lèves change tout.
+
+- **Lever ton drapeau, puis attendre** que celui de l'autre soit baissé : un seul peut entrer. Mais si les deux lèvent leur drapeau au même moment, les deux attendent pour toujours. C'est un **interblocage**.
+- **Attendre d'abord, puis lever ton drapeau** : les deux peuvent passer le test avant qu'un drapeau soit levé, et les deux entrent.
+
+Peterson ajoute `turn` pour départager quand les deux drapeaux sont levés.
+
+<details><summary>Essaie : dans « flag[i] = true; while (flag[j]); », quelle condition échoue ?</summary>
+
+La condition 4. Après que les deux ont levé leur drapeau, les deux attendent pour toujours : un interblocage. L'exclusion mutuelle tient quand même.
+
+</details>
+
 ### Méthode pour l'examen : « cette solution assure-t-elle l'exclusion mutuelle ? »
 
 1. Repère les variables partagées et le code avant la section critique.
@@ -367,6 +468,13 @@ P0. La dernière valeur est 0, écrite par P1. Le test de P1 `flag[0] && turn ==
 2. Prends la **dernière** valeur de `turn`.
 3. Le processus qui a écrit cette valeur attend ; l'autre entre.
 4. Quand celui qui est dedans met son drapeau à faux, celui qui attend entre.
+
+### Méthode pour l'examen : y a-t-il un interblocage ?
+
+1. Fais avancer chaque processus jusqu'à sa boucle d'attente, une ligne à la fois, en commutant après chaque ligne.
+2. Écris les variables partagées après chaque ligne dans un tableau.
+3. Si tous les processus sont bloqués dans une boucle et qu'aucun ne peut changer les variables, c'est un interblocage : la condition 4 échoue.
+4. Si l'un peut toujours passer, cherche une famine : le même processus peut-il perdre à chaque fois ?
 
 ### Exercice type examen, résolu lentement
 
@@ -390,6 +498,29 @@ Assure-t-elle l'exclusion mutuelle ? Utilise-t-elle l'attente active ?
 
 **Réponse :** elle n'assure pas l'exclusion mutuelle, et elle utilise l'attente active.
 
+### Deuxième exercice type examen : un Peterson faux
+
+**Exercice.** Un étudiant écrit Peterson avec `turn = i` au lieu de `turn = j` :
+
+```c
+flag[i] = true;
+turn = i;
+while (flag[j] && turn == j)
+    ;                     /* attente */
+/* section critique */
+flag[i] = false;
+```
+
+Assure-t-il l'exclusion mutuelle ?
+
+1. **P0 commence.** Il exécute `flag[0] = true; turn = 0;`.
+2. **P0 teste.** `flag[1] && turn == 1` : flag[1] est false, donc le test est faux et P0 entre.
+3. **P1 commence.** Il exécute `flag[1] = true; turn = 1;`.
+4. **P1 teste.** `flag[0] && turn == 0` : flag[0] est true, mais `turn` vaut 1, donc le test est faux. P1 entre aussi.
+5. **Conclusion.** Les deux sont dedans.
+
+**Réponse :** non. Chaque processus se donne la priorité à lui-même, donc le test d'attente peut être faux pour les deux. Avec `turn = j`, le dernier qui écrit `turn` attend, comme dans le vrai algorithme.
+
 ### À retenir
 
 - `x = x + 1`, c'est lire, ajouter, écrire : un changement entre les deux peut perdre une mise à jour.
@@ -397,6 +528,9 @@ Assure-t-elle l'exclusion mutuelle ? Utilise-t-elle l'attente active ?
 - Variable verrou : pas d'exclusion mutuelle (test et affectation peuvent s'entrelacer).
 - Peterson : le processus qui a écrit `turn` en dernier attend.
 - Toutes ces solutions attendent en bouclant, ce qui gaspille le processeur.
+- Drapeau puis attente : exclusion mutuelle, mais interblocage. Attente puis drapeau : pas d'exclusion mutuelle.
+- Interblocage : personne ne bouge. Famine : un processus attend pour toujours pendant que les autres avancent.
+- Dans Peterson, `turn = j` (on donne la priorité à l'autre), jamais `turn = i`.
 
 ## Key points
 
@@ -407,6 +541,9 @@ Assure-t-elle l'exclusion mutuelle ? Utilise-t-elle l'attente active ?
 - La simple variable verrou échoue : les deux processus peuvent voir false et entrer.
 - L'alternance stricte assure l'exclusion mais viole la condition 3.
 - Peterson : flag[i] = true, turn = j, attendre tant que flag[j] && turn == j. Le dernier à écrire turn attend.
+- `flag[i] = true; while (flag[j]);` assure l'exclusion mutuelle mais peut s'interbloquer ; tester avant de lever le drapeau casse l'exclusion mutuelle.
+- Interblocage : chaque processus attend un autre ; famine : un processus attend pour toujours pendant que les autres avancent.
+- TSL teste et pose un verrou en une seule instruction atomique, mais attend toujours en bouclant.
 
 ## Cards
 
@@ -440,6 +577,18 @@ A: Celui qui n'a pas écrit turn en dernier. Le dernier à écrire cède la prio
 Q: Que manque-t-il à toutes les solutions par attente active ?
 A: L'efficacité : les processus en attente consomment du temps CPU. Les sémaphores et les moniteurs évitent cela.
 
+Q: Qu'est-ce qu'un interblocage ?
+A: Chaque processus d'un groupe attend quelque chose que seul un autre processus en attente peut donner, donc plus aucun ne bouge.
+
+Q: Qu'est-ce que la famine ?
+A: Un processus attend sans fin pendant que les autres processus continuent d'avancer.
+
+Q: flag[i] = true; while (flag[j]); quel est le problème ?
+A: L'exclusion mutuelle tient, mais si les deux processus lèvent leur drapeau avant de tester, les deux bouclent pour toujours : un interblocage.
+
+Q: Que fait l'instruction TSL ?
+A: En un seul geste atomique, elle copie le verrou dans un registre et met le verrou à 1. Le test et l'affectation ne peuvent pas être séparés, donc deux processus ne peuvent pas voir tous les deux un verrou libre.
+
 ## Quiz
 
 ### Quelle solution n'assure PAS l'exclusion mutuelle ?
@@ -472,6 +621,18 @@ A: L'efficacité : les processus en attente consomment du temps CPU. Les sémaph
 - [ ] Sleep et wakeup
 > Le processus boucle sur la condition du while.
 
+### Les deux processus exécutent « flag[i] = true; while (flag[j]); » en même temps. Que se passe-t-il ?
+- [ ] Les deux entrent en section critique
+- [x] Les deux attendent pour toujours
+- [ ] P0 entre toujours le premier
+> Chacun voit le drapeau de l'autre levé : un interblocage. L'exclusion mutuelle tient quand même.
+
+### Dans l'algorithme de Peterson, un étudiant écrit turn = i au lieu de turn = j. Alors :
+- [x] Les deux processus peuvent être ensemble en section critique
+- [ ] Il marche toujours
+- [ ] Les deux processus attendent pour toujours
+> Chaque processus se donne la priorité à lui-même, donc les deux tests d'attente peuvent être faux.
+
 ## Practice
 
 1. Deux processus incrémentent un compteur partagé `x = 5` avec `x = x + 1`, fait en lecture, addition, écriture. Montre un entrelacement qui finit avec 6 au lieu de 7.
@@ -485,5 +646,14 @@ A: L'efficacité : les processus en attente consomment du temps CPU. Les sémaph
    <details><summary>Solution</summary>
 
    La dernière valeur de turn est 1 (écrite par P0). P1 teste `flag[0] && turn == 0` : turn == 0 est faux, donc P1 entre. P0 teste `flag[1] && turn == 1` : les deux sont vrais, donc P0 attend. Quand P1 sort, il met `flag[1] = false`. La condition de P0 devient fausse et P0 entre.
+
+   </details>
+
+3. Vérifie `while (flag[j]); flag[i] = true; section critique; flag[i] = false;` avec les conditions 1, 3 et 4. Les deux drapeaux sont à false au départ.
+   <details><summary>Solution</summary>
+
+   **La condition 1 échoue.** P0 teste flag[1] : false, donc il sort de la boucle. Le système commute avant que P0 lève son drapeau. P1 teste flag[0] : false, lève flag[1] et entre. P0 reprend, lève flag[0] et entre aussi. Les deux sont dedans.
+
+   **Les conditions 3 et 4 tiennent.** Hors de sa section, un processus a son drapeau baissé, donc il ne bloque personne, et aucun entrelacement ne laisse les deux en attente. L'algorithme reste faux, car la condition 1 échoue, et il attend en bouclant.
 
    </details>

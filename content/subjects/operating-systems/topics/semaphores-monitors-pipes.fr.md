@@ -249,6 +249,71 @@ Deux. Un compteur négatif −k veut dire que k processus attendent dans la file
 
 </details>
 
+### Graphes de précédence avec des sémaphores
+
+Un **graphe de précédence** dit quelle tâche doit finir avant quelle autre. Une flèche T1 → T2 veut dire « T2 ne démarre qu'après la fin de T1 ».
+
+Pour le construire avec des sémaphores :
+
+1. Donne à chaque flèche son propre sémaphore, qui démarre à **0**.
+2. À la fin d'une tâche, fais un V pour chaque flèche qui en part.
+3. Au début d'une tâche, fais un P pour chaque flèche qui y arrive.
+
+Une tâche où arrivent deux flèches fait **deux** P, un par sémaphore. Avec un seul sémaphore partagé et un seul P, elle démarrerait dès la fin du premier prédécesseur.
+
+### Rendez-vous : deux processus s'attendent
+
+Parfois A et B doivent tous les deux finir une première partie avant que l'un commence sa seconde partie. On utilise deux sémaphores à 0, `arriveA` et `arriveB`.
+
+```text
+Var arriveA, arriveB : SHARED semaphore (:= 0)
+A : partie_a1   V(arriveA)   P(arriveB)   partie_a2
+B : partie_b1   V(arriveB)   P(arriveA)   partie_b2
+```
+
+Chacun annonce son arrivée avec V **avant** d'attendre avec P. Si les deux faisaient P d'abord, chacun attendrait un V qui ne vient jamais : un interblocage.
+
+### Tubes : fin de fichier et dup2()
+
+`read()` sur un tube renvoie le nombre d'octets lus. Il renvoie **0** (fin de fichier) seulement quand le tube est vide **et** que tous les bouts d'écriture sont fermés, dans tous les processus.
+
+Donc un lecteur qui garde un bout d'écriture ouvert, ou un père qui oublie de le fermer, attend pour toujours. C'est la raison principale de fermer les bouts inutiles.
+
+`dup2(ancien, nouveau)` fait pointer le descripteur `nouveau` au même endroit que `ancien`. Grâce à lui, un tube peut remplacer la sortie standard (1) ou l'entrée standard (0) d'un programme lancé avec exec. C'est ainsi que le shell exécute `ls / | wc -l` :
+
+```c
+int fd[2];
+pipe(fd);
+if (fork() == 0) {             /* premier fils : ls */
+    close(fd[0]);
+    dup2(fd[1], 1);            /* sortie standard -> tube */
+    close(fd[1]);
+    execlp("ls", "ls", "/", NULL);
+    perror("execlp ls");
+    exit(1);
+}
+if (fork() == 0) {             /* second fils : wc -l */
+    close(fd[1]);
+    dup2(fd[0], 0);            /* entrée standard <- tube */
+    close(fd[0]);
+    execlp("wc", "wc", "-l", NULL);
+    perror("execlp wc");
+    exit(1);
+}
+close(fd[0]);                  /* le père n'utilise aucun bout */
+close(fd[1]);
+wait(NULL);
+wait(NULL);
+```
+
+Une vraie exécution a affiché le même nombre que `ls / | wc -l` tapé dans un shell. Sans les deux `close` du père, `wc` ne voyait jamais la fin de fichier et le programme restait bloqué.
+
+<details><summary>Vérifie-toi : deux flèches arrivent sur une tâche. Combien de P fait-elle ?</summary>
+
+Deux, un sur le sémaphore de chaque flèche.
+
+</details>
+
 ### Exemple résolu : imposer un ordre avec un sémaphore
 
 **Énoncé** (style examen) : le processus A affiche « 1 » et le processus B affiche « 2 ». Fais en sorte que « 1 » sorte toujours en premier, quel que soit le processus qui démarre.
@@ -269,6 +334,39 @@ B : P(S)          print("2")
 
 **Vérifie le résultat.** Si A démarre en premier, A affiche « 1 » et V(S) met S à 1. Ensuite le P(S) de B le ramène à 0, qui n'est pas < 0, donc B passe et affiche « 2 ». Les deux ordres de départ donnent « 1 » puis « 2 ».
 
+### Exemple résolu : un graphe de précédence
+
+**Énoncé** (style examen) : cinq tâches suivent ces règles. T2 et T3 démarrent après T1. T4 démarre après T2 et T3. T5 démarre après T3. Écris chaque processus avec des sémaphores.
+
+```mermaid
+flowchart LR
+  T1 --> T2
+  T1 --> T3
+  T2 --> T4
+  T3 --> T4
+  T3 --> T5
+```
+<p class="caption">Cinq tâches et cinq flèches : un sémaphore par flèche.</p>
+
+**Étape 1 : un sémaphore par flèche.** Cinq flèches donnent `s12`, `s13`, `s24`, `s34` et `s35`, tous à 0.
+
+**Étape 2 : V à la fin de chaque tâche.** De T1 partent deux flèches : `V(s12)` et `V(s13)`. T2 fait `V(s24)`. T3 fait `V(s34)` et `V(s35)`.
+
+**Étape 3 : P au début de chaque tâche.** T2 fait `P(s12)`, T3 fait `P(s13)`, T5 fait `P(s35)`. Deux flèches arrivent sur T4, donc il fait `P(s24)` et `P(s34)`.
+
+```text
+Var s12, s13, s24, s34, s35 : SHARED semaphore (:= 0)
+T1 :                  tache1   V(s12)   V(s13)
+T2 : P(s12)           tache2   V(s24)
+T3 : P(s13)           tache3   V(s34)   V(s35)
+T4 : P(s24) P(s34)    tache4
+T5 : P(s35)           tache5
+```
+
+**Étape 4 : trace avec T4 en premier.** T4 fait P(s24) : −1, donc T4 dort. T1 s'exécute, puis V(s12) et V(s13) les mettent à 1. T3 passe P(s13), s'exécute, et met s34 et s35 à 1. T2 passe P(s12), s'exécute, et V(s24) le ramène à 0, qui est ≤ 0, donc T4 se réveille. T4 passe P(s34) et s'exécute. T5 passe P(s35).
+
+**Vérifie le résultat.** Essayer tous les entrelacements possibles avec un petit programme a donné exactement 5 ordres de fin, tous permis par le graphe : T1 T2 T3 T4 T5, T1 T2 T3 T5 T4, T1 T3 T2 T4 T5, T1 T3 T2 T5 T4 et T1 T3 T5 T2 T4.
+
 ### Erreurs fréquentes
 
 - **Initialiser à 0 un sémaphore d'exclusion mutuelle.** Le premier P bloque alors et personne n'entre jamais. Mets 1.
@@ -277,6 +375,9 @@ B : P(S)          print("2")
 - **Lire un compteur négatif comme une erreur.** −k veut juste dire que k processus sont bloqués.
 - **Écrire P et V dans un moniteur.** Le moniteur assure l'exclusion mutuelle tout seul ; tu utilises seulement `wait()` et `signal()` sur les variables condition.
 - **Confondre les bouts du tube.** `fd[0]` lit et `fd[1]` écrit. Crée le tube avant `fork()`, et ferme le bout que tu n'utilises pas.
+- **Un seul sémaphore et un seul P pour une tâche à deux prédécesseurs.** La tâche démarre dès que le premier finit. Utilise un sémaphore par flèche, ou deux P.
+- **Faire P avant V dans un rendez-vous.** Chaque processus attend le V de l'autre, donc les deux attendent pour toujours.
+- **Laisser un bout d'écriture d'un tube ouvert.** `read()` ne renvoie jamais 0, donc le lecteur attend pour toujours.
 
 ### En une phrase
 
@@ -291,6 +392,7 @@ Un sémaphore est un compteur avec une file : P prend un jeton ou s'endort, et V
 - Expliquer les trois sémaphores du producteur-consommateur et pourquoi leur ordre compte.
 - Dire ce qu'un moniteur fait pour toi que les sémaphores ne font pas.
 - Écrire un tube entre un père et son fils.
+- Traduire un graphe de précédence en sémaphores, et relier deux programmes avec un tube et `dup2()`.
 
 ### Étape 1 : attendre sans boucler
 
@@ -481,6 +583,30 @@ Le père et le fils créent chacun leur propre tube séparé, donc ils ne peuven
 
 </details>
 
+### Étape 10 : un sémaphore par flèche
+
+Dans un graphe de précédence, une flèche A → B veut dire « B attend A ». Donne à chaque flèche un sémaphore à 0. A fait V dessus à sa fin ; B fait P dessus à son début.
+
+Une tâche où arrivent deux flèches fait deux P. Une tâche d'où partent deux flèches fait deux V.
+
+<details><summary>Essaie : T3 doit attendre T1 et T2. Par quoi T3 commence-t-il ?</summary>
+
+`P(s13)` et `P(s23)` : un P pour chaque flèche qui arrive sur T3.
+
+</details>
+
+### Étape 11 : dup2 branche un tube sur un programme
+
+`ls` écrit sur sa sortie standard, le descripteur 1. `wc` lit son entrée standard, le descripteur 0. `dup2(fd[1], 1)` envoie le descripteur 1 dans le tube, et `dup2(fd[0], 0)` fait lire le descripteur 0 depuis le tube. Ensuite exec lance le programme, qui utilise le tube sans le savoir.
+
+Ferme tous les bouts que tu n'utilises pas. Le lecteur reçoit la fin de fichier (`read` renvoie 0) seulement quand tous les bouts d'écriture sont fermés.
+
+<details><summary>Essaie : quel appel fait écrire printf dans le tube ?</summary>
+
+`dup2(fd[1], 1)`. Après lui, le descripteur 1, la sortie standard, est le bout d'écriture du tube.
+
+</details>
+
 ### Méthode pour l'examen : suivre un sémaphore
 
 1. Écris la valeur de départ de E.
@@ -496,6 +622,14 @@ Le père et le fils créent chacun leur propre tube séparé, donc ils ne peuven
 4. Mets P là où un processus doit attendre, et V là où il libère ou annonce quelque chose.
 5. Prends les sémaphores qui comptent avant le mutex.
 6. Vérifie avec une trace qui commence par le « mauvais » processus.
+
+### Méthode pour l'examen : du graphe de précédence aux sémaphores
+
+1. Dessine le graphe et nomme chaque flèche.
+2. Donne à chaque flèche un sémaphore, tous à 0.
+3. À la fin de chaque tâche, écris un V par flèche qui en part.
+4. Au début de chaque tâche, écris un P par flèche qui y arrive.
+5. Vérifie avec une trace où une tâche qui doit attendre démarre en premier.
 
 ### Exercice type examen, résolu lentement
 
@@ -516,6 +650,25 @@ C : P(SBC)       print("c")
 
 6. **Vérifie avec C en premier.** C fait P(SBC) : −1, C dort. B fait P(SAB) : −1, B dort. A affiche « a », V(SAB) réveille B. B affiche « b », V(SBC) réveille C. C affiche « c ». La sortie est « abc ».
 
+### Deuxième exercice type examen : un rendez-vous
+
+**Exercice.** Le processus A exécute `a1` puis `a2`. Le processus B exécute `b1` puis `b2`. Ni `a2` ni `b2` ne peut démarrer avant que `a1` et `b1` soient finis. Écris la solution avec des sémaphores.
+
+1. **Règles.** `a2` attend `b1`, et `b2` attend `a1`. Deux règles, donc deux sémaphores : `arriveA` (a1 est fini) et `arriveB` (b1 est fini), tous les deux à 0.
+2. **A.** `a1`, puis `V(arriveA)` pour l'annoncer, puis `P(arriveB)` pour attendre B, puis `a2`.
+3. **B.** `b1`, puis `V(arriveB)`, puis `P(arriveA)`, puis `b2`.
+
+```text
+Var arriveA, arriveB : SHARED semaphore (:= 0)
+A : a1   V(arriveA)   P(arriveB)   a2
+B : b1   V(arriveB)   P(arriveA)   b2
+```
+
+4. **Vérifie avec A en premier.** A fait a1, et V(arriveA) donne 1. P(arriveB) donne −1, donc A dort. B fait b1, et V(arriveB) donne 0, qui est ≤ 0, donc A se réveille. Le P(arriveA) de B donne 0, donc B passe. Les deux exécutent leur seconde partie.
+5. **Pourquoi V avant P.** Si les deux faisaient P d'abord, les deux dormiraient à −1 et personne n'atteindrait un V : un interblocage.
+
+**Réponse :** chaque processus fait V sur son propre sémaphore, puis P sur celui de l'autre.
+
 ### À retenir
 
 - P : E − 1, bloque si E < 0. V : E + 1, réveille un processus si E ≤ 0.
@@ -524,6 +677,9 @@ C : P(SBC)       print("c")
 - Producteur-consommateur : vide = N, plein = 0, mutex = 1 ; le sémaphore qui compte avant le mutex.
 - Un moniteur verrouille pour toi ; tu utilises seulement wait() et signal().
 - Tube : fd[0] lit, fd[1] écrit, créé avant fork().
+- Graphe de précédence : un sémaphore à 0 par flèche ; V à la fin de la tâche de départ, P au début de la tâche d'arrivée.
+- Rendez-vous : d'abord V sur ton sémaphore, puis P sur celui de l'autre.
+- `dup2(fd[1], 1)` envoie la sortie standard dans le tube ; `read()` renvoie 0 seulement quand tous les bouts d'écriture sont fermés.
 
 ## Key points
 
@@ -536,6 +692,8 @@ C : P(SBC)       print("c")
 - Un moniteur assure l'exclusion mutuelle automatiquement ; les variables de condition utilisent wait() et signal().
 - IPC par copie (tube, file de messages) ou par référence (mémoire partagée, demande une synchronisation).
 - Tube : fd[0] lit, fd[1] écrit ; sens unique, FIFO ; à créer avant fork().
+- Graphe de précédence : un sémaphore à 0 par flèche, V après la tâche de départ, P avant la tâche d'arrivée.
+- `dup2()` branche un tube sur l'entrée ou la sortie standard avant exec ; ferme tous les bouts inutiles, sinon le lecteur ne voit jamais la fin de fichier.
 
 ## Cards
 
@@ -578,6 +736,18 @@ A: Le bout de lecture. fd[1] est le bout d'écriture.
 Q: Pourquoi créer le tube avant fork() ?
 A: Pour que le fils hérite des deux descripteurs et utilise le même tube.
 
+Q: Comment traduire un graphe de précédence en sémaphores ?
+A: Un sémaphore à 0 par flèche. Chaque tâche fait un V par flèche qui en part à sa fin, et un P par flèche qui y arrive à son début.
+
+Q: Comment deux processus s'attendent-ils (rendez-vous) ?
+A: Deux sémaphores à 0. Chaque processus fait V sur le sien, puis P sur celui de l'autre. Avec P d'abord chez les deux, ils s'interbloqueraient.
+
+Q: Quand read() sur un tube renvoie-t-il 0 ?
+A: Quand le tube est vide et que tous les bouts d'écriture sont fermés, dans tous les processus. Cela veut dire fin de fichier.
+
+Q: Que fait dup2(fd[1], 1) ?
+A: Il fait pointer le descripteur 1, la sortie standard, vers le bout d'écriture du tube. Un programme lancé ensuite avec exec écrit dans le tube.
+
 ## Quiz
 
 ### S.E = 0. Un processus fait P(S). Alors :
@@ -615,6 +785,18 @@ A: Pour que le fils hérite des deux descripteurs et utilise le même tube.
 - [ ] La file de messages
 - [x] La mémoire partagée
 > Les processus lisent et écrivent directement dans la même mémoire.
+
+### T4 doit attendre T2 et T3. Les deux font V(s4) à leur fin. T4 doit commencer par :
+- [ ] P(s4)
+- [x] P(s4) deux fois
+- [ ] V(s4)
+> Avec un seul P, T4 pourrait démarrer après un seul des deux.
+
+### Dans `ls | wc -l`, le père oublie de fermer fd[1]. Que se passe-t-il ?
+- [ ] ls échoue
+- [ ] wc affiche 0
+- [x] wc attend pour toujours
+> Un bout d'écriture est encore ouvert, donc read() ne renvoie jamais 0 et wc ne voit jamais la fin de son entrée.
 
 ## Practice
 
@@ -660,5 +842,61 @@ A: Pour que le fils hérite des deux descripteurs et utilise le même tube.
    <details><summary>Solution</summary>
 
    Départ : vide = 2, plein = 0. Élément 1 : vide 1, plein 1. Élément 2 : vide 0, plein 2. Élément 3 : P(vide) donne vide −1, donc le producteur se bloque. Quand le consommateur retire un élément, V(vide) ramène vide à 0 et réveille le producteur.
+
+   </details>
+
+4. Écris un programme qui exécute `ls / | wc -l` avec un tube, deux fils, `dup2()` et `execlp()`.
+   <details><summary>Solution</summary>
+
+   ```c
+   #include <stdio.h>
+   #include <stdlib.h>
+   #include <unistd.h>
+   #include <sys/wait.h>
+
+   int main(void) {
+       int fd[2];
+       pipe(fd);
+       if (fork() == 0) {             /* premier fils : ls */
+           close(fd[0]);
+           dup2(fd[1], 1);            /* sortie standard -> tube */
+           close(fd[1]);
+           execlp("ls", "ls", "/", NULL);
+           perror("execlp ls");
+           exit(1);
+       }
+       if (fork() == 0) {             /* second fils : wc -l */
+           close(fd[1]);
+           dup2(fd[0], 0);            /* entrée standard <- tube */
+           close(fd[0]);
+           execlp("wc", "wc", "-l", NULL);
+           perror("execlp wc");
+           exit(1);
+       }
+       close(fd[0]);                  /* le père n'utilise aucun bout */
+       close(fd[1]);
+       wait(NULL);
+       wait(NULL);
+       return 0;
+   }
+   ```
+
+   Le père doit fermer les deux bouts. S'il garde `fd[1]` ouvert, `wc` ne reçoit jamais la fin de fichier et le programme reste bloqué.
+
+   </details>
+
+5. Écris les sémaphores pour quatre tâches : T2 et T3 démarrent après T1, et T4 démarre après T2 et T3.
+   <details><summary>Solution</summary>
+
+   Quatre flèches, donc quatre sémaphores à 0 : `s12`, `s13`, `s24`, `s34`.
+
+   ```text
+   T1 :                  tache1   V(s12)   V(s13)
+   T2 : P(s12)           tache2   V(s24)
+   T3 : P(s13)           tache3   V(s34)
+   T4 : P(s24) P(s34)    tache4
+   ```
+
+   T4 fait deux P, un pour chaque flèche qui arrive sur lui.
 
    </details>
