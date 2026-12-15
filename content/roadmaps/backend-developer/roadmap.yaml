@@ -5,6 +5,31 @@ lang: en
 summary: Back-end work is building the server side of an app, the part that stores data, checks who you are and answers requests. This path uses Java with Spring Boot, because you already know Java from your course. Python with FastAPI or TypeScript with Node work the same way if you prefer them.
 outcome: build, test, secure, deploy and run a real web API with a database, the way a team does it at work.
 capstone: A shop back end. Products, customers, carts and orders in Postgres, a REST API with logins and roles, payments in test mode, order emails, tests that run on every push, and a live deployment you can watch. Each stage adds one layer to the same project.
+job_ready:
+  expected:
+    - Add an endpoint to an existing Spring Boot service, with validation, a migration and tests, following the code style already there.
+    - Write SQL by hand with joins and group by, read an EXPLAIN plan, and say why a query needs an index.
+    - Explain what happens from an HTTP request to a database row and back, including transactions, and where the time goes.
+    - Handle logins, roles and secrets correctly, and spot the common OWASP mistakes in a pull request.
+    - Debug from logs and a stack trace on a running service, not only in your IDE.
+    - Use Git, Docker and a CI pipeline without help, and deploy what you build.
+    - Explain your own project's design and trade-offs in an interview, and solve easy coding problems with collections while talking.
+  portfolio:
+    - "After stages 1 to 3: practice only. Java exercises and SQL drills show you're learning, not that you can be hired."
+    - "After stages 4 to 6: the shop API with Postgres, logins, roles and real tests. It starts to count once it has a README that explains how to run it."
+    - "After stages 7 and 8: deployed, with CI, Docker and a live Swagger page. This is your main piece; most junior candidates don't get this far."
+    - "After stages 9 and 10: caching, a background job, payments in test mode, metrics and a load test with numbers before and after. This is what makes a back-end portfolio stand out, because it shows production habits."
+    - "What makes a back-end project count: a live API someone can call, a README with how to run it in one command, migrations, tests in CI, and a short design note on why you chose what you chose."
+    - "What counts for little: a CRUD API copied from a tutorial with no tests and no deployment. Reviewers can't see a back end, so they judge it by the README, the tests and the live link."
+  reality:
+    - "Junior back-end roles are fewer than front-end or full stack ones, and many ask for some front end too. Being able to build a simple React page for your own API widens what you can apply to."
+    - "Java and Spring are most common at banks, large companies and software service firms that build for other businesses. Those places hire juniors in batches, often through internships, and test Java, OOP and SQL basics in interviews."
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building and fixing real things before a first offer."
+    - "Internships are the most realistic first step. Apply months ahead, to many companies, and follow up once. An end-of-studies internship that goes well often turns into the first job offer."
+    - "Employers check whether you can explain your own code in depth, write SQL without help, reason about a bug out loud, and work with Git and reviews. A degree gets you past filters; the interview decides."
+    - "Freelance back-end work is harder to find than front-end work, because clients buy something they can see. Most of it is integrations: a payment, a webhook, an export, automating a spreadsheet, or fixing an existing site's server."
+    - "Freelance platforms are full of low prices, and beginners without reviews rarely win there. First clients usually come from people you know, and small jobs come before whole systems."
+    - "Clients check examples of similar work, a fixed price with a deadline, clear and fast replies, and whether you'll be there when it breaks. Hosting, backups and who pays for the server should be agreed in writing up front."
 stages:
   - title: One language well
     hours: 40
