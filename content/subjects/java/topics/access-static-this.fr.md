@@ -317,6 +317,84 @@ System.out.println(Robot.getNbRobots());   // 2
 
 La fiche du TP liste les codes avec une coquille (« 3 pour Est »). L'ordre voulu est nord 1, est 2, sud 3, ouest 4.
 
+### Schéma d'examen : vrai ou faux sur les mots-clés
+
+Les deux sujets commencent par des affirmations « vrai ou faux » sur `static`, `final`, l'accès et `Object`. Le piège est presque toujours un échange : `static` pour `final`, sous-classe pour superclasse, l'accès d'une classe pour l'accès de ses attributs. Chaque réponse ci-dessous a été vérifiée avec le compilateur.
+
+| Affirmation | Réponse | Pourquoi |
+| --- | --- | --- |
+| Un champ est `static` quand sa valeur ne doit pas changer. | Faux | `static` veut dire partagé par la classe. Ce qui ne change pas est `final`. |
+| Un champ `static` est commun à toutes les instances. | Vrai | Une seule copie pour toute la classe. |
+| Une méthode `final` ne peut pas être redéfinie. | Vrai | Le compilateur dit « cannot override ». |
+| Une classe dont tous les champs sont `private` ne peut pas être `public`. | Faux | L'accès de la classe et celui des champs sont indépendants. |
+| `Object` est une sous-classe de toutes les classes. | Faux | C'est la superclasse de toutes les classes. |
+| Une méthode `static` peut utiliser `this`. | Faux | Il n'y a pas d'objet courant dans une méthode statique. |
+| Une classe `final` peut être héritée. | Faux | « cannot inherit from final ». |
+| Un champ `final` doit recevoir sa valeur exactement une fois. | Vrai | À sa déclaration, ou dans chaque constructeur. |
+| `final Point p` veut dire que le `x` du point ne change jamais. | Faux | Seule la référence est figée. `p.setX(5)` marche encore. |
+| Un membre sans mot-clé d'accès est visible partout. | Faux | Seulement dans le même paquetage. |
+| Un constructeur peut être `private`. | Vrai | Alors seule la classe elle-même peut appeler `new`. |
+| Une classe peut être `abstract` et `final`. | Faux | « illegal combination of modifiers ». |
+
+**Comment répondre.** Souligne le mot-clé. Dis son vrai sens en quelques mots. Compare avec l'affirmation. Si elle est fausse, écris la bonne version : c'est la raison qui rapporte les points.
+
+### Exemple corrigé : un identifiant unique pour chaque objet
+
+Le DS 2025 demande « un entier qui représente un identifiant unique de la salle ». Voici une façon de rendre un tel identifiant automatique.
+
+**Énoncé.** Chaque `Ticket` reçoit tout seul un identifiant unique : 1 pour le premier ticket créé, puis 2, et ainsi de suite. L'identifiant ne change jamais. La classe dit aussi combien de tickets ont été créés. Test : affiche le compteur, crée trois tickets (Dune, Coco, Dune), affiche-les, affiche le compteur.
+
+**Décision 1 : le compteur.** Il n'appartient à aucun ticket et doit survivre entre les appels à `new`. Donc c'est `private static int compteur = 0;`.
+
+**Décision 2 : l'identifiant.** Chaque ticket a le sien, et il ne change jamais. Donc c'est `private final int id;`, avec un accesseur et sans modificateur.
+
+**Décision 3 : le constructeur.** Ajoute 1 au compteur partagé, puis copie-le dans l'identifiant de ce ticket.
+
+**Décision 4 : lire le compteur.** `getCompteur()` n'utilise que le champ statique, donc elle est `static` aussi. On l'appelle avec le nom de la classe, même avant qu'un ticket existe.
+
+```java
+public class Ticket {
+    private static int compteur = 0;
+    private final int id;
+    private String film;
+
+    public Ticket(String film) {
+        compteur++;
+        this.id = compteur;
+        this.film = film;
+    }
+
+    public int getId() { return id; }
+    public static int getCompteur() { return compteur; }
+
+    @Override
+    public String toString() { return "Ticket " + id + " (" + film + ")"; }
+}
+```
+
+```java
+public class TestTicket {
+    public static void main(String[] args) {
+        System.out.println(Ticket.getCompteur());
+        Ticket a = new Ticket("Dune");
+        Ticket b = new Ticket("Coco");
+        Ticket c = new Ticket("Dune");
+        System.out.println(a + " / " + b + " / " + c);
+        System.out.println(Ticket.getCompteur());
+    }
+}
+```
+
+```text
+0
+Ticket 1 (Dune) / Ticket 2 (Coco) / Ticket 3 (Dune)
+3
+```
+
+**Le piège : un identifiant statique.** Écris plutôt `private static int id;` et refais les trois `new`. Chaque ticket affiche l'identifiant 3. Il n'y a qu'un `id` pour toute la classe, et chaque nouveau ticket l'écrase.
+
+**En une phrase :** un compteur `static` partagé par la classe, plus un identifiant `final` fixé une fois dans le constructeur, donne à chaque objet son propre numéro qui ne change jamais.
+
 ### Erreurs fréquentes
 
 - **Rendre les attributs `public` pour éviter d'écrire des getters.** Ça casse l'encapsulation : plus personne ne peut vérifier les valeurs.
@@ -326,6 +404,10 @@ La fiche du TP liste les codes avec une coquille (« 3 pour Est »). L'ordre vou
 - **Confondre `static` et `final`.** Partagé ne veut pas dire constant.
 - **Mettre `this(...)` après une autre instruction.** Ce doit être la première ligne du constructeur.
 - **Lire un attribut `protected` à travers un autre objet depuis un autre paquetage.** `w` marche dans la sous-classe, `new A().w` non.
+- **Rendre l'identifiant `static`.** Tous les objets partagent alors un seul identifiant et affichent la dernière valeur donnée.
+- **Écrire `this.id = compteur++;` en attendant 1 d'abord.** `compteur++` donne l'ancienne valeur, donc les identifiants commencent à 0. Écris `++compteur`, ou ajoute 1 à la ligne d'avant.
+- **Un champ `final` qu'un constructeur oublie de remplir.** Erreur de compilation : « variable id might not have been initialized ».
+- **Croire que `final Point p` fige le point.** Seule la référence est figée. `p = new Point();` est refusé, mais `p.setX(5);` marche.
 
 ### En une phrase
 
@@ -796,6 +878,19 @@ L'écran montre :
 
 La dernière ligne vaut 2 car chaque `new Robot` a ajouté 1 au seul compteur partagé.
 
+### Méthode pour l'examen : vrai ou faux sur un mot-clé
+
+1. **Souligne le mot-clé** dans l'affirmation.
+2. **Dis son vrai sens.** `static` : partagé par la classe. `final` : ne peut pas changer (une valeur), ne peut pas être redéfinie (une méthode), ne peut pas être héritée (une classe). `private` : cette classe seulement. Sans mot-clé : même paquetage. `abstract` : pas de `new`. `Object` : le parent de toutes les classes.
+3. **Cherche un échange.** `static` pour `final`, sous-classe pour superclasse, accès de la classe pour accès des champs.
+4. **Réponds, puis corrige.** Si l'affirmation est fausse, écris la bonne version en une ligne.
+
+<details><summary>Essaie : vrai ou faux ? (a) « Une méthode statique peut lire directement un champ d'instance. » (b) « Un constructeur peut être private. » (c) « final int[] t = {1, 2}; t[0] = 9; ne compile pas. »</summary>
+
+(a) Faux : une méthode statique n'a pas d'objet courant, donc elle ne peut pas utiliser `this` ni les champs d'instance directement. (b) Vrai : alors seule la classe elle-même appelle `new`. (c) Faux : `final` fige la référence `t`, pas les cases, donc `t[0] = 9;` compile. Seul `t = new int[3];` est refusé.
+
+</details>
+
 ### À retenir
 
 - Attributs `private`, méthodes utiles aux autres `public`.
@@ -805,6 +900,9 @@ La dernière ligne vaut 2 car chaque `new Robot` a ajouté 1 au seul compteur pa
 - Une méthode `static` n'a pas de `this` et ne peut pas utiliser directement les attributs normaux.
 - `final` veut dire que ça ne peut plus changer. Une constante est `public static final`, en majuscules.
 - `this(...)` doit être la première ligne d'un constructeur.
+- Identifiant unique : `private static int compteur` plus `private final int id`, rempli dans le constructeur avec `this.id = ++compteur;`.
+- `final` sur une variable objet fige la référence, pas l'objet.
+- `abstract` et `final` ne vont jamais ensemble.
 
 ## Key points
 
@@ -864,6 +962,21 @@ A: Non. Elle peut utiliser `w` comme son propre attribut hérité, mais pas à t
 Q: Où se trouve la classe `pack.util.Outil` sur le disque ?
 A: Dans le fichier `pack/util/Outil.class` : chaque paquetage est un dossier.
 
+Q: Comment donner automatiquement un numéro unique à chaque objet ?
+A: Un `private static int compteur = 0;` partagé, un `private final int id;`, et `this.id = ++compteur;` dans le constructeur.
+
+Q: `int k = 0; int x = k++;` Que vaut x ? Et avec `++k` ?
+A: `k++` donne l'ancienne valeur, donc x vaut 0. `++k` ajoute d'abord, donc il donnerait 1.
+
+Q: `final Point p = new Point(); p.setX(5);` Est-ce que ça compile ?
+A: Oui. `final` fige la référence : `p = new Point();` est refusé, mais l'objet lui-même peut changer.
+
+Q: Une classe peut-elle être `abstract` et `final` ?
+A: Non. Une classe abstraite doit être héritée et une classe finale ne peut pas l'être : « illegal combination of modifiers ».
+
+Q: Vrai ou faux : « un constructeur peut être private ».
+A: Vrai. Alors seule la classe elle-même peut appeler `new`, par exemple depuis une méthode statique.
+
 ## Quiz
 
 ### Quel modificateur rend un attribut visible seulement dans sa classe ?
@@ -908,6 +1021,12 @@ A: Dans le fichier `pack/util/Outil.class` : chaque paquetage est un dossier.
 - [x] Une méthode `final` ne peut pas être redéfinie dans une sous-classe
 - [ ] Un membre sans mot clé est visible partout
 > `final` sur une méthode bloque la redéfinition. Les trois autres sont des pièges d'examen classiques.
+
+### Une classe a `private static int compteur = 0;` et `private static int id;`. Son constructeur fait `compteur++; id = compteur;`. On crée trois objets. Quel identifiant affiche chacun ?
+- [ ] 1, 2 et 3
+- [x] 3, 3 et 3
+- [ ] 0, 1 et 2
+> `id` est statique, donc il n'y a qu'une copie pour toute la classe. Chaque nouvel objet l'écrase, et les trois lisent la dernière valeur, 3.
 
 ## Practice
 

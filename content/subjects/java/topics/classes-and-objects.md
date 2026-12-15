@@ -649,6 +649,124 @@ for (Point p : points) {
 
 One detail matters: `new Cercle(b, 2)` stores the reference `b`, not a copy. If you later call `b.setX(10)`, the circle's centre moves too.
 
+### Exam pattern: a class that sells within a limit
+
+The 12-point exercise of the 2025 test, `SalleCinema`, is a class with a capacity, a price and a counter of what was sold. Practice question 5 solves it. Here is the same pattern on a new example, with one more method and a full trace of the test program.
+
+**Task.** Write `Bus` with `numero` (int), `destination` (String), `nbPlaces` (int), `prixBillet` (double) and `nbBilletsVendus` (int). The first four are fixed at creation, and the tickets sold start at 0. Add getters for the destination and the price, and these methods:
+
+- `placesLibres()`: the seats still free.
+- `reserver(int n)`: refuses with a message if `n` is more than the free seats. Otherwise it counts the tickets and prints the amount to pay.
+- `reserver()`: books one seat.
+- `annuler(int n)`: gives back `n` tickets, refused if fewer were sold.
+- `recette()`: returns the money taken so far.
+
+Test: bus 7 to Sousse, 45 seats, 2.3 DT a ticket. Book 12, book 1, print the takings, cancel 4, book 40, book 36, then print the takings with 2 decimals.
+
+**Decision 1: fields and types.** Counts are `int`, the price is `double`, the destination is `String`. All `private`.
+
+**Decision 2: the constructor.** "Fixed at creation" means four parameters. "Start at 0" means `nbBilletsVendus = 0` in the constructor.
+
+**Decision 3: free seats are computed, not stored.** A second field would have to be updated in three places, and one day it would be wrong. `nbPlaces - nbBilletsVendus` is always right.
+
+**Decision 4: test first, then change.** Every method that changes the counter checks its limit first. The change goes only in the `else`.
+
+**Decision 5: one rule, written once.** `reserver()` calls `reserver(1)`. The two methods have the same name and different parameters: that is overloading.
+
+**Decision 6: `recette()` returns.** The text says "returns", so it gives back a `double` and prints nothing.
+
+```java
+public class Bus {
+    private int numero;
+    private String destination;
+    private int nbPlaces;
+    private double prixBillet;
+    private int nbBilletsVendus;
+
+    public Bus(int numero, String destination, int nbPlaces, double prixBillet) {
+        this.numero = numero;
+        this.destination = destination;
+        this.nbPlaces = nbPlaces;
+        this.prixBillet = prixBillet;
+        this.nbBilletsVendus = 0;
+    }
+
+    public String getDestination() { return destination; }
+    public double getPrixBillet() { return prixBillet; }
+
+    public int placesLibres() {
+        return nbPlaces - nbBilletsVendus;
+    }
+
+    public void reserver(int n) {
+        if (n <= 0 || n > placesLibres()) {
+            System.out.println("Reservation refusee : " + placesLibres() + " places libres.");
+        } else {
+            nbBilletsVendus += n;
+            System.out.println("A payer : " + n * prixBillet + " DT");
+        }
+    }
+
+    public void reserver() {
+        reserver(1);
+    }
+
+    public void annuler(int n) {
+        if (n <= 0 || n > nbBilletsVendus) {
+            System.out.println("Annulation refusee.");
+        } else {
+            nbBilletsVendus -= n;
+            System.out.println("Rembourse : " + n * prixBillet + " DT");
+        }
+    }
+
+    public double recette() {
+        return nbBilletsVendus * prixBillet;
+    }
+}
+```
+
+```java
+public class TestBus {
+    public static void main(String[] args) {
+        Bus b = new Bus(7, "Sousse", 45, 2.3);
+        b.reserver(12);
+        b.reserver();
+        System.out.println(b.recette());
+        b.annuler(4);
+        b.reserver(40);
+        b.reserver(36);
+        System.out.printf("%.2f%n", b.recette());
+    }
+}
+```
+
+```text
+A payer : 27.599999999999998 DT
+A payer : 2.3 DT
+29.9
+Rembourse : 9.2 DT
+Reservation refusee : 36 places libres.
+A payer : 82.8 DT
+103.50
+```
+
+**The trace, line by line.**
+
+| Call | Free before | Sold after | Printed |
+| --- | --- | --- | --- |
+| `reserver(12)` | 45 | 12 | A payer : 27.599999999999998 DT |
+| `reserver()` | 33 | 13 | A payer : 2.3 DT |
+| `recette()` | 32 | 13 | 29.9 |
+| `annuler(4)` | 32 | 9 | Rembourse : 9.2 DT |
+| `reserver(40)` | 36 | 9 | refused, 36 free seats |
+| `reserver(36)` | 36 | 45 | A payer : 82.8 DT |
+| `recette()` | 0 | 45 | 103.50 |
+
+Why 27.599999999999998 and not 27.6? The number 2.3 cannot be stored exactly in binary, so $12 \times 2.3$ carries a tiny error. The code is right. On paper, write 27.6 and say it is a rounding effect. To print a clean amount, use `printf("%.2f", ...)`.
+
+**In one sentence:** a counter class takes its fixed values in the constructor, starts its counter at 0, checks the limit before every change, and computes values like free seats instead of storing them.
+
 ### Common mistakes
 
 - **A return type on a constructor.** `public void Point()` is a method, not a constructor. The object keeps its default values.
@@ -659,6 +777,10 @@ One detail matters: `new Cercle(b, 2)` stores the reference `b`, not a copy. If 
 - **Expecting a method to change an `int` you pass.** It changes a copy. Return the new value instead.
 - **Comparing two objects with `==`.** That compares addresses. Two equal-looking points are still `!=`.
 - **Overloading by return type only.** The compiler refuses: the method is "already defined".
+- **Updating the counter before checking the limit.** A refused sale would still be counted. Test first, change in the `else`.
+- **Storing the free seats in a second field.** It drifts out of step. Compute it from the capacity and the seats sold.
+- **Printing inside a method that must return.** "Returns the revenue" means `return` a `double`.
+- **Copying the sale rule into the one-seat method.** Call `reserver(1)`, so the rule lives in one place.
 
 ### In one sentence
 
@@ -1245,6 +1367,27 @@ null
 
 The first `emprunter()` takes the only copy (1 becomes 0). The second finds 0 and shows the error. `retourner()` brings it back to 1. "Nana" is not in the library, so the search gives `null`.
 
+### Exam recipe: trace a test program by hand
+
+Exams often end with "write the main program" and expect you to know what it prints.
+
+1. **Draw a table.** One row per call. Columns: the counter before, the counter after, what is printed.
+2. **Start from the constructor.** The counter begins at its first value, often 0.
+3. **For each sale,** compute what is free, compare with the request, and change the counter only if the request fits.
+4. **A refused call** prints its message and changes nothing.
+5. **Money is count × price.** With a price like 2.3 or 5.9, Java may print a long decimal such as 27.599999999999998. On paper, write 27.6 and say why.
+
+<details><summary>Try it: a Bus with 10 seats at 2 DT. reserver(4); reserver(7); annuler(2); reserver(7); What is printed, and what does recette() return?</summary>
+
+- `reserver(4)`: 10 free, accepted, "A payer : 8.0 DT". Sold: 4.
+- `reserver(7)`: 6 free, refused, "Reservation refusee : 6 places libres." Sold: still 4.
+- `annuler(2)`: "Rembourse : 4.0 DT". Sold: 2.
+- `reserver(7)`: 8 free, accepted, "A payer : 14.0 DT". Sold: 9.
+
+`recette()` returns $9 \times 2 = 18.0$.
+
+</details>
+
 ### Remember this
 
 - Fields are `private`. Methods that others use are `public`.
@@ -1254,6 +1397,9 @@ The first `emprunter()` takes the only copy (1 becomes 0). The second finds 0 an
 - A method gets copies: a primitive cannot be changed for the caller, but an object's content can.
 - An array of objects plus a counter: add at index `counter`, loop up to `counter`.
 - UML: `-` private, `+` public, type after the colon.
+- "Fixed at creation" means a constructor parameter. "Starts at zero" means set it to 0 in the constructor.
+- Check the limit first, then change the counter.
+- A value you can compute, like free seats or revenue, is a method, not a field.
 
 ## Key points
 
@@ -1316,6 +1462,18 @@ A: Whether they are the same object in memory, not whether their fields are equa
 Q: Why write a setter instead of a public field?
 A: The setter can check the new value and refuse a bad one, and the field stays private.
 
+Q: A method must refuse a sale larger than the free seats. In which order do you write it?
+A: First test `n > placesLibres()` and print the refusal. Only in the `else`, add `n` to the counter and print the amount.
+
+Q: Why write `placesLibres()` as a method instead of a field?
+A: It is computed from the capacity and the seats sold, so it can never be out of date.
+
+Q: Java prints `27.599999999999998` for `12 * 2.3`. Is the code wrong?
+A: No. 2.3 cannot be stored exactly in binary. `System.out.printf("%.2f", x)` prints 27.60.
+
+Q: How do you write `vendreUnePlace()` without copying the sale rule?
+A: Call the other method: `vendreDesPlaces(1);`.
+
 ## Quiz
 
 ### A class declares only `Point(int x, int y)`. Is `new Point()` allowed?
@@ -1360,6 +1518,12 @@ A: The setter can check the new value and refuse a bad one, and the field stays 
 - [x] An ordinary method named `Car`
 - [ ] A compile error
 > A constructor has no return type. With `void`, it is a method, and `new Car()` does not run it.
+
+### A bus has 12 seats at 1.5 DT. After `reserver(5); reserver(8); reserver(); annuler(3); reserver(8);` what does `recette()` return?
+- [x] 16.5
+- [ ] 24.0
+- [ ] 12.0
+> `reserver(8)` is refused (7 free). Then 6 are sold, `annuler(3)` leaves 3, and the last `reserver(8)` fits (9 free). That makes 11 tickets: $11 \times 1.5 = 16.5$.
 
 ## Practice
 

@@ -329,6 +329,84 @@ System.out.println(Robot.getNbRobots());   // 2
 
 The TP sheet lists the codes with a typo ("3 pour Est"). The intended order is north 1, east 2, south 3, west 4.
 
+### Exam pattern: true or false on keywords
+
+Both papers open with "true or false" statements on `static`, `final`, access and `Object`. The trap is almost always a swap: `static` for `final`, subclass for superclass, the access of a class for the access of its fields. Each answer below was checked with the compiler.
+
+| Statement | Answer | Why |
+| --- | --- | --- |
+| A field is `static` when its value must not change. | False | `static` means shared by the class. Unchanging is `final`. |
+| A `static` field is shared by all instances. | True | One copy for the whole class. |
+| A `final` method cannot be overridden. | True | The compiler says "cannot override". |
+| A class whose fields are all `private` cannot be `public`. | False | Class access and field access are independent. |
+| `Object` is a subclass of every class. | False | It is the superclass of every class. |
+| A `static` method can use `this`. | False | There is no current object in a static method. |
+| A `final` class can be extended. | False | "cannot inherit from final". |
+| A `final` field must get its value exactly once. | True | At its declaration, or in every constructor. |
+| `final Point p` means the point's `x` can never change. | False | Only the reference is frozen. `p.setX(5)` still works. |
+| A member with no access keyword is visible everywhere. | False | Only in the same package. |
+| A constructor can be `private`. | True | Then only the class itself can call `new`. |
+| A class can be `abstract` and `final`. | False | "illegal combination of modifiers". |
+
+**How to answer.** Underline the keyword. Say its real meaning in a few words. Compare with the statement. If it is false, write the correct version: the reason earns the marks.
+
+### Worked example: a unique id for every object
+
+The 2025 test asks for "an integer that is the room's unique identifier". Here is a way to make such an id automatic.
+
+**Task.** Each `Ticket` gets a unique id on its own: 1 for the first ticket created, then 2, and so on. The id never changes. The class also tells how many tickets were created. Test: print the count, create three tickets (Dune, Coco, Dune), print them, print the count.
+
+**Decision 1: the counter.** It belongs to no single ticket and must survive between `new` calls. So it is `private static int compteur = 0;`.
+
+**Decision 2: the id.** Each ticket has its own, and it never changes. So it is `private final int id;`, with a getter and no setter.
+
+**Decision 3: the constructor.** Add 1 to the shared counter, then copy it into this ticket's id.
+
+**Decision 4: reading the count.** `getCompteur()` uses only the static field, so it is `static` too. It can be called with the class name, even before any ticket exists.
+
+```java
+public class Ticket {
+    private static int compteur = 0;
+    private final int id;
+    private String film;
+
+    public Ticket(String film) {
+        compteur++;
+        this.id = compteur;
+        this.film = film;
+    }
+
+    public int getId() { return id; }
+    public static int getCompteur() { return compteur; }
+
+    @Override
+    public String toString() { return "Ticket " + id + " (" + film + ")"; }
+}
+```
+
+```java
+public class TestTicket {
+    public static void main(String[] args) {
+        System.out.println(Ticket.getCompteur());
+        Ticket a = new Ticket("Dune");
+        Ticket b = new Ticket("Coco");
+        Ticket c = new Ticket("Dune");
+        System.out.println(a + " / " + b + " / " + c);
+        System.out.println(Ticket.getCompteur());
+    }
+}
+```
+
+```text
+0
+Ticket 1 (Dune) / Ticket 2 (Coco) / Ticket 3 (Dune)
+3
+```
+
+**The trap: a static id.** Write `private static int id;` instead, and run the same three `new` calls. Every ticket shows the id 3. There is one `id` for the whole class, and each new ticket overwrites it.
+
+**In one sentence:** a `static` counter shared by the class, plus a `final` id set once in the constructor, gives each object its own number that never changes.
+
 ### Common mistakes
 
 - **Making fields `public` to avoid writing getters.** It breaks encapsulation: nobody can check the values any more.
@@ -338,6 +416,10 @@ The TP sheet lists the codes with a typo ("3 pour Est"). The intended order is n
 - **Mixing up `static` and `final`.** Shared is not the same as constant.
 - **Putting `this(...)` after another instruction.** It must be the first line of the constructor.
 - **Reading a `protected` field through another object from another package.** `w` works in the subclass, `new A().w` does not.
+- **Making the id `static`.** All objects then share one id and show the last value given.
+- **Writing `this.id = compteur++;` and expecting 1 first.** `compteur++` gives the old value, so ids start at 0. Write `++compteur`, or add 1 on the line before.
+- **A `final` field that one constructor forgets to set.** Compile error: "variable id might not have been initialized".
+- **Thinking `final Point p` freezes the point.** Only the reference is frozen. `p = new Point();` is refused, but `p.setX(5);` works.
 
 ### In one sentence
 
@@ -808,6 +890,19 @@ The screen shows:
 
 The last line is 2 because each `new Robot` added 1 to the one shared counter.
 
+### Exam recipe: true or false on a keyword
+
+1. **Underline the keyword** in the statement.
+2. **Say its real meaning.** `static`: shared by the class. `final`: cannot change (a value), cannot be overridden (a method), cannot be extended (a class). `private`: this class only. No keyword: same package. `abstract`: no `new`. `Object`: the parent of every class.
+3. **Look for a swap.** `static` for `final`, subclass for superclass, class access for field access.
+4. **Answer, then correct.** If the statement is false, write the true version in one line.
+
+<details><summary>Try it: true or false? (a) "A static method can read an instance field directly." (b) "A constructor can be private." (c) "final int[] t = {1, 2}; t[0] = 9; does not compile."</summary>
+
+(a) False: a static method has no current object, so it cannot use `this` or instance fields directly. (b) True: then only the class itself calls `new`. (c) False: `final` freezes the reference `t`, not the cells, so `t[0] = 9;` compiles. Only `t = new int[3];` is refused.
+
+</details>
+
 ### Remember this
 
 - Fields `private`, methods others need `public`.
@@ -817,6 +912,9 @@ The last line is 2 because each `new Robot` added 1 to the one shared counter.
 - A `static` method has no `this` and cannot use normal fields directly.
 - `final` means it cannot change. A constant is `public static final`, in capitals.
 - `this(...)` must be the first line of a constructor.
+- Unique id: `private static int compteur` plus `private final int id`, set in the constructor with `this.id = ++compteur;`.
+- `final` on an object variable freezes the reference, not the object.
+- `abstract` and `final` never go together.
 
 ## Key points
 
@@ -876,6 +974,21 @@ A: No. It can use `w` as its own inherited field, but not through another `A` ob
 Q: Where does the class `pack.util.Tool` live on disk?
 A: In the file `pack/util/Tool.class`: each package is a folder.
 
+Q: How do you give each object a unique number automatically?
+A: A shared `private static int compteur = 0;`, a `private final int id;`, and `this.id = ++compteur;` in the constructor.
+
+Q: `int k = 0; int x = k++;` What is x? And with `++k`?
+A: `k++` gives the old value, so x is 0. `++k` adds first, so it would give 1.
+
+Q: `final Point p = new Point(); p.setX(5);` Does it compile?
+A: Yes. `final` freezes the reference: `p = new Point();` is refused, but the object itself can change.
+
+Q: Can a class be `abstract` and `final`?
+A: No. An abstract class must be extended and a final class cannot be: "illegal combination of modifiers".
+
+Q: True or false: "a constructor can be private".
+A: True. Then only the class itself can call `new`, for example from a static method.
+
 ## Quiz
 
 ### Which modifier makes a field visible only inside its class?
@@ -920,6 +1033,12 @@ A: In the file `pack/util/Tool.class`: each package is a folder.
 - [x] A `final` method cannot be overridden in a subclass
 - [ ] A member with no keyword is visible everywhere
 > `final` on a method blocks overriding. The other three are common exam traps.
+
+### A class has `private static int compteur = 0;` and `private static int id;`. Its constructor does `compteur++; id = compteur;`. Three objects are created. What id does each one show?
+- [ ] 1, 2 and 3
+- [x] 3, 3 and 3
+- [ ] 0, 1 and 2
+> `id` is static, so there is one copy for the whole class. Each new object overwrites it, and all three read the last value, 3.
 
 ## Practice
 

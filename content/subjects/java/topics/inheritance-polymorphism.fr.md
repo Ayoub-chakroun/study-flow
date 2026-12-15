@@ -521,6 +521,126 @@ System.out.println(total);             // 700.0
 
 **Vérifier le résultat.** La prime totale vaut 100 + 600 = 700. La boucle ne demande jamais quel genre d'employé elle tient, et pourtant chacun reçoit le bon taux.
 
+### Schéma d'examen : une interface, un Point et une classe qui range les formes
+
+Le long exercice de l'examen 2026 (13 points) donne une interface `FormeGeometrique` avec `perimetre()` et `surface()`, et une classe `Point`. Il demande ensuite des formes construites dessus. Le scan s'arrête après la première question. Cet exemple couvre donc aussi les questions qui suivent d'habitude : une deuxième forme, et une classe qui range les formes dans un tableau.
+
+**Énoncé.** Avec `FormeGeometrique` et `Point` de l'examen, écris `Rectangle` : un coin `Point`, une largeur et une hauteur. Écris ensuite `Dessin`, qui contient jusqu'à 10 formes, avec `ajouter`, `surfaceTotale()`, `plusGrande()` et `nombreDeCercles()`. Teste avec un cercle de centre (1, 2) et de rayon 3, un rectangle 4 × 2,5 en (0, 0), et un cercle de centre (5, 5) et de rayon 0,5.
+
+**Étape 1 : la forme.** `implements FormeGeometrique` est une promesse : la classe écrit les deux méthodes, chacune `public`. Le coin est un attribut de type `Point`, car un rectangle **a un** coin.
+
+```java
+class Rectangle implements FormeGeometrique {
+    private Point coin;
+    private double largeur;
+    private double hauteur;
+
+    public Rectangle(Point coin, double largeur, double hauteur) {
+        this.coin = coin;
+        this.largeur = largeur;
+        this.hauteur = hauteur;
+    }
+
+    @Override
+    public double perimetre() { return 2 * (largeur + hauteur); }
+
+    @Override
+    public double surface() { return largeur * hauteur; }
+
+    @Override
+    public String toString() { return "Rectangle " + coin + " " + largeur + "x" + hauteur; }
+}
+```
+
+`Cercle` s'écrit de la même façon, avec un `Point centre` et un `double rayon`. La correction de l'examen 2026 le montre.
+
+**Étape 2 : la classe qui range les formes.** C'est le même schéma qu'une bibliothèque de livres : un tableau et un compteur. Le type du tableau est l'interface. Un tableau de `FormeGeometrique` peut contenir tout objet dont la classe l'implémente.
+
+```java
+class Dessin {
+    private FormeGeometrique[] formes = new FormeGeometrique[10];
+    private int nb = 0;
+
+    public void ajouter(FormeGeometrique f) {
+        if (nb == formes.length) {
+            System.out.println("Dessin plein");
+        } else {
+            formes[nb] = f;
+            nb++;
+        }
+    }
+
+    public double surfaceTotale() {
+        double total = 0;
+        for (int i = 0; i < nb; i++) {
+            total += formes[i].surface();
+        }
+        return total;
+    }
+
+    public FormeGeometrique plusGrande() {
+        if (nb == 0) return null;
+        FormeGeometrique max = formes[0];
+        for (int i = 1; i < nb; i++) {
+            if (formes[i].surface() > max.surface()) {
+                max = formes[i];
+            }
+        }
+        return max;
+    }
+
+    public int nombreDeCercles() {
+        int c = 0;
+        for (int i = 0; i < nb; i++) {
+            if (formes[i] instanceof Cercle) c++;
+        }
+        return c;
+    }
+}
+```
+
+`formes[i].surface()` compile, car le type déclaré, `FormeGeometrique`, a `surface()`. À l'exécution, c'est la version de l'objet réel qui tourne : la formule du cercle pour un cercle, celle du rectangle pour un rectangle. `instanceof Cercle` teste l'objet réel.
+
+**Étape 3 : le test.**
+
+```java
+Dessin d = new Dessin();
+d.ajouter(new Cercle(new Point(1, 2), 3));
+d.ajouter(new Rectangle(new Point(), 4, 2.5));
+d.ajouter(new Cercle(new Point(5, 5), 0.5));
+System.out.printf("Surface totale : %.2f%n", d.surfaceTotale());
+System.out.println("Plus grande : " + d.plusGrande());
+System.out.println("Cercles : " + d.nombreDeCercles());
+```
+
+```text
+Surface totale : 39.06
+Plus grande : Cercle (1.0, 2.0) r=3.0
+Cercles : 2
+```
+
+Vérifie à la main. Le premier cercle a $\pi \times 3^2 \approx 28{,}27$. Le rectangle a $4 \times 2{,}5 = 10$. Le petit cercle a $\pi \times 0{,}5^2 \approx 0{,}79$. Le total fait environ 39,06, et le premier cercle est le plus grand.
+
+**Le piège du point partagé.** Donne un même objet `Point` à deux formes, puis déplace-le :
+
+```java
+Point p = new Point(2, 2);
+Rectangle r1 = new Rectangle(p, 1, 1);
+Rectangle r2 = new Rectangle(p, 3, 3);
+p.setX(10);
+System.out.println(r1);
+System.out.println(r2);
+```
+
+```text
+Rectangle (10.0, 2.0) 1.0x1.0
+Rectangle (10.0, 2.0) 3.0x3.0
+```
+
+Les deux rectangles ont bougé, car leurs deux attributs pointent vers le même objet. Donne à chaque forme son propre `new Point(...)`.
+
+**En une phrase :** une classe qui implémente une interface écrit chacune de ses méthodes en `public` et garde son `Point` comme attribut, et un tableau du type de l'interface permet à une seule boucle d'appeler le bon `surface()` sur chaque forme.
+
 ### Erreurs fréquentes
 
 - **Oublier `super(...)` quand le parent n'a pas de constructeur sans paramètres.** Le `super()` caché ne trouve rien, donc le code ne compile pas.
@@ -531,6 +651,10 @@ System.out.println(total);             // 700.0
 - **Écrire `new` sur une classe abstraite ou une interface.** Instancie plutôt une sous-classe concrète.
 - **Implémenter une méthode d'interface sans `public`.** Cela réduirait l'accès, donc le compilateur refuse.
 - **Utiliser l'héritage pour une relation « a un ».** Un cercle a un centre ; ce n'est pas un point.
+- **Écrire `Math.PI * r ^ 2`.** En Java, `^` n'est pas une puissance. Avec un `double`, ça ne compile pas, et avec un `int`, `3 ^ 2` donne 1. Écris `r * r` ou `Math.pow(r, 2)`.
+- **Déclarer `Cercle[]` pour un tableau qui doit contenir toutes les formes.** Utilise le type de l'interface : `FormeGeometrique[]`.
+- **Boucler jusqu'à `formes.length` au lieu du compteur.** Les cases vides contiennent `null`, et appeler une méthode sur `null` lève une `NullPointerException`.
+- **Donner le même objet `Point` à deux formes.** Déplacer le point déplace les deux formes. Crée un `new Point(...)` pour chacune.
 
 ### En une phrase
 
@@ -1199,6 +1323,108 @@ Suis chaque ligne avec la méthode :
 - Pour le cercle, `Cercle` et `Ellipse` n'ont pas de `toString()`, donc la version de `Forme2D` s'exécute. Son appel à `surface()` exécute quand même la formule d'`Ellipse` : π × 1 × 1.
 - Le compte vaut 2 : le rectangle et le carré. Un carré **est un** rectangle, donc `instanceof Rectangle` est vrai pour lui.
 
+### Méthode pour l'examen : une interface et les classes qui l'implémentent
+
+1. **Recopie les méthodes.** Chaque méthode de l'interface va dans la classe, avec `public` et `@Override`.
+2. **Liste les attributs.** De quoi est faite la forme ? Un point est un attribut `Point` (a un), jamais `extends Point`.
+3. **Écris le constructeur.** Un paramètre par attribut, puis `this.x = x;`.
+4. **Écris les formules.** Cercle : $2 \pi r$ et $\pi r^2$, écrits `2 * Math.PI * r` et `Math.PI * r * r`. Rectangle : $2(l + h)$ et $l \times h$. Carré : $4c$ et $c^2$.
+5. **Range plusieurs formes.** Utilise un tableau du type de l'interface, avec un compteur si des cases peuvent rester vides.
+6. **Teste.** Dans `main`, mets des objets de classes différentes dans ce tableau, puis parcours-le.
+
+### Deuxième exercice type examen, résolu lentement
+
+**Énoncé (examen 2026, exercice 2, prolongé par de nouvelles questions).** Écris `Cercle`, avec un centre `Point` et un rayon. Écris ensuite `Carre`, avec un coin `Point` et un côté. Écris enfin une méthode statique `plusGrandPerimetre(FormeGeometrique[] t)` qui renvoie la forme de plus grand périmètre. Teste avec un carré de côté 3 en (0, 0), un cercle de rayon 2 en (4, 1) et un carré de côté 2,5 en (1, 1).
+
+**Décision 1 : Cercle.** Il implémente l'interface, donc il écrit `perimetre()` et `surface()` avec `public`. Son centre est un attribut.
+
+```java
+class Cercle implements FormeGeometrique {
+    private Point centre;
+    private double rayon;
+
+    public Cercle(Point centre, double rayon) {
+        this.centre = centre;
+        this.rayon = rayon;
+    }
+
+    @Override
+    public double perimetre() { return 2 * Math.PI * rayon; }
+
+    @Override
+    public double surface() { return Math.PI * rayon * rayon; }
+
+    @Override
+    public String toString() { return "Cercle " + centre + " r=" + rayon; }
+}
+```
+
+**Décision 2 : Carre.** Même plan, avec un coin et un côté.
+
+```java
+class Carre implements FormeGeometrique {
+    private Point coin;
+    private double cote;
+
+    public Carre(Point coin, double cote) {
+        this.coin = coin;
+        this.cote = cote;
+    }
+
+    @Override
+    public double perimetre() { return 4 * cote; }
+
+    @Override
+    public double surface() { return cote * cote; }
+
+    @Override
+    public String toString() { return "Carre " + coin + " cote=" + cote; }
+}
+```
+
+**Décision 3 : le plus grand périmètre.** C'est la boucle habituelle du « plus grand ». On part de la première forme, puis on garde toute forme qui la dépasse. La méthode est `static` car elle n'utilise que son paramètre, pas d'objet courant.
+
+```java
+public static FormeGeometrique plusGrandPerimetre(FormeGeometrique[] t) {
+    FormeGeometrique max = t[0];
+    for (int i = 1; i < t.length; i++) {
+        if (t[i].perimetre() > max.perimetre()) {
+            max = t[i];
+        }
+    }
+    return max;
+}
+```
+
+**Décision 4 : le test.** Ici le tableau est plein, donc la boucle peut aller jusqu'à `t.length`.
+
+```java
+FormeGeometrique[] t = {
+    new Carre(new Point(0, 0), 3),
+    new Cercle(new Point(4, 1), 2),
+    new Carre(new Point(1, 1), 2.5)
+};
+for (FormeGeometrique f : t) {
+    System.out.printf("%s : P = %.2f, S = %.2f%n", f, f.perimetre(), f.surface());
+}
+System.out.println("Plus grand perimetre : " + plusGrandPerimetre(t));
+```
+
+```text
+Carre (0.0, 0.0) cote=3.0 : P = 12.00, S = 9.00
+Cercle (4.0, 1.0) r=2.0 : P = 12.57, S = 12.57
+Carre (1.0, 1.0) cote=2.5 : P = 10.00, S = 6.25
+Plus grand perimetre : Cercle (4.0, 1.0) r=2.0
+```
+
+**Vérification à la main.** Le carré de côté 3 a $P = 12$ et $S = 9$. Le cercle de rayon 2 a $P = 4\pi \approx 12{,}57$ et $S = 4\pi \approx 12{,}57$. Les deux nombres sont égaux seulement parce que $r = 2$. Le cercle gagne, car 12,57 dépasse 12.
+
+<details><summary>Essaie : un Carre de côté 4 et un Cercle de rayon 2,5. Lequel a la plus grande surface ?</summary>
+
+Le carré : $4 \times 4 = 16$. Le cercle : $\pi \times 2{,}5 \times 2{,}5 \approx 19{,}63$. Le cercle est plus grand.
+
+</details>
+
 ### À retenir
 
 - « Est un » veut dire `extends`. « A un » veut dire un attribut.
@@ -1209,6 +1435,9 @@ Suis chaque ligne avec la méthode :
 - Descendre avec un cast : erreur de compilation entre classes sans lien, `ClassCastException` si l'objet n'est pas du bon type. Teste avec `instanceof`.
 - Pas de `new` sur une classe abstraite ni sur une interface.
 - Interfaces : méthodes `public`, attributs constants, plusieurs par classe. Depuis Java 8, des méthodes `default` et `static` avec un corps.
+- `implements` veut dire : écrire chaque méthode de l'interface, chacune `public`.
+- Un tableau du type de l'interface contient toute classe qui l'implémente. Boucle jusqu'au compteur quand des cases peuvent être vides.
+- `^` n'est pas une puissance en Java. Écris `r * r`.
 
 ## Key points
 
@@ -1288,6 +1517,21 @@ A: Oui. Il s'exécute quand le constructeur d'une sous-classe appelle `super(...
 Q: Que peut contenir une interface depuis Java 8 ? Depuis Java 9 ?
 A: Depuis Java 8, des méthodes `default` et `static` avec un corps. Depuis Java 9, aussi des méthodes `private`.
 
+Q: Une classe implémente `FormeGeometrique`. Quelles méthodes doit-elle écrire, et avec quel accès ?
+A: Toutes les méthodes de l'interface, ici `perimetre()` et `surface()`, chacune déclarée `public`.
+
+Q: Comment ranger des cercles et des rectangles dans un même tableau ?
+A: Donne au tableau le type de l'interface, ou d'un parent commun : `FormeGeometrique[] t = new FormeGeometrique[10];`.
+
+Q: Que donne `3 ^ 2` en Java ?
+A: 1. `^` est le OU exclusif bit à bit, pas une puissance. Écris `3 * 3` ou `Math.pow(3, 2)`.
+
+Q: Deux rectangles reçoivent le même `Point p`, puis `p.setX(10)` s'exécute. Que se passe-t-il ?
+A: Les deux rectangles bougent, car ils partagent un seul objet `Point`. Crée un nouveau `Point` pour chaque forme.
+
+Q: Un `Cercle` a un centre `Point`. Est-ce `extends Point` ou un attribut ?
+A: Un attribut. Un cercle a un centre ; ce n'est pas un point.
+
 ## Quiz
 
 ### `Ellipse e = new Circle(2.0);` puis `e.getRadius();` alors que seule Circle a getRadius(). Résultat ?
@@ -1337,6 +1581,12 @@ A: Depuis Java 8, des méthodes `default` et `static` avec un corps. Depuis Java
 - [x] Erreur de compilation
 - [ ] Erreur à l'exécution
 > Les méthodes d'interface sont publiques, et l'implémentation réduirait le niveau d'accès.
+
+### `FormeGeometrique[] t = new FormeGeometrique[10];` contient 3 formes. Que fait `for (int i = 0; i < t.length; i++) total += t[i].surface();` ?
+- [ ] Additionne les surfaces des 3 formes
+- [ ] Erreur de compilation
+- [x] Lève une `NullPointerException` à la 4e case
+> Les cases 3 à 9 valent encore `null`. Boucle jusqu'au compteur de formes rangées, pas jusqu'à `t.length`.
 
 ## Practice
 
