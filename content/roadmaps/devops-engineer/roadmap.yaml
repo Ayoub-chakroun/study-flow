@@ -5,6 +5,30 @@ lang: en
 summary: DevOps is making software easy and safe to build, ship and run. The daily tools are Linux, scripts, containers, pipelines, the cloud and monitoring. You learn them by taking one real app from your laptop to an automated, watched deployment.
 outcome: set up and run the whole path from a commit to a monitored app in the cloud, with everything written as code.
 capstone: Your platform for one app (use your back-end or full stack project). A Linux server set up by script, containers, a CI/CD pipeline, cloud resources made with Terraform, a small Kubernetes deployment, and dashboards with alerts.
+job_ready:
+  expected:
+    - "Be honest with yourself first: DevOps is rarely a first job. Most DevOps and platform roles ask for one to three years in development, system administration or support, because the job is fixing other people's systems under pressure. This path gives you the skills; the title usually comes later."
+    - "The realistic ways in are a junior system administrator, IT support or network operations (NOC) role; a junior developer who takes over the team's CI and deploys; a cloud support role; or an internship on an infrastructure or platform team. After a year or two of that, you move into DevOps."
+    - Work comfortably on a Linux server over SSH, read logs, find why a service is down, and fix permissions, disk space and processes without a GUI.
+    - Write Bash or Python scripts that are safe to run twice, and explain what each line does.
+    - Explain DNS, IP addresses, ports, HTTP and HTTPS well enough to debug "the site is down" from your own machine.
+    - Containerise an app, write a CI pipeline that tests and deploys it, and keep infrastructure in Terraform files under Git.
+    - Read a dashboard and logs during a problem, say what you checked and why, and write a short incident report afterwards.
+  portfolio:
+    - "After stages 1 and 2: your server setup and backup scripts in a public repository, with a README that says how to run them. Small, but it's already real work."
+    - "After stage 3: your app online on your own VM with a domain and HTTPS. A live link is worth more than any course certificate."
+    - "After stages 5 and 6: the app in containers with a pipeline that tests and deploys on every merge. This is the piece that gets developer-plus-ops interviews."
+    - "After stages 7 to 9: the whole setup rebuilt with Terraform, a small Kubernetes deployment and dashboards with alerts, plus one written incident report. This is your main piece."
+    - "What makes it count: everything as code in one repository, a diagram of how it fits together, a README that explains your choices and their costs, and proof it runs, like a pipeline history or screenshots of the dashboard."
+    - "What counts for little: certificates alone, tutorial clusters you can't explain, and copied Terraform with no app behind it. Interviewers ask you to explain or break your own setup."
+  reality:
+    - "Few companies hire someone with no experience straight into DevOps, because a mistake can take production down or leak data. Expect to start one step to the side and move over, and say in interviews that this is your plan."
+    - "Cloud and Kubernetes certifications can help you get past job-ad filters, especially the entry-level ones, but they don't replace a working project and they cost money. Get one only once you've built something, and treat it as a bonus."
+    - "Support and sysadmin jobs can feel far from DevOps, but they teach what the job really is: users, outages, logs and on-call. Automate the boring parts of that job and you've built your DevOps story."
+    - "The roadmap's hours make you ready for internships and those side-entry jobs, not for a DevOps title straight away. Most applications get no answer; that's normal and not a verdict on you."
+    - "Internships are the most realistic first step. Look for words like infrastructure, platform, cloud, SRE or IT operations, apply months ahead, and follow up once."
+    - "Freelance work a beginner can win is small: putting a site on a server with HTTPS, setting up backups, moving a small business to a cheaper VPS, or adding CI to a project. It comes first from people you know."
+    - "Freelance clients have to give you access to their servers and data, so they want trust before price: examples of the same job, clear written steps, a way to undo what you did, and someone who answers when it breaks."
 stages:
   - title: Linux and the shell
     hours: 30

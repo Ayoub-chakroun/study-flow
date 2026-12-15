@@ -1,0 +1,352 @@
+# Deep resources for the DevOps roadmap, one card per topic.
+# how: the mechanism in a few sentences, the part tutorials skip.
+# resources: what to read or watch (do) and the question it answers (answers).
+# exercises: a task you can do, and a check that tells you whether you got it right.
+cards:
+  - topic: linux-shell
+    how: "On Linux almost everything is a file or a process: devices, logs and settings are files, and every command you run is a new process. The shell splits your line into words, starts each program, and connects one program's output to the next one's input with a pipe. Each file has an owner, a group and read, write and execute rights for each, which decides who can do what."
+    resources:
+      - title: "MIT Missing Semester: The shell"
+        url: https://missing.csail.mit.edu/2020/course-shell/
+        do: "Watch lectures 1 and 2 (the shell and shell tools) and do the exercises."
+        answers: "What happens when I type a command, and how do pipes and redirects work?"
+      - title: "William Shotts: The Linux Command Line (free book)"
+        url: https://linuxcommand.org/tlcl.php
+        do: "Read parts 1 and 2 with a terminal open."
+        answers: "How do files, permissions, processes and the shell fit together?"
+      - title: "OverTheWire: Bandit"
+        url: https://overthewire.org/wargames/bandit/
+        do: "Play the levels; each one gives you the password for the next only if you solved it."
+        answers: "Can I really find my way around a Linux machine over SSH?"
+    exercises:
+      - task: "Run `ls /nonexistent > out.txt`, then `ls /nonexistent > out.txt 2>&1`, and look at out.txt each time."
+        check: "The first leaves out.txt empty and prints the error, because errors go to stderr. The second puts the error in the file."
+      - task: "Write a two-line script, run it with ./script.sh, then fix what stops it."
+        check: "It fails with 'Permission denied' until you run chmod +x script.sh, because the execute right is missing."
+
+  - topic: bash-scripting
+    how: "Bash replaces each variable with its value, then splits the result on spaces and expands * patterns, unless the variable is in double quotes. Every command returns an exit code, 0 for success, and if, && and || decide on that code. By default a script keeps going after a failed command, so set -euo pipefail at the top makes it stop at the first error."
+    resources:
+      - title: "Greg's Wiki: Bash pitfalls"
+        url: https://mywiki.wooledge.org/BashPitfalls
+        do: "Read the first 20 pitfalls and check your own scripts against them."
+        answers: "Why does my script break on file names with spaces?"
+      - title: "ShellCheck"
+        url: https://www.shellcheck.net/
+        do: "Paste every script you write into it, and read the wiki page for each warning."
+        answers: "What is wrong with my script before I run it?"
+      - title: "bash(1) manual page"
+        url: https://man7.org/linux/man-pages/man1/bash.1.html
+        do: "Read the EXPANSION section, then QUOTING."
+        answers: "In what order does Bash expand a line, exactly?"
+      - title: "MIT Missing Semester: Shell tools and scripting"
+        url: https://missing.csail.mit.edu/2020/shell-tools/
+        do: "Watch the lecture and do the exercises."
+        answers: "How do I write small scripts and find things fast?"
+    exercises:
+      - task: "Create a file called 'my notes.txt' and run `f='my notes.txt'; rm $f`."
+        check: "rm tries to delete two files, 'my' and 'notes.txt'. With rm \"$f\" it deletes the right one."
+      - task: "Run `false | true; echo $?`, then `set -o pipefail; false | true; echo $?`."
+        check: "0, then 1: without pipefail a failure in the middle of a pipe is hidden."
+
+  - topic: python-basics
+    how: "Everything in Python is an object, including functions, classes and modules. Importing a module runs its file once and caches it, which is why code at the top level of a module runs on import. == compares values through __eq__, while is checks whether two names point at the very same object."
+    resources:
+      - title: "Python tutorial: Modules"
+        url: https://docs.python.org/3/tutorial/modules.html
+        do: "Read it, including the part on __name__ == '__main__'."
+        answers: "What happens when I import a file?"
+      - title: "Python reference: Data model"
+        url: https://docs.python.org/3/reference/datamodel.html
+        do: "Read section 3.1 (objects, values and types) and skim the special method names."
+        answers: "What is an object in Python, and how do operators call methods?"
+      - title: "Harvard CS50's Introduction to Programming with Python"
+        url: https://cs50.harvard.edu/python/
+        do: "Do the problem sets for lectures 3 to 5 (exceptions, libraries, unit tests)."
+        answers: "Can I structure a program across modules and test it?"
+    exercises:
+      - task: "Put `print('loaded')` at the top of a module and import it twice from another file."
+        check: "It prints once: the second import uses the cached module in sys.modules."
+      - task: "Compare `[1, 2] == [1, 2]` with `[1, 2] is [1, 2]`."
+        check: "True, then False: equal values, but two different objects. Use is only for None."
+
+  - topic: ipv4-subnetting
+    how: "An IPv4 address is 32 bits, and the prefix length (/24, /26) says how many of them name the network; the rest number the hosts. A machine ANDs the destination with its mask: if the result is its own network, it sends directly, otherwise it sends to the gateway. Each subnet loses two addresses, the network address and the broadcast."
+    resources:
+      - title: "Practical Networking: Subnetting mastery"
+        url: https://www.practicalnetworking.net/stand-alone/subnetting-mastery/
+        do: "Follow the whole series and do its practice problems."
+        answers: "How do I find a subnet's range in my head?"
+      - title: "Subnetting practice"
+        url: https://subnettingpractice.com/
+        do: "Do practice rounds until you get 10 in a row right."
+        answers: "Can I subnet fast and without mistakes?"
+      - title: "RFC 1918: Address allocation for private internets"
+        url: https://www.rfc-editor.org/rfc/rfc1918
+        do: "Read section 3."
+        answers: "Which address ranges are private, and why can't they be reached from the internet?"
+    exercises:
+      - task: "For 192.168.10.77/26, find the network address, the broadcast address and the usable host range."
+        check: "Network 192.168.10.64, broadcast 192.168.10.127, hosts .65 to .126, so 62 hosts."
+      - task: "Run `ip addr` and `ip route` on your VM and find your address, prefix and gateway."
+        check: "The default route's 'via' address is inside the same subnet as your own address."
+
+  - topic: routing-nat
+    how: "Every router has a table of prefixes and picks the most specific one that matches a packet's destination (longest prefix match), or the default route if none does. NAT on your home or cloud router rewrites the private source address and port to its public one and remembers the pair, so replies find their way back. That's why outgoing connections just work but incoming ones need a port forward or a load balancer."
+    resources:
+      - title: "Computer Networking: Principles, Protocols and Practice (free book)"
+        url: https://www.computer-networking.info/
+        do: "Read the chapters on the network layer and IPv4 forwarding."
+        answers: "How does a router decide where each packet goes?"
+      - title: "Cloudflare Learning: What is routing?"
+        url: https://www.cloudflare.com/learning/network-layer/what-is-routing/
+        do: "Read it as the overview first."
+        answers: "What do routers and routing tables do?"
+      - title: "Linux man page: ip-route"
+        url: https://man7.org/linux/man-pages/man8/ip-route.8.html
+        do: "Read the description and the examples."
+        answers: "How do I read and change a Linux machine's routing table?"
+    exercises:
+      - task: "Run `traceroute` (or `tracepath`) to a website and count the hops."
+        check: "The first hop is your gateway's private address; later hops are public routers of your provider and beyond."
+      - task: "Compare the address `ip addr` shows on your laptop with the public address your router's page or a what-is-my-IP site shows."
+        check: "They differ: your laptop has a private address, and NAT shows the world only the router's public one."
+
+  - topic: dns-mail
+    how: "Your computer asks a resolver, which asks the root servers, then the servers for .com, then the domain's own servers, and caches each answer for its TTL. Records map a name to an address (A, AAAA), to another name (CNAME) or to the mail servers for the domain (MX). Mail goes server to server over SMTP to the MX host, and SPF, DKIM and DMARC records let receivers check the sender is allowed."
+    resources:
+      - title: "Julia Evans: How DNS works"
+        url: https://dnsimple.com/comics/how-dns-works/
+        do: "Read the whole comic."
+        answers: "What happens between typing a name and getting an IP address?"
+      - title: "Mess With DNS"
+        url: https://messwithdns.net/
+        do: "Create records on your free subdomain and do the experiments."
+        answers: "What does each record type really do?"
+      - title: "Cloudflare Learning: What is DNS?"
+        url: https://www.cloudflare.com/learning/dns/what-is-dns/
+        do: "Read it, then the pages on DNS records and DNS server types."
+        answers: "Who are the resolver, root, TLD and authoritative servers?"
+    exercises:
+      - task: "Run `dig +trace example.com` and follow each step."
+        check: "You see the root servers, then the .com servers, then the domain's own servers, and finally the A record."
+      - task: "Run `dig MX gmail.com` and `dig TXT gmail.com`."
+        check: "MX lists the mail servers with priorities, and one TXT record starts with v=spf1, the list of allowed senders."
+
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Put your app behind Nginx or Caddy, then run `curl -I` against it over HTTP and HTTPS."
+        check: "HTTP answers 301 or 308 with a Location header pointing to https, and HTTPS answers 200 with headers the proxy added, like Server or Strict-Transport-Security."
+
+  - topic: git-essentials
+    how: "Git keeps three areas: your working files, the staging area (index) and the commits. git add copies a file's current content into the index, and git commit turns the index into a new snapshot. Every file version is stored once by its hash, which is why commits are cheap and history can't change without the ids changing too."
+    resources:
+      - title: "Pro Git, chapter 2: Git Basics"
+        url: https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository
+        do: "Read the whole chapter and type every command."
+        answers: "What do add, commit, diff, log and restore actually do?"
+      - title: "Mary Rose Cook: Git from the inside out"
+        url: https://maryrosecook.com/blog/post/git-from-the-inside-out
+        do: "Read it with a terminal open and check the .git folder after each step."
+        answers: "What does each command change inside .git?"
+      - title: "MIT Missing Semester: Version Control (Git)"
+        url: https://missing.csail.mit.edu/2020/version-control/
+        do: "Watch the lecture and do the exercises."
+        answers: "How does Git's data model explain every command?"
+    exercises:
+      - task: "Edit a file, git add it, edit it again, then run git diff and git diff --staged."
+        check: "git diff shows only the second edit, git diff --staged only the first. The index holds the version you added."
+      - task: "Commit a file with a secret by mistake, then remove it in the next commit."
+        check: "git log -p still shows the secret in the older commit. Removing it from history needs a rewrite, and the secret must be changed anyway."
+
+  - topic: git-team-workflow
+    how: "Git stores snapshots, not diffs: each commit points to a tree of your files and to its parent commits. A branch is only a small file holding one commit's id, so creating one is instant. Merge adds a commit with two parents; rebase copies your commits onto a new base with new ids, which is why you never rebase commits others already have."
+    resources:
+      - title: "Pro Git, chapter 3: Git Branching"
+        url: https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell
+        do: "Read the whole chapter, including rebasing."
+        answers: "What is a branch, really, and what does a merge do?"
+      - title: "Pro Git, chapter 10: Git Internals"
+        url: https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain
+        do: "Read 10.1 to 10.3 and follow along in a test repo."
+        answers: "What is inside the .git folder?"
+      - title: "MIT Missing Semester: Version Control (Git)"
+        url: https://missing.csail.mit.edu/2020/version-control/
+        do: "Watch the lecture and do the exercises."
+        answers: "How does Git's data model explain every command?"
+      - title: "Learn Git Branching"
+        url: https://learngitbranching.js.org/
+        do: "Do the main levels; the tool checks each solution."
+        answers: "Can I predict what rebase and cherry-pick will do to the graph?"
+    exercises:
+      - task: "Make a commit, then run `cat .git/HEAD`, `cat .git/refs/heads/main` and `git cat-file -p <that id>`."
+        check: "HEAD names the branch, the branch file holds one commit id, and the commit shows a tree, a parent, an author and your message."
+      - task: "Create a conflict on purpose: change the same line on two branches and merge."
+        check: "Git stops with markers <<<<<<< and >>>>>>> in the file; after you edit and commit, the merge commit has two parents (git log --graph)."
+
+  - topic: agile-scrum
+    how: "Agile works in short cycles so the team gets feedback from users early instead of after months. Scrum gives that a fixed shape: a backlog in priority order, sprints of one to four weeks, a review of what was built and a retrospective on how the team worked. For DevOps it matters because the pipeline is what makes small, frequent releases possible."
+    resources:
+      - title: "The Scrum Guide"
+        url: https://scrumguides.org/scrum-guide.html
+        do: "Read it fully; it is short and it is the official definition."
+        answers: "What are the roles, events and artifacts, exactly?"
+      - title: "Manifesto for Agile Software Development"
+        url: https://agilemanifesto.org/
+        do: "Read the four values and the twelve principles."
+        answers: "What was agile meant to fix?"
+      - title: "Atlassian: Agile coach"
+        url: https://www.atlassian.com/agile
+        do: "Read the Scrum, kanban and user stories sections."
+        answers: "How do real teams run sprints and boards day to day?"
+    exercises:
+      - task: "Write the capstone's backlog as user stories, each with acceptance criteria, ordered by priority."
+        check: "Each story can be finished and shown in under a week, and its criteria can be checked with a yes or no."
+      - task: "Run a one-week sprint on your capstone and write a short retrospective."
+        check: "The retrospective names one thing to change next sprint, and the next sprint actually changes it."
+
+  - topic: docker-basics
+    how: "A container is a normal Linux process that the kernel isolates with namespaces (its own view of files, processes and network) and limits with cgroups; there is no second operating system. An image is a stack of read-only layers, one per Dockerfile instruction, and Docker reuses a cached layer until an instruction or its files change. That is why copying package.json and installing before copying the source makes rebuilds fast."
+    resources:
+      - title: "Docker docs: Get started"
+        url: https://docs.docker.com/get-started/
+        do: "Do the 'Docker concepts' section and the workshop."
+        answers: "What are images, containers, volumes and ports?"
+      - title: "Docker docs: Build cache"
+        url: https://docs.docker.com/build/cache/
+        do: "Read it, then the page on multi-stage builds."
+        answers: "Why does my image rebuild everything when I change one file?"
+      - title: "Julia Evans: What even is a container"
+        url: https://jvns.ca/blog/2016/10/10/what-even-is-a-container/
+        do: "Read it."
+        answers: "What does the kernel actually do to make a container?"
+    exercises:
+      - task: "Write a Dockerfile for the API that copies everything, then installs. Change one source file and rebuild. Then copy package*.json and run npm ci before copying the source, and rebuild again."
+        check: "In the second version, the npm ci step shows CACHED after a source change."
+      - task: "Run a container with `sleep 1000`, then run `ps aux | grep sleep` on the host (Linux) and `ps` inside the container."
+        check: "The host sees it as an ordinary process; inside, it is one of very few processes, with a low PID."
+
+  - topic: devops
+    how: "DevOps joins building and running software, so the team that writes the code also ships and watches it. The practical core is automation: every change goes through the same pipeline of build, test and deploy, and infrastructure is described in files kept in Git. Config lives in the environment, not in the code, so one build runs the same in test and production."
+    resources:
+      - title: "The Twelve-Factor App"
+        url: https://12factor.net/
+        do: "Read all twelve factors; they are short."
+        answers: "What makes an app easy to deploy and run anywhere?"
+      - title: "DORA: Capabilities"
+        url: https://dora.dev/capabilities/
+        do: "Read the pages on continuous delivery, trunk-based development and deployment automation."
+        answers: "Which practices actually make teams ship faster and break less, according to the research?"
+      - title: "Google SRE book"
+        url: https://sre.google/sre-book/table-of-contents/
+        do: "Read chapters 1 (introduction) and 3 (embracing risk)."
+        answers: "How do teams decide how reliable a service must be?"
+    exercises:
+      - task: "Find every value in your app's code that differs between your laptop and production (database URL, keys, ports)."
+        check: "All of them come from environment variables, and none is in Git. That's factor III of Twelve-Factor."
+      - task: "Time how long it takes from a merged pull request to the change being live."
+        check: "If any step is manual, write it down; the goal is that merging is the only step."
+
+  - topic: ci-cd-github-actions
+    how: "On each push GitHub reads your workflow YAML, starts a fresh virtual machine for each job and runs the steps in order; any step that exits with a non-zero code fails the job. Because the machine starts empty every time, the workflow proves the project builds from the repository alone. Deployment is one more job that runs only on main and only after the test job passes."
+    resources:
+      - title: "GitHub docs: Understanding GitHub Actions"
+        url: https://docs.github.com/en/actions/get-started/understand-github-actions
+        do: "Read it, then the quickstart."
+        answers: "What are workflows, jobs, steps and runners?"
+      - title: "GitHub docs: Workflow syntax"
+        url: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+        do: "Read on, jobs.needs, if and strategy.matrix."
+        answers: "How do I run deploy only after tests pass, and only on main?"
+      - title: "Martin Fowler: Continuous Integration"
+        url: https://martinfowler.com/articles/continuousIntegration.html
+        do: "Read the practices section."
+        answers: "Why integrate small changes often, and what does CI really buy a team?"
+    exercises:
+      - task: "Add a workflow that runs npm ci, the linter and the tests on every push, then push a commit with a failing test."
+        check: "The commit gets a red cross on GitHub and the log points at the failing test."
+      - task: "Add a deploy job with needs: test and if: github.ref == 'refs/heads/main', and push to another branch."
+        check: "On the other branch the deploy job shows as skipped; on main it runs after the tests."
+
+  - topic: cloud-and-iac
+    how: "The cloud is computers, storage and networks you rent through an API and pay for by the hour or by use. Terraform reads the infrastructure you describe in files, compares it with its state file and with what really exists, shows the difference as a plan, and applies only that difference. The state file is the source of truth, so it must be stored safely and never edited by hand."
+    resources:
+      - title: "HashiCorp: Terraform tutorials"
+        url: https://developer.hashicorp.com/terraform/tutorials
+        do: "Do 'Get started' for the cloud you use, then the state tutorials."
+        answers: "How do I create and change cloud resources from code?"
+      - title: "Terraform docs: State"
+        url: https://developer.hashicorp.com/terraform/language/state
+        do: "Read the purpose of state, remote state and locking."
+        answers: "Why does Terraform need a state file, and what goes wrong without locking?"
+      - title: "AWS docs: What is Amazon VPC?"
+        url: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html
+        do: "Read it and the pages on subnets and route tables."
+        answers: "How does networking work inside a cloud account?"
+    exercises:
+      - task: "Before creating anything, set a billing alert or budget at a very low amount in your cloud account."
+        check: "You get an email when it's reached. Forgotten resources are the most common way students get charged."
+      - task: "Create a VM with Terraform, change one of its tags by hand in the console, then run terraform plan."
+        check: "The plan shows the drift and offers to put the tag back, because the code is the source of truth."
+
+  - topic: kubernetes-basics
+    how: "You tell Kubernetes the state you want, like three copies of this container, and controllers compare it with what's running and fix any difference, over and over. The scheduler places each pod on a node with room for it. A Service gives a stable name and address in front of pods that come and go, and probes tell Kubernetes when a pod is alive and ready for traffic."
+    resources:
+      - title: "Kubernetes docs: Overview"
+        url: https://kubernetes.io/docs/concepts/overview/
+        do: "Read it and the 'Kubernetes components' page."
+        answers: "What are the control plane, nodes and controllers?"
+      - title: "kind: Quick start"
+        url: https://kind.sigs.k8s.io/docs/user/quick-start/
+        do: "Create a local cluster and deploy your app to it."
+        answers: "How do I run a real cluster on my laptop for free?"
+      - title: "Kelsey Hightower: Kubernetes the hard way"
+        url: https://github.com/kelseyhightower/kubernetes-the-hard-way
+        do: "Do it after the basics, when you want to see every piece."
+        answers: "What does a cluster really consist of, once nothing is hidden?"
+    exercises:
+      - task: "Deploy your app with 3 replicas, then delete one pod with kubectl delete pod."
+        check: "A new pod appears within seconds, because the Deployment's controller sees 2 and wants 3."
+      - task: "Start a rolling update to an image whose readiness probe always fails."
+        check: "The new pods never become ready, the old ones keep serving, and kubectl rollout undo brings everything back."
+
+  - topic: monitoring-observability
+    how: "Metrics are numbers over time (requests per second, errors, latency) that are cheap to store and alert on. Logs are records of single events, and traces follow one request across services. Good alerts fire on what users feel, like an error rate or slow responses, not on every CPU spike, because an alert nobody acts on teaches people to ignore alerts."
+    resources:
+      - title: "Google SRE book: Monitoring distributed systems"
+        url: https://sre.google/sre-book/monitoring-distributed-systems/
+        do: "Read it fully, especially the four golden signals."
+        answers: "What should I measure, and what deserves an alert?"
+      - title: "OpenTelemetry: Observability primer"
+        url: https://opentelemetry.io/docs/concepts/observability-primer/
+        do: "Read it, then the pages on signals."
+        answers: "What's the difference between metrics, logs and traces?"
+      - title: "Prometheus: Overview"
+        url: https://prometheus.io/docs/introduction/overview/
+        do: "Read it, then the 'First steps' page and run it locally."
+        answers: "How does Prometheus collect and query metrics?"
+    exercises:
+      - task: "Expose your app's metrics in Prometheus format (Spring Boot Actuator, or prometheus-client in Python) and open the metrics page."
+        check: "You see request counts and timings per endpoint as plain text lines Prometheus can scrape."
+      - task: "Write the one alert you'd want for your app, as a rule with a threshold and a duration."
+        check: "It's about something users feel (errors or slow responses over several minutes), not a single server number."
