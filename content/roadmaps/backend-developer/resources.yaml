@@ -1,0 +1,550 @@
+# Deep resources for the back-end roadmap, one card per topic.
+# how: the mechanism in a few sentences, the part tutorials skip.
+# resources: what to read or watch (do) and the question it answers (answers).
+# exercises: a task you can do, and a check that tells you whether you got it right.
+cards:
+  - topic: java-basics
+    how: "javac compiles your code to bytecode, and the JVM runs it: it interprets the bytecode at first, then compiles the hot parts to machine code while the program runs (JIT). Every value is either a primitive stored directly (int, double, boolean) or a reference to an object on the heap, and Java always passes that value by copy. That one rule explains why a method can change an object you pass it but never your variable itself."
+    resources:
+      - title: "University of Helsinki: Java Programming MOOC"
+        url: https://java-programming.mooc.fi/
+        do: "Do parts 1 to 3; every exercise comes with automatic tests."
+        answers: "Can I really write Java, not only read it?"
+      - title: "dev.java: Learn Java"
+        url: https://dev.java/learn/
+        do: "Read 'Getting started' and the language basics tutorials."
+        answers: "What does each part of the language do, from the people who make it?"
+      - title: "JVM specification, chapter 2: The structure of the JVM"
+        url: https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html
+        do: "Read 2.5 (run-time data areas) and 2.6 (frames)."
+        answers: "Where do my variables and objects actually live while the program runs?"
+    exercises:
+      - task: "Write a method that sets its int parameter to 0, and another that sets the first item of its int[] parameter to 0. Call both and print the originals."
+        check: "The int is unchanged, the array's first item is 0. Both methods got a copy, but the array copy is a copy of the reference."
+      - task: "Compile a small class and run `javap -c` on the .class file."
+        check: "You see the bytecode instructions (iload, iadd, invokevirtual...) that the JVM runs, not your source code."
+
+  - topic: classes-and-objects
+    how: "A class describes fields and methods; new allocates an object on the heap, runs the constructor and returns a reference to it. Methods run with `this` pointing at the object they were called on. Making fields private and changing them only through methods lets the class guarantee its rules, like a price that is never negative."
+    resources:
+      - title: "dev.java: Classes and objects"
+        url: https://dev.java/learn/classes-objects/
+        do: "Read the whole section."
+        answers: "What happens when I write new, and what is this?"
+      - title: "University of Helsinki: Java Programming MOOC, part 4"
+        url: https://java-programming.mooc.fi/part-4
+        do: "Do the object-oriented programming exercises."
+        answers: "How do I split a program into classes that each keep their own rules?"
+    exercises:
+      - task: "Write a Product class with a private price and a setPrice that refuses negative values. Try to set a negative price from main."
+        check: "It throws or refuses, and the compiler stops you from writing product.price = -5 from outside."
+      - task: "Create two Product objects with the same name and price and compare them with ==."
+        check: "False: == compares references, and these are two objects. The next card explains equals."
+
+  - topic: core-classes
+    how: "Strings are immutable, so every change makes a new String; StringBuilder changes one buffer instead. Collections like HashMap find a key by its hashCode first and then confirm with equals, so a class used as a key must override both together and consistently. Lists keep order and allow duplicates, sets don't, maps link keys to values."
+    resources:
+      - title: "dev.java: The Collections Framework"
+        url: https://dev.java/learn/api/collections-and-streams/collections-framework/
+        do: "Read the tutorials on lists, sets and maps."
+        answers: "Which collection should I pick, and what does each cost?"
+      - title: "Java API docs: Object"
+        url: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html
+        do: "Read the contracts of equals and hashCode."
+        answers: "What exactly must equals and hashCode promise each other?"
+    exercises:
+      - task: "Put a Product (with equals overridden but not hashCode) in a HashSet, then ask contains() with an equal Product."
+        check: "It usually returns false, because the two objects land in different buckets. Overriding hashCode fixes it."
+      - task: "Build a 100,000-character string with += in a loop, then with StringBuilder, and time both."
+        check: "The StringBuilder version is many times faster, because += copies the whole string each time."
+
+  - topic: exceptions
+    how: "When code throws, the JVM unwinds the call stack frame by frame until it finds a matching catch; if none matches, the thread dies and prints the stack trace. Checked exceptions must be declared or caught, so the compiler forces callers to think about them; unchecked ones (RuntimeException) don't. try-with-resources closes files and connections even when an exception flies through."
+    resources:
+      - title: "dev.java: Exceptions"
+        url: https://dev.java/learn/exceptions/
+        do: "Read the whole section, including try-with-resources."
+        answers: "When do I catch, when do I let it go up, and why checked versus unchecked?"
+      - title: "The Java Tutorials: Exceptions"
+        url: https://docs.oracle.com/javase/tutorial/essential/exceptions/index.html
+        do: "Read 'The catch or specify requirement' and 'Unchecked exceptions, the controversy'."
+        answers: "Why does Java make me declare some exceptions and not others?"
+    exercises:
+      - task: "Throw an exception three method calls deep and read the stack trace from the bottom up."
+        check: "You can name the line that threw it and every method it passed through on the way up."
+      - task: "Open a file in a try-with-resources block, throw inside it, and print a message in the resource's close()."
+        check: "close() runs before the catch block, even though the body threw."
+
+  - topic: inheritance-polymorphism
+    how: "A subclass object carries the parent's fields plus its own. When you call a method through a parent or interface type, the JVM picks the implementation from the object's real class at run time (dynamic dispatch), not from the variable's type. That's what lets a List<Payment> hold card and cash payments that each pay in their own way."
+    resources:
+      - title: "dev.java: Inheritance"
+        url: https://dev.java/learn/inheritance/
+        do: "Read the whole section, including overriding and polymorphism."
+        answers: "Which method runs when the variable's type and the object's type differ?"
+      - title: "dev.java: Interfaces"
+        url: https://dev.java/learn/interfaces/
+        do: "Read it after inheritance."
+        answers: "When should I use an interface instead of a parent class?"
+    exercises:
+      - task: "Make an interface Payment with pay(), two classes that implement it, and loop over a List<Payment> calling pay()."
+        check: "Each object runs its own pay(), and adding a third kind needs no change to the loop."
+      - task: "Call an overridden method from a parent constructor and print a field the child sets."
+        check: "It prints the default value (null or 0), because the child's fields aren't set yet. Never call overridable methods from a constructor."
+
+  - topic: git-essentials
+    how: "Git keeps three areas: your working files, the staging area (index) and the commits. git add copies a file's current content into the index, and git commit turns the index into a new snapshot. Every file version is stored once by its hash, which is why commits are cheap and history can't change without the ids changing too."
+    resources:
+      - title: "Pro Git, chapter 2: Git Basics"
+        url: https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository
+        do: "Read the whole chapter and type every command."
+        answers: "What do add, commit, diff, log and restore actually do?"
+      - title: "Mary Rose Cook: Git from the inside out"
+        url: https://maryrosecook.com/blog/post/git-from-the-inside-out
+        do: "Read it with a terminal open and check the .git folder after each step."
+        answers: "What does each command change inside .git?"
+      - title: "MIT Missing Semester: Version Control (Git)"
+        url: https://missing.csail.mit.edu/2020/version-control/
+        do: "Watch the lecture and do the exercises."
+        answers: "How does Git's data model explain every command?"
+    exercises:
+      - task: "Edit a file, git add it, edit it again, then run git diff and git diff --staged."
+        check: "git diff shows only the second edit, git diff --staged only the first. The index holds the version you added."
+      - task: "Commit a file with a secret by mistake, then remove it in the next commit."
+        check: "git log -p still shows the secret in the older commit. Removing it from history needs a rewrite, and the secret must be changed anyway."
+
+  - topic: git-team-workflow
+    how: "Git stores snapshots, not diffs: each commit points to a tree of your files and to its parent commits. A branch is only a small file holding one commit's id, so creating one is instant. Merge adds a commit with two parents; rebase copies your commits onto a new base with new ids, which is why you never rebase commits others already have."
+    resources:
+      - title: "Pro Git, chapter 3: Git Branching"
+        url: https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell
+        do: "Read the whole chapter, including rebasing."
+        answers: "What is a branch, really, and what does a merge do?"
+      - title: "Pro Git, chapter 10: Git Internals"
+        url: https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain
+        do: "Read 10.1 to 10.3 and follow along in a test repo."
+        answers: "What is inside the .git folder?"
+      - title: "MIT Missing Semester: Version Control (Git)"
+        url: https://missing.csail.mit.edu/2020/version-control/
+        do: "Watch the lecture and do the exercises."
+        answers: "How does Git's data model explain every command?"
+      - title: "Learn Git Branching"
+        url: https://learngitbranching.js.org/
+        do: "Do the main levels; the tool checks each solution."
+        answers: "Can I predict what rebase and cherry-pick will do to the graph?"
+    exercises:
+      - task: "Make a commit, then run `cat .git/HEAD`, `cat .git/refs/heads/main` and `git cat-file -p <that id>`."
+        check: "HEAD names the branch, the branch file holds one commit id, and the commit shows a tree, a parent, an author and your message."
+      - task: "Create a conflict on purpose: change the same line on two branches and merge."
+        check: "Git stops with markers <<<<<<< and >>>>>>> in the file; after you edit and commit, the merge commit has two parents (git log --graph)."
+
+  - topic: relational-model
+    how: "A relation is a set of rows with the same columns, and every query is built from a few operations on relations: select rows, project columns, join, union, difference. Keys say which columns identify a row, and foreign keys say which rows must exist elsewhere, so the database can refuse bad data instead of your code checking it. Normalising means storing each fact once, so an update can't leave two copies that disagree."
+    resources:
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch lecture 1 (relational model and algebra)."
+        answers: "Why tables, and what does a query mean mathematically?"
+      - title: "PostgreSQL docs: Concepts"
+        url: https://www.postgresql.org/docs/current/tutorial-concepts.html
+        do: "Read it, then the rest of the tutorial chapter."
+        answers: "How do tables, rows and columns map onto a real database?"
+    exercises:
+      - task: "Store customers and their orders in one table with the customer's email on every order row, then change one customer's email."
+        check: "You have to update many rows, and missing one leaves two emails for the same customer. Splitting into two tables with a foreign key fixes it."
+      - task: "Write the shop's tables as relations: names, columns, primary keys and foreign keys, on paper."
+        check: "Every foreign key points at a primary key, and no fact (like a product's price) is stored in two places, except a price copied into an order on purpose."
+
+  - topic: create-tables
+    how: "CREATE TABLE fixes each column's type and its constraints: NOT NULL, UNIQUE, CHECK, PRIMARY KEY and FOREIGN KEY. The database checks every insert and update against them and rejects the whole statement if one fails. Migrations are numbered SQL files run in order, so every copy of the database ends up with the same schema."
+    resources:
+      - title: "PostgreSQL docs: Constraints"
+        url: https://www.postgresql.org/docs/current/ddl-constraints.html
+        do: "Read it fully, including foreign key actions (ON DELETE)."
+        answers: "What can the database refuse for me, and what happens to child rows on delete?"
+      - title: "PostgreSQL docs: Data types"
+        url: https://www.postgresql.org/docs/current/datatype.html
+        do: "Read numeric types (why numeric for money) and date/time types."
+        answers: "Which type should a price or a timestamp use?"
+      - title: "Flyway documentation"
+        url: https://documentation.red-gate.com/fd
+        do: "Read the getting started and migrations concept pages."
+        answers: "How do I change a schema safely once there is data in it?"
+    exercises:
+      - task: "Create products with price numeric(10,2) CHECK (price >= 0), then insert a negative price."
+        check: "The insert fails with a check constraint error, and the table stays unchanged."
+      - task: "Add a foreign key from orders to customers, then delete a customer who has orders, with and without ON DELETE CASCADE."
+        check: "Without it the delete is refused; with it the orders disappear too. Decide which the shop needs."
+
+  - topic: select-queries
+    how: "SQL is declarative: you say which rows you want, and the planner decides how to get them. A query is evaluated in a logical order different from how it's written: FROM and JOIN, then WHERE, GROUP BY, HAVING, SELECT, ORDER BY and LIMIT. That order is why WHERE can't use a SELECT alias and why HAVING exists."
+    resources:
+      - title: "Julia Evans: SQL queries don't start with SELECT"
+        url: https://jvns.ca/blog/2019/10/03/sql-queries-don-t-start-with-select/
+        do: "Read it."
+        answers: "In what order does the database actually run my query?"
+      - title: "PostgreSQL docs: Queries"
+        url: https://www.postgresql.org/docs/current/queries.html
+        do: "Read the table expressions, select lists and sorting sections."
+        answers: "What exactly can go in each clause?"
+      - title: "SQLBolt"
+        url: https://sqlbolt.com/
+        do: "Do every lesson; each one checks your query."
+        answers: "Can I write queries without looking anything up?"
+    exercises:
+      - task: "Write `SELECT price * 2 AS double FROM products WHERE double > 10`."
+        check: "It fails: WHERE runs before SELECT, so the alias doesn't exist yet. Repeat the expression or use a subquery."
+      - task: "Count orders per customer and keep only customers with more than 3."
+        check: "GROUP BY customer_id with HAVING count(*) > 3. Putting the count in WHERE fails, because WHERE runs before grouping."
+
+  - topic: joins-subqueries
+    how: "A join conceptually pairs every row of one table with every row of the other and keeps the pairs that match the ON condition; a LEFT JOIN also keeps left rows with no match, filling the right side with NULL. The planner never really builds all the pairs: it picks a nested loop, hash join or merge join depending on table sizes and indexes. A subquery is a query used as a value or a set inside another one."
+    resources:
+      - title: "PostgreSQL docs: Joins between tables"
+        url: https://www.postgresql.org/docs/current/tutorial-join.html
+        do: "Read it, then the joined tables part of the queries chapter."
+        answers: "What does each kind of join keep?"
+      - title: "PostgreSQL Exercises"
+        url: https://pgexercises.com/
+        do: "Do the joins, subqueries and aggregates sections; each answer is checked."
+        answers: "Can I write real joins and subqueries without help?"
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch the lecture on join algorithms."
+        answers: "How does the database run a join without comparing every pair?"
+    exercises:
+      - task: "List every customer with their number of orders, including customers with none."
+        check: "LEFT JOIN orders and count(o.id), not count(*). count(*) gives 1 for customers with no orders."
+      - task: "Run EXPLAIN on a join between orders and customers, before and after adding an index on orders.customer_id."
+        check: "The plan's join type or scan changes, and the estimated cost drops."
+
+  - topic: sql-in-practice
+    how: "The database turns your SQL into a plan: which index to use, in what order to join, which algorithm. An index is a sorted B-tree, so a lookup or range scan on its leading column takes a few page reads instead of reading the whole table. A transaction groups changes so they all happen or none do, and the isolation level decides what other transactions can see in the meantime."
+    resources:
+      - title: "Use The Index, Luke"
+        url: https://use-the-index-luke.com/
+        do: "Read the chapters on the anatomy of an index and the where clause."
+        answers: "Why is this query slow, and which index would help?"
+      - title: "CMU 15-445: Intro to Database Systems"
+        url: https://15445.courses.cs.cmu.edu/
+        do: "Watch the lectures on indexes (B+ trees), query execution and concurrency control."
+        answers: "How does a database work inside, below the SQL?"
+      - title: "PostgreSQL docs: Transactions"
+        url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+        do: "Read it, then the chapter on transaction isolation."
+        answers: "What happens to half-done changes when something fails?"
+      - title: "SQLBolt"
+        url: https://sqlbolt.com/
+        do: "Do every lesson; each one checks your query."
+        answers: "Can I write joins and group by without looking anything up?"
+    exercises:
+      - task: "In Postgres, fill a table with 1 million rows, run `EXPLAIN ANALYZE SELECT * FROM t WHERE email = '...'`, then add an index on email and run it again."
+        check: "The plan changes from Seq Scan to Index Scan and the time drops from many milliseconds to well under one."
+      - task: "Open two psql sessions. In the first, BEGIN and update a row without committing. Read that row in the second."
+        check: "The second session still sees the old value until the first one commits."
+
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Design the endpoints for the shop's products (list, add, edit, delete) with methods and status codes."
+        check: "GET /products 200, POST /products 201 with a Location header, PUT or PATCH /products/:id 200, DELETE /products/:id 204, and 404 for an unknown id."
+
+  - topic: dns-mail
+    how: "Your computer asks a resolver, which asks the root servers, then the servers for .com, then the domain's own servers, and caches each answer for its TTL. Records map a name to an address (A, AAAA), to another name (CNAME) or to the mail servers for the domain (MX). Mail goes server to server over SMTP to the MX host, and SPF, DKIM and DMARC records let receivers check the sender is allowed."
+    resources:
+      - title: "Julia Evans: How DNS works"
+        url: https://dnsimple.com/comics/how-dns-works/
+        do: "Read the whole comic."
+        answers: "What happens between typing a name and getting an IP address?"
+      - title: "Mess With DNS"
+        url: https://messwithdns.net/
+        do: "Create records on your free subdomain and do the experiments."
+        answers: "What does each record type really do?"
+      - title: "Cloudflare Learning: What is DNS?"
+        url: https://www.cloudflare.com/learning/dns/what-is-dns/
+        do: "Read it, then the pages on DNS records and DNS server types."
+        answers: "Who are the resolver, root, TLD and authoritative servers?"
+    exercises:
+      - task: "Run `dig +trace example.com` and follow each step."
+        check: "You see the root servers, then the .com servers, then the domain's own servers, and finally the A record."
+      - task: "Run `dig MX gmail.com` and `dig TXT gmail.com`."
+        check: "MX lists the mail servers with priorities, and one TXT record starts with v=spf1, the list of allowed senders."
+
+  - topic: transport-dhcp
+    how: "IP delivers packets between machines with no promise they arrive or arrive in order. TCP builds a reliable, ordered byte stream on top: a three-way handshake, sequence numbers, acknowledgements and resending lost data; UDP just sends datagrams. A port number picks the program on the machine. When a device joins a network, DHCP hands it an IP address, a gateway and DNS servers through a four-message exchange."
+    resources:
+      - title: "Beej's Guide to Network Programming"
+        url: https://beej.us/guide/bgnet/
+        do: "Read the chapters on IP addresses, sockets and the client-server example, and run the examples."
+        answers: "What does a server actually do to accept a connection?"
+      - title: "RFC 9293: Transmission Control Protocol"
+        url: https://www.rfc-editor.org/rfc/rfc9293
+        do: "Read section 3.5 (establishing a connection) and skim 3.8 (data communication)."
+        answers: "How does TCP know data was lost, and what is the handshake exactly?"
+      - title: "Cloudflare Learning: What is TCP/IP?"
+        url: https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/
+        do: "Read it as the overview before the two above."
+        answers: "Where do IP, TCP and UDP sit relative to each other?"
+    exercises:
+      - task: "Capture `curl http://example.com` with Wireshark or tcpdump and find the first three TCP packets."
+        check: "SYN, SYN-ACK, ACK, before any HTTP data is sent."
+      - task: "Run `ss -tlnp` (Linux) or `netstat -an` while your Spring app runs."
+        check: "The app's port (8080 by default) is listed in LISTEN state."
+
+  - topic: api-auth-security
+    how: "A server can't trust anything the browser sends, so after login it hands out a session id or signed token and checks it on every request. A session cookie set with HttpOnly, Secure and SameSite can't be read by scripts and isn't sent by other sites' forms, which blocks most cookie theft and CSRF. Passwords are stored as slow salted hashes (bcrypt, Argon2), so a leaked database doesn't reveal them."
+    resources:
+      - title: "OWASP Top 10"
+        url: https://top10.owasp.org/
+        do: "Read the top five entries with their examples."
+        answers: "Which mistakes actually get web apps hacked?"
+      - title: "OWASP: Session Management Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+        do: "Read the cookie attributes and session lifetime sections."
+        answers: "Which cookie flags do I need, and why each one?"
+      - title: "OWASP: Password Storage Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+        do: "Read it fully."
+        answers: "Why not SHA-256, and what are salt and work factor for?"
+      - title: "PortSwigger Web Security Academy"
+        url: https://portswigger.net/web-security
+        do: "Do the apprentice labs on authentication, SQL injection and CSRF (free account)."
+        answers: "What does an attack on my own app look like from the attacker's side?"
+    exercises:
+      - task: "Log in to your app, open the dev tools console and run `document.cookie`."
+        check: "If your session cookie shows up, it's missing HttpOnly and any injected script could steal it."
+      - task: "Hash the same password twice with bcrypt and compare the outputs."
+        check: "The two hashes differ because each has its own salt, yet bcrypt.compare accepts the password for both."
+
+  - topic: testing-fundamentals
+    how: "A test runs a piece of code with chosen inputs and compares the result with what you expect. Unit tests are fast and pinpoint the broken function but miss wiring mistakes; integration and end-to-end tests catch those but are slower and break more often. Good tests check behaviour through the public interface, so a refactor that keeps the behaviour keeps the tests green."
+    resources:
+      - title: "Martin Fowler: The Practical Test Pyramid"
+        url: https://martinfowler.com/articles/practical-test-pyramid.html
+        do: "Read it fully; it walks a real app from unit to end-to-end tests."
+        answers: "How many tests of each kind, and what goes where?"
+      - title: "Software Engineering at Google, chapter 12: Unit Testing"
+        url: https://abseil.io/resources/swe-book/html/ch12.html
+        do: "Read it, then chapter 11 if you want the overview."
+        answers: "What makes a test easy to maintain instead of brittle?"
+      - title: "Kent C. Dodds: The Testing Trophy"
+        url: https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications
+        do: "Read it and compare it with the pyramid."
+        answers: "Why do many front-end teams write mostly integration tests?"
+    exercises:
+      - task: "Write tests for a function that splits a shared order total between n people, including 0 people and amounts that don't divide evenly."
+        check: "Your tests should force a decision for 10 split 3 ways (3.33, 3.33, 3.34?) and for n = 0. If they don't, they miss the edge cases."
+      - task: "Rename a private helper used by a function you tested."
+        check: "If a test breaks, it was testing the implementation, not the behaviour."
+
+  - topic: test-levels-types
+    how: "Levels say how much of the system a test covers: unit (one class), integration (with a real database or another service), system and acceptance (the whole app against what the client asked). Types say what is checked: function, performance, security, usability. Each level catches mistakes the one below can't see, at a higher cost per test."
+    resources:
+      - title: "Martin Fowler: The Practical Test Pyramid"
+        url: https://martinfowler.com/articles/practical-test-pyramid.html
+        do: "Read it fully."
+        answers: "How many tests of each level, and what belongs where?"
+      - title: "Software Engineering at Google, chapter 14: Larger Testing"
+        url: https://abseil.io/resources/swe-book/html/ch14.html
+        do: "Read it."
+        answers: "What do integration and end-to-end tests catch that unit tests miss, and what do they cost?"
+      - title: "Testcontainers"
+        url: https://testcontainers.com/
+        do: "Read 'Getting started' and the Java quickstart."
+        answers: "How do I run integration tests against a real Postgres?"
+    exercises:
+      - task: "Find a bug in the shop that a unit test with a mocked repository can't catch."
+        check: "A typo in the SQL or a missing column passes with the mock and fails only against a real database."
+      - task: "Sort the shop's existing tests into unit, integration and end-to-end."
+        check: "Most should be unit tests, a few integration tests on the order flow, and one or two end-to-end tests at most."
+
+  - topic: black-box-techniques
+    how: "Black-box techniques pick test inputs from the specification, without looking at the code. Equivalence partitioning splits inputs into groups the code should treat the same, so one value per group is enough. Boundary value analysis adds the values at and next to each edge, because off-by-one errors live there. Decision tables cover combinations of conditions."
+    resources:
+      - title: "ISTQB Certified Tester Foundation Level"
+        url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
+        do: "Download the syllabus and read chapter 4 on test techniques."
+        answers: "What are the standard black-box techniques, by the industry's own definition?"
+      - title: "jqwik user guide"
+        url: https://jqwik.net/docs/current/user-guide.html
+        do: "Read the introduction and the first property examples."
+        answers: "How can the computer generate hundreds of inputs per group for me?"
+    exercises:
+      - task: "A discount applies to orders from 100 to 500 TND included. List the test values with boundary value analysis."
+        check: "99, 100, 101 and 499, 500, 501 (and one value inside, like 300). Two-value boundaries use 99, 100, 500, 501."
+      - task: "Write a decision table for 'free shipping if the customer is a member or the total is over 200, but never for heavy items'."
+        check: "Three conditions give 8 rules, and all rules with a heavy item give no free shipping."
+
+  - topic: testing-in-practice
+    how: "JUnit finds methods marked @Test, runs each one on a fresh instance of the test class and reports the assertions that failed. Mockito replaces a dependency with an object whose answers you set, so a unit test runs without the database or the network. Spring Boot's test support can start the whole app or just one layer, and Testcontainers gives it a real database in Docker."
+    resources:
+      - title: "JUnit User Guide"
+        url: https://docs.junit.org/6.1.3/_exports/junit-user-guide-6.1.3.html
+        do: "Read writing tests, assertions, parameterized tests and the lifecycle."
+        answers: "How does JUnit run my tests, and how do I test many inputs at once?"
+      - title: "Spring Boot reference: Testing"
+        url: https://docs.spring.io/spring-boot/reference/testing/index.html
+        do: "Read the sections on test slices (@WebMvcTest, @DataJpaTest) and Testcontainers."
+        answers: "How do I test a controller or a repository without starting everything?"
+      - title: "Martin Fowler: Mocks Aren't Stubs"
+        url: https://martinfowler.com/articles/mocksArentStubs.html
+        do: "Read up to the section on classical and mockist testing."
+        answers: "When should I fake a dependency, and with which kind of double?"
+    exercises:
+      - task: "Write a @ParameterizedTest for the order total with 5 rows of quantity, price and expected total."
+        check: "The report lists 5 separate runs, and breaking the rounding makes only the affected rows fail."
+      - task: "Unit test OrderService with a Mockito mock of the stock repository that says the item is out of stock."
+        check: "The test expects the out-of-stock exception and verifies that save() was never called."
+
+  - topic: docker-basics
+    how: "A container is a normal Linux process that the kernel isolates with namespaces (its own view of files, processes and network) and limits with cgroups; there is no second operating system. An image is a stack of read-only layers, one per Dockerfile instruction, and Docker reuses a cached layer until an instruction or its files change. That is why copying the build file and downloading dependencies before copying the source makes rebuilds fast."
+    resources:
+      - title: "Docker docs: Get started"
+        url: https://docs.docker.com/get-started/
+        do: "Do the 'Docker concepts' section and the workshop."
+        answers: "What are images, containers, volumes and ports?"
+      - title: "Docker docs: Build cache"
+        url: https://docs.docker.com/build/cache/
+        do: "Read it, then the page on multi-stage builds."
+        answers: "Why does my image rebuild everything when I change one file?"
+      - title: "Julia Evans: What even is a container"
+        url: https://jvns.ca/blog/2016/10/10/what-even-is-a-container/
+        do: "Read it."
+        answers: "What does the kernel actually do to make a container?"
+    exercises:
+      - task: "Write a Dockerfile for the API that copies everything, then builds. Change one source file and rebuild. Then copy pom.xml and run mvn dependency:go-offline before copying the source, and rebuild again."
+        check: "In the second version, the dependency step shows CACHED after a source change."
+      - task: "Run a container with `sleep 1000`, then run `ps aux | grep sleep` on the host (Linux) and `ps` inside the container."
+        check: "The host sees it as an ordinary process; inside, it is one of very few processes, with a low PID."
+
+  - topic: ci-cd-github-actions
+    how: "On each push GitHub reads your workflow YAML, starts a fresh virtual machine for each job and runs the steps in order; any step that exits with a non-zero code fails the job. Because the machine starts empty every time, the workflow proves the project builds from the repository alone. Deployment is one more job that runs only on main and only after the test job passes."
+    resources:
+      - title: "GitHub docs: Understanding GitHub Actions"
+        url: https://docs.github.com/en/actions/get-started/understand-github-actions
+        do: "Read it, then the quickstart."
+        answers: "What are workflows, jobs, steps and runners?"
+      - title: "GitHub docs: Workflow syntax"
+        url: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+        do: "Read on, jobs.needs, if and strategy.matrix."
+        answers: "How do I run deploy only after tests pass, and only on main?"
+      - title: "Martin Fowler: Continuous Integration"
+        url: https://martinfowler.com/articles/continuousIntegration.html
+        do: "Read the practices section."
+        answers: "Why integrate small changes often, and what does CI really buy a team?"
+    exercises:
+      - task: "Add a workflow that sets up Java and runs mvn verify on every push, then push a commit with a failing test."
+        check: "The commit gets a red cross on GitHub and the log points at the failing test."
+      - task: "Add a deploy job with needs: test and if: github.ref == 'refs/heads/main', and push to another branch."
+        check: "On the other branch the deploy job shows as skipped; on main it runs after the tests."
+
+  - topic: devops
+    how: "DevOps joins building and running software, so the team that writes the code also ships and watches it. The practical core is automation: every change goes through the same pipeline of build, test and deploy, and infrastructure is described in files kept in Git. Config lives in the environment, not in the code, so one build runs the same in test and production."
+    resources:
+      - title: "The Twelve-Factor App"
+        url: https://12factor.net/
+        do: "Read all twelve factors; they are short."
+        answers: "What makes an app easy to deploy and run anywhere?"
+      - title: "DORA: Capabilities"
+        url: https://dora.dev/capabilities/
+        do: "Read the pages on continuous delivery, trunk-based development and deployment automation."
+        answers: "Which practices actually make teams ship faster and break less, according to the research?"
+      - title: "Google SRE book"
+        url: https://sre.google/sre-book/table-of-contents/
+        do: "Read chapters 1 (introduction) and 3 (embracing risk)."
+        answers: "How do teams decide how reliable a service must be?"
+    exercises:
+      - task: "Find every value in the shop's code that differs between your laptop and production (database URL, keys, ports)."
+        check: "All of them come from environment variables, and none is in Git. That's factor III of Twelve-Factor."
+      - task: "Time how long it takes from a merged pull request to the change being live."
+        check: "If any step is manual, write it down; the goal is that merging is the only step."
+
+  - topic: caching-background-jobs
+    how: "A cache keeps a copy of a slow answer in fast storage like memory or Redis, and the hard part is deciding when the copy is stale: a TTL, or deleting it when the data changes. A background job moves slow work, like sending an email, out of the request into a queue that a worker reads. Queues and webhooks can deliver the same message twice, so each job must be idempotent: running it again changes nothing."
+    resources:
+      - title: "Spring guide: Caching data"
+        url: https://spring.io/guides/gs/caching/
+        do: "Follow it in a test project."
+        answers: "How do I cache a method's result in Spring, and when is it reused?"
+      - title: "Stripe docs: Idempotent requests"
+        url: https://docs.stripe.com/api/idempotent_requests
+        do: "Read it, then the webhooks page linked below."
+        answers: "How does a payment API make retries safe?"
+      - title: "Stripe docs: Webhooks"
+        url: https://docs.stripe.com/webhooks
+        do: "Read the best practices part on duplicate events and verifying signatures."
+        answers: "What must my endpoint do with an event it already received?"
+      - title: "Redis docs"
+        url: https://redis.io/docs/latest/develop/
+        do: "Read the data types overview and the page on key expiration."
+        answers: "What can I store in Redis, and how does a key expire?"
+    exercises:
+      - task: "Cache the product list for 60 seconds, then change a price directly in the database."
+        check: "The old price shows for up to 60 seconds. Evicting the cache when a product is saved fixes it."
+      - task: "Send the same payment webhook event to your endpoint twice (the Stripe CLI can resend it)."
+        check: "The order is marked paid once and only one email goes out, because you stored the event id."
+
+  - topic: monitoring-observability
+    how: "Metrics are numbers over time (requests per second, errors, latency) that are cheap to store and alert on. Logs are records of single events, and traces follow one request across services. Good alerts fire on what users feel, like an error rate or slow responses, not on every CPU spike, because an alert nobody acts on teaches people to ignore alerts."
+    resources:
+      - title: "Google SRE book: Monitoring distributed systems"
+        url: https://sre.google/sre-book/monitoring-distributed-systems/
+        do: "Read it fully, especially the four golden signals."
+        answers: "What should I measure, and what deserves an alert?"
+      - title: "OpenTelemetry: Observability primer"
+        url: https://opentelemetry.io/docs/concepts/observability-primer/
+        do: "Read it, then the pages on signals."
+        answers: "What's the difference between metrics, logs and traces?"
+      - title: "Prometheus: Overview"
+        url: https://prometheus.io/docs/introduction/overview/
+        do: "Read it, then the 'First steps' page and run it locally."
+        answers: "How does Prometheus collect and query metrics?"
+    exercises:
+      - task: "Add Spring Boot Actuator with the Prometheus endpoint and open /actuator/prometheus."
+        check: "You see http_server_requests metrics with counts and timings per endpoint."
+      - task: "Write the one alert you'd want for the shop, as a rule with a threshold and a duration."
+        check: "It's about something users feel (errors or slow orders over several minutes), not a single server number."
+
+  - topic: system-design-basics
+    how: "Most designs answer the same few questions: where the data lives, how reads scale (caches, read replicas), how writes scale (partitioning), and what happens when a part fails. Every choice trades something: a cache makes reads fast but can be stale, a queue absorbs bursts but adds delay. Rough numbers decide the rest, like how many requests per second and how much data per day."
+    resources:
+      - title: "The System Design Primer"
+        url: https://github.com/donnemartin/system-design-primer
+        do: "Read the 'How to approach a system design interview' part and the sections on caching, databases and load balancers."
+        answers: "What are the building blocks, and how do I reason about a design?"
+      - title: "MIT 6.5840: Distributed Systems"
+        url: https://pdos.csail.mit.edu/6.824/
+        do: "Watch the first lectures and do lab 1 (MapReduce) if you want the depth."
+        answers: "What really goes wrong when work is split across machines?"
+      - title: "Latency numbers every programmer should know"
+        url: https://colin-scott.github.io/personal_website/research/interactive_latency.html
+        do: "Look at it and compare memory, SSD, network and cross-continent times."
+        answers: "How slow is each step, roughly?"
+      - title: "Grafana k6 documentation"
+        url: https://grafana.com/docs/k6/latest/
+        do: "Follow 'Get started' and write a test for the product list."
+        answers: "How do I find out how much load my app takes before it breaks?"
+    exercises:
+      - task: "Estimate the shop at 100 times more users: requests per second at peak, orders per day and database size per year."
+        check: "Write the numbers down with your assumptions. If you can't say which part breaks first, run k6 and find out."
+      - task: "Load test the product list with k6, add a cache, and run the same test again."
+        check: "The 95th percentile latency drops and requests per second rise; report both numbers before and after."
