@@ -1,0 +1,113 @@
+# Deep resources for the C++ track, one card per topic or stage.
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: c-pointers-memory
+    how: "A pointer is just a number: the address of some bytes. C trusts you completely, so reading past the end of an array or using memory after free doesn't stop the program, it quietly corrupts something else and crashes later. malloc hands out blocks from a heap and free gives them back; your allocator does the same with a free list. Tools like AddressSanitizer and Valgrind catch these mistakes when they happen instead of much later."
+    resources:
+      - title: "Beej's Guide to C Programming"
+        url: https://beej.us/guide/bgc/html/
+        do: "Read the chapters on pointers, arrays, structs and manual memory allocation, and type every example."
+        answers: "What does a pointer hold, and how do arrays and pointers relate?"
+      - title: "Clang: AddressSanitizer"
+        url: https://clang.llvm.org/docs/AddressSanitizer.html
+        do: "Build every exercise with -fsanitize=address -g from now on."
+        answers: "How do I find a memory bug at the line that caused it?"
+      - title: "Beej's Quick Guide to GDB"
+        url: https://beej.us/guide/bggdb/
+        do: "Set a breakpoint, step through your linked list code and print pointers."
+        answers: "How do I see what my program is doing when it crashes?"
+    exercises:
+      - task: "Free a linked list with `for (n = head; n; n = n->next) free(n);` and run it under AddressSanitizer."
+        check: "It reports heap-use-after-free, because n->next is read after free(n). Save next in a variable before freeing."
+      - task: "In your allocator, free two neighbouring blocks, then ask for one block as big as both together."
+        check: "It only succeeds if free merges (coalesces) neighbouring blocks. Without that, memory fills with small useless pieces."
+  - topic: classes-and-objects
+    how: "A C++ class bundles data with the functions that keep it valid, and the constructor sets it up so an object is never half-made. Copying an object copies every member by default, which is wrong when a member is a raw pointer, because two objects then free the same memory. A base class meant for inheritance needs a virtual destructor, or deleting through a base pointer skips the derived part."
+    resources:
+      - title: "learncpp.com"
+        url: https://www.learncpp.com/
+        do: "Work through the chapters on classes, constructors, copying and inheritance, with every quiz."
+        answers: "How do constructors, copies and virtual functions really behave?"
+      - title: "C++ Core Guidelines: Classes and class hierarchies"
+        url: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-class
+        do: "Read the rules in sections C.1 to C.10 and C.35, then check your Image and Filter classes against them."
+        answers: "What do experienced C++ developers agree a good class looks like?"
+    exercises:
+      - task: "Give Image a raw `unsigned char*` buffer freed in the destructor, copy one Image into another, and run with -fsanitize=address."
+        check: "ASan reports a double free at the end, because both copies free the same buffer. A std::vector member fixes it with no extra code."
+      - task: "Delete a Greyscale filter through a `Filter*` when Filter's destructor is not virtual, with -Wall on."
+        check: "The compiler warns about deleting an object with a non-virtual destructor, and Greyscale's destructor never runs. Make it virtual."
+  - topic: cpp-raii-smart-pointers
+    how: "RAII ties a resource to an object's lifetime: the constructor takes it and the destructor gives it back, so it is released on every path out of a function, exceptions included. unique_ptr owns one object alone and can be moved but not copied; shared_ptr counts its owners and frees the object when the last one goes. With these and std::vector, you almost never write new or delete."
+    resources:
+      - title: "cppreference: RAII"
+        url: https://en.cppreference.com/w/cpp/language/raii
+        do: "Read it and list every resource your tool holds: memory, files, anything else."
+        answers: "Why does tying a resource to an object's lifetime prevent leaks?"
+      - title: "cppreference: std::unique_ptr"
+        url: https://en.cppreference.com/w/cpp/memory/unique_ptr
+        do: "Read the description and the example, then replace each new in your code."
+        answers: "How do I own heap memory without ever calling delete?"
+    exercises:
+      - task: "Copy a `std::unique_ptr<Filter>` into another variable."
+        check: "It doesn't compile, because the copy constructor is deleted. `std::move` transfers ownership and leaves the first one empty."
+      - task: "Open a file in a function that throws halfway, once with fopen and fclose, once with std::ifstream."
+        check: "With fopen the file stays open after the exception. std::ifstream closes it in its destructor."
+  - stage: 4
+    title: "The standard library and templates"
+    how: "The standard library gives you containers like vector and unordered_map and algorithms like sort, find and transform that work on any container through iterators. A template is code with a type left open; the compiler writes a separate version for each type you use, so it's as fast as hand-written code but errors can be long. Use the library before writing your own loop."
+    resources:
+      - title: "cppreference: Algorithms library"
+        url: https://en.cppreference.com/w/cpp/algorithm
+        do: "Skim the whole list once, then replace three of your loops with algorithms."
+        answers: "Which algorithm already does what my loop does?"
+      - title: "cppreference: Templates"
+        url: https://en.cppreference.com/w/cpp/language/templates
+        do: "Read the overview, then write your pixel type as a template."
+        answers: "How does the compiler turn one template into code for each type?"
+      - title: "Compiler Explorer"
+        url: https://godbolt.org/
+        do: "Paste a std::sort call and a hand-written loop with -O2 and compare the output."
+        answers: "What code does the compiler really produce for my C++?"
+    exercises:
+      - task: "Sort a million pixels by brightness with std::sort, and with a bubble sort you write, timed in a release build."
+        check: "std::sort finishes in well under a second; bubble sort takes far longer, because it is O(n log n) against O(n squared)."
+      - task: "Call your pixel template with a type that has no `+` operator."
+        check: "The error points inside the template, not at your call. C++20 concepts can make the error say what the type is missing."
+  - topic: cpp-build-debug
+    how: "CMake describes your project once and generates the build files for each system; targets, not global flags, decide what each part needs. Keep a debug build with sanitizers and symbols for finding bugs, and a release build for measuring. A test framework like GoogleTest runs every filter on known input and compares with the expected output."
+    resources:
+      - title: "CMake tutorial"
+        url: https://cmake.org/cmake/help/latest/guide/tutorial/
+        do: "Do steps 1 to 5 on your own image tool, not the tutorial's code."
+        answers: "How do I describe a project with a library, a program and tests?"
+      - title: "GoogleTest primer"
+        url: https://google.github.io/googletest/primer.html
+        do: "Read it and write one test per filter with a tiny known image."
+        answers: "How do I write and run C++ tests?"
+    exercises:
+      - task: "Configure two build folders, one with CMAKE_BUILD_TYPE=Debug and -fsanitize=address, one with Release."
+        check: "Both build from the same CMakeLists.txt, and only the Debug one reports memory errors."
+      - task: "Break the Invert filter on purpose and run ctest."
+        check: "Exactly the Invert test fails and the message shows the expected and actual pixel values."
+  - topic: cpp-performance
+    how: "Measure before you change anything, in a release build, on realistic input. Most slow code waits on memory, not on arithmetic: reading pixels in the order they sit in memory lets the CPU cache work, and jumping around wastes it. A profiler shows where the time really goes, which is rarely where you guessed."
+    resources:
+      - title: "Game Programming Patterns: Data locality"
+        url: https://gameprogrammingpatterns.com/data-locality.html
+        do: "Read it and check how your blur walks through the image."
+        answers: "Why does the order I read memory in change the speed so much?"
+      - title: "Google Benchmark"
+        url: https://github.com/google/benchmark
+        do: "Benchmark your blur before and after each change."
+        answers: "How do I measure a function's speed reliably?"
+      - title: "Brendan Gregg: Linux perf examples"
+        url: https://www.brendangregg.com/perf.html
+        do: "Record your tool with perf and read the report."
+        answers: "Which function is my program really spending its time in?"
+    exercises:
+      - task: "Loop over the image column by column, then row by row, on a big image in a release build."
+        check: "Row by row is clearly faster, because rows sit next to each other in memory."
+      - task: "Profile the blur before optimising and write down the top three functions."
+        check: "You change the function at the top of the list, and the next benchmark shows the gain there."

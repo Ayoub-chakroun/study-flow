@@ -5,6 +5,22 @@ lang: en
 summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
 outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished tool.
 capstone: A fast file search tool, like a small ripgrep. It starts as the Rust book's minigrep and grows into a tool that searches folders in parallel, skips ignored files, colours matches and ships as a release binary.
+job_ready:
+  expected:
+    - "Be clear about the market: Rust is loved and growing, but most Rust job ads ask for experience, and very few are for juniors. Companies that use Rust hire mainly for systems, infrastructure, blockchain, embedded and back-end work, and often expect you to know another language too."
+    - Write Rust that compiles without fighting the borrow checker, with Result-based errors and no unwrap in real code paths.
+    - Split code into a library and a binary with tests, use crates from the ecosystem and read their docs.
+    - Explain why a piece of code is safe to run on several threads, and measure a speed-up in a release build.
+  portfolio:
+    - "After stages 1 to 3: the guessing game and minigrep. Practice only; everyone who reads the book has these."
+    - "After stages 4 to 6: your search tool with traits, tests, clap and parallel search, with measured times. This is where it starts to count."
+    - "After stage 7: version 1.0 released with binaries, a README with install steps and examples, and CI. This is your main piece."
+    - "A small accepted pull request to a real Rust project, even a docs fix, shows more than another solo tool."
+  reality:
+    - "Rust as your only language is a hard way into a first job. Pair it with a common job language, like Python, TypeScript, Java or C++, and use Rust as the thing that makes you stand out."
+    - "The realistic first doors are internships and junior roles at companies that already use Rust for tools or services, or C++ and systems jobs where Rust knowledge is a plus."
+    - "Open source is the most realistic way to get noticed: Rust projects label beginner issues and reviewers give careful feedback."
+    - "There is very little beginner freelance work in Rust. Command-line tools and small services exist, but clients rarely ask for Rust specifically."
 stages:
   - title: Getting started
     hours: 15

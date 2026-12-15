@@ -5,6 +5,22 @@ lang: en
 summary: C++ is used where speed matters, games, engines, browsers, finance and embedded systems. Modern C++ (C++17 and later) avoids most old memory bugs with smart pointers and the standard library. learncpp.com is the main free guide.
 outcome: write modern, safe and fast C++, build it with CMake, debug it with real tools, and measure its speed.
 capstone: An image tool. It loads PPM images, applies filters (greyscale, blur, edges), resizes, and runs filters in parallel, with tests and timing numbers.
+job_ready:
+  expected:
+    - "C++ jobs are real and steady, in games, engines, embedded systems, finance, browsers and simulation, but juniors are expected to know more than in web work: memory, debugging and performance, not only syntax."
+    - Write modern C++ with RAII, smart pointers and the standard library, with no raw new or delete.
+    - Build with CMake, test with a framework, and find memory bugs with sanitizers and a debugger.
+    - Measure and explain a speed-up with a profiler, and explain what the CPU cache has to do with it.
+  portfolio:
+    - "After stages 1 to 3: the image tool with classes, RAII and a clean sanitizer run. A start, still small."
+    - "After stages 4 and 5: more filters with algorithms and templates, built with CMake and tested in CI. A solid piece."
+    - "After stage 6: the measured speed-up with before and after numbers and a profiler screenshot. Performance work is what C++ employers want to see."
+    - "What makes it count: a README with build steps that work on a fresh machine, tests in CI, and numbers instead of claims."
+  reality:
+    - "Many C++ jobs are in specific fields, like games, embedded, trading or automotive, and each adds its own knowledge. Pick one field and build one project that fits it."
+    - "Game studio C++ jobs are competitive; embedded and industrial software jobs are often easier to enter and more common in many countries."
+    - "Interviews often ask about pointers, copying, virtual functions, memory layout and complexity. Practise explaining them out loud with your own code."
+    - "Beginner freelance work in C++ is rare. Most of it is maintenance of old code or embedded jobs that need hardware experience."
 stages:
   - title: C basics inside C++
     hours: 25

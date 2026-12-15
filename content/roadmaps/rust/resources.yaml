@@ -1,0 +1,126 @@
+# Deep resources for the Rust track, one card per topic or stage.
+# A card with "stage" belongs to that stage (counted from 1) and needs a "title".
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: rust-cargo-basics
+    how: "Cargo creates the project, downloads dependencies listed in Cargo.toml, builds and runs your code, and runs the tests. Rust checks types at compile time and variables can't change unless you write mut, so many bugs that crash other languages at run time become compile errors here. Read each error fully: the compiler usually tells you the fix."
+    resources:
+      - title: "The Rust book: Hello, Cargo!"
+        url: https://doc.rust-lang.org/book/ch01-03-hello-cargo.html
+        do: "Read chapters 1 to 3 and type every example yourself."
+        answers: "What does cargo do, and how is a Rust project laid out?"
+      - title: "Rustlings"
+        url: https://github.com/rust-lang/rustlings
+        do: "Install it and do the exercises for each chapter right after reading it."
+        answers: "Can I write Rust without copying, one small fix at a time?"
+    exercises:
+      - task: "Declare `let x = 5;` then write `x = 6;` and build."
+        check: "The compiler refuses with 'cannot assign twice to immutable variable' and suggests making it `let mut x`."
+      - task: "In the guessing game, parse the input with `.parse()` without saying the type."
+        check: "It doesn't compile ('type annotations needed'), because Rust can't guess which number type you want. Write `let guess: u32`."
+  - topic: rust-ownership
+    how: "Every value has one owner, and the value is freed when the owner goes out of scope, so there's no garbage collector and no free. Assigning a String moves it: the old name can't be used any more. Instead you lend it with references, either many read-only ones (&) or exactly one mutable one (&mut), never both at once. That rule is what makes data races and use-after-free impossible in safe Rust."
+    resources:
+      - title: "The Rust book: What is ownership?"
+        url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+        do: "Read chapter 4 slowly, drawing the stack and heap for each example."
+        answers: "Who frees a value, and when?"
+      - title: "The Rust book: References and borrowing"
+        url: https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html
+        do: "Read it, then rewrite your functions to take &str instead of String."
+        answers: "Why can't I have a mutable and a shared reference at the same time?"
+    exercises:
+      - task: "Run `let s = String::from(\"hi\"); let t = s; println!(\"{s}\");`."
+        check: "Error E0382, borrow of moved value: s moved into t. Use `let t = &s;` or `s.clone()`."
+      - task: "Take `let first = &v[0];`, then call `v.push(4);`, then print first."
+        check: "Error E0502. push may move the vector's memory, which would leave first pointing at freed memory, so Rust refuses."
+  - topic: rust-enums-errors
+    how: "An enum is a value that is one of several variants, and each variant can carry data. Option replaces null and Result replaces exceptions, and match makes you handle every variant, so you can't forget the error case. The ? operator returns the error early from a function that returns a Result, which keeps code short without hiding failures."
+    resources:
+      - title: "The Rust book: Enums and pattern matching"
+        url: https://doc.rust-lang.org/book/ch06-00-enums.html
+        do: "Read chapter 6 and rewrite one of your if chains as a match."
+        answers: "How do Option and match replace null checks?"
+      - title: "The Rust book: Recoverable errors with Result"
+        url: https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html
+        do: "Read it, then use ? everywhere in minigrep instead of unwrap."
+        answers: "When should I return an error and when should I panic?"
+    exercises:
+      - task: "Add a new variant to an enum you match on, and build without changing the match."
+        check: "Error E0004, non-exhaustive patterns. The compiler lists the variant you forgot."
+      - task: "Use `?` on a file read inside `fn main()`."
+        check: "It doesn't compile until main returns a Result, for example `Result<(), Box<dyn std::error::Error>>`."
+  - topic: inheritance-polymorphism
+    how: "Rust has no inheritance. A trait lists methods a type promises to have, and any type can implement it. Generics with trait bounds are resolved at compile time and are as fast as hand-written code; a Box<dyn Trait> picks the method at run time, which lets you keep different types in one list."
+    resources:
+      - title: "The Rust book: Traits"
+        url: https://doc.rust-lang.org/book/ch10-02-traits.html
+        do: "Read chapter 10, then design your search options as one trait."
+        answers: "How do traits give shared behaviour without inheritance?"
+      - title: "The Rust book: Trait objects"
+        url: https://doc.rust-lang.org/book/ch18-02-trait-objects.html
+        do: "Read it and compare with the generic version you wrote."
+        answers: "When do I need dyn Trait instead of generics?"
+    exercises:
+      - task: "Write a `Matcher` trait with `fn matches(&self, line: &str) -> bool`, implement it for case-insensitive and whole-word search, and keep them in one `Vec<Box<dyn Matcher>>`."
+        check: "One loop calls matches on every item, and adding a new mode means adding a type, not editing the loop."
+      - task: "Try to put two different matcher types in a `Vec<impl Matcher>`."
+        check: "It doesn't compile: a Vec holds one concrete type. You need Box<dyn Matcher> for a mixed list."
+  - topic: rust-modules-testing
+    how: "A crate is a library or a program; modules organise code inside it, and pub decides what other modules can use. Unit tests live next to the code in a #[cfg(test)] module and can test private functions; integration tests in the tests folder use your library like an outside user would. That is why a tool is easier to test when main.rs is tiny and the logic lives in lib.rs."
+    resources:
+      - title: "The Rust book: Packages, crates and modules"
+        url: https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html
+        do: "Read chapter 7, then split your tool into lib.rs and main.rs."
+        answers: "How do crates, modules and pub fit together?"
+      - title: "The Rust book: Writing automated tests"
+        url: https://doc.rust-lang.org/book/ch11-00-testing.html
+        do: "Read chapter 11 and write one unit test and one integration test."
+        answers: "Where do unit and integration tests go, and what can each see?"
+      - title: "clap documentation"
+        url: https://docs.rs/clap/latest/clap/
+        do: "Use the derive tutorial to replace your hand-written argument parsing."
+        answers: "How do I get proper flags, help text and errors for free?"
+    exercises:
+      - task: "Write an integration test in tests/ that calls a function from your crate before you add lib.rs."
+        check: "It can't find the function: integration tests only reach a library crate's public items, not a binary."
+      - task: "Make a helper function private and test it from a unit test in the same file."
+        check: "It works, because unit tests are inside the module. The integration test can't call it."
+  - topic: rust-concurrency
+    how: "Threads in Rust can only share data that is safe to share, and the compiler checks it with two marker traits: Send (can move to another thread) and Sync (can be shared). Shared ownership across threads uses Arc, and shared changes go behind a Mutex. Data-parallel work, like searching many files, is often one line with the rayon crate."
+    resources:
+      - title: "The Rust book: Fearless concurrency"
+        url: https://doc.rust-lang.org/book/ch16-00-concurrency.html
+        do: "Read chapter 16 and run every example."
+        answers: "How does the compiler stop data races?"
+      - title: "Mara Bos: Rust Atomics and Locks (free online)"
+        url: https://mara.nl/atomics/
+        do: "Read chapters 1 and 2 once the book's chapter feels clear."
+        answers: "What really happens under Mutex and Arc?"
+      - title: "rayon documentation"
+        url: https://docs.rs/rayon/latest/rayon/
+        do: "Change one iter() to par_iter() in your search and measure."
+        answers: "How do I spread work over all cores without writing threads?"
+    exercises:
+      - task: "Move an `Rc<Vec<String>>` into `thread::spawn`."
+        check: "It doesn't compile: Rc cannot be sent between threads safely. Use Arc."
+      - task: "Search a big folder with iter() and with par_iter(), three times each, in --release mode."
+        check: "par_iter is faster on a multi-core machine, but less than cores times faster, because reading the disk is shared."
+  - stage: 7
+    title: "Finish and release a tool"
+    how: "A release is a tagged version people can install without building it. Build with --release for real speed, follow semantic versioning so 1.0 means the interface is stable, and let a CI pipeline build binaries for each operating system when you push a tag. A README with install steps and an example matters as much as the code."
+    resources:
+      - title: "Command Line Applications in Rust: Packaging"
+        url: https://rust-cli.github.io/book/tutorial/packaging.html
+        do: "Read the whole short book, then follow the packaging chapter."
+        answers: "How do I ship a Rust tool people can install?"
+      - title: "The Cargo book: Publishing on crates.io"
+        url: https://doc.rust-lang.org/cargo/reference/publishing.html
+        do: "Read it even if you only release on GitHub, for the metadata and versioning."
+        answers: "What does a well-described, versioned crate need?"
+    exercises:
+      - task: "Time your tool on a big folder with a debug build and with `cargo build --release`."
+        check: "The release build is many times faster. Never measure or ship a debug build."
+      - task: "Download your own release binary on a clean machine or container and run it."
+        check: "It runs without Rust installed, and `--help` and `--version` show the right text."
