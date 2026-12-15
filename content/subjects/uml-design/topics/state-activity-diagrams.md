@@ -149,59 +149,379 @@ It is a variant of the state diagram. It shows the **flow of activities** of a m
 | driven by events | transitions fire on completion |
 | one per class | one per method or use case |
 
-### Common mistakes
+### Writing a transition
 
-- Drawing a state diagram for several classes.
-- Using an activity diagram to show the life of an object.
+The full label of a transition is `event [guard] / action`. Each part is optional except, usually, the event.
 
-## Learn (beginner)
+- The **event** fires the transition: `move`, `checkmate`, `after(30 s)`.
+- The **guard** is a condition in brackets. The transition fires only if it is true: `[valid]`.
+- The **action** after the slash runs during the transition, quickly: `/ whiteWins`.
 
-### A state is "what I'm doing right now"
+A **self-transition** goes out of a state and back into it. A wrong PIN in the state `Locked` can loop back to `Locked` with `/ countTry`.
 
-Think about a phone. It can be **off**, **locked**, **unlocked** or **in a call**. Those are states. Pressing the power button, entering a PIN, or receiving a call are events. Each event may move the phone to another state.
+A state can also do things while you are in it. `entry / action` runs on entering, `exit / action` on leaving, and `do / activity` runs as long as you stay.
 
-### Draw it like a board game
+```mermaid
+stateDiagram-v2
+  [*] --> WhiteTurn
+  WhiteTurn --> BlackTurn : whiteMove
+  BlackTurn --> WhiteTurn : blackMove
+  WhiteTurn --> [*] : checkmate [valid] / whiteWins
+  BlackTurn --> [*] : checkmate [valid] / blackWins
+```
 
-Each state is a square. Each arrow is a move you may make, written with the event that allows it. The black dot is the start square. The circle with a dot is the finish.
+<p class="caption">If the checkmate is not valid, the guard is false and the state does not change.</p>
 
-### Four kinds of event
+### Composite states: one arrow instead of many
 
-- A **signal** is a message that arrives, like a button press.
-- A **call** is someone using one of the object's methods.
-- A **change** is "when the battery drops below 10 percent".
-- A **time** event is "after 30 seconds".
+A **composite state** (or superstate) is a state that contains other states. A transition that leaves the composite state leaves from any state inside it.
 
-### One class, one diagram
+This saves arrows. In the 2026 exam, four end-of-career events can happen while the person is active, on leave or on sick leave. Drawn one by one, that is 12 arrows. With a composite state `InCareer` around the three states, it is 4 arrows.
 
-A state diagram is about one class only. A `Order` class can have its own diagram. A `Customer` class gets a different one.
+```mermaid
+stateDiagram-v2
+  [*] --> InCareer : hiring
+  state InCareer {
+    [*] --> Active
+    Active --> OnLeave : annualLeave
+    OnLeave --> Active : leaveEnds
+    Active --> SickLeave : sickness
+    SickLeave --> Active : recovery
+  }
+  InCareer --> Resigned : resignation
+  InCareer --> Retired : retirement
+  Resigned --> [*]
+  Retired --> [*]
+```
 
-### Activity diagram: a recipe
+<p class="caption">The arrow from InCareer leaves from Active, OnLeave or SickLeave alike.</p>
 
-Where a state diagram follows an object through its life, an activity diagram is like a **recipe**. It lists steps in order, with forks for decisions, such as "if the item is in stock". When one step ends, the next starts by itself.
+### From a text to a state diagram
 
-### Which one to draw?
+1. Find the object the diagram is about. It is one class.
+2. List the situations the text names ("is active", "on leave", "white's turn"). Each is a state.
+3. List the events ("a move", "sickness", "resignation"). Each event gives one or more transitions.
+4. Conditions ("if it is validated") become guards. Things that "are triggered" become actions after `/`.
+5. Mark the initial state. Add a final state only if the object's life ends.
+6. If several states share the same exit, group them in a composite state.
 
-- "What can happen to this object over time?" Draw a state diagram.
-- "What are the steps of this process?" Draw an activity diagram.
+<details><summary>Check yourself: "the end of the game can be asked from white's turn or black's turn, and leads to a draw". How many arrows without a composite state?</summary>
 
-### Mistakes students make
-
-- Forgetting the event on a transition.
-- Confusing a decision (one path taken) with a fork (all paths at once).
-
-### Check yourself
-
-How many classes does one state diagram belong to?
-
-<details><summary>Answer</summary>
-
-Exactly one.
+Two: `WhiteTurn --> [*] : stalemate / draw` and `BlackTurn --> [*] : stalemate / draw`. With a composite state `Playing` around both turns, it is one arrow.
 
 </details>
 
+### Activity diagrams in detail
+
+An activity diagram reads like a flowchart, with these nodes:
+
+| Node | Drawn as | Use |
+| --- | --- | --- |
+| start / end | black dot / dot in a circle | where the flow begins and stops |
+| action | rounded box | one step, named with a verb |
+| decision | diamond, one way out per guard | "if": only one path is taken |
+| merge | diamond, several ways in | the paths meet again ("in all cases") |
+| fork | thick bar, one in, several out | steps that run at the same time |
+| join | thick bar, several in, one out | wait until all parallel steps end |
+| swimlane | a column per actor | who does each step |
+
+A **loop** is just an arrow back to an earlier action. "If there are errors, go back to (a)" is a decision whose "yes" arrow returns to the editing step.
+
+### From a text to an activity diagram
+
+1. Each verb of the process becomes an action, in the text's order.
+2. "If ..." gives a decision. Write a guard on each way out: `[yes]`, `[no]`.
+3. "In all cases", "then, either way" gives a merge before the next action.
+4. "Go back to", "start again" gives an arrow back up.
+5. "At the same time", "in parallel" gives a fork, and later a join.
+6. If the text names actors, draw one swimlane each and put each action in the lane of who does it.
+
+<details><summary>Check yourself: "If the car is under guarantee, enter the request date. In all cases, enter the reception date." What do you draw?</summary>
+
+A decision `[under guarantee]` / `[not under guarantee]`. The yes branch has "Enter request date". Both branches meet in a merge, then "Enter reception date" follows.
+
+</details>
+
+### Worked example: a rental bike
+
+**Task.** Draw the state diagram of a rental bike. A new bike is available. When a client rents it, it is rented; when it is returned, it is available again. If a check finds a fault, it goes to repair, and comes back available when repaired. A bike can be stolen or scrapped whether it is available, rented or in repair. If a rental lasts more than 24 hours, the client is charged a fee.
+
+**Step 1: the object.** One class: `Bike`.
+
+**Step 2: the states.** `Available`, `Rented`, `InRepair`. Stolen and scrapped end the bike's life, so they lead to final states.
+
+**Step 3: the events.** `rent`, `return`, `faultFound`, `repaired`, `stolen`, `scrapped`, and a time event `after(24 h)`.
+
+**Step 4: the shared exits.** Stolen and scrapped can happen from all three states. Group them in a composite state `InService` and draw each event once.
+
+**Step 5: the fee.** `after(24 h)` in `Rented` is a self-transition with the action `/ chargeFee`. The bike stays rented.
+
+```mermaid
+stateDiagram-v2
+  [*] --> InService
+  state InService {
+    [*] --> Available
+    Available --> Rented : rent
+    Rented --> Available : return
+    Rented --> Rented : after(24 h) / chargeFee
+    Available --> InRepair : faultFound
+    InRepair --> Available : repaired
+  }
+  InService --> Stolen : stolen
+  InService --> Scrapped : scrapped
+  Stolen --> [*]
+  Scrapped --> [*]
+```
+
+<p class="caption">Two exit arrows on InService replace six separate arrows.</p>
+
+**Check the result.** Every situation in the text is a state. Every event is on an arrow. The fee does not change the state, so it is a self-transition with an action.
+
+### Worked example: a leave request with swimlanes
+
+**Task.** An employee fills in a leave request. The manager studies it. If refused, the employee is told and the process ends. If accepted, HR updates the leave balance and, at the same time, the manager updates the team calendar. When both are done, the employee is told the leave is approved.
+
+**Step 1: the lanes.** Three actors: Employee, Manager, HR.
+
+**Step 2: the actions in order.** Fill in request (Employee), study request (Manager), then a decision.
+
+**Step 3: the parallel part.** "At the same time" gives a fork: HR updates the balance while the manager updates the calendar. A join waits for both before the employee is told.
+
+```mermaid
+flowchart TD
+  subgraph E["Employee"]
+    S((start)) --> A[Fill in leave request]
+    N[Receive refusal] --> X((end))
+    OK[Receive approval] --> Y((end))
+  end
+  subgraph M["Manager"]
+    A --> B[Study request]
+    B --> D{Accepted?}
+    D -- no --> N
+    D -- yes --> F[fork]
+    F --> C[Update team calendar]
+  end
+  subgraph H["HR"]
+    F --> U[Update leave balance]
+  end
+  C --> J[join]
+  U --> J
+  J --> OK
+```
+
+<p class="caption">Mermaid has no black bar, so the nodes fork and join stand for the two thick bars.</p>
+
+**Check the result.** Each action sits in the lane of the actor who does it. Only one branch of the decision runs. The join waits for both parallel actions.
+
+### Common mistakes
+
+- **Drawing one state per event.** A state is a situation that lasts; an event is the instant that changes it.
+- **Forgetting the event on a transition.** Only activity diagrams have automatic transitions.
+- **Repeating the same exit from every state.** Use a composite state and draw the exit once.
+- **Writing the condition as an event.** "If it is valid" is a guard `[valid]`, not an event.
+- **Confusing a decision with a fork.** A decision takes one path; a fork takes all paths at once.
+- **Forgetting the merge after "in all cases".** Without it the branches never meet.
+- **Putting an action in the wrong lane.** Ask who does it, not who benefits from it.
+
 ### In one sentence
 
-A state diagram follows one object through its life, and an activity diagram shows the steps of a process.
+A state diagram follows one object through `event [guard] / action` arrows; an activity diagram follows a process through decisions, merges, forks and swimlanes.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Draw the state diagram of one object from a short text.
+- Write a transition label `event [guard] / action` correctly.
+- Use a composite state to avoid repeating arrows.
+- Draw an activity diagram with decisions, merges, loops back, forks and swimlanes.
+- Choose which of the two diagrams a question needs.
+
+### Step 1: states and events
+
+A **state** is a situation that lasts for a while, like a phone being "locked". An **event** is something that happens at one instant, like "PIN entered". Events move the object from one state to another.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Locked
+  Locked --> Unlocked : pinOk
+  Unlocked --> Locked : after(30 s)
+```
+
+Line by line: the black dot points to `Locked`, the state at the start. A correct PIN moves the phone to `Unlocked`. After 30 seconds without use, it goes back to `Locked`.
+
+<details><summary>Try it: is "the phone rings" a state or an event?</summary>
+
+An event: it happens at one instant. "Ringing", the period while the phone rings, could be a state.
+
+</details>
+
+### Step 2: the full transition label
+
+A transition label has three parts: `event [guard] / action`.
+
+- The **event** is what happens.
+- The **guard**, in brackets, is a condition. The arrow is taken only if it is true.
+- The **action**, after the slash, is a short thing done while moving.
+
+Example: `checkmate [valid] / whiteWins`. Line by line: a player asks for checkmate; the game moves on only if the checkmate is valid; then it runs `whiteWins`.
+
+<details><summary>Try it: "when the PIN is wrong for the third time, the phone blocks the SIM". Label the arrow.</summary>
+
+`wrongPin [third try] / blockSim`. The event is the wrong PIN, the guard is "third try", and blocking the SIM is the action.
+
+</details>
+
+### Step 3: start and end
+
+Every state diagram has one **initial state**, a black dot. Its arrow points to the first real state.
+
+A **final state** is a dot inside a circle. Draw it only when the object's life ends, like a game that finishes. A season or a traffic light never ends, so it has no final state.
+
+<details><summary>Try it: does a chess game have a final state? And a traffic light?</summary>
+
+The game, yes: it ends with a win or a draw. The traffic light, no: it cycles forever.
+
+</details>
+
+### Step 4: grouping states
+
+When the same event can happen from several states, you can put those states in a box: a **composite state**. One arrow from the box means "from any state inside".
+
+```mermaid
+stateDiagram-v2
+  [*] --> Working
+  state Working {
+    [*] --> Active
+    Active --> OnLeave : leave
+    OnLeave --> Active : back
+  }
+  Working --> Retired : retirement
+  Retired --> [*]
+```
+
+Line by line: the person starts active and can go on leave and come back. Retirement can happen in either situation, so one arrow leaves the `Working` box.
+
+<details><summary>Try it: three states and four end events. How many end arrows with and without a box?</summary>
+
+Without: 3 × 4 = 12 arrows. With a composite state: 4 arrows, one per event.
+
+</details>
+
+### Step 5: an activity diagram is a recipe
+
+An **activity diagram** shows the steps of a process, like a recipe. Each **action** is a box named with a verb. Arrows go from one action to the next, with no event written: the next step starts when the previous one ends.
+
+```mermaid
+flowchart TD
+  S((start)) --> A[Edit code]
+  A --> B[Compile code]
+  B --> E((end))
+```
+
+Line by line: start, edit the code, compile it, end. Each arrow fires as soon as the step before it is done.
+
+<details><summary>Try it: why is there no event on these arrows?</summary>
+
+In an activity diagram, a transition fires automatically when the action ends. Events belong to state diagrams.
+
+</details>
+
+### Step 6: decisions, merges and going back
+
+A **decision** is a diamond with one way in and several ways out, each with a guard. A **merge** is a diamond where several paths meet again. An arrow back to an earlier action makes a **loop**.
+
+```mermaid
+flowchart TD
+  A[Compile code] --> D{Errors?}
+  D -- yes --> E[Edit code]
+  E --> A
+  D -- no --> L[Link]
+```
+
+Line by line: after compiling, test for errors. If there are some, edit the code and compile again. If not, go on to linking.
+
+<details><summary>Try it: what does "in all cases, enter the dates" tell you to draw?</summary>
+
+A merge: the branches of the previous decision meet in one diamond, then "Enter the dates" follows once.
+
+</details>
+
+### Step 7: forks, joins and swimlanes
+
+A **fork** is a thick bar that starts several actions at the same time. A **join** is a thick bar that waits until all of them are finished. A **swimlane** is a column for one actor; each action goes in the lane of who does it.
+
+Example: after "Accept order", a fork starts "Pack items" (warehouse lane) and "Send invoice" (accounting lane). A join waits for both before "Ship order".
+
+<details><summary>Try it: "the tester runs the unit tests". Which lane does the action go in?</summary>
+
+The tester's lane. Each action sits in the lane of the actor who performs it.
+
+</details>
+
+### Exam recipe: state diagram from a text
+
+1. Name the one class the diagram is about.
+2. Write each situation of the text as a state.
+3. Draw the initial dot to the first state, and a final state only if the life ends.
+4. For each event, draw an arrow from every state where it can happen.
+5. Add guards for "if" conditions and `/ action` for things "triggered".
+6. If an event leaves from several states, wrap them in a composite state and draw it once.
+
+### Exam recipe: activity diagram from a text
+
+1. If actors are named, draw one swimlane each.
+2. Turn each verb into an action, in order, in the right lane.
+3. Each "if" gives a decision with a guard on every way out.
+4. "In all cases" gives a merge; "go back to" gives an arrow back.
+5. "At the same time" gives a fork and, later, a join.
+6. End with the final node.
+
+### Exam recipe: which diagram?
+
+1. "The life of an object", "the states of", events: state diagram.
+2. "The steps of", "the process", "draw it with lanes": activity diagram.
+
+### Exam-style exercise, solved slowly
+
+**Text.** A parcel is registered, then prepared. When it is handed to the carrier it is in transit. On arrival it is out for delivery. If the client is home, it is delivered. If not, a notice is left and the parcel waits at the pick-up point; it is delivered when the client collects it, or returned to the sender after 10 days. A parcel can be lost at any moment between registration and delivery. Draw the state diagram of `Parcel`.
+
+**Decision 1: the states.** `Prepared`, `InTransit`, `OutForDelivery`, `AtPickupPoint`. Delivered, returned and lost end the parcel's journey, so each leads to the final state.
+
+**Decision 2: the events and guards.** `handedToCarrier`, `arrived`, `deliveryAttempt [client home]`, `deliveryAttempt [client absent] / leaveNotice`, `collected`, `after(10 days)`, `lost`.
+
+**Decision 3: the shared exit.** "Lost at any moment" applies to all four states. Wrap them in a composite state `OnTheWay` and draw `lost` once.
+
+```mermaid
+stateDiagram-v2
+  [*] --> OnTheWay : registered
+  state OnTheWay {
+    [*] --> Prepared
+    Prepared --> InTransit : handedToCarrier
+    InTransit --> OutForDelivery : arrived
+    OutForDelivery --> AtPickupPoint : deliveryAttempt [client absent] / leaveNotice
+  }
+  OutForDelivery --> Delivered : deliveryAttempt [client home]
+  AtPickupPoint --> Delivered : collected
+  AtPickupPoint --> Returned : after(10 days)
+  OnTheWay --> Lost : lost
+  Delivered --> [*]
+  Returned --> [*]
+  Lost --> [*]
+```
+
+<p class="caption">Two arrows from OutForDelivery share the same event; their guards decide which one is taken.</p>
+
+**Check.** Each situation is a state, each event is on an arrow. The two guards on `deliveryAttempt` cannot both be true. `after(10 days)` counts from entering `AtPickupPoint`.
+
+### Remember this
+
+- A state lasts; an event happens at one instant.
+- Label: `event [guard] / action`.
+- One state diagram is about one class.
+- A shared exit from several states: use a composite state.
+- Activity: decision takes one path, fork takes all; merge and join bring them back.
+- Swimlanes: each action in the lane of who does it.
 
 ## Key points
 
@@ -236,6 +556,24 @@ A: The end of the previous activity. It is automatic.
 
 Q: What are swimlanes?
 A: Columns or rows that show which actor or part is responsible for each activity.
+
+Q: What are the three parts of a transition label?
+A: `event [guard] / action`: what happens, the condition that must be true, and the short action done while moving.
+
+Q: What is a composite state for?
+A: To group states that share the same exit, so the exit arrow is drawn once from the group.
+
+Q: What is a self-transition?
+A: An arrow that leaves a state and comes back to it, often with an action (`after(24 h) / chargeFee`).
+
+Q: Decision versus merge in an activity diagram?
+A: A decision splits the flow into paths with guards, only one is taken. A merge brings those paths back together.
+
+Q: Fork versus join?
+A: A fork starts several actions at the same time. A join waits until all of them are finished.
+
+Q: How do you draw "if there are errors, go back to editing" in an activity diagram?
+A: A decision after the step, with the `[errors]` arrow going back up to the editing action.
 
 ## Quiz
 
@@ -276,5 +614,19 @@ A: Columns or rows that show which actor or part is responsible for each activit
    <details><summary>Solution</summary>
 
    Start, then "Enter login and password", then a decision "Correct?". If yes, "Show home page" then End. If no, "Show error" and go back to "Enter login and password".
+
+   </details>
+
+3. A hotel room is free. When it is booked it is reserved; when the guest checks in it is occupied. At check-out it goes to cleaning, then becomes free when cleaning is done. A booking cancelled before check-in makes the room free again. Whether free, reserved or in cleaning, the room can be closed for works, and it reopens free. Draw the state diagram of `Room`.
+   <details><summary>Solution</summary>
+
+   States `Free`, `Reserved`, `Occupied`, `Cleaning`, `ClosedForWorks`. Arrows: `Free -> Reserved : booked`, `Reserved -> Occupied : checkIn`, `Reserved -> Free : cancelled`, `Occupied -> Cleaning : checkOut`, `Cleaning -> Free : cleaningDone`. Put `Free`, `Reserved` and `Cleaning` in a composite state `Open`, with `Open -> ClosedForWorks : closeForWorks` and `ClosedForWorks -> Open : reopen`. A room is never destroyed, so there is no final state.
+
+   </details>
+
+4. A client orders online. The site checks the stock. If a product is missing, the client is told and the process ends. Otherwise the client pays. If the payment fails, the client may pay again. When the payment succeeds, the warehouse prepares the parcel and, at the same time, the accounting sends the invoice. When both are done, the warehouse ships the parcel. Draw the activity diagram with lanes Client, Site, Warehouse, Accounting.
+   <details><summary>Solution</summary>
+
+   Client lane: start, "Place order". Site lane: "Check stock", decision `[missing]` to "Tell client" then end, `[in stock]` to Client lane "Pay". Site lane: "Check payment", decision `[failed]` back to "Pay", `[ok]` to a fork. Warehouse lane: "Prepare parcel". Accounting lane: "Send invoice". A join after both, then Warehouse lane "Ship parcel", then end.
 
    </details>

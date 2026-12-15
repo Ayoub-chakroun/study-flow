@@ -146,59 +146,379 @@ C'est une variante du diagramme d'états. Il montre le **flux d'activités** d'u
 | piloté par des événements | les transitions se déclenchent à la fin de l'activité |
 | un par classe | un par méthode ou cas d'utilisation |
 
-### Erreurs fréquentes
+### Écrire une transition
 
-- Dessiner un diagramme d'états pour plusieurs classes.
-- Utiliser un diagramme d'activités pour montrer la vie d'un objet.
+L'étiquette complète d'une transition est `evenement [garde] / action`. Chaque partie est facultative, sauf en général l'événement.
 
-## Learn (beginner)
+- L'**événement** déclenche la transition : `deplacement`, `echecEtMat`, `after(30 s)`.
+- La **garde** est une condition entre crochets. La transition se fait seulement si elle est vraie : `[valide]`.
+- L'**action** après la barre s'exécute pendant la transition, rapidement : `/ blancsGagnants`.
 
-### Un état, c'est « ce que je fais en ce moment »
+Une **transition réflexive** sort d'un état et y revient. Un code PIN faux dans l'état `Verrouille` peut revenir sur `Verrouille` avec `/ compterEssai`.
 
-Pense à un téléphone. Il peut être **éteint**, **verrouillé**, **déverrouillé** ou **en appel**. Ce sont des états. Appuyer sur le bouton d'allumage, saisir un code PIN ou recevoir un appel sont des événements. Chaque événement peut faire passer le téléphone dans un autre état.
+Un état peut aussi faire des choses pendant qu'on y est. `entry / action` s'exécute en entrant, `exit / action` en sortant, et `do / activite` dure tant qu'on reste.
 
-### Dessine-le comme un jeu de plateau
+```mermaid
+stateDiagram-v2
+  [*] --> TourBlancs
+  TourBlancs --> TourNoirs : deplacementBlanc
+  TourNoirs --> TourBlancs : deplacementNoir
+  TourBlancs --> [*] : echecEtMat [valide] / blancsGagnants
+  TourNoirs --> [*] : echecEtMat [valide] / noirsGagnants
+```
 
-Chaque état est une case. Chaque flèche est un déplacement possible, écrit avec l'événement qui le permet. Le point noir est la case de départ. Le cercle avec un point est l'arrivée.
+<p class="caption">Si l'échec et mat n'est pas valide, la garde est fausse et l'état ne change pas.</p>
 
-### Quatre types d'événement
+### États composites : une flèche au lieu de plusieurs
 
-- Un **signal** est un message qui arrive, comme un appui sur un bouton.
-- Un **appel** est quelqu'un qui utilise une des méthodes de l'objet.
-- Un **changement** est « quand la batterie descend sous 10 % ».
-- Un événement **temporel** est « après 30 secondes ».
+Un **état composite** (ou super-état) est un état qui contient d'autres états. Une transition qui sort de l'état composite sort de n'importe quel état qu'il contient.
 
-### Une classe, un diagramme
+On gagne des flèches. Dans l'examen 2026, quatre événements de fin de carrière peuvent arriver quand la personne est active, en congé ou en arrêt. Dessinés un par un, cela fait 12 flèches. Avec un état composite `EnCarriere` autour des trois états, cela fait 4 flèches.
 
-Un diagramme d'états ne concerne qu'une seule classe. Une classe `Commande` peut avoir son propre diagramme. Une classe `Client` en a un autre.
+```mermaid
+stateDiagram-v2
+  [*] --> EnCarriere : recrutement
+  state EnCarriere {
+    [*] --> Active
+    Active --> EnConge : congeAnnuel
+    EnConge --> Active : finConge
+    Active --> Arret : maladie
+    Arret --> Active : guerison
+  }
+  EnCarriere --> Demission : demission
+  EnCarriere --> Retraite : retraite
+  Demission --> [*]
+  Retraite --> [*]
+```
 
-### Le diagramme d'activités : une recette
+<p class="caption">La flèche qui part de EnCarriere part aussi bien de Active, EnConge ou Arret.</p>
 
-Alors qu'un diagramme d'états suit un objet tout au long de sa vie, un diagramme d'activités ressemble à une **recette**. Il liste les étapes dans l'ordre, avec des embranchements pour les décisions, comme « si l'article est en stock ». Quand une étape se termine, la suivante commence toute seule.
+### D'un texte à un diagramme d'états
 
-### Lequel dessiner ?
+1. Trouve l'objet dont parle le diagramme. C'est une seule classe.
+2. Liste les situations que le texte cite (« est en activité », « en congé », « tour des blancs »). Chacune est un état.
+3. Liste les événements (« un déplacement », « une maladie », « une démission »). Chaque événement donne une ou plusieurs transitions.
+4. Les conditions (« s'il est validé ») deviennent des gardes. Ce qui est « déclenché » devient une action après `/`.
+5. Marque l'état initial. Ajoute un état final seulement si la vie de l'objet se termine.
+6. Si plusieurs états ont la même sortie, regroupe-les dans un état composite.
 
-- « Que peut-il arriver à cet objet au fil du temps ? » Dessine un diagramme d'états.
-- « Quelles sont les étapes de ce processus ? » Dessine un diagramme d'activités.
+<details><summary>Vérifie-toi : « le pat peut être demandé au tour des blancs ou au tour des noirs, et mène à une égalité ». Combien de flèches sans état composite ?</summary>
 
-### Erreurs des étudiants
-
-- Oublier l'événement sur une transition.
-- Confondre une décision (un seul chemin pris) avec un débranchement (tous les chemins en même temps).
-
-### Vérifie-toi
-
-À combien de classes appartient un diagramme d'états ?
-
-<details><summary>Réponse</summary>
-
-Exactement une.
+Deux : `TourBlancs --> [*] : pat / egalite` et `TourNoirs --> [*] : pat / egalite`. Avec un état composite `EnJeu` autour des deux tours, c'est une seule flèche.
 
 </details>
 
+### Le diagramme d'activités en détail
+
+Un diagramme d'activités se lit comme un organigramme, avec ces nœuds :
+
+| Nœud | Dessin | Usage |
+| --- | --- | --- |
+| début / fin | point noir / point dans un cercle | où le flot commence et s'arrête |
+| action | boîte arrondie | une étape, nommée par un verbe |
+| décision | losange, une sortie par garde | « si » : un seul chemin est pris |
+| fusion | losange, plusieurs entrées | les chemins se rejoignent (« dans tous les cas ») |
+| fourche (fork) | barre épaisse, une entrée, plusieurs sorties | des étapes qui se font en même temps |
+| jonction (join) | barre épaisse, plusieurs entrées, une sortie | attendre que toutes les étapes parallèles finissent |
+| couloir | une colonne par acteur | qui fait chaque étape |
+
+Une **boucle** est juste une flèche qui remonte vers une action précédente. « S'il y a des erreurs, on retourne en (a) » est une décision dont la sortie « oui » revient à l'étape d'édition.
+
+### D'un texte à un diagramme d'activités
+
+1. Chaque verbe du processus devient une action, dans l'ordre du texte.
+2. « Si ... » donne une décision. Écris une garde sur chaque sortie : `[oui]`, `[non]`.
+3. « Dans tous les cas », « ensuite, quoi qu'il arrive » donne une fusion avant l'action suivante.
+4. « On retourne en », « on recommence » donne une flèche qui remonte.
+5. « En même temps », « en parallèle » donne une fourche, puis plus loin une jonction.
+6. Si le texte cite des acteurs, dessine un couloir par acteur et mets chaque action dans le couloir de celui qui la fait.
+
+<details><summary>Vérifie-toi : « Si la voiture est sous garantie, saisir la date de demande. Dans tous les cas, saisir la date de réception. » Que dessines-tu ?</summary>
+
+Une décision `[sous garantie]` / `[pas sous garantie]`. La branche oui contient « Saisir la date de demande ». Les deux branches se rejoignent dans une fusion, puis vient « Saisir la date de réception ».
+
+</details>
+
+### Exemple résolu : un vélo de location
+
+**Énoncé.** Dessine le diagramme d'états d'un vélo de location. Un vélo neuf est disponible. Quand un client le loue, il est loué ; quand il est rendu, il est de nouveau disponible. Si un contrôle trouve une panne, il part en réparation, et revient disponible une fois réparé. Un vélo peut être volé ou mis à la casse, qu'il soit disponible, loué ou en réparation. Si une location dure plus de 24 heures, le client paie une pénalité.
+
+**Étape 1 : l'objet.** Une seule classe : `Velo`.
+
+**Étape 2 : les états.** `Disponible`, `Loue`, `EnReparation`. Volé et mis à la casse terminent la vie du vélo, donc ils mènent à des états finaux.
+
+**Étape 3 : les événements.** `louer`, `rendre`, `panneTrouvee`, `repare`, `vol`, `casse`, et un événement temporel `after(24 h)`.
+
+**Étape 4 : les sorties communes.** Le vol et la casse peuvent arriver depuis les trois états. Regroupe-les dans un état composite `EnService` et dessine chaque événement une fois.
+
+**Étape 5 : la pénalité.** `after(24 h)` dans `Loue` est une transition réflexive avec l'action `/ facturerPenalite`. Le vélo reste loué.
+
+```mermaid
+stateDiagram-v2
+  [*] --> EnService
+  state EnService {
+    [*] --> Disponible
+    Disponible --> Loue : louer
+    Loue --> Disponible : rendre
+    Loue --> Loue : after(24 h) / facturerPenalite
+    Disponible --> EnReparation : panneTrouvee
+    EnReparation --> Disponible : repare
+  }
+  EnService --> Vole : vol
+  EnService --> Casse : casse
+  Vole --> [*]
+  Casse --> [*]
+```
+
+<p class="caption">Deux flèches de sortie sur EnService remplacent six flèches séparées.</p>
+
+**Vérifie le résultat.** Chaque situation du texte est un état. Chaque événement est sur une flèche. La pénalité ne change pas l'état, donc c'est une transition réflexive avec une action.
+
+### Exemple résolu : une demande de congé avec couloirs
+
+**Énoncé.** Un employé remplit une demande de congé. Le chef l'étudie. Si elle est refusée, l'employé est prévenu et le processus s'arrête. Si elle est acceptée, les RH mettent à jour le solde de congés et, en même temps, le chef met à jour le planning de l'équipe. Quand les deux sont faits, l'employé est prévenu que le congé est accordé.
+
+**Étape 1 : les couloirs.** Trois acteurs : Employé, Chef, RH.
+
+**Étape 2 : les actions dans l'ordre.** Remplir la demande (Employé), étudier la demande (Chef), puis une décision.
+
+**Étape 3 : la partie parallèle.** « En même temps » donne une fourche. Les RH mettent à jour le solde pendant que le chef met à jour le planning. Une jonction attend les deux avant de prévenir l'employé.
+
+```mermaid
+flowchart TD
+  subgraph E["Employe"]
+    S((debut)) --> A[Remplir la demande de conge]
+    N[Recevoir le refus] --> X((fin))
+    OK[Recevoir l accord] --> Y((fin))
+  end
+  subgraph M["Chef"]
+    A --> B[Etudier la demande]
+    B --> D{Acceptee ?}
+    D -- non --> N
+    D -- oui --> F[fourche]
+    F --> C[Mettre a jour le planning]
+  end
+  subgraph H["RH"]
+    F --> U[Mettre a jour le solde de conges]
+  end
+  C --> J[jonction]
+  U --> J
+  J --> OK
+```
+
+<p class="caption">Mermaid n'a pas de barre noire, donc les nœuds fourche et jonction remplacent les deux barres épaisses.</p>
+
+**Vérifie le résultat.** Chaque action est dans le couloir de l'acteur qui la fait. Une seule branche de la décision s'exécute. La jonction attend les deux actions parallèles.
+
+### Erreurs fréquentes
+
+- **Dessiner un état par événement.** Un état est une situation qui dure ; un événement est l'instant qui la change.
+- **Oublier l'événement sur une transition.** Seuls les diagrammes d'activités ont des transitions automatiques.
+- **Répéter la même sortie depuis chaque état.** Utilise un état composite et dessine la sortie une fois.
+- **Écrire la condition comme un événement.** « S'il est valide » est une garde `[valide]`, pas un événement.
+- **Confondre décision et fourche.** Une décision prend un chemin ; une fourche prend tous les chemins à la fois.
+- **Oublier la fusion après « dans tous les cas ».** Sans elle, les branches ne se rejoignent jamais.
+- **Mettre une action dans le mauvais couloir.** Demande-toi qui la fait, pas à qui elle profite.
+
 ### En une phrase
 
-Un diagramme d'états suit un objet tout au long de sa vie, et un diagramme d'activités montre les étapes d'un processus.
+Un diagramme d'états suit un objet avec des flèches `evenement [garde] / action` ; un diagramme d'activités suit un processus avec décisions, fusions, fourches et couloirs.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Dessiner le diagramme d'états d'un objet à partir d'un court texte.
+- Écrire correctement une étiquette de transition `evenement [garde] / action`.
+- Utiliser un état composite pour ne pas répéter les flèches.
+- Dessiner un diagramme d'activités avec décisions, fusions, retours en arrière, fourches et couloirs.
+- Choisir lequel des deux diagrammes une question demande.
+
+### Étape 1 : états et événements
+
+Un **état** est une situation qui dure un moment, comme un téléphone « verrouillé ». Un **événement** est quelque chose qui arrive à un instant, comme « code PIN saisi ». Les événements font passer l'objet d'un état à un autre.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Verrouille
+  Verrouille --> Deverrouille : pinOk
+  Deverrouille --> Verrouille : after(30 s)
+```
+
+Ligne par ligne : le point noir pointe vers `Verrouille`, l'état du départ. Un bon code PIN fait passer le téléphone à `Deverrouille`. Après 30 secondes sans usage, il revient à `Verrouille`.
+
+<details><summary>Essaie : « le téléphone sonne », est-ce un état ou un événement ?</summary>
+
+Un événement : il arrive à un instant. « En train de sonner », la période où le téléphone sonne, pourrait être un état.
+
+</details>
+
+### Étape 2 : l'étiquette complète d'une transition
+
+Une étiquette de transition a trois parties : `evenement [garde] / action`.
+
+- L'**événement** est ce qui arrive.
+- La **garde**, entre crochets, est une condition. La flèche est prise seulement si elle est vraie.
+- L'**action**, après la barre, est une chose courte faite pendant le passage.
+
+Exemple : `echecEtMat [valide] / blancsGagnants`. Ligne par ligne : un joueur demande l'échec et mat ; la partie avance seulement si l'échec et mat est valide ; puis elle exécute `blancsGagnants`.
+
+<details><summary>Essaie : « quand le code PIN est faux pour la troisième fois, le téléphone bloque la SIM ». Écris l'étiquette.</summary>
+
+`pinFaux [troisieme essai] / bloquerSim`. L'événement est le code faux, la garde est « troisième essai », et bloquer la SIM est l'action.
+
+</details>
+
+### Étape 3 : début et fin
+
+Chaque diagramme d'états a un **état initial**, un point noir. Sa flèche pointe vers le premier vrai état.
+
+Un **état final** est un point dans un cercle. Dessine-le seulement quand la vie de l'objet se termine, comme une partie qui finit. Une saison ou un feu tricolore ne finit jamais, donc il n'a pas d'état final.
+
+<details><summary>Essaie : une partie d'échecs a-t-elle un état final ? Et un feu tricolore ?</summary>
+
+La partie, oui : elle finit par une victoire ou une égalité. Le feu, non : il tourne en boucle pour toujours.
+
+</details>
+
+### Étape 4 : regrouper des états
+
+Quand le même événement peut arriver depuis plusieurs états, tu peux mettre ces états dans une boîte : un **état composite**. Une flèche qui part de la boîte veut dire « depuis n'importe quel état à l'intérieur ».
+
+```mermaid
+stateDiagram-v2
+  [*] --> EnPoste
+  state EnPoste {
+    [*] --> Active
+    Active --> EnConge : conge
+    EnConge --> Active : retour
+  }
+  EnPoste --> Retraite : retraite
+  Retraite --> [*]
+```
+
+Ligne par ligne : la personne commence active, peut partir en congé et revenir. La retraite peut arriver dans les deux situations, donc une seule flèche sort de la boîte `EnPoste`.
+
+<details><summary>Essaie : trois états et quatre événements de fin. Combien de flèches de fin avec et sans boîte ?</summary>
+
+Sans : 3 × 4 = 12 flèches. Avec un état composite : 4 flèches, une par événement.
+
+</details>
+
+### Étape 5 : un diagramme d'activités est une recette
+
+Un **diagramme d'activités** montre les étapes d'un processus, comme une recette. Chaque **action** est une boîte nommée par un verbe. Les flèches vont d'une action à la suivante, sans événement écrit : l'étape suivante commence quand la précédente finit.
+
+```mermaid
+flowchart TD
+  S((debut)) --> A[Editer le code]
+  A --> B[Compiler le code]
+  B --> E((fin))
+```
+
+Ligne par ligne : début, éditer le code, le compiler, fin. Chaque flèche part dès que l'étape d'avant est finie.
+
+<details><summary>Essaie : pourquoi n'y a-t-il pas d'événement sur ces flèches ?</summary>
+
+Dans un diagramme d'activités, une transition part toute seule quand l'action finit. Les événements appartiennent aux diagrammes d'états.
+
+</details>
+
+### Étape 6 : décisions, fusions et retours en arrière
+
+Une **décision** est un losange avec une entrée et plusieurs sorties, chacune avec une garde. Une **fusion** est un losange où plusieurs chemins se rejoignent. Une flèche qui remonte vers une action précédente fait une **boucle**.
+
+```mermaid
+flowchart TD
+  A[Compiler le code] --> D{Erreurs ?}
+  D -- oui --> E[Editer le code]
+  E --> A
+  D -- non --> L[Edition de liens]
+```
+
+Ligne par ligne : après la compilation, teste les erreurs. S'il y en a, édite le code et recompile. Sinon, passe à l'édition de liens.
+
+<details><summary>Essaie : que te dit de dessiner « dans tous les cas, saisir les dates » ?</summary>
+
+Une fusion : les branches de la décision précédente se rejoignent dans un losange, puis « Saisir les dates » vient une seule fois.
+
+</details>
+
+### Étape 7 : fourches, jonctions et couloirs
+
+Une **fourche** est une barre épaisse qui lance plusieurs actions en même temps. Une **jonction** est une barre épaisse qui attend qu'elles soient toutes finies. Un **couloir** est une colonne pour un acteur ; chaque action va dans le couloir de celui qui la fait.
+
+Exemple : après « Accepter la commande », une fourche lance « Préparer les articles » (couloir entrepôt) et « Envoyer la facture » (couloir comptabilité). Une jonction attend les deux avant « Expédier la commande ».
+
+<details><summary>Essaie : « le testeur réalise les tests unitaires ». Dans quel couloir va l'action ?</summary>
+
+Le couloir du testeur. Chaque action est dans le couloir de l'acteur qui la réalise.
+
+</details>
+
+### Méthode pour l'examen : diagramme d'états à partir d'un texte
+
+1. Nomme la seule classe dont parle le diagramme.
+2. Écris chaque situation du texte comme un état.
+3. Dessine le point initial vers le premier état, et un état final seulement si la vie se termine.
+4. Pour chaque événement, dessine une flèche depuis chaque état où il peut arriver.
+5. Ajoute des gardes pour les conditions « si » et `/ action` pour ce qui est « déclenché ».
+6. Si un événement part de plusieurs états, entoure-les d'un état composite et dessine-le une fois.
+
+### Méthode pour l'examen : diagramme d'activités à partir d'un texte
+
+1. Si des acteurs sont cités, dessine un couloir par acteur.
+2. Transforme chaque verbe en action, dans l'ordre, dans le bon couloir.
+3. Chaque « si » donne une décision avec une garde sur chaque sortie.
+4. « Dans tous les cas » donne une fusion ; « on retourne en » donne une flèche qui remonte.
+5. « En même temps » donne une fourche puis, plus loin, une jonction.
+6. Termine par le nœud final.
+
+### Méthode pour l'examen : quel diagramme ?
+
+1. « La vie d'un objet », « les états de », des événements : diagramme d'états.
+2. « Les étapes de », « le processus », « avec les couloirs » : diagramme d'activités.
+
+### Exercice type examen, résolu lentement
+
+**Texte.** Un colis est enregistré, puis préparé. Quand il est remis au transporteur, il est en transit. À l'arrivée, il est en livraison. Si le client est présent, il est livré. Sinon, un avis est laissé et le colis attend au point relais. Il est livré quand le client le récupère, ou renvoyé à l'expéditeur au bout de 10 jours. Un colis peut être perdu à tout moment entre l'enregistrement et la livraison. Dessine le diagramme d'états de `Colis`.
+
+**Décision 1 : les états.** `Prepare`, `EnTransit`, `EnLivraison`, `AuPointRelais`. Livré, renvoyé et perdu terminent le trajet du colis, donc chacun mène à l'état final.
+
+**Décision 2 : les événements et les gardes.** `remisTransporteur`, `arrivee`, `tentativeLivraison [client present]`, `tentativeLivraison [client absent] / laisserAvis`, `recupere`, `after(10 jours)`, `perte`.
+
+**Décision 3 : la sortie commune.** « Perdu à tout moment » vaut pour les quatre états. Entoure-les d'un état composite `EnRoute` et dessine `perte` une fois.
+
+```mermaid
+stateDiagram-v2
+  [*] --> EnRoute : enregistrement
+  state EnRoute {
+    [*] --> Prepare
+    Prepare --> EnTransit : remisTransporteur
+    EnTransit --> EnLivraison : arrivee
+    EnLivraison --> AuPointRelais : tentativeLivraison [client absent] / laisserAvis
+  }
+  EnLivraison --> Livre : tentativeLivraison [client present]
+  AuPointRelais --> Livre : recupere
+  AuPointRelais --> Renvoye : after(10 jours)
+  EnRoute --> Perdu : perte
+  Livre --> [*]
+  Renvoye --> [*]
+  Perdu --> [*]
+```
+
+<p class="caption">Deux flèches partent de EnLivraison avec le même événement ; leurs gardes décident laquelle est prise.</p>
+
+**Vérifie.** Chaque situation est un état, chaque événement est sur une flèche. Les deux gardes de `tentativeLivraison` ne peuvent pas être vraies en même temps. `after(10 jours)` compte à partir de l'entrée dans `AuPointRelais`.
+
+### À retenir
+
+- Un état dure ; un événement arrive à un instant.
+- Étiquette : `evenement [garde] / action`.
+- Un diagramme d'états parle d'une seule classe.
+- Une sortie commune à plusieurs états : utilise un état composite.
+- Activités : la décision prend un chemin, la fourche les prend tous ; fusion et jonction les ramènent.
+- Couloirs : chaque action dans le couloir de celui qui la fait.
 
 ## Key points
 
@@ -233,6 +553,24 @@ A: La fin de l'activité précédente. C'est automatique.
 
 Q: Que sont les couloirs (swimlanes) ?
 A: Des colonnes ou lignes qui montrent quel acteur ou quelle partie est responsable de chaque activité.
+
+Q: Quelles sont les trois parties d'une étiquette de transition ?
+A: `evenement [garde] / action` : ce qui arrive, la condition qui doit être vraie, et l'action courte faite pendant le passage.
+
+Q: À quoi sert un état composite ?
+A: À regrouper des états qui ont la même sortie, pour dessiner la flèche de sortie une seule fois depuis le groupe.
+
+Q: Qu'est-ce qu'une transition réflexive ?
+A: Une flèche qui sort d'un état et y revient, souvent avec une action (`after(24 h) / facturerPenalite`).
+
+Q: Décision ou fusion dans un diagramme d'activités ?
+A: Une décision sépare le flot en chemins avec des gardes, un seul est pris. Une fusion rassemble ces chemins.
+
+Q: Fourche ou jonction ?
+A: Une fourche lance plusieurs actions en même temps. Une jonction attend qu'elles soient toutes finies.
+
+Q: Comment dessiner « s'il y a des erreurs, on retourne à l'édition » dans un diagramme d'activités ?
+A: Une décision après l'étape, avec la flèche `[erreurs]` qui remonte vers l'action d'édition.
 
 ## Quiz
 
@@ -273,5 +611,19 @@ A: Des colonnes ou lignes qui montrent quel acteur ou quelle partie est responsa
    <details><summary>Solution</summary>
 
    Début, puis « Saisir login et mot de passe », puis une décision « Correct ? ». Si oui, « Afficher la page d'accueil » puis Fin. Si non, « Afficher une erreur » et retour à « Saisir login et mot de passe ».
+
+   </details>
+
+3. Une chambre d'hôtel est libre. Quand elle est réservée, elle est réservée ; quand le client arrive, elle est occupée. Au départ, elle passe au ménage, puis redevient libre quand le ménage est fini. Une réservation annulée avant l'arrivée rend la chambre libre. Qu'elle soit libre, réservée ou au ménage, la chambre peut être fermée pour travaux, et elle rouvre libre. Dessine le diagramme d'états de `Chambre`.
+   <details><summary>Solution</summary>
+
+   États `Libre`, `Reservee`, `Occupee`, `Menage`, `FermeeTravaux`. Flèches : `Libre -> Reservee : reservation`, `Reservee -> Occupee : arrivee`, `Reservee -> Libre : annulation`, `Occupee -> Menage : depart`, `Menage -> Libre : menageFini`. Mets `Libre`, `Reservee` et `Menage` dans un état composite `Ouverte`, avec `Ouverte -> FermeeTravaux : fermerTravaux` et `FermeeTravaux -> Ouverte : rouvrir`. Une chambre n'est jamais détruite, donc il n'y a pas d'état final.
+
+   </details>
+
+4. Un client commande en ligne. Le site vérifie le stock. Si un produit manque, le client est prévenu et le processus s'arrête. Sinon le client paie. Si le paiement échoue, le client peut payer à nouveau. Quand le paiement réussit, l'entrepôt prépare le colis et, en même temps, la comptabilité envoie la facture. Quand les deux sont faits, l'entrepôt expédie le colis. Dessine le diagramme d'activités avec les couloirs Client, Site, Entrepôt, Comptabilité.
+   <details><summary>Solution</summary>
+
+   Couloir Client : début, « Passer la commande ». Couloir Site : « Vérifier le stock », décision `[manquant]` vers « Prévenir le client » puis fin, `[en stock]` vers « Payer » dans le couloir Client. Couloir Site : « Vérifier le paiement », décision `[échec]` qui remonte vers « Payer », `[ok]` vers une fourche. Couloir Entrepôt : « Préparer le colis ». Couloir Comptabilité : « Envoyer la facture ». Une jonction après les deux, puis « Expédier le colis » dans le couloir Entrepôt, puis fin.
 
    </details>
