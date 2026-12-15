@@ -27,6 +27,7 @@ Le salaire de base peut venir de jours (26 jours à 65 D par jour = 1 690 D). Il
    - 100 D par enfant, pour les 4 premiers enfants ;
    - 1 000 D pour un enfant poursuivant des études supérieures, de moins de 25 ans, sans bourse (4 premiers enfants) ;
    - 2 000 D pour un enfant infirme, quel que soit son âge ou son rang.
+   - 3 000 D pour un enfant à la fois étudiant et infirme (1 000 + 2 000). C'est notre lecture des notes du cours, utilisée dans la correction de l'examen de janvier 2025.
 4. Le résultat est le **revenu net imposable**. On l'arrondit au dinar supérieur.
 5. On applique le **barème progressif** par tranches :
 
@@ -74,6 +75,26 @@ Les processus de gestion des ressources humaines comprennent le recrutement, la 
 
 </details>
 
+### Exemple résolu : un enfant étudiant et infirme, et la charge patronale
+
+**Énoncé** (style examen) : le 1/2/2025, la société « Nova » recrute Sami. Il est marié avec 5 enfants. Le premier a 22 ans, il est étudiant sans bourse et infirme. Les quatre autres sont des enfants ordinaires. Base 2 000 D, prime de transport 70 D, prime de présence 30 D. L'exercice donne des taux patronaux de 16.57 % (CNSS) et 0.5 % (ATMP). Calcule le salaire net, puis la charge patronale de janvier et de mars 2025.
+
+**Étape 1 : brut et imposable.** Brut = 2 000 + 70 + 30 = 2 100. CNSS = 2 100 * 9.68 % = 203.28. Imposable = **1 896.72**.
+
+**Étape 2 : l'année et les frais.** Annuel = 1 896.72 * 12 = 22 760.64. 10 % donne 2 276.064, au-dessus du plafond, donc on prend **2 000**. Reste : 20 760.64.
+
+**Étape 3 : les déductions.** Chef de famille 300. Premier enfant, étudiant et infirme : 3 000. Enfants 2, 3 et 4 : 100 chacun, donc 300. Le cinquième enfant ne donne rien. Total **3 600**.
+
+**Étape 4 : revenu net imposable.** 20 760.64 - 3 600 = 17 160.64, arrondi au dinar supérieur : **17 161**.
+
+**Étape 5 : IRPP et CSS.** IRPP = 0 + 750 + (17 161 - 10 000) * 25 % = 750 + 1 790.25 = 2 540.25 par an, soit **211.688** par mois. CSS = 17 161 * 0.5 % / 12 = **7.150**.
+
+**Étape 6 : salaire net.** 1 896.72 - 211.688 - 7.150 = **1 677.882 D**.
+
+**Étape 7 : charge patronale.** Janvier 2025 est avant le recrutement, donc la charge vaut **0 D**. Pour mars : 2 100 * (16.57 % + 0.5 %) = 2 100 * 17.07 % = **358.47 D**.
+
+**Vérification :** 2 100 * 16.57 % = 347.97 et 2 100 * 0.5 % = 10.50, et 347.97 + 10.50 = 358.47.
+
 ### Erreurs fréquentes
 
 - **Calculer la CNSS sur le salaire de base.** La CNSS vaut 9.68 % du salaire brut, qui comprend les primes.
@@ -83,6 +104,9 @@ Les processus de gestion des ressources humaines comprennent le recrutement, la 
 - **Oublier d'arrondir au dinar supérieur.** Arrondis le revenu net imposable au dinar supérieur avant d'utiliser le barème.
 - **Retirer l'IRPP annuel d'un salaire mensuel.** Divise d'abord l'IRPP annuel par 12.
 - **Calculer la CSS sur le brut.** Dans le cours, la CSS vaut 0.5 % du revenu net imposable annuel, divisé par 12.
+- **Donner une seule déduction à un enfant étudiant et infirme.** Dans les notes du cours, cet enfant a les deux : 1 000 + 2 000 = 3 000 D.
+- **Calculer une charge pour un mois avant le recrutement.** Lis d'abord la date d'embauche. Pas de salaire ce mois-là veut dire pas de charge patronale.
+- **Inventer le taux CNSS patronal.** Utilise le taux que donne l'exercice ou ton cours. Le scan des notes du cours ne le montre pas clairement.
 
 ### En une phrase
 
@@ -174,6 +198,7 @@ Une famille diminue le revenu taxé. Le cours donne quatre déductions par an :
 | Chaque enfant, pour les 4 premiers | 100 D |
 | Enfant en études supérieures, moins de 25 ans, sans bourse (4 premiers enfants) | 1 000 D |
 | Enfant infirme, quel que soit son âge ou son rang | 2 000 D |
+| Enfant à la fois étudiant et infirme (notes du cours, à vérifier avec ton enseignant) | 3 000 D |
 
 Dans les exemples du cours, un enfant qui a la déduction étudiant ou infirme n'a pas en plus les 100 D. Un cinquième enfant ne donne rien, sauf s'il est infirme.
 
@@ -342,6 +367,15 @@ A: Salaire imposable moins IRPP moins CSS.
 Q: Quel est le taux de l'IRPP sur la tranche de 5 000 à 10 000 D ?
 A: 15 %.
 
+Q: Déduction pour un enfant à la fois étudiant (sans bourse) et infirme ?
+A: 3 000 D dans les notes du cours (1 000 + 2 000). À vérifier avec ton enseignant.
+
+Q: Charge patronale pour un mois avant le recrutement du salarié ?
+A: 0 D : pas de salaire ce mois-là, donc pas de charge.
+
+Q: Comment calculer la charge patronale d'un mois travaillé ?
+A: Brut * (taux CNSS patronal + taux ATMP), avec les taux donnés par l'exercice ou le cours.
+
 ## Quiz
 
 ### Brut 1 000 D avec une CNSS de 9.68 %. Salaire imposable ?
@@ -374,5 +408,12 @@ A: 15 %.
    <details><summary>Solution</summary>
 
    CNSS = 116.16, imposable = 1 083.84. Annuel = 13 006.08. Frais professionnels = 1 300.608. Net imposable = 11 705.472, arrondi à 11 706 (pas de déduction pour un célibataire). IRPP = 750 + 1 706 * 25 % = 750 + 426.5 = 1 176.5 par an, soit 98.04 par mois. CSS = 11 706 * 0.5 % / 12 = 4.878. Net = 1 083.84 - 98.04 - 4.878 = 980.92.
+
+   </details>
+
+2. Sami est marié avec 5 enfants. Le premier a 22 ans, il est étudiant sans bourse et aussi infirme. Brut 2 100 D. Calcule son salaire net, puis la charge patronale d'un mois travaillé, avec des taux patronaux de 16.57 % (CNSS) et 0.5 % (ATMP).
+   <details><summary>Solution</summary>
+
+   CNSS = 203.28, imposable = 1 896.72. Annuel = 22 760.64. Frais plafonnés à 2 000, reste 20 760.64. Déductions = 300 + 3 000 + 300 = 3 600 (cinquième enfant : rien). Net imposable = 17 160.64, arrondi à 17 161. IRPP = 750 + 7 161 * 25 % = 2 540.25 par an, 211.688 par mois. CSS = 7.150. Net = 1 896.72 - 211.688 - 7.150 = 1 677.882 D. Charge patronale = 2 100 * 17.07 % = 358.47 D.
 
    </details>

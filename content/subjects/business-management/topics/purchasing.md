@@ -46,6 +46,15 @@ PRO is much more expensive and is dropped. Between Anis and Ramsis the differenc
 - **Commercial reductions**: remise, rabais, ristourne. They reduce the gross amount and come **before** VAT.
 - **Financial reduction**: escompte (for early payment).
 
+The past exam asks for these types by name. Here is what each one is for, in the usual accounting sense:
+
+| Reduction | Type | Given for |
+| --- | --- | --- |
+| Remise | Commercial | A large order or an important client |
+| Rabais | Commercial | A defect in quality or a late delivery |
+| Ristourne | Commercial | The total bought over a period, such as a year |
+| Escompte | Financial | Paying early, before the due date |
+
 Computing an invoice:
 
 1. Brut commercial.
@@ -73,6 +82,31 @@ The stock card follows entries (receipts) and exits for each item. The final sto
 
 </details>
 
+### Worked example: an invoice with three reductions
+
+**Task** (exam style): a supplier sells goods for a gross price of 8 000 D. It gives a remise of 10 %, then a rabais of 5 % for a late delivery. The client pays early and gets an escompte of 2 %. VAT is 19 % and the stamp is 1 D. Complete the invoice.
+
+**Step 1: the commercial reductions.** Remise = 8 000 * 10 % = 800, so the net commercial is 7 200. Rabais = 7 200 * 5 % = 360, so the second net is 6 840.
+
+**Step 2: the financial reduction.** Escompte = 6 840 * 2 % = 136.800. The net financial is 6 703.200. This is the HT.
+
+**Step 3: VAT and stamp.** VAT = 6 703.2 * 19 % = 1 273.608. TTC = 7 976.808. Net to pay = 7 976.808 + 1 = **7 977.808 D**.
+
+| Item | Amount |
+| --- | --- |
+| Gross | 8 000 |
+| Remise 10 % | 800 |
+| Net commercial | 7 200 |
+| Rabais 5 % | 360 |
+| Second net | 6 840 |
+| Escompte 2 % | 136.800 |
+| Net financial (HT) | 6 703.200 |
+| VAT 19 % | 1 273.608 |
+| Stamp | 1 |
+| Net to pay | 7 977.808 |
+
+**Check the result:** go back up. 7 977.808 - 1 = 7 976.808, then / 1.19 = 6 703.2, / 0.98 = 6 840, / 0.95 = 7 200, / 0.9 = 8 000.
+
 ### Common mistakes
 
 - **Adding VAT before removing the discounts.** Discounts come first. VAT is computed on the net amount after all reductions.
@@ -83,6 +117,8 @@ The stock card follows entries (receipts) and exits for each item. The final sto
 - **Applying VAT to the stamp duty.** The 1 D stamp is added at the very end, after VAT.
 - **Undoing a percentage by subtracting it.** To undo 19 % VAT, divide by 1.19. To undo a 10 % remise, divide by 0.9.
 - **Saying the supplier writes the purchase order.** The client writes it and sends it to the supplier.
+- **Reading "droit de timbre 1 000 D" as a thousand dinars.** Dinar amounts carry three decimals, so 1 000 here means 1.000 D, one dinar.
+- **Putting the escompte before the remises.** Commercial reductions come first. The escompte is taken on the last net.
 
 ### In one sentence
 
@@ -267,6 +303,13 @@ Course example for October: the initial stock is 600. Entries are 1 000 + 200 + 
 4. Compare the two cheapest. Difference of 500 D or less: longer payment delay. Otherwise: cheapest.
 5. Give the delivery date: order date + delivery days.
 
+### Exam recipe: "what are the types of price reductions?"
+
+1. Say there are two types: commercial and financial.
+2. Commercial: remise, rabais, ristourne. They come before VAT.
+3. Financial: escompte, for paying early. It comes after the commercial reductions.
+4. If you have time, give what each one is for: large order, defect or delay, yearly total, early payment.
+
 ### Exam-style exercise, solved slowly
 
 **Exercise.** A shop needs 2 000 schoolbags of the brand Atlas. It wants credit of at least 30 days and delivery in 20 days at most. If two totals differ by 500 D or less, it takes the longer payment delay. VAT is 19 %.
@@ -356,6 +399,18 @@ A: Initial stock + entries - exits.
 Q: If the price difference between two suppliers is under 500 D, which one is chosen?
 A: The one with the longer payment delay.
 
+Q: What is a rabais?
+A: A commercial reduction for a defect in quality or a late delivery.
+
+Q: What is a ristourne?
+A: A commercial reduction on the total bought over a period, such as a year.
+
+Q: What is an escompte, and where does it go on the invoice?
+A: A financial reduction for paying early. It is taken after the commercial reductions, before VAT.
+
+Q: An exam writes "droit de timbre 1 000 D". How much is the stamp?
+A: One dinar (1.000 D, with three decimals).
+
 ## Quiz
 
 ### Where do discounts (remises) come on an invoice?
@@ -395,5 +450,12 @@ A: The one with the longer payment delay.
    <details><summary>Solution</summary>
 
    TTC = 85 681 - 1 = 85 680. HT after remise = 85 680 / 1.19 = 72 000. Gross = 72 000 / 0.9 = 80 000 D. The remise is 8 000 and the VAT is 13 680.
+
+   </details>
+
+3. A supplier's invoice has a net to pay of 10 073.755 D, with a 1 D stamp, VAT 19 %, a remise of 5 % and an escompte of 1 %. Find every line of the invoice.
+   <details><summary>Solution</summary>
+
+   TTC = 10 073.755 - 1 = 10 072.755. HT = 10 072.755 / 1.19 = 8 464.5, so VAT = 1 608.255. Net commercial = 8 464.5 / 0.99 = 8 550, so the escompte is 85.5. Gross = 8 550 / 0.95 = 9 000, so the remise is 450.
 
    </details>

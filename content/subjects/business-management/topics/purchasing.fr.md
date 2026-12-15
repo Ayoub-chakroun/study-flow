@@ -43,6 +43,15 @@ PRO est bien plus cher et il est écarté. Entre Anis et Ramsis, l'écart vaut 9
 - **Réductions commerciales** : remise, rabais, ristourne. Elles diminuent le montant brut et viennent **avant** la TVA.
 - **Réduction financière** : l'escompte (pour paiement anticipé).
 
+L'examen passé demande ces types par leur nom. Voici à quoi sert chacun, au sens comptable habituel :
+
+| Réduction | Type | Accordée pour |
+| --- | --- | --- |
+| Remise | Commerciale | Une grosse commande ou un client important |
+| Rabais | Commerciale | Un défaut de qualité ou un retard de livraison |
+| Ristourne | Commerciale | Le total acheté sur une période, par exemple une année |
+| Escompte | Financière | Un paiement anticipé, avant l'échéance |
+
 Calcul d'une facture :
 
 1. Brut commercial.
@@ -70,6 +79,31 @@ La fiche de stock suit les entrées (réceptions) et les sorties de chaque artic
 
 </details>
 
+### Exemple résolu : une facture avec trois réductions
+
+**Énoncé** (style examen) : un fournisseur vend des marchandises pour un prix brut de 8 000 D. Il accorde une remise de 10 %, puis un rabais de 5 % pour un retard de livraison. Le client paie en avance et obtient un escompte de 2 %. La TVA est de 19 % et le timbre de 1 D. Complète la facture.
+
+**Étape 1 : les réductions commerciales.** Remise = 8 000 * 10 % = 800, donc le net commercial vaut 7 200. Rabais = 7 200 * 5 % = 360, donc le second net vaut 6 840.
+
+**Étape 2 : la réduction financière.** Escompte = 6 840 * 2 % = 136.800. Le net financier vaut 6 703.200. C'est le HT.
+
+**Étape 3 : TVA et timbre.** TVA = 6 703.2 * 19 % = 1 273.608. TTC = 7 976.808. Net à payer = 7 976.808 + 1 = **7 977.808 D**.
+
+| Élément | Montant |
+| --- | --- |
+| Brut | 8 000 |
+| Remise 10 % | 800 |
+| Net commercial | 7 200 |
+| Rabais 5 % | 360 |
+| Second net | 6 840 |
+| Escompte 2 % | 136.800 |
+| Net financier (HT) | 6 703.200 |
+| TVA 19 % | 1 273.608 |
+| Timbre | 1 |
+| Net à payer | 7 977.808 |
+
+**Vérification :** remonte la facture. 7 977.808 - 1 = 7 976.808, puis / 1.19 = 6 703.2, / 0.98 = 6 840, / 0.95 = 7 200, / 0.9 = 8 000.
+
 ### Erreurs fréquentes
 
 - **Ajouter la TVA avant de retirer les remises.** Les remises viennent d'abord. La TVA se calcule sur le net, après toutes les réductions.
@@ -80,6 +114,8 @@ La fiche de stock suit les entrées (réceptions) et les sorties de chaque artic
 - **Appliquer la TVA au droit de timbre.** Le timbre de 1 D s'ajoute tout à la fin, après la TVA.
 - **Défaire un pourcentage en le soustrayant.** Pour retirer une TVA de 19 %, divise par 1.19. Pour retirer une remise de 10 %, divise par 0.9.
 - **Dire que le fournisseur rédige le bon de commande.** C'est le client qui le rédige et l'envoie au fournisseur.
+- **Lire « droit de timbre 1 000 D » comme mille dinars.** Les montants en dinars ont trois décimales, donc 1 000 ici veut dire 1.000 D, un dinar.
+- **Placer l'escompte avant les remises.** Les réductions commerciales viennent d'abord. L'escompte se calcule sur le dernier net.
 
 ### En une phrase
 
@@ -264,6 +300,13 @@ Exemple du cours pour octobre : le stock initial vaut 600. Les entrées valent 1
 4. Compare les deux moins chers. Écart de 500 D ou moins : délai de paiement le plus long. Sinon : le moins cher.
 5. Donne la date de livraison : date de commande + jours de livraison.
 
+### Méthode pour l'examen : « quels sont les types de réductions sur le prix ? »
+
+1. Dis qu'il y a deux types : commerciales et financières.
+2. Commerciales : remise, rabais, ristourne. Elles viennent avant la TVA.
+3. Financière : l'escompte, pour un paiement anticipé. Il vient après les réductions commerciales.
+4. Si tu as le temps, donne à quoi sert chacune : grosse commande, défaut ou retard, total de l'année, paiement anticipé.
+
 ### Exercice type examen, résolu lentement
 
 **Exercice.** Un magasin a besoin de 2 000 cartables de la marque Atlas. Il veut un crédit d'au moins 30 jours et une livraison en 20 jours au plus. Si deux totaux diffèrent de 500 D ou moins, il prend le délai de paiement le plus long. La TVA est de 19 %.
@@ -353,6 +396,18 @@ A: Stock initial + entrées - sorties.
 Q: Si l'écart de prix entre deux fournisseurs est inférieur à 500 D, lequel choisit-on ?
 A: Celui qui a le délai de paiement le plus long.
 
+Q: Qu'est-ce qu'un rabais ?
+A: Une réduction commerciale pour un défaut de qualité ou un retard de livraison.
+
+Q: Qu'est-ce qu'une ristourne ?
+A: Une réduction commerciale sur le total acheté pendant une période, par exemple une année.
+
+Q: Qu'est-ce qu'un escompte, et où se place-t-il sur la facture ?
+A: Une réduction financière pour paiement anticipé. Il se calcule après les réductions commerciales, avant la TVA.
+
+Q: Un examen écrit « droit de timbre 1 000 D ». Combien vaut le timbre ?
+A: Un dinar (1.000 D, avec trois décimales).
+
 ## Quiz
 
 ### Où viennent les remises sur une facture ?
@@ -392,5 +447,12 @@ A: Celui qui a le délai de paiement le plus long.
    <details><summary>Solution</summary>
 
    TTC = 85 681 - 1 = 85 680. HT après remise = 85 680 / 1.19 = 72 000. Brut = 72 000 / 0.9 = 80 000 D. La remise vaut 8 000 et la TVA 13 680.
+
+   </details>
+
+3. La facture d'un fournisseur a un net à payer de 10 073.755 D, avec un timbre de 1 D, une TVA de 19 %, une remise de 5 % et un escompte de 1 %. Retrouve chaque ligne de la facture.
+   <details><summary>Solution</summary>
+
+   TTC = 10 073.755 - 1 = 10 072.755. HT = 10 072.755 / 1.19 = 8 464.5, donc TVA = 1 608.255. Net commercial = 8 464.5 / 0.99 = 8 550, donc l'escompte vaut 85.5. Brut = 8 550 / 0.95 = 9 000, donc la remise vaut 450.
 
    </details>
