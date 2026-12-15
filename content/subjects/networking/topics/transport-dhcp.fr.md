@@ -93,44 +93,254 @@ L'adresse est seulement **prêtée**, pour une durée de bail, par exemple 8 heu
 - **T2, rebinding (3 h)** : si le serveur n'a pas répondu, le client continue d'essayer.
 - **Expiration (1 h)** : le serveur est considéré comme en panne. Le client envoie un nouveau Discover pour trouver un autre serveur avant la fin des 8 heures.
 
-## Learn (beginner)
+### Ce qu'il faut configurer sur le serveur et sur le client
 
-### Rue, maison et chambre
+Les examens commencent souvent par cette question. Le **serveur** a besoin de tout ce qu'il va distribuer :
 
-La couche réseau amène le colis jusqu'à la maison (la machine). Mais beaucoup de personnes vivent dans la maison. Le **port**, c'est le numéro de la chambre. Le port 80 est « la chambre du web ». Ainsi le colis arrive à la bonne personne.
+- le **pool** : la plage d'adresses qu'il peut prêter ;
+- le **masque** de sous-réseau ;
+- la **passerelle par défaut** (le routeur du LAN) ;
+- l'adresse du **serveur DNS** ;
+- la durée du **bail**.
 
-### UDP est une carte postale, TCP une lettre recommandée
+Les adresses déjà prises par des machines fixes, comme la passerelle et les serveurs, doivent rester hors du pool.
 
-- **UDP** : tu glisses des cartes postales dans la boîte. Rapide, aucune garantie qu'elles arrivent, aucune garantie sur l'ordre.
-- **TCP** : des lettres recommandées numérotées, avec accusés de réception. Plus lent, mais sûr et dans l'ordre.
+Le **client** n'a presque rien. Il est seulement réglé sur « obtenir une adresse automatiquement ». Il reçoit IP, masque, passerelle et DNS du serveur.
 
-Les appels vidéo utilisent des cartes postales, car une image perdue n'est pas grave. Une page web utilise des lettres recommandées.
+<details><summary>Vérifie-toi : pourquoi l'adresse de la passerelle doit-elle rester hors du pool ?</summary>
 
-### DHCP, c'est la réception de l'hôtel
-
-Tu arrives dans un hôtel sans rien. Tu cries dans le hall : « Il me faut une chambre ! » (Discover). Un réceptionniste dit : « Voici la chambre 12, voici le mot de passe wifi, voici la sortie » (Offer). Tu réponds : « Je prends la chambre 12 » (Request). Le réceptionniste confirme (Acknowledge).
-
-Retiens **DORA** : Discover, Offer, Request, Acknowledge.
-
-Pourquoi crier ? Parce qu'au départ tu n'as pas d'adresse et tu ne sais pas qui est le réceptionniste. Le broadcast est donc le seul moyen. Et comme le broadcast ne marche pas avec TCP, DHCP utilise UDP.
-
-### La clé est prêtée, pas donnée
-
-Ta clé de chambre marche pendant 8 heures. Au bout de 4 heures, tu demandes au réceptionniste de prolonger. S'il est absent, tu continues d'essayer. S'il ne revient pas, tu cherches un autre réceptionniste avant que la clé ne s'arrête.
-
-### Vérifie-toi
-
-TCP ou UDP ?
-
-<details><summary>Réponse</summary>
-
-TCP est fiable et connecté, avec contrôle d'erreurs et de flux. UDP est non fiable, sans connexion et rapide.
+La passerelle l'utilise déjà. Si le serveur la prêtait à un PC, deux machines auraient la même IP, c'est un conflit.
 
 </details>
 
+### Broadcast ou unicast : quel message, quand
+
+Un message est en **broadcast** quand il va à toutes les machines du LAN, et en **unicast** quand il va à une seule machine connue. La règle est simple : broadcast quand le client n'a pas d'IP ou ne sait pas à quel serveur parler.
+
+| Message | Envoi | Pourquoi |
+| --- | --- | --- |
+| Discover | Broadcast | Le client n'a pas d'IP et ne connaît aucun serveur |
+| Offer | Vers le client | Le serveur répond à la machine qui a demandé, reconnue par sa MAC |
+| Request, premier bail | Broadcast | Pour dire à tous les serveurs quelle offre est prise, et que les autres libèrent leurs adresses |
+| Ack | Vers le client | Confirme le bail |
+| Request à T1 (renouvellement) | Unicast | Le client a une IP et connaît son serveur |
+| Request à T2 (rebinding) | Broadcast | Le serveur habituel se tait, donc n'importe quel serveur peut répondre |
+
+Le cours dit seulement que le client « continue d'essayer » à T2. Le broadcast à T2 vient de la norme DHCP (RFC 2131).
+
+<details><summary>Vérifie-toi : un client renouvelle son bail à la moitié. Broadcast ou unicast ? Pourquoi ?</summary>
+
+Unicast. Le client a déjà une IP et connaît le serveur qui l'a prêtée, donc il lui demande directement.
+
+</details>
+
+### Le déroulement du bail
+
+Les temps suivent des fractions fixes du bail. **T1** tombe à la moitié du bail, et **T2** à 87,5 %. L'exemple du cours avec 8 heures correspond : renouvellement à 4 h, rebinding à 7 h (après 3 heures de plus), expiration à 8 h.
+
+```mermaid
+flowchart LR
+  A["0 h : Ack, début du bail"] --> B["4 h : T1, Request en unicast"]
+  B --> C["7 h : T2, Request en broadcast"]
+  C --> D["8 h : expiration, nouveau Discover"]
+```
+<p class="caption">Un bail de 8 heures. Chaque ACK remet l'horloge à 0.</p>
+
+### Deux serveurs DHCP dans un même LAN
+
+Deux serveurs peuvent partager un LAN, par exemple pour que l'un continue si l'autre tombe. Leurs pools ne doivent **pas se chevaucher**. Sinon les deux pourraient prêter la même IP à deux machines.
+
+Exemple pour `192.168.10.0/24` : le serveur 1 prête de 192.168.10.10 à 192.168.10.129, le serveur 2 de 192.168.10.130 à 192.168.10.249. Chaque pool a 120 adresses.
+
+<details><summary>Vérifie-toi : pourquoi le Request en broadcast aide-t-il quand deux serveurs ont fait une offre ?</summary>
+
+Les deux serveurs entendent quelle offre est prise. Le serveur dont l'offre est refusée libère l'adresse qu'il avait réservée.
+
+</details>
+
+### Exemple résolu : un LAN avec deux serveurs DHCP
+
+**Énoncé.** Le LAN `192.168.10.0/24` a sa passerelle sur 192.168.10.1 et son DNS sur 192.168.10.2. Deux serveurs DHCP sont sur 192.168.10.3 et 192.168.10.4. Le bail dure 6 heures. Configure-les, puis décris le premier bail d'un PC et son renouvellement.
+
+**Étape 1 : réglages des serveurs.** Les deux reçoivent le masque 255.255.255.0, la passerelle 192.168.10.1, le DNS 192.168.10.2 et un bail de 6 heures.
+
+**Étape 2 : les pools.** Les pools ne doivent pas se chevaucher et doivent sauter .1 à .4. Serveur 1 : de 192.168.10.10 à 192.168.10.129. Serveur 2 : de 192.168.10.130 à 192.168.10.249.
+
+**Étape 3 : réglage du client.** Le PC est réglé pour obtenir son adresse automatiquement. Rien d'autre.
+
+**Étape 4 : premier bail.** Le PC envoie un Discover en broadcast : source `0.0.0.0`, destination `255.255.255.255`, UDP 68 vers 67. Les deux serveurs envoient une Offer. Le PC envoie un Request en broadcast qui nomme l'offre du serveur 1. Le serveur 2 libère son adresse. Le serveur 1 envoie l'Ack.
+
+**Étape 5 : renouvellement.** T1 est la moitié de 6 h, donc à 3 h le PC envoie un Request en unicast à 192.168.10.3. Sans réponse, à T2 (87,5 % de 6 h, soit 5 h 15 min) il envoie un Request en broadcast. Si le bail finit sans réponse, il recommence avec un Discover.
+
+**Vérifie le résultat.** Aucune adresse n'est dans les deux pools. Les machines fixes .1 à .4 sont hors des pools. Seul le renouvellement à T1 est en unicast.
+
+### Erreurs fréquentes
+
+- **Configurer IP, masque et passerelle sur le client.** Un client DHCP est seulement réglé sur « automatique ». Les réglages sont sur le serveur.
+- **Des pools qui se chevauchent.** Deux serveurs dans un LAN ont besoin de plages séparées.
+- **Dire que tout Request est en broadcast.** Le premier Request est en broadcast. Le renouvellement à T1 est en unicast.
+- **Dire que DHCP utilise TCP.** TCP a besoin d'un correspondant connu et de l'unicast. DHCP commence par des broadcasts, donc il utilise UDP, ports 68 et 67.
+- **Laisser la passerelle dans le pool.** Les adresses fixes doivent être exclues.
+
 ### En une phrase
 
-Les ports indiquent quelle application reçoit les données. UDP est rapide mais pas sûr. DHCP utilise l'échange DORA en quatre étapes sur UDP, ports 68 et 67, pour prêter une configuration IP.
+Le serveur DHCP a tous les réglages, et le client parle en broadcast tant qu'il n'a ni IP ni serveur connu, puis renouvelle en unicast à la moitié du bail.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Lister ce qu'il faut configurer sur un serveur DHCP et sur un client DHCP.
+- Expliquer pourquoi DHCP utilise UDP.
+- Dire quand un message DHCP est en broadcast et quand il est en unicast.
+- Mettre deux serveurs DHCP dans un LAN sans conflit.
+- Donner les temps de renouvellement d'un bail.
+
+### Étape 1 : les quatre réglages dont une machine a besoin
+
+Pour parler sur un réseau, une machine a besoin de quatre choses :
+
+| Réglage | Sens | Exemple |
+| --- | --- | --- |
+| Adresse IP | Son propre numéro sur le réseau | 192.168.10.25 |
+| Masque | Quelles adresses sont sur le même LAN | 255.255.255.0 |
+| Passerelle par défaut | Le routeur pour sortir du LAN | 192.168.10.1 |
+| Serveur DNS | Qui transforme les noms en IP | 192.168.10.2 |
+
+Les taper à la main sur 200 PC est long et source d'erreurs. **DHCP** (Dynamic Host Configuration Protocol) les distribue automatiquement.
+
+<details><summary>Essaie : un PC a une IP et un masque corrects mais pas de passerelle. Que peut-il joindre ?</summary>
+
+Seulement les machines de son propre LAN. Sans passerelle, il ne sait pas quel routeur mène à l'extérieur.
+
+</details>
+
+### Étape 2 : qui est configuré, le serveur ou le client ?
+
+Le **serveur DHCP** est un programme qui prête des réglages. Il a tout : le **pool** (plage d'adresses à prêter), le masque, la passerelle, le DNS et le **bail** (combien de temps dure un prêt). Les adresses fixes, comme celle de la passerelle, restent hors du pool.
+
+Le **client DHCP**, c'est le PC. Il est seulement réglé sur « obtenir une adresse automatiquement ». Comme un client d'hôtel : la réception a les clés, le client demande seulement.
+
+<details><summary>Essaie : que configures-tu sur un client DHCP ?</summary>
+
+Seulement « obtenir une adresse automatiquement ». Il reçoit IP, masque, passerelle et DNS du serveur.
+
+</details>
+
+### Étape 3 : crier ou parler à une seule personne
+
+Un **broadcast** va à toutes les machines du LAN, comme crier dans le hall. Son IP est `255.255.255.255` et sa MAC `FF:FF:FF:FF:FF:FF`. Un **unicast** va à une seule machine, comme un appel privé.
+
+Au départ le PC n'a pas d'IP (il utilise `0.0.0.0`) et ne sait pas où est le serveur. Donc il ne peut que crier.
+
+<details><summary>Essaie : pourquoi un nouveau PC ne peut-il pas envoyer un unicast au serveur DHCP ?</summary>
+
+Il ne connaît pas l'adresse du serveur, et il n'a pas encore d'IP à lui.
+
+</details>
+
+### Étape 4 : pourquoi UDP et pas TCP
+
+**TCP** ouvre une connexion entre deux machines connues avant d'envoyer des données. Il faut de l'unicast. **UDP** envoie simplement, sans connexion.
+
+DHCP doit commencer par des broadcasts, donc TCP ne peut pas marcher. DHCP utilise UDP : le client utilise le port **68** et le serveur le port **67**.
+
+<details><summary>Essaie : donne les ports d'un DHCP Discover.</summary>
+
+Port source 68 (client), port destination 67 (serveur), en UDP.
+
+</details>
+
+### Étape 5 : DORA, les quatre messages
+
+| Message | Envoi | Sens |
+| --- | --- | --- |
+| Discover | Broadcast | « Y a-t-il un serveur DHCP ? » |
+| Offer | Vers le client | « Tu peux avoir 192.168.10.25 » |
+| Request | Broadcast | « Je prends l'offre du serveur 1 » |
+| Ack | Vers le client | « Confirmé, elle est à toi » |
+
+Le Request est en broadcast exprès. Si deux serveurs ont fait une offre, les deux entendent laquelle est prise. L'autre libère son adresse.
+
+<details><summary>Essaie : pourquoi le premier Request n'est-il pas envoyé seulement au serveur choisi ?</summary>
+
+Les autres serveurs doivent apprendre que leur offre est refusée, pour libérer l'adresse qu'ils avaient réservée.
+
+</details>
+
+### Étape 6 : le bail et son renouvellement
+
+L'adresse est prêtée, pas donnée. Avec un bail de 8 heures :
+
+- À la **moitié** du bail (T1, 4 h), le PC demande à son serveur de prolonger. Il envoie un Request en **unicast**, car il a maintenant une IP et connaît le serveur.
+- Si le serveur se tait, à **87,5 %** (T2, 7 h) il demande à n'importe quel serveur, en **broadcast**.
+- Si le bail finit, il recommence avec un Discover.
+
+<details><summary>Essaie : un bail dure 2 heures. Quand tombe T1, et quand tombe T2 ?</summary>
+
+T1 à 1 heure (la moitié). T2 à 1 h 45 min (87,5 % de 120 minutes, c'est 105 minutes).
+
+</details>
+
+### Étape 7 : deux serveurs dans un même LAN
+
+Deux serveurs peuvent travailler dans le même LAN, par exemple en secours. Chacun doit prêter dans sa propre plage, **sans chevauchement**. Sinon les deux peuvent prêter la même IP à deux PC : un conflit.
+
+<details><summary>Essaie : le serveur 1 prête de .10 à .150, le serveur 2 de .100 à .200. Qu'est-ce qui ne va pas ?</summary>
+
+Les plages se chevauchent de .100 à .150. Deux PC pourraient avoir la même adresse.
+
+</details>
+
+### Méthode pour l'examen : questions de réglages
+
+1. Serveur : pool, masque, passerelle, DNS, bail. Exclure les adresses fixes.
+2. Client : seulement « obtenir automatiquement ».
+3. Deux serveurs : même masque, passerelle et DNS, mais pools séparés.
+
+### Méthode pour l'examen : broadcast ou unicast
+
+1. Le client n'a pas d'IP, ou pas de serveur connu ? Broadcast.
+2. C'est le premier Request après les offres ? Broadcast, pour prévenir les autres serveurs.
+3. C'est le renouvellement à T1 ? Unicast, vers le serveur qui a prêté l'adresse.
+4. C'est le rebinding à T2 ? Broadcast, vers n'importe quel serveur.
+
+### Méthode pour l'examen : « pourquoi UDP ? »
+
+1. Les premiers messages sont en broadcast.
+2. TCP a besoin d'une connexion avec une machine connue, donc de l'unicast.
+3. Donc DHCP utilise UDP, port client 68, port serveur 67.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Un LAN `172.20.0.0/24` a sa passerelle sur 172.20.0.1 et son DNS sur 172.20.0.2. Deux serveurs DHCP sont sur 172.20.0.3 et 172.20.0.4. Le bail dure 4 heures.
+
+1. Que configures-tu sur chaque serveur ?
+2. Que configures-tu sur un client ?
+3. Pourquoi DHCP utilise-t-il UDP ?
+4. Les deux serveurs peuvent-ils travailler ensemble ? Comment ?
+5. Quand le Request est-il en broadcast, et quand en unicast ?
+
+**1. Serveurs.** Les deux reçoivent le masque 255.255.255.0, la passerelle 172.20.0.1, le DNS 172.20.0.2 et un bail de 4 heures. Chacun a son propre pool.
+
+**2. Client.** Seulement « obtenir une adresse automatiquement ».
+
+**3. UDP.** Le Discover et le premier Request sont en broadcast, car le client n'a pas d'IP et ne connaît pas le serveur. TCP marche seulement entre deux machines connues, en unicast. Donc DHCP utilise UDP, ports 68 et 67.
+
+**4. Deux serveurs.** Oui, avec des pools qui ne se chevauchent pas et qui sautent .1 à .4. Par exemple de 172.20.0.10 à 172.20.0.129 sur le premier, et de 172.20.0.130 à 172.20.0.249 sur le second.
+
+**5. Request.** Il est en broadcast juste après les offres, pour dire à chaque serveur quelle offre est prise. Il est en unicast au renouvellement, à T1 = 2 heures, car le client a une IP et connaît son serveur.
+
+**Vérifie.** Les pools n'ont aucune adresse en commun. Chaque réponse donne la raison, pas seulement le fait.
+
+### À retenir
+
+- Serveur : pool, masque, passerelle, DNS, bail. Client : « automatique ».
+- DORA : Discover, Offer, Request, Ack.
+- Broadcast quand il n'y a pas d'IP ou pas de serveur connu. Renouvellement en unicast à T1.
+- UDP à cause du broadcast. Client 68, serveur 67.
+- Deux serveurs : pools séparés.
+- T1 = la moitié du bail, T2 = 87,5 %.
 
 ## Key points
 
@@ -143,6 +353,8 @@ Les ports indiquent quelle application reçoit les données. UDP est rapide mais
 - Port client 68, port serveur 67, UDP uniquement (broadcast).
 - Bail de 8 h : renouvellement à 4 h, puis rebinding, puis nouveau Discover.
 - Plusieurs serveurs DHCP doivent avoir des pools différents.
+- Le serveur a le pool, le masque, la passerelle, le DNS et le bail. Le client est seulement réglé sur « automatique ».
+- Le premier Request est en broadcast. Le renouvellement à T1 est en unicast. Le rebinding à T2 est en broadcast.
 
 ## Cards
 
@@ -182,6 +394,21 @@ A: Bail de 8 h. Renouvellement à 4 h (requête unicast), puis rebinding pendant
 Q: Deux serveurs DHCP dans un même réseau ?
 A: Autorisé seulement avec des pools d'adresses différents, sinon conflits d'adresses.
 
+Q: Que faut-il configurer sur un serveur DHCP ?
+A: Le pool d'adresses, le masque, la passerelle par défaut, le serveur DNS et la durée du bail, en gardant les adresses fixes hors du pool.
+
+Q: Que faut-il configurer sur un client DHCP ?
+A: Seulement qu'il obtient son adresse automatiquement.
+
+Q: Quand un DHCP Request est-il en unicast ?
+A: Au renouvellement (T1, la moitié du bail), car le client a une IP et connaît son serveur.
+
+Q: À quel moment du bail tombe T2 (rebinding) ?
+A: À 87,5 % du bail. Le client envoie alors un Request en broadcast à n'importe quel serveur.
+
+Q: Comment deux serveurs DHCP peuvent-ils travailler dans le même LAN ?
+A: Avec le même masque, la même passerelle et le même DNS, mais des pools d'adresses qui ne se chevauchent pas.
+
 ## Quiz
 
 ### Qu'est-ce qui identifie l'application réceptrice ?
@@ -214,6 +441,23 @@ A: Autorisé seulement avec des pools d'adresses différents, sinon conflits d'a
 - [ ] L'IP du serveur
 > Le client n'a pas encore d'adresse.
 
+### Que configure-t-on sur un client DHCP ?
+- [ ] IP, masque et passerelle
+- [x] Seulement « obtenir une adresse automatiquement »
+- [ ] Le pool et le bail
+> Le serveur a les réglages.
+
+### Un client renouvelle son bail à T1. Comment le Request est-il envoyé ?
+- [ ] En broadcast
+- [x] En unicast vers son serveur
+> Il a une IP et connaît le serveur.
+
+### Le bail dure 6 heures. Quand tombe T1 ?
+- [ ] 1 heure
+- [x] 3 heures
+- [ ] 5 heures 15 minutes
+> T1 est la moitié du bail. 5 h 15 min, c'est T2.
+
 ## Practice
 
 1. Liste les adresses et les ports utilisés dans un DHCP Discover, à chaque couche.
@@ -227,5 +471,21 @@ A: Autorisé seulement avec des pools d'adresses différents, sinon conflits d'a
    <details><summary>Solution</summary>
 
    À 4 heures, il envoie un Request en unicast au serveur. Sans ACK, il continue de réessayer, puis dans la dernière heure il considère le serveur en panne et envoie un nouveau Discover pour trouver un autre serveur avant la fin du bail.
+
+   </details>
+
+3. Un LAN `10.10.0.0/24` a la passerelle 10.10.0.1 et le DNS 10.10.0.2. Deux serveurs DHCP sont sur 10.10.0.3 et 10.10.0.4. Le bail dure 12 heures. Donne les réglages de chaque serveur, puis T1 et T2.
+   <details><summary>Solution</summary>
+
+   Les deux : masque 255.255.255.0, passerelle 10.10.0.1, DNS 10.10.0.2, bail de 12 heures. Des pools qui ne se chevauchent pas et qui sautent .1 à .4, par exemple de 10.10.0.10 à 10.10.0.129 et de 10.10.0.130 à 10.10.0.249.
+
+   T1 est la moitié de 12 h, donc 6 h (Request en unicast). T2 est 87,5 % de 12 h, donc 10 h 30 min (Request en broadcast).
+
+   </details>
+
+4. Deux serveurs DHCP font chacun une offre à un nouveau PC. Le PC prend la première. Quels messages suivent, et comment chacun est-il envoyé ?
+   <details><summary>Solution</summary>
+
+   Le PC envoie en broadcast un Request qui nomme le premier serveur. Le second serveur le voit et libère l'adresse qu'il avait offerte. Le premier serveur envoie un Ack au PC. Plus tard, à T1, le PC renouvelle avec un Request en unicast vers le premier serveur.
 
    </details>

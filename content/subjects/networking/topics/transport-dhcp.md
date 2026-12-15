@@ -2,7 +2,7 @@
 id: transport-dhcp
 title: Transport layer, UDP and DHCP
 lang: en
-minutes: 30
+minutes: 45
 tags: [network, transport, udp, dhcp]
 prereqs: [routing-nat]
 ---
@@ -95,44 +95,254 @@ The address is only **lent**, for a lease time, for example 8 hours.
 - **T2, rebinding (3 h)**: if the server did not answer, the client keeps trying.
 - **Expiry (1 h)**: the server is considered down. The client sends a new Discover to find another server before the 8 hours end.
 
-## Learn (beginner)
+### What to configure on the server and on the client
 
-### Street, house and room
+Exams often start with this question. The **server** needs everything it will hand out:
 
-The network layer brings the parcel to the house (the machine). But many people live in the house. The **port** is the room number. Port 80 is "the web room". So the parcel reaches the right person.
+- the **pool**: the range of addresses it may lend;
+- the subnet **mask**;
+- the **default gateway** (the router of the LAN);
+- the **DNS server** address;
+- the **lease** duration.
 
-### UDP is a postcard, TCP is a registered letter
+Addresses already used by fixed machines, like the gateway and the servers, must stay out of the pool.
 
-- **UDP**: you drop postcards in the box. Fast, no guarantee they arrive, no guarantee about order.
-- **TCP**: registered letters with numbers and acknowledgements. Slower, but sure and in order.
+The **client** needs almost nothing. It is only set to "obtain an address automatically". It receives IP, mask, gateway and DNS from the server.
 
-Video calls use postcards, because a lost frame is no problem. A web page uses registered letters.
+<details><summary>Check yourself: why must the gateway's address stay out of the pool?</summary>
 
-### DHCP is the hotel reception
-
-You arrive at a hotel with nothing. You shout in the lobby: "I need a room!" (Discover). A receptionist says "Here is room 12, here is the wifi password, here is the exit" (Offer). You say "I take room 12" (Request). The receptionist confirms (Acknowledge).
-
-Remember **DORA**: Discover, Offer, Request, Acknowledge.
-
-Why shout? Because at the start you have no address and do not know who the receptionist is. So broadcast is the only way. And since broadcast does not work with TCP, DHCP uses UDP.
-
-### The key is lent, not given
-
-Your room key works for 8 hours. At 4 hours you ask the receptionist to extend. If she is away you keep trying. If she does not come back, you look for another receptionist before the key stops working.
-
-### Check yourself
-
-TCP versus UDP?
-
-<details><summary>Answer</summary>
-
-TCP is reliable and connected with error and flow control. UDP is unreliable, connectionless and fast.
+The gateway already uses it. If the server lent it to a PC, two machines would have the same IP, which is a conflict.
 
 </details>
 
+### Broadcast or unicast: which message, when
+
+A message is **broadcast** when it goes to every machine of the LAN, and **unicast** when it goes to one known machine. The rule is simple: broadcast when the client has no IP or does not know which server to talk to.
+
+| Message | Sent | Why |
+| --- | --- | --- |
+| Discover | Broadcast | The client has no IP and does not know any server |
+| Offer | To the client | The server answers the machine that asked, recognised by its MAC |
+| Request, first lease | Broadcast | To tell every server which offer was taken, so the others free their addresses |
+| Ack | To the client | Confirms the lease |
+| Request at T1 (renewal) | Unicast | The client has an IP and knows its server |
+| Request at T2 (rebinding) | Broadcast | The usual server is silent, so any server may answer |
+
+The course says only that the client "keeps trying" at T2. The broadcast at T2 comes from the DHCP standard (RFC 2131).
+
+<details><summary>Check yourself: a client renews its lease halfway through. Broadcast or unicast? Why?</summary>
+
+Unicast. The client already has an IP and knows the server that lent it, so it asks that server directly.
+
+</details>
+
+### Lease timeline
+
+The times follow fixed fractions of the lease. **T1** comes at half of the lease, and **T2** at 87.5 %. The course example with 8 hours matches: renewal at 4 h, rebinding at 7 h (after 3 more hours), expiry at 8 h.
+
+```mermaid
+flowchart LR
+  A["0 h: Ack, lease starts"] --> B["4 h: T1, unicast Request"]
+  B --> C["7 h: T2, broadcast Request"]
+  C --> D["8 h: expiry, new Discover"]
+```
+<p class="caption">An 8 hour lease. Each ACK restarts the clock at 0.</p>
+
+### Two DHCP servers in one LAN
+
+Two servers can share a LAN, for example so that one keeps working if the other fails. Their pools must **not overlap**. Otherwise both could lend the same IP to two machines.
+
+Example for `192.168.10.0/24`: server 1 lends 192.168.10.10 to 192.168.10.129, server 2 lends 192.168.10.130 to 192.168.10.249. Each pool has 120 addresses.
+
+<details><summary>Check yourself: why does the client's broadcast Request help when two servers both made an offer?</summary>
+
+Both servers hear which offer was taken. The server whose offer was refused frees the address it had set aside.
+
+</details>
+
+### Worked example: a LAN with two DHCP servers
+
+**Task.** The LAN `192.168.10.0/24` has its gateway on 192.168.10.1 and its DNS on 192.168.10.2. Two DHCP servers sit on 192.168.10.3 and 192.168.10.4. The lease is 6 hours. Configure them, then describe a PC's first lease and its renewal.
+
+**Step 1: server settings.** Both servers get mask 255.255.255.0, gateway 192.168.10.1, DNS 192.168.10.2 and a 6 hour lease.
+
+**Step 2: pools.** The pools must not overlap and must skip .1 to .4. Server 1: 192.168.10.10 to 192.168.10.129. Server 2: 192.168.10.130 to 192.168.10.249.
+
+**Step 3: client setting.** The PC is set to obtain its address automatically. Nothing else.
+
+**Step 4: first lease.** The PC broadcasts a Discover: source `0.0.0.0`, destination `255.255.255.255`, UDP 68 to 67. Both servers send an Offer. The PC broadcasts a Request naming server 1's offer. Server 2 frees its address. Server 1 sends the Ack.
+
+**Step 5: renewal.** T1 is half of 6 h, so at 3 h the PC sends a unicast Request to 192.168.10.3. If it gets no answer, at T2 (87.5 % of 6 h, so 5 h 15 min) it broadcasts a Request. If the lease ends with no answer, it starts again with a Discover.
+
+**Check the result.** No address is in both pools. The fixed machines .1 to .4 are outside the pools. Only the renewal at T1 is unicast.
+
+### Common mistakes
+
+- **Configuring IP, mask and gateway on the client.** A DHCP client is only set to "automatic". The settings live on the server.
+- **Overlapping pools.** Two servers in one LAN need separate ranges.
+- **Saying every Request is broadcast.** The first Request is broadcast. The renewal at T1 is unicast.
+- **Saying DHCP uses TCP.** TCP needs a known peer and unicast. DHCP starts with broadcasts, so it uses UDP, ports 68 and 67.
+- **Leaving the gateway in the pool.** Fixed addresses must be excluded.
+
 ### In one sentence
 
-Ports tell which application gets the data. UDP is fast but unsafe. DHCP uses the four step DORA exchange over UDP, ports 68 and 67, to lease an IP configuration.
+The DHCP server holds all the settings, and the client broadcasts until it has an IP and a known server, then renews in unicast at half the lease.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- List what to configure on a DHCP server and on a DHCP client.
+- Explain why DHCP uses UDP.
+- Say when a DHCP message is broadcast and when it is unicast.
+- Set up two DHCP servers in one LAN without conflicts.
+- Give the renewal times for a lease.
+
+### Step 1: the four settings a machine needs
+
+To talk on a network, a machine needs four things:
+
+| Setting | Meaning | Example |
+| --- | --- | --- |
+| IP address | Its own number on the network | 192.168.10.25 |
+| Mask | Which addresses are on the same LAN | 255.255.255.0 |
+| Default gateway | The router used to leave the LAN | 192.168.10.1 |
+| DNS server | Who turns names into IPs | 192.168.10.2 |
+
+Typing them by hand on 200 PCs is slow and error-prone. **DHCP** (Dynamic Host Configuration Protocol) hands them out automatically.
+
+<details><summary>Try it: a PC has a correct IP and mask but no gateway. What can it reach?</summary>
+
+Only machines on its own LAN. Without a gateway it does not know which router leads outside.
+
+</details>
+
+### Step 2: who is configured, the server or the client?
+
+The **DHCP server** is a program that lends settings. It holds everything: the **pool** (range of addresses to lend), the mask, the gateway, the DNS and the **lease** (how long a loan lasts). Fixed addresses, like the gateway's, are kept out of the pool.
+
+The **DHCP client** is the PC. It is only set to "obtain an address automatically". Like a hotel guest: the reception has the keys, the guest only asks.
+
+<details><summary>Try it: what do you configure on a DHCP client?</summary>
+
+Only "obtain an address automatically". It receives IP, mask, gateway and DNS from the server.
+
+</details>
+
+### Step 3: shouting or speaking to one person
+
+A **broadcast** goes to every machine of the LAN, like shouting in the lobby. Its IP is `255.255.255.255` and its MAC `FF:FF:FF:FF:FF:FF`. A **unicast** goes to one machine, like a private call.
+
+At the start the PC has no IP (it uses `0.0.0.0`) and does not know where the server is. So it can only shout.
+
+<details><summary>Try it: why can't a new PC send a unicast to the DHCP server?</summary>
+
+It does not know the server's address, and it has no IP of its own yet.
+
+</details>
+
+### Step 4: why UDP and not TCP
+
+**TCP** opens a connection between two known machines before sending data. That needs unicast. **UDP** just sends, with no connection.
+
+DHCP must start with broadcasts, so TCP cannot work. DHCP uses UDP: the client uses port **68** and the server port **67**.
+
+<details><summary>Try it: give the ports of a DHCP Discover.</summary>
+
+Source port 68 (client), destination port 67 (server), over UDP.
+
+</details>
+
+### Step 5: DORA, the four messages
+
+| Message | Sent | Meaning |
+| --- | --- | --- |
+| Discover | Broadcast | "Is there a DHCP server?" |
+| Offer | To the client | "You can have 192.168.10.25" |
+| Request | Broadcast | "I take the offer of server 1" |
+| Ack | To the client | "Confirmed, it is yours" |
+
+The Request is broadcast on purpose. If two servers made an offer, both hear which one was taken. The other frees its address.
+
+<details><summary>Try it: why isn't the first Request sent only to the chosen server?</summary>
+
+The other servers must learn that their offer was refused, so they can free the address they set aside.
+
+</details>
+
+### Step 6: the lease and its renewal
+
+The address is lent, not given. With an 8 hour lease:
+
+- At **half** the lease (T1, 4 h), the PC asks its server to extend. It sends a **unicast** Request, because it now has an IP and knows the server.
+- If the server is silent, at **87.5 %** (T2, 7 h) it asks any server, by **broadcast**.
+- If the lease ends, it starts again with a Discover.
+
+<details><summary>Try it: a lease lasts 2 hours. When is T1 and when is T2?</summary>
+
+T1 at 1 hour (half). T2 at 1 h 45 min (87.5 % of 120 minutes is 105 minutes).
+
+</details>
+
+### Step 7: two servers in one LAN
+
+Two servers can work in the same LAN, for example as a backup. Each must lend from its own range, with **no overlap**. Otherwise both may lend the same IP to two PCs: a conflict.
+
+<details><summary>Try it: server 1 lends .10 to .150, server 2 lends .100 to .200. What is wrong?</summary>
+
+The ranges overlap from .100 to .150. Two PCs could get the same address.
+
+</details>
+
+### Exam recipe: settings questions
+
+1. Server: pool, mask, gateway, DNS, lease. Exclude fixed addresses.
+2. Client: only "obtain automatically".
+3. Two servers: same mask, gateway and DNS, but separate pools.
+
+### Exam recipe: broadcast or unicast
+
+1. Does the client have no IP, or no known server? Broadcast.
+2. Is it the first Request after the offers? Broadcast, to tell the other servers.
+3. Is it the renewal at T1? Unicast, to the server that lent the address.
+4. Is it the rebinding at T2? Broadcast, to any server.
+
+### Exam recipe: "why UDP?"
+
+1. The first messages are broadcast.
+2. TCP needs a connection with one known machine, so unicast.
+3. So DHCP uses UDP, client port 68, server port 67.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** A LAN `172.20.0.0/24` has its gateway on 172.20.0.1 and DNS on 172.20.0.2. Two DHCP servers sit on 172.20.0.3 and 172.20.0.4. The lease is 4 hours.
+
+1. What do you configure on each server?
+2. What do you configure on a client?
+3. Why does DHCP use UDP?
+4. Can the two servers work together? How?
+5. When is the Request broadcast, and when unicast?
+
+**1. Servers.** Both get mask 255.255.255.0, gateway 172.20.0.1, DNS 172.20.0.2 and a 4 hour lease. Each gets its own pool.
+
+**2. Client.** Only "obtain an address automatically".
+
+**3. UDP.** The Discover and the first Request are broadcast, because the client has no IP and does not know the server. TCP only works between two known machines in unicast. So DHCP uses UDP, ports 68 and 67.
+
+**4. Two servers.** Yes, with pools that do not overlap and that skip .1 to .4. For example 172.20.0.10 to 172.20.0.129 on the first, and 172.20.0.130 to 172.20.0.249 on the second.
+
+**5. Request.** It is broadcast right after the offers, to tell every server which offer was taken. It is unicast at renewal, at T1 = 2 hours, because the client has an IP and knows its server.
+
+**Check.** The pools share no address. Each answer gives the reason, not only the fact.
+
+### Remember this
+
+- Server: pool, mask, gateway, DNS, lease. Client: "automatic".
+- DORA: Discover, Offer, Request, Ack.
+- Broadcast when there is no IP or no known server. Unicast renewal at T1.
+- UDP because of broadcast. Client 68, server 67.
+- Two servers: separate pools.
+- T1 = half the lease, T2 = 87.5 %.
 
 ## Key points
 
@@ -145,6 +355,8 @@ Ports tell which application gets the data. UDP is fast but unsafe. DHCP uses th
 - Client port 68, server port 67, UDP only (broadcast).
 - Lease 8 h: renewal at 4 h, then rebinding, then new discover.
 - Several DHCP servers need different pools.
+- Server holds pool, mask, gateway, DNS and lease. Client is only set to "automatic".
+- First Request is broadcast. Renewal at T1 is unicast. Rebinding at T2 is broadcast.
 
 ## Cards
 
@@ -184,6 +396,21 @@ A: Lease 8 h. Renewal at 4 h (unicast request), then rebinding for 3 h, then a n
 Q: Two DHCP servers in one network?
 A: Allowed only with different address pools, otherwise address conflicts.
 
+Q: What must be configured on a DHCP server?
+A: The address pool, mask, default gateway, DNS server and lease duration, with fixed addresses kept out of the pool.
+
+Q: What must be configured on a DHCP client?
+A: Only that it obtains its address automatically.
+
+Q: When is a DHCP Request unicast?
+A: At renewal (T1, half the lease), because the client has an IP and knows its server.
+
+Q: At what point of the lease is T2 (rebinding)?
+A: At 87.5 % of the lease. The client then broadcasts a Request to any server.
+
+Q: How can two DHCP servers work in the same LAN?
+A: With the same mask, gateway and DNS, but address pools that do not overlap.
+
 ## Quiz
 
 ### What identifies the receiving application?
@@ -216,6 +443,23 @@ A: Allowed only with different address pools, otherwise address conflicts.
 - [ ] The server's IP
 > The client has no address yet.
 
+### What is configured on a DHCP client?
+- [ ] IP, mask and gateway
+- [x] Only "obtain an address automatically"
+- [ ] The pool and the lease
+> The server holds the settings.
+
+### A client renews its lease at T1. How is the Request sent?
+- [ ] Broadcast
+- [x] Unicast to its server
+> It has an IP and knows the server.
+
+### The lease is 6 hours. When is T1?
+- [ ] 1 hour
+- [x] 3 hours
+- [ ] 5 hours 15 minutes
+> T1 is half of the lease. 5 h 15 min is T2.
+
 ## Practice
 
 1. List the addresses and ports used in a DHCP Discover at each layer.
@@ -229,5 +473,21 @@ A: Allowed only with different address pools, otherwise address conflicts.
    <details><summary>Solution</summary>
 
    At 4 hours it sends a unicast Request to the server. If there is no ACK it keeps retrying, then in the last hour it declares the server down and sends a new Discover to find another server before the lease ends.
+
+   </details>
+
+3. A LAN `10.10.0.0/24` has gateway 10.10.0.1 and DNS 10.10.0.2. Two DHCP servers sit on 10.10.0.3 and 10.10.0.4. The lease is 12 hours. Give each server's settings, then T1 and T2.
+   <details><summary>Solution</summary>
+
+   Both: mask 255.255.255.0, gateway 10.10.0.1, DNS 10.10.0.2, lease 12 hours. Pools that do not overlap and skip .1 to .4, for example 10.10.0.10 to 10.10.0.129 and 10.10.0.130 to 10.10.0.249.
+
+   T1 is half of 12 h, so 6 h (unicast Request). T2 is 87.5 % of 12 h, so 10 h 30 min (broadcast Request).
+
+   </details>
+
+4. Two DHCP servers each make an offer to a new PC. The PC takes the first one. Which messages follow, and how is each sent?
+   <details><summary>Solution</summary>
+
+   The PC broadcasts a Request naming the first server. The second server sees it and frees the address it offered. The first server sends an Ack to the PC. Later, at T1, the PC renews with a unicast Request to the first server.
 
    </details>
