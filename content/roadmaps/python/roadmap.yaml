@@ -5,6 +5,30 @@ lang: en
 summary: Python is used for scripts, data work, AI and web back ends. This path goes past the beginner lessons to idiomatic code, tooling, tests, types and a real web service.
 outcome: write clean, typed, tested Python, package it, and build a small web service with a database.
 capstone: A personal finance tracker. It starts as a script that reads your bank's CSV export, becomes a tested command-line tool, and ends as a FastAPI service with a database and charts.
+job_ready:
+  expected:
+    - "Which job this path prepares for: a junior Python back-end developer (FastAPI, a database, tests), with scripting and automation as a second skill. It is not enough for a data analyst or data scientist job; those also need deeper SQL, statistics and a portfolio of analyses."
+    - Write clean, typed Python that someone else can read, with tests, a lock file and a linter, in a project you can set up from scratch.
+    - Build a FastAPI service with a real database, input validation, login and migrations, and explain where each request spends its time.
+    - Write SQL by hand with joins and group by, and use pandas to clean and summarise a messy file.
+    - Automate a boring task end to end, like reading files, calling an API, writing a report, and run it on a schedule.
+    - Work with Git, pull requests and reviews, and explain your own project's choices in an interview while solving easy coding problems.
+  portfolio:
+    - "After stages 1 and 2: practice only. Scripts and exercises show you're learning, not that you can be hired."
+    - "After stage 3: the tracker as an installable command-line tool with tests, type checks and CI. Small, but it already shows professional habits."
+    - "After stage 4: monthly reports and charts from real exported data. Useful as a second piece if you lean toward data work."
+    - "After stages 5 and 6: the tracker as a deployed FastAPI service with a database, a login, tests and a measured speed-up. This is your main piece for back-end roles."
+    - "Then one automation for a real person, like a script that saves a shop or a club hours every week. It's the strongest proof for both jobs and freelance work."
+    - "What makes a project count: a live link or a one-command setup, a README with what it does and why, type hints, tests in CI, and real data instead of a toy file."
+    - "What counts for little: notebook-only projects copied from a course, Titanic and iris datasets, and scripts with no tests. Reviewers see them constantly."
+  reality:
+    - "Python is very popular, so the entry level is crowded too, and many applicants only know the basics. Most applications get no answer; that's normal and not a verdict on you."
+    - "Pure Python back-end jobs for juniors are fewer than JavaScript or Java ones in many markets. Python also shows up inside other jobs, like test automation, data engineering, DevOps scripting and AI product work, so read job ads by what they ask, not by their title."
+    - "Data and AI jobs attract many applicants, and they usually want statistics, SQL and solid projects, often a master's degree too. This path is a start for them, not the whole way."
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
+    - "Internships are the most realistic first step. Apply months ahead, to many companies, and follow up once. An end-of-studies internship that goes well often turns into the first job offer."
+    - "Freelance Python work that beginners can actually win is mostly small automation: scraping a site the client is allowed to scrape, cleaning a spreadsheet, a report, a bot, or connecting two tools by API. It comes first from people you know, not from platforms full of low prices."
+    - "Clients check examples of similar work, a fixed price with a deadline, clear and fast replies, and whether the script keeps working when the website or file changes."
 stages:
   - title: Basics
     hours: 20
