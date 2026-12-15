@@ -5,6 +5,22 @@ lang: en
 summary: An AI agent is a program that uses a language model to decide its next step, call tools and work toward a goal. The model is the easy part. Giving it the right context, safe tools and a way to measure its answers is the real work.
 outcome: build an LLM app with retrieval, tools and an agent loop, measure how good it is with your own tests, and serve it as an API.
 capstone: A study assistant for your own course notes. It answers questions from your notes with sources (retrieval), makes quizzes with a tool, plans revision with an agent loop, and has a test set that scores every change.
+job_ready:
+  expected:
+    - "Be clear about the market: many applicants list AI agents now. The jobs that really hire juniors for this are software or back-end developers who build AI features. Agent research and model-training roles usually want a master's degree or more."
+    - Build an LLM app in Python with typed, tested code, structured output and a cost per request you can state.
+    - Give an agent safe tools with a step limit, logs and a human check before any risky action.
+    - Measure quality with your own eval set and prove a change helped, then serve it as an API with tracing.
+  portfolio:
+    - "After stages 1 and 2: the JSON chat as a proper Python package with tests. Small, but already shows good habits."
+    - "After stages 3 and 4: the assistant with tools and retrieval, showing sources under each answer. Worth showing with a short demo video."
+    - "After stages 5 and 6: the served assistant with its eval set, a baseline score, the improved score and the traces. This is your main piece."
+    - "What makes it count: real documents, eval numbers in the README, known failure types and a running cost. A plain chat wrapper or a copied demo counts for little."
+  reality:
+    - "Agent frameworks and model APIs change every few months, so tie your skills to what lasts: evals, retrieval, clean Python, safe tool design and monitoring."
+    - "Most first jobs that use this track are ordinary developer jobs where you become the person who adds AI features well. Apply to those too, not only to jobs with AI in the title."
+    - "Freelance work exists: a document assistant, sorting emails or extracting data from forms for a small business. Clients care about accuracy, the privacy of their data and the monthly cost, so show your eval method and a cost estimate."
+    - "Agents that take real actions can do real damage. Show in your project that you thought about it: limited tools, logs and a person's yes before anything risky."
 stages:
   - title: LLM basics and API calls
     hours: 15

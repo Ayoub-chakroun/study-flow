@@ -1,0 +1,220 @@
+# Deep resources for the AI agents track, one card per topic.
+# how: the mechanism in a few sentences. resources: what to do and the question it answers.
+# exercises: a task, and a check that tells you whether you got it right.
+cards:
+  - topic: llm-basics
+    how: "A language model predicts the next token, a piece of a word, from all the tokens before it, and repeats that to write a whole answer. It learned those predictions from huge amounts of text, so it sounds sure even when it is wrong, and it knows nothing after its training data unless you put it in the prompt. The prompt, plus anything you add like documents, is all it sees, inside a limited context window."
+    resources:
+      - title: "3Blue1Brown: Transformers, the tech behind LLMs"
+        url: https://www.3blue1brown.com/lessons/gpt
+        do: "Watch it and the attention lesson after it."
+        answers: "What happens inside a transformer when it predicts the next token?"
+      - title: "Andrej Karpathy: Intro to large language models"
+        url: https://www.youtube.com/watch?v=zjkBMFhNj_g
+        do: "Watch the first half, on how models are trained and why they make things up."
+        answers: "Where do a model's knowledge and its mistakes come from?"
+      - title: "Jay Alammar: The illustrated transformer"
+        url: https://jalammar.github.io/illustrated-transformer/
+        do: "Read it with a pen and redraw the attention step."
+        answers: "How does attention let each token look at the others?"
+    exercises:
+      - task: "Ask a model about something that happened after its training cutoff, then paste a short news text into the prompt and ask again."
+        check: "The first answer is wrong, vague or refuses; the second uses the text. That's the whole idea behind retrieval."
+      - task: "Write your assistant's job as one sentence, with 20 real example questions and the answer you'd accept for each."
+        check: "Each question has a clear right or wrong answer someone else could judge. These 20 become your first evaluation set."
+  - topic: llm-apis-structured-output
+    how: "You call a model over HTTP with a system prompt that sets the job, the user's message and settings like the model name and the maximum length. To use the answer in code, ask for structured output that follows a JSON schema, and validate it anyway. With tool use, the model replies with a request to call one of your functions; your code runs it and sends back the result, and that loop is what people call an agent."
+    resources:
+      - title: "Anthropic: Building effective agents"
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        do: "Read it before you build anything with tools, and pick the simplest pattern that works."
+        answers: "When do I need an agent, and when is one well-written call enough?"
+      - title: "OpenAI: Structured outputs"
+        url: https://developers.openai.com/api/docs/guides/structured-outputs
+        do: "Read how a JSON schema constrains the answer, whichever provider you use."
+        answers: "How do I get answers my code can parse every time?"
+    exercises:
+      - task: "Ask for a JSON answer with a schema, then feed your code a reply with a missing field."
+        check: "Your code rejects it with a clear message and retries or reports it, instead of crashing later."
+      - task: "Log the input and output tokens of 10 typical requests and work out the cost per request from your provider's price page."
+        check: "You have one number per request, and you know which part of the prompt costs the most."
+  - topic: python-collections-functions
+    how: "def creates a function object when that line runs, and default values are evaluated once at that moment, so a mutable default is shared between calls. A function that uses a variable from an enclosing function keeps a reference to that variable (a closure), not a copy of its value. *args and **kwargs collect extra positional and keyword arguments into a tuple and a dict."
+    resources:
+      - title: "Python tutorial: More on defining functions"
+        url: https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions
+        do: "Read it fully, including default values, keyword arguments and lambda."
+        answers: "How do arguments get matched to parameters?"
+      - title: "Python FAQ: Why are default values shared between objects?"
+        url: https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects
+        do: "Read it, then the FAQ entries around it."
+        answers: "Why does my function remember items from the last call?"
+      - title: "Ned Batchelder: Python names and values (PyCon 2015 talk)"
+        url: https://nedbatchelder.com/text/names1.html
+        do: "Watch the whole talk."
+        answers: "What exactly is passed to a function, and when does it get changed?"
+    exercises:
+      - task: "Write `def add(item, items=[]): items.append(item); return items` and call add(1) then add(2)."
+        check: "The second call returns [1, 2]. Use items=None and create the list inside the function."
+      - task: "Build `fs = [lambda: i for i in range(3)]` and print [f() for f in fs]."
+        check: "[2, 2, 2]: each lambda reads i when called, not when created. `lambda i=i: i` captures the value."
+  - topic: python-tooling-testing
+    how: "A virtual environment is a folder with its own python and site-packages, so each project gets its own versions of libraries. A lock file records the exact version of every package, so the same install works on every machine and in CI. pytest rewrites your assert statements so a failure shows both values, and fixtures build what each test needs and clean it up after."
+    resources:
+      - title: "Python Packaging User Guide: Installing packages"
+        url: https://packaging.python.org/en/latest/tutorials/installing-packages/
+        do: "Read it, including the virtual environments part."
+        answers: "Where do packages go, and why do I need a virtual environment?"
+      - title: "uv documentation"
+        url: https://docs.astral.sh/uv/
+        do: "Read the guide on working on projects and the concept page on locking."
+        answers: "How do I manage a project's dependencies and lock file?"
+      - title: "pytest: Get started"
+        url: https://docs.pytest.org/en/stable/getting-started.html
+        do: "Read it, then the 'How to use fixtures' guide."
+        answers: "How do I write tests and share setup between them?"
+      - title: "mypy: Getting started"
+        url: https://mypy.readthedocs.io/en/stable/getting_started.html
+        do: "Read it and run mypy --strict on your assistant's package."
+        answers: "What do type hints catch before the code runs?"
+    exercises:
+      - task: "Run `python -c 'import sys; print(sys.prefix)'` inside and outside your virtual environment."
+        check: "The two paths differ; inside, it points at the project's .venv folder."
+      - task: "Write a function that returns a category or None, then use the result's .upper() without a check, and run mypy."
+        check: "mypy reports that the value may be None, before you ever run the code."
+  - topic: tool-calling-agents
+    how: "You describe each tool to the model with a name, a description and a JSON schema for its inputs. The model doesn't run anything: it answers with a request to call a tool, your code checks and runs it, and sends the result back, and this repeats until the model gives a final answer. An agent is just that loop, so your code decides the limits: which tools exist, how many steps are allowed, and which actions need a person's yes."
+    resources:
+      - title: "Anthropic: Building effective agents"
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        do: "Read it all, then decide whether your assistant needs an agent loop or one workflow."
+        answers: "What patterns work for agents, and when is a simple workflow better?"
+      - title: "OpenAI: Function calling"
+        url: https://developers.openai.com/api/docs/guides/function-calling
+        do: "Read how tool definitions and tool results are sent back and forth, whichever provider you use."
+        answers: "What exactly goes back and forth in a tool call?"
+      - title: "Model Context Protocol: Introduction"
+        url: https://modelcontextprotocol.io/introduction
+        do: "Read it once your own tools work, to see the standard way to share them."
+        answers: "How do tools get shared between different AI apps?"
+    exercises:
+      - task: "Make make_quiz throw an error on purpose, and send the error message back as the tool result."
+        check: "The model reads the error and either retries with different inputs or tells the user. Your program doesn't crash."
+      - task: "Give the agent a goal it can't reach and a limit of 5 steps."
+        check: "It stops after 5 steps with a clear message, and your log shows each tool call and its result."
+  - topic: data-exploration-pandas
+    how: "A DataFrame is a set of columns, each stored as a NumPy array of one type, so whole-column operations run in compiled code instead of a Python loop. Operations between two Series line up rows by their index labels, not by position, and fill missing matches with NaN. groupby splits rows into groups, applies a function to each and combines the results."
+    resources:
+      - title: "Wes McKinney: Python for Data Analysis, 3rd edition (free online)"
+        url: https://wesmckinney.com/book/
+        do: "Read chapters 5 (getting started with pandas), 7 (data cleaning) and 10 (aggregation and group operations)."
+        answers: "How does pandas work, from the person who wrote it?"
+      - title: "pandas user guide: Group by"
+        url: https://pandas.pydata.org/docs/user_guide/groupby.html
+        do: "Read split-apply-combine, aggregation and transformation."
+        answers: "How do I summarise data per category or per month?"
+      - title: "Kaggle Learn: Pandas"
+        url: https://www.kaggle.com/learn/pandas
+        do: "Do all the lessons; each exercise checks your answer (free account)."
+        answers: "Can I clean and summarise a table without looking anything up?"
+    exercises:
+      - task: "Sum a 1-million-row column with a Python for loop, then with df['amount'].sum(), and time both."
+        check: "The pandas version is tens to hundreds of times faster, because the loop runs in compiled code."
+      - task: "Add pd.Series([1, 2], index=['a', 'b']) and pd.Series([10, 20], index=['b', 'c'])."
+        check: "a is NaN, b is 12, c is NaN: the values were matched by label, not position."
+  - topic: rag-embeddings
+    how: "Retrieval puts the right pieces of your documents into the prompt. Documents are split into chunks, each turned into an embedding, a list of numbers where similar meanings sit close together. A question is embedded the same way, the closest chunks are retrieved, and the model answers from them and cites them. Most bad answers come from bad retrieval, so measure retrieval on its own."
+    resources:
+      - title: "Sentence Transformers documentation"
+        url: https://sbert.net/
+        do: "Do the quickstart, then the semantic search example on your own documents."
+        answers: "How do I turn text into embeddings and find the closest ones?"
+      - title: "Stanford: Introduction to Information Retrieval"
+        url: https://nlp.stanford.edu/IR-book/
+        do: "Read chapter 8 on evaluation: precision, recall and ranked results."
+        answers: "How do I measure whether my search finds the right chunks?"
+    exercises:
+      - task: "For your 20 questions, mark which chunk holds the answer, then check whether it is in your top 5 results."
+        check: "You get one number, the share of questions whose answer chunk is in the top 5. Improve that before touching the prompt."
+      - task: "Change the chunk size from small to large and measure again."
+        check: "The number changes. Keep the size that scores best on your questions, not the default."
+  - topic: llm-evals
+    how: "An eval is a test set for an AI feature: real questions, what a good answer must contain and a way to score it. Some checks are plain code, like whether the cited source is real; others need a person or a careful judging prompt. Without evals every change is a guess; with them you can say a change raised the score from 70 to 85 percent."
+    resources:
+      - title: "Hamel Husain: Your AI product needs evals"
+        url: https://hamel.dev/blog/posts/evals/
+        do: "Read it, then sort your failures into types before writing any check."
+        answers: "How do I build evals that catch the mistakes my assistant really makes?"
+      - title: "Anthropic: Building effective agents"
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        do: "Reread the part on testing in a sandbox and on clear success criteria."
+        answers: "How do I know my AI feature is good enough to ship?"
+    exercises:
+      - task: "Run your 20 questions through the assistant and score each answer as right, wrong or no answer."
+        check: "You have a score before any improvement. Keep it, because your project shows before and after."
+      - task: "Make one change, like a better prompt or bigger chunks, and run the same eval again."
+        check: "You can say whether the score went up, and which questions changed. If you can't, the eval is too vague."
+  - topic: http-rest-apis
+    how: "HTTP is text requests and responses over a connection: a method, a path, headers and an optional body. Methods carry meaning that caches and clients rely on: GET is safe and can be cached, PUT and DELETE are idempotent so a retry is harmless, POST is neither. The browser blocks a page from reading responses from another origin unless the server allows it with CORS headers; the request may still reach the server."
+    resources:
+      - title: "MDN: Overview of HTTP"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+        do: "Read it, then the MDN pages on HTTP messages and caching."
+        answers: "What does a request and a response look like on the wire?"
+      - title: "RFC 9110: HTTP Semantics"
+        url: https://www.rfc-editor.org/rfc/rfc9110
+        do: "Read section 9 (methods) and skim section 15 (status codes)."
+        answers: "What do safe and idempotent mean, by the actual standard?"
+      - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+        url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+        do: "Read it fully, including preflight requests."
+        answers: "Why does my fetch fail with a CORS error when curl works?"
+      - title: "Roy Fielding: REST, chapter 5 of his dissertation"
+        url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+        do: "Read sections 5.1 and 5.2."
+        answers: "What did REST originally mean, beyond JSON over HTTP?"
+    exercises:
+      - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
+        check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
+      - task: "Design the endpoints for the budget app's expenses (list, add, edit, delete) with methods and status codes."
+        check: "GET /expenses 200, POST /expenses 201 with a Location header, PUT or PATCH /expenses/:id 200, DELETE /expenses/:id 204, and 404 for an unknown id."
+  - topic: docker-basics
+    how: "A container is a normal Linux process that the kernel isolates with namespaces (its own view of files, processes and network) and limits with cgroups; there is no second operating system. An image is a stack of read-only layers, one per Dockerfile instruction, and Docker reuses a cached layer until an instruction or its files change. That is why copying package.json and installing before copying the source makes rebuilds fast."
+    resources:
+      - title: "Docker docs: Get started"
+        url: https://docs.docker.com/get-started/
+        do: "Do the 'Docker concepts' section and the workshop."
+        answers: "What are images, containers, volumes and ports?"
+      - title: "Docker docs: Build cache"
+        url: https://docs.docker.com/build/cache/
+        do: "Read it, then the page on multi-stage builds."
+        answers: "Why does my image rebuild everything when I change one file?"
+      - title: "Julia Evans: What even is a container"
+        url: https://jvns.ca/blog/2016/10/10/what-even-is-a-container/
+        do: "Read it."
+        answers: "What does the kernel actually do to make a container?"
+    exercises:
+      - task: "Write a Dockerfile for the API that copies everything, then installs. Change one source file and rebuild. Then copy package*.json and run npm ci before copying the source, and rebuild again."
+        check: "In the second version, the npm ci step shows CACHED after a source change."
+      - task: "Run a container with `sleep 1000`, then run `ps aux | grep sleep` on the host (Linux) and `ps` inside the container."
+        check: "The host sees it as an ordinary process; inside, it is one of very few processes, with a low PID."
+  - topic: monitoring-observability
+    how: "Metrics are numbers over time (requests per second, errors, latency) that are cheap to store and alert on. Logs are records of single events, and traces follow one request across services. Good alerts fire on what users feel, like an error rate or slow responses, not on every CPU spike, because an alert nobody acts on teaches people to ignore alerts."
+    resources:
+      - title: "Google SRE book: Monitoring distributed systems"
+        url: https://sre.google/sre-book/monitoring-distributed-systems/
+        do: "Read it fully, especially the four golden signals."
+        answers: "What should I measure, and what deserves an alert?"
+      - title: "OpenTelemetry: Observability primer"
+        url: https://opentelemetry.io/docs/concepts/observability-primer/
+        do: "Read it, then the pages on signals."
+        answers: "What's the difference between metrics, logs and traces?"
+      - title: "Prometheus: Overview"
+        url: https://prometheus.io/docs/introduction/overview/
+        do: "Read it, then the 'First steps' page and run it locally."
+        answers: "How does Prometheus collect and query metrics?"
+    exercises:
+      - task: "Expose your app's metrics in Prometheus format (Spring Boot Actuator, or prometheus-client in Python) and open the metrics page."
+        check: "You see request counts and timings per endpoint as plain text lines Prometheus can scrape."
+      - task: "Write the one alert you'd want for your app, as a rule with a threshold and a duration."
+        check: "It's about something users feel (errors or slow responses over several minutes), not a single server number."
