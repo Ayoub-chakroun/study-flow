@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content, useLesson } from '../../core/content';
@@ -6,7 +6,7 @@ import { Placeholder } from '../../core/Placeholder';
 import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
 import { Sources } from '../../core/Sources';
-import type { DeepCard, Meta } from '../../types';
+import type { DeepCard, DeepExercise, Meta } from '../../types';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
@@ -142,6 +142,33 @@ function Resource({ line }: { line: string }) {
 }
 
 /** Per topic: how it works inside, the best places to learn it, and exercises whose check stays hidden until asked. */
+/** An exercise whose check stays locked until you write your own answer, saved in this browser. */
+function Exercise({ e }: { e: DeepExercise }) {
+  const tr = useT();
+  const key = `study-flow-answer:${e.task}`;
+  const [text, setText] = useState(() => localStorage.getItem(key) ?? '');
+  const save = (v: string) => {
+    setText(v);
+    if (v.trim()) localStorage.setItem(key, v);
+    else localStorage.removeItem(key);
+  };
+  return (
+    <li>
+      <RichText>{e.task}</RichText>
+      <textarea className="deep-answer" rows={3} value={text} onChange={(ev) => save(ev.target.value)}
+        aria-label={tr('Your answer')} placeholder={tr('Explain your answer in your own words before you look.')} />
+      {text.trim().length >= 20 ? (
+        <details className="deep-check">
+          <summary>{tr('Show the check')}</summary>
+          <RichText>{e.check}</RichText>
+        </details>
+      ) : (
+        <p className="deep-locked">{tr('Write at least a sentence to unlock the check.')}</p>
+      )}
+    </li>
+  );
+}
+
 function DeepCards({ cards }: { cards: DeepCard[] }) {
   const tr = useT();
   return (
@@ -169,15 +196,7 @@ function DeepCards({ cards }: { cards: DeepCard[] }) {
             <>
               <strong>{tr('Do it yourself')}</strong>
               <ol className="deep-exercises">
-                {c.exercises.map((e) => (
-                  <li key={e.task}>
-                    <RichText>{e.task}</RichText>
-                    <details className="deep-check">
-                      <summary>{tr('Show the check')}</summary>
-                      <RichText>{e.check}</RichText>
-                    </details>
-                  </li>
-                ))}
+                {c.exercises.map((e) => <Exercise key={e.task} e={e} />)}
               </ol>
             </>
           )}
