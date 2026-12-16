@@ -4,7 +4,7 @@ kind: project
 lang: en
 summary: The goal is one finished game that other people can play and enjoy. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind and plan a game you can really finish. You need Godot (free) and a few free art and sound packs.
 outcome: take a game from idea to a published, polished release, and do the work to find its first players. Most first games get very few.
-capstone: One finished 2D game, planned in a short design document, built in milestones, tested by real players and published on itch.io.
+capstone: One finished 2D game in Godot, shared with the game development track, so you build one game, not two. It is planned in a short design document, built in milestones with a player state machine, enemies with AI, menus, saving and sound, tested by real players and published on itch.io.
 job_ready:
   expected:
     - "Be clear about the market: game studios get many applicants for few junior jobs, pay is often lower than in other software jobs, and layoffs are common. Most people who get in show finished, playable games, not unfinished big ideas."
@@ -109,6 +109,10 @@ stages:
       - Fix every bug that stops a playthrough
       - Publish on itch.io with screenshots and controls
       - Collect feedback and ship one update
+      - Publish benchmarks of your game, with the numbers and the steps to reproduce them
+      - Crash test your game (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of your game working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
     project: A published game page with a web or download version, and one update after feedback.
     resources:
       - Godot docs, exporting: https://docs.godotengine.org/en/stable/tutorials/export/index.html

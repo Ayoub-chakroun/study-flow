@@ -4,7 +4,7 @@ kind: stack
 lang: en
 summary: Making games means programming, maths, design and finishing. This path uses Godot, which is free and light. Each stage adds to one game, so you end with something people can play.
 outcome: build, polish and publish a complete 2D game in Godot, with clean code you can keep growing.
-capstone: One 2D game of your choice (a platformer or a top-down action game works best). It starts as a moving square and grows into a game with levels, enemies with AI, menus, saving, sound and a public page.
+capstone: Your capstone is the game in the game project, so you build one game, not two. This track teaches the skills in order, and each stage adds them to that game.
 job_ready:
   expected:
     - "Be clear about the market: game jobs get many applicants for few junior places, pay is often below other software jobs, and layoffs are common. Studios hire people who have finished and shipped games."
@@ -13,7 +13,7 @@ job_ready:
     - Take feedback from playtests and turn it into fixes, and use version control with others.
   portfolio:
     - "After stages 1 to 3: one small finished game on itch.io, playable in the browser. Small, but finished, which already counts."
-    - "After stages 4 and 5: your main game with a player state machine, levels and two enemy types. Show a short video of it."
+    - "After stages 4 and 5: your capstone game with a player state machine, levels and two enemy types. Show a short video of it."
     - "After stages 6 and 7: the published game with a good page, screenshots and the update from feedback. This is your main piece."
     - "Game jams count a lot: a few finished jam games show you ship on a deadline and work in a team."
   reality:
@@ -74,7 +74,7 @@ stages:
       - Make reusable scenes for enemies and pickups
       - Add game feel, screen shake, small pauses on hits and particles
       - Load levels from scenes or data files
-    project: Start your main game with a player state machine and two levels.
+    project: Start your capstone game from the game project with a player state machine and two levels.
     resources:
       - Game Programming Patterns, state: https://gameprogrammingpatterns.com/state.html
     questions:

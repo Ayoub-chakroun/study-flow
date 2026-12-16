@@ -4,7 +4,7 @@ kind: stack
 lang: en
 summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
 outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished tool.
-capstone: A fast file search tool, like a small ripgrep. It starts as the Rust book's minigrep and grows into a tool that searches folders in parallel, skips ignored files, colours matches and ships as a release binary.
+capstone: A storage engine written from scratch, the key-value core of a database. It saves every write to a write-ahead log, recovers after a crash, proves it with kill tests, and is benchmarked against SQLite. Each stage ends in a version you can show.
 job_ready:
   expected:
     - "Be clear about the market: Rust is loved and growing, but most Rust job ads ask for experience, and very few are for juniors. Companies that use Rust hire mainly for systems, infrastructure, blockchain, embedded and back-end work, and often expect you to know another language too."
@@ -12,8 +12,8 @@ job_ready:
     - Split code into a library and a binary with tests, use crates from the ecosystem and read their docs.
     - Explain why a piece of code is safe to run on several threads, and measure a speed-up in a release build.
   portfolio:
-    - "After stages 1 to 3: the guessing game and minigrep. Practice only; everyone who reads the book has these."
-    - "After stages 4 to 6: your search tool with traits, tests, clap and parallel search, with measured times. This is where it starts to count."
+    - "After stages 1 to 3: the guessing game and a store that survives a restart. Still practice, but already your own."
+    - "After stages 4 to 6: the storage engine with two backends, compaction, tests and concurrent clients, with measured numbers. This is where it starts to count."
     - "After stage 7: version 1.0 released with binaries, a README with install steps and examples, and CI. This is your main piece."
     - "A small accepted pull request to a real Rust project, even a docs fix, shows more than another solo tool."
   reality:
@@ -47,7 +47,7 @@ stages:
       - Borrow with & and &mut and follow the borrowing rules
       - Fix a borrow checker error without cloning everything
       - Explain why String and &str are different
-    project: Rewrite three functions so they borrow instead of taking ownership, and explain each compiler error you hit.
+    project: The store's in-memory core, set, get and delete over a HashMap, written so every function borrows instead of owning, with each compiler error you hit explained.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
@@ -63,7 +63,7 @@ stages:
       - Return Result and use the ? operator
       - Write your own error type
       - Explain when panicking is acceptable
-    project: Build minigrep from chapter 12 with proper errors for a missing file or bad arguments.
+    project: Save the store to disk as an append-only log of Set and Delete records (an enum), rebuild it on start, and give clear errors for a missing or damaged file.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
@@ -79,7 +79,7 @@ stages:
       - Define a trait and implement it for two types
       - Write a generic function with trait bounds
       - Explain lifetimes on a function that returns a reference
-    project: Add options to the search tool, case-insensitive search, whole-word matching and a count mode, each behind a trait.
+    project: Put storage behind a trait with two backends, in memory and on disk, and add compaction that rewrites the log without old values.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
@@ -94,7 +94,7 @@ stages:
       - Write unit tests and integration tests
       - Add a crate such as clap for arguments and read its docs
       - Run clippy and rustfmt with no warnings
-    project: Split the tool into a library and a binary, use clap for arguments, and test it.
+    project: Split the engine into a library and a command-line tool with clap, with tests for every operation.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
@@ -109,12 +109,23 @@ stages:
       - Send work through a channel
       - Share data with Arc and Mutex
       - Measure the speed-up with a benchmark
-    project: Search folders in parallel and measure the gain on a large folder.
+    project: Let many threads read at once and one write at a time, serve the store over TCP, and measure operations per second with several clients.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
       - "How does Rust stop data races at compile time?"
       - "When do you use a channel, and when Arc with Mutex?"
+  - title: Crash safety
+    hours: 35
+    goal: A storage engine must never lose a write it said was saved. Write every change to a write-ahead log first, flush it to disk before answering, give each record a checksum, and on start replay the log and drop a half-written last record.
+    checks:
+      - Flush the log to disk with fsync before confirming a write
+      - Add a checksum to every record and reject a damaged one on recovery
+      - Recover after a crash by replaying the log and cutting off a torn last record
+      - Kill the process mid-write hundreds of times from a script and lose no confirmed write
+    project: A crash-safe store and a kill-test script you can show running, with zero lost confirmed writes.
+    questions:
+      - "Why must the log reach the disk before you tell the client the write is saved?"
   - title: Finish and release
     hours: 15
     goal: A finished tool has docs, a release build and installs with one command.
@@ -122,7 +133,12 @@ stages:
       - Build an optimised release binary
       - Write a README with install and usage
       - Set up CI that tests on Linux and Windows
-    project: Release version 1.0 of your search tool on GitHub with binaries for Linux and Windows.
+      - Benchmark reads and writes against SQLite on the same machine and explain the difference
+      - Publish benchmarks of the storage engine, with the numbers and the steps to reproduce them
+      - Crash test the storage engine (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the storage engine working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
+    project: Release version 1.0 of your storage engine on GitHub, with binaries and benchmarks against SQLite on the same machine.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:

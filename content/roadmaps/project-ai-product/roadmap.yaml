@@ -4,7 +4,7 @@ kind: project
 lang: en
 summary: The goal is a small app that uses AI to do one narrow job well, and numbers that prove how well. The model is the easy part. Clean data, a clear task, good retrieval and honest testing are the real work. You need Python and an API key for a language model.
 outcome: ship an AI feature and try to get at least a few real people to use it, with a measured quality score, a cost per request and a plan for its mistakes.
-capstone: An app that does one narrow job, for example answering questions about your university's rules from its documents. It has a web page, retrieval over real documents, an eval set of at least 50 cases, and a dashboard of quality, cost and speed.
+capstone: One AI assistant for one narrow job, built across this project and the AI agents track, for example answering questions about your university's rules from its documents. It uses retrieval over real documents, tools and an agent loop, runs as a web app, and is scored on a fixed test set for accuracy, latency and cost per request, before and after every change.
 job_ready:
   expected:
     - "Be clear about the market: many people put AI on their CV, so what stands out is a product with measured quality, a known cost and honest limits. The realistic jobs are software or back-end developers who build AI features. Research and model-training jobs usually ask for a master's degree or more."
@@ -95,6 +95,11 @@ stages:
       - Serve the app with an API and a simple web page
       - Track cost and response time per request
       - Get five people to use it and add their failures to the eval set
+      - Report accuracy, p95 latency and cost per request on the same fixed test set for every release
+      - Publish benchmarks of the assistant, with the numbers and the steps to reproduce them
+      - Crash test the assistant (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the assistant working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
     project: A live page where a user asks a question and gets a sourced answer, plus the eval results before and after your improvements.
     questions:
       - "How do you know a change made the product better?"
