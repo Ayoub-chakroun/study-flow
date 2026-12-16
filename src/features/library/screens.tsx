@@ -216,19 +216,19 @@ function DeepCards({ cards, roadmap }: { cards: DeepCard[]; roadmap: string }) {
 function Related({ r }: { r: Roadmap }) {
   const tr = useT();
   const rows = [
-    ...related(r.meta, 'needs_first').map((x) => ({ ...x, label: 'Do first:' })),
-    ...related(r.meta, 'goes_with').map((x) => ({ ...x, label: 'Do it together with:' })),
+    ...related(r.meta, 'needs_first').map((x) => ({ ...x, label: 'Do first' })),
+    ...related(r.meta, 'goes_with').map((x) => ({ ...x, label: 'Do it together with' })),
   ];
   if (rows.length === 0) return null;
   return (
-    <ul className="roadmap-related">
+    <>
       {rows.map((x) => (
-        <li key={x.label + x.roadmap}>
-          <strong>{tr(x.label)}</strong>{' '}
-          <Link to={`/roadmap/${x.roadmap}`}>{content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap}</Link>, {x.why}
-        </li>
+        <div key={x.label + x.roadmap} className="roadmap-fact-wide">
+          <dt>{tr(x.label)}</dt>
+          <dd><Link to={`/roadmap/${x.roadmap}`}>{content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap}</Link>, {x.why}</dd>
+        </div>
       ))}
-    </ul>
+    </>
   );
 }
 
@@ -305,21 +305,23 @@ export function RoadmapScreen() {
         <span className="notebook-kind">{tr(kindOf(r.kind).label)}</span>
         <h1 className="page-title">{r.title}</h1>
         {text('summary') && <p className="lede">{text('summary')}</p>}
+        <div className="roadmap-here">
+          {here ? (
+            <>
+              <span className="roadmap-here-stage">{tr('Stage {n} of {total}', { n: current + 1, total: r.stages.length })}</span>
+              <strong className="roadmap-here-title">{here.title}</strong>
+              {nextStep && <span className="roadmap-here-next">{tr('Next: {step}', { step: nextStep })}</span>}
+            </>
+          ) : <strong className="roadmap-here-title">{tr('Every stage is done.')}</strong>}
+          {all.length > 0 && <span className="meter" aria-hidden="true"><span style={{ width: `${(ticked / all.length) * 100}%` }} /></span>}
+        </div>
+        <dl className="roadmap-facts">
+          {hours > 0 && <div><dt>{tr('Time')}</dt><dd>{tr('at least {n} hours for a first pass', { n: hours })}</dd></div>}
+          {all.length > 0 && <div><dt>{tr('Skills')}</dt><dd>{tr('{done} of {total} ticked', { done: ticked, total: all.length })}</dd></div>}
+          <Related r={r} />
+        </dl>
         {text('outcome') && <p className="roadmap-outcome"><strong>{tr('At the end you can:')}</strong> {text('outcome')}</p>}
         {text('capstone') && <p className="project roadmap-capstone"><strong>{tr('Your project:')}</strong> {text('capstone')}</p>}
-        <Related r={r} />
-        {(all.length > 0 || hours > 0) && (
-          <p className="roadmap-stats">
-            {all.length > 0 && tr('{done} of {total} skills ticked', { done: ticked, total: all.length })}
-            {all.length > 0 && hours > 0 && ' · '}
-            {hours > 0 && tr('at least {n} hours for a first pass', { n: hours })}
-          </p>
-        )}
-        <p className="roadmap-here">
-          {here
-            ? <><strong>{tr('You are here: stage {n}, {title}.', { n: current + 1, title: here.title })}</strong>{nextStep && <> {tr('Next: {step}', { step: nextStep })}</>}</>
-            : <strong>{tr('Every stage is done.')}</strong>}
-        </p>
       </header>
       <ol className="path">
         {r.stages.map((st, i) => {
