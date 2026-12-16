@@ -231,8 +231,8 @@ A: Public lists of issued certificates, used to spot certificates issued for you
 
 ## Practice
 
-1. Make a certificate for shop.lab that also covers www.shop.lab, then connect as both names.
-   <details><summary>Solution</summary>Change the first line of ext.txt to `subjectAltName=DNS:shop.lab,DNS:www.shop.lab`, sign again, and add www.shop.lab to the names in the Python loop. Both connect with TLSv1.3.</details>
+1. Make a certificate for shop.lab that also covers `www.shop.lab`, then connect as both names.
+   <details><summary>Solution</summary>Change the first line of ext.txt to `subjectAltName=DNS:shop.lab,DNS:www.shop.lab`, sign again, and add `www.shop.lab` to the names in the Python loop. Both connect with TLSv1.3.</details>
 2. Sign a certificate with `-days 0`, or check one with `openssl x509 -noout -dates`. How does the client react to an expired certificate?
    <details><summary>Solution</summary>`-dates` prints notBefore and notAfter. Once notAfter has passed, the Python client refuses with a "certificate has expired" message. Servers should renew well before that date, automatically.</details>
 3. In your lab, capture one https request with Wireshark. Find the ClientHello and read the server name and the offered TLS versions.
