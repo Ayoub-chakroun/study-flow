@@ -9,6 +9,7 @@
     "dev": "npm run content && vite",
     "build": "npm run content && tsc -b && vite build",
     "lint": "oxlint",
+    "links": "tsx scripts/check-links.ts",
     "preview": "vite preview"
   },
   "dependencies": {
