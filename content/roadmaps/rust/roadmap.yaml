@@ -3,7 +3,7 @@ title: Rust path
 kind: stack
 lang: en
 summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
-outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished tool.
+outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished storage engine.
 capstone: A storage engine written from scratch, the key-value core of a database. It saves every write to a write-ahead log, recovers after a crash, proves it with kill tests, and is benchmarked against SQLite. Each stage ends in a version you can show.
 job_ready:
   expected:
@@ -31,7 +31,7 @@ stages:
       - Create, build, run and test a project with cargo
       - Explain mut and shadowing
       - Use match and if let
-    project: The number-guessing game from chapter 2.
+    project: Start the storage engine as a command-line loop that reads set, get and quit commands and keeps values in a Vec for now. Do the book's guessing game first as a warm-up.
     resources:
       - The Rust Programming Language: https://doc.rust-lang.org/book/
     questions:
@@ -128,13 +128,12 @@ stages:
       - "Why must the log reach the disk before you tell the client the write is saved?"
   - title: Finish and release
     hours: 15
-    goal: A finished tool has docs, a release build and installs with one command.
+    goal: A finished storage engine has docs, a release build and installs with one command.
     checks:
       - Build an optimised release binary
       - Write a README with install and usage
       - Set up CI that tests on Linux and Windows
-      - Benchmark reads and writes against SQLite on the same machine and explain the difference
-      - Publish benchmarks of the storage engine, with the numbers and the steps to reproduce them
+      - Publish benchmarks of reads and writes against SQLite on the same machine, with the numbers, the steps to reproduce them and why they differ
       - Crash test the storage engine (kill it mid-task, feed it bad input) and show it recovers or fails safely
       - Record a short demo video of the storage engine working
       - Write up your three hardest bugs, each with the symptom, the cause and the fix

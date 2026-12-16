@@ -255,6 +255,7 @@ const fr: Record<string, string> = {
   'Read or watch:': 'À lire ou regarder :',
   'Go deeper: {topic}': 'Approfondir : {topic}',
   'Go deeper': 'Approfondir',
+  'Your goal:': 'Votre objectif :',
   'at least {n} hours for a first pass': 'au moins {n} heures pour un premier passage',
   'Moonshot': 'Objectif lune',
   'A dream goal with no time estimate. Most people never finish it, and every step toward it still counts.': "Un objectif de rêve, sans estimation de durée. La plupart des gens ne le terminent jamais, et chaque pas vers lui compte quand même.",
