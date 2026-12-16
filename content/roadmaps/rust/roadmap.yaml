@@ -5,6 +5,7 @@ lang: en
 summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
 outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished storage engine.
 capstone: A storage engine written from scratch, the key-value core of a database. It saves every write to a write-ahead log, recovers after a crash, proves it with kill tests, and is benchmarked against SQLite. Each stage ends in a version you can show.
+order: 9
 job_ready:
   expected:
     - "Be clear about the market: Rust is loved and growing, but most Rust job ads ask for experience, and very few are for juniors. Companies that use Rust hire mainly for systems, infrastructure, blockchain, embedded and back-end work, and often expect you to know another language too."

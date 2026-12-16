@@ -16,3 +16,7 @@ export function shelfLink(x: { kind: string; semester?: string }) {
   if (!g || g.id === 'l2') return '/courses';
   return g.id === 'l1' ? '/courses?shelf=l1' : '/courses?shelf=beyond';
 }
+
+/** Roadmaps this one builds on or runs beside, from needs_first: and goes_with: in roadmap.yaml. */
+export const related = (meta: Record<string, unknown>, key: 'needs_first' | 'goes_with') =>
+  (Array.isArray(meta[key]) ? meta[key] : []) as { roadmap: string; why: string }[];

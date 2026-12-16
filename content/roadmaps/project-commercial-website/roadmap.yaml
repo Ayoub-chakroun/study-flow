@@ -4,6 +4,7 @@ kind: project
 lang: en
 summary: This is a practice project, not a capstone. The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
 outcome: plan, build, secure, launch and run a working online shop on your own.
+order: 10
 job_ready:
   expected:
     - "This is the most directly employable project here: it covers what junior web and back-end developers do every day, from pages and forms to a database, payments, security and deployment."

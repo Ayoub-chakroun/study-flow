@@ -48,8 +48,8 @@ type Groupable = { kind: string; semester?: string };
 export const groups: { id: string; label: string; short?: string; note: string; test: (x: Groupable) => boolean }[] = [
   { id: 'l2', label: 'This year (L2)', short: 'This year', note: 'Your courses and exams this year.', test: (x) => x.kind === 'course' && !/^L1/.test(x.semester ?? '') && /S[12]/.test(x.semester ?? '') },
   { id: 'l1', label: 'First year (L1)', short: 'First year', note: 'Last year\'s courses, kept for revision. No exams this year.', test: (x) => x.kind === 'course' && /^L1/.test(x.semester ?? '') },
-  { id: 'projects', label: 'Goals', note: 'Things you want to build. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
-  { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
+  { id: 'projects', label: 'Goals', note: 'Things you want to build, easiest first. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
+  { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams. Start at the top. A card that says "After" builds on another one.', test: (x) => x.kind !== 'course' },
   { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
 ];
 
