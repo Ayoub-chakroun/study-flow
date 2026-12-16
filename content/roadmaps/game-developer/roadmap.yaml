@@ -36,6 +36,7 @@ stages:
   - title: Math for games
     hours: 30
     goal: Movement, aiming, cameras and collisions are all vector math. Learn the few parts you use every day.
+    topics: [game-vector-math]
     checks:
       - Normalize a vector and move an object at the same speed whatever the frame rate
       - Use the dot product to tell whether an enemy is in front of you or behind
@@ -52,6 +53,7 @@ stages:
   - title: Inside the engine
     hours: 30
     goal: Know what the engine does for you, so that you can work in any of them. That means scenes, components, physics, input and the basics of drawing.
+    topics: [collisions-physics, game-loop, godot-basics]
     checks:
       - Explain the difference between the frame update and the fixed physics step
       - Use collision layers and triggers correctly
@@ -69,6 +71,7 @@ stages:
   - title: Performance
     hours: 20
     goal: A game has to hit its frame rate on the player's machine, not only on yours. Measure before you change anything.
+    topics: [game-performance]
     checks:
       - Read the engine profiler and find the slowest part of a frame
       - Cut memory allocations in code that runs every frame
