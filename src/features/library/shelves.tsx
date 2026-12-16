@@ -85,7 +85,7 @@ function useItems(): Item[] {
   ];
 }
 
-function Card({ it, showKind }: { it: Item; showKind: boolean }) {
+function Card({ it, showKind, hideExam }: { it: Item; showKind: boolean; hideExam?: boolean }) {
   const t = useT();
   const started = it.read > 0;
   return (
@@ -101,7 +101,7 @@ function Card({ it, showKind }: { it: Item; showKind: boolean }) {
             </span>
           )}
           {it.comingSoon && <span className="notebook-meta">{t('Lessons coming soon')}</span>}
-          {it.examDate && <ExamBadge date={it.examDate} />}
+          {it.examDate && !hideExam && <ExamBadge date={it.examDate} />}
           {it.papers > 0 && <span className="notebook-meta">{t.n(it.papers, 'paper')}</span>}
           {it.stages !== undefined && <span className="notebook-meta">{t.n(it.stages, 'stage')}</span>}
           {it.after && <span className="notebook-meta">{t('After {what}', { what: it.after })}</span>}
@@ -111,8 +111,8 @@ function Card({ it, showKind }: { it: Item; showKind: boolean }) {
   );
 }
 
-function Shelf({ items, showKind = false }: { items: Item[]; showKind?: boolean }) {
-  return <ul className="shelf">{items.map((it) => <Card key={it.key} it={it} showKind={showKind} />)}</ul>;
+function Shelf({ items, showKind = false, hideExam = false }: { items: Item[]; showKind?: boolean; hideExam?: boolean }) {
+  return <ul className="shelf">{items.map((it) => <Card key={it.key} it={it} showKind={showKind} hideExam={hideExam} />)}</ul>;
 }
 
 /** How far into a roadmap you are, or nothing if you have not started it. */
@@ -250,12 +250,22 @@ export function CoursesScreen() {
       {year ? (
         <>
           <p className="group-note">{t(year.note)}</p>
-          {year.sections.map((sec) => (
-            <section key={sec.id} className="shelf-section">
-              {sec.label && <h2 className="section-title">{t(sec.label)}</h2>}
-              <Shelf items={sec.items} />
-            </section>
-          ))}
+          {year.sections.map((sec) => {
+            // When every course in a section has the same exam date, say it once by the heading.
+            const date = sec.items[0]?.examDate;
+            const shared = sec.items.length > 1 && date && sec.items.every((it) => it.examDate === date) ? date : undefined;
+            return (
+              <section key={sec.id} className="shelf-section">
+                {sec.label && (
+                  <div className="shelf-head">
+                    <h2 className="section-title">{t(sec.label)}</h2>
+                    {shared && <ExamBadge date={shared} many />}
+                  </div>
+                )}
+                <Shelf items={sec.items} hideExam={!!shared && !!sec.label} />
+              </section>
+            );
+          })}
         </>
       ) : (
         beyond.map((g) => {
