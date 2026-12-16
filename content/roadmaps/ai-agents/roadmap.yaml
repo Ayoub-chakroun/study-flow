@@ -5,7 +5,7 @@ lang: en
 summary: An AI agent is a program that uses a language model to decide its next step, call tools and work toward a goal. The model is the easy part. Giving it the right context, safe tools and a way to measure its answers is the real work.
 outcome: build an LLM app with retrieval, tools and an agent loop, measure how good it is with your own tests, and serve it as an API.
 capstone: Your capstone is the assistant in the AI product project, so you build one thing, not two. Each stage here adds one part of it, like model calls, tools and an agent loop, retrieval, evals and serving.
-order: 6
+order: 7
 needs_first:
   - roadmap: python
     why: because the code here and in the AI product is Python

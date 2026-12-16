@@ -5,7 +5,7 @@ lang: en
 summary: The goal is a small app that uses AI to do one narrow job well, and numbers that prove how well. The model is the easy part. Clean data, a clear task, good retrieval and honest testing are the real work. You need Python and an API key for a language model.
 outcome: ship an AI feature and try to get at least a few real people to use it, with a measured quality score, a cost per request and a plan for its mistakes.
 capstone: One AI assistant for one narrow job, built across this project and the AI agents track, for example answering questions about your university's rules from its documents. It uses retrieval over real documents, tools and an agent loop, runs as a web app, and is scored on a fixed test set for accuracy, latency and cost per request, before and after every change.
-order: 11
+order: 13
 needs_first:
   - roadmap: python
     why: because the whole project is written in Python

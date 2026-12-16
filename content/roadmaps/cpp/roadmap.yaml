@@ -5,7 +5,7 @@ lang: en
 summary: C++ is used where speed matters, games, engines, browsers, finance and embedded systems. Modern C++ (C++17 and later) avoids most old memory bugs with smart pointers and the standard library. learncpp.com is the main free guide.
 outcome: write modern, safe and fast C++, build it with CMake, debug it with real tools, and measure its speed.
 capstone: A small physics engine with a visual demo. It simulates thousands of bodies with collisions, runs the physics on several threads, and proves every speed-up with benchmarks. Rendering comes only at the end, to show it off.
-order: 8
+order: 9
 job_ready:
   expected:
     - "C++ jobs are real and steady, in games, engines, embedded systems, finance, browsers and simulation, but juniors are expected to know more than in web work: memory, debugging and performance, not only syntax."

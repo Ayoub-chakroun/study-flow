@@ -4,7 +4,7 @@ kind: track
 lang: en
 summary: TypeScript is JavaScript with types. It runs in the browser and on servers, so one language covers a whole app. This path takes you from the JavaScript base to a typed full stack project with tests.
 outcome: write strict, well-typed TypeScript for both the front end and a Node back end, with tooling and tests set up the way teams do.
-order: 5
+order: 6
 needs_first:
   - roadmap: full-stack-web
     why: because the last stage here types the notes workspace you build there
