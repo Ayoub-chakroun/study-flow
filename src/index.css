@@ -1043,28 +1043,31 @@ a.today-subject { display: block; color: var(--ink); }
 .today-redo li { margin: 0 0 12px; }
 .today-redo p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
 
-/* Beyond class: job paths as a route, skill tracks as an index, goals as challenge tiles */
+/* Beyond class: job paths as lanes, skill tracks as an index, goals as challenge tiles */
 .beyond-progress { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
 .beyond-progress .meter { height: 5px; margin: 0; width: 100%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
-.route { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-.route li { position: relative; }
-.route li:not(:last-child)::after { content: ''; position: absolute; z-index: 0; top: 21px; left: 22px; right: -22px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--spine) 30%, var(--rule)); }
-.route-done:not(:last-child)::after { background: var(--spine); }
-.route-stop { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 6px 0; color: var(--ink); text-decoration: none; }
-.route-dot { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--spine); background: var(--paper); color: var(--spine); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
-.route-started .route-dot, .route-done .route-dot { background: var(--spine); color: var(--on-accent); }
-.route-body { display: flex; flex-direction: column; gap: 4px; max-width: 22ch; }
-.route-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
-.route-hours { color: var(--muted); font-size: 0.9rem; }
-.route-stop:hover .route-title { color: var(--spine); }
-.route-stop:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+/* One line per job: the job on the left, the roadmaps to finish first on the right, ending in a dot for the job. */
+.lanes { list-style: none; margin: 4px 0 8px; padding: 0; border-top: 1px solid var(--rule); }
+.lane { display: grid; grid-template-columns: minmax(180px, 250px) 1fr; gap: 10px 28px; align-items: center; padding: 16px 0 16px 16px; border-bottom: 1px solid var(--rule); border-left: 4px solid var(--spine); }
+.lane-job { display: flex; flex-direction: column; gap: 3px; color: var(--ink); text-decoration: none; }
+.lane-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.lane-hours { color: var(--muted); font-size: 0.9rem; }
+.lane-job:hover .lane-title { color: var(--spine); }
+.lane-path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; }
+.lane-step { display: flex; align-items: center; }
+.lane-step::after { content: ''; width: 20px; height: 2px; margin: 0 4px; background: color-mix(in srgb, var(--spine) 35%, var(--rule)); }
+.lane-step a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.92rem; text-decoration: none; }
+.lane-step a:hover { border-color: var(--spine); }
+.lane-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--spine); color: var(--spine); font-size: 0.75rem; font-weight: 800; }
+.lane-step-done .lane-n { background: var(--spine); color: var(--on-accent); }
+.lane-end { width: 14px; height: 14px; border-radius: 50%; background: var(--spine); }
+.lane-start { color: var(--muted); font-size: 0.92rem; }
+.lane-job:focus-visible, .lane-step a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 640px) {
-  .route { grid-template-columns: 1fr; gap: 18px; }
-  .route li:not(:last-child)::after { top: 44px; bottom: -18px; left: 20px; right: auto; width: 3px; height: auto; }
-  .route-stop { flex-direction: row; align-items: flex-start; gap: 14px; padding: 0; }
-  .route-dot { flex: none; }
-  .route-body { max-width: none; padding-top: 8px; }
+  .lane { grid-template-columns: 1fr; padding-left: 12px; }
+  /* Steps wrap on a phone, so drop the end dot rather than leave it alone on a line. */
+  .lane-end, .lane-step:nth-last-child(2)::after { display: none; }
 }
 
 /* Columns, not a grid, so the suggested order reads down each column. */

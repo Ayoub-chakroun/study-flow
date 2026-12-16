@@ -334,7 +334,7 @@ export function RoadmapScreen() {
               <span className="stage-marker" aria-hidden="true">{done ? '✓' : st.moonshot ? '★' : i + 1}</span>
               <details className="stage-body" open={i === current}>
                 <summary>
-                  {st.moonshot && <span className="moonshot-label">{tr('Moonshot')}</span>}
+                  {st.moonshot && <span className="moonshot-label">{tr('Final challenge')}</span>}
                   <h2 className="stage-title">{st.title}</h2>
                   {other ? <span className="badge">{tr('Done in {name}', { name: other.title })}</span>
                     : st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
