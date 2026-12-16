@@ -41,7 +41,7 @@ function ContinueButton({ ids }: { ids: string[] }) {
 }
 
 
-function TopicRows({ ids }: { ids: string[] }) {
+function TopicRows({ ids, plain }: { ids: string[]; plain?: boolean }) {
   const { quiz, opened } = useProgress();
   const tr = useT();
   return (
@@ -52,7 +52,7 @@ function TopicRows({ ids }: { ids: string[] }) {
           <li key={id}>
             <Link to={`/topic/${id}`} className={opened[id] ? 'topic-row topic-row-read' : 'topic-row'}>
               <span className="topic-row-mark" aria-label={opened[id] ? tr('Read') : tr('Not read yet')}>{opened[id] ? '✓' : ''}</span>
-              <span className="topic-row-title">{t?.title ?? id}</span>
+              <span className="topic-row-title">{plain && t ? t.title.replace(/\s*\(chapter [^)]*\)$/i, '') : t?.title ?? id}</span>
               {quiz[id] && (
                 <span className={quiz[id].best === quiz[id].of ? 'quiz-chip quiz-chip-full' : 'quiz-chip'} title={tr('Best quiz score')}>
                   {quiz[id].best}/{quiz[id].of}
@@ -289,9 +289,9 @@ export function RoadmapScreen() {
                 </summary>
                 {st.moonshot && <p className="moonshot-note">{tr('A dream goal with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
                 {st.goal && <p className="stage-goal">{st.goal}</p>}
-                {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} />}
+                {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} plain />}
                 {st.project && (
-                  <p className="project"><strong>{tr(text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
+                  <p className="project"><strong>{tr(st.moonshot ? 'Your goal:' : text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
                 )}
                 {st.checks && st.checks.length > 0 && <StageChecks roadmapId={r.id} items={st.checks} />}
                 {deeper > 0 && (
