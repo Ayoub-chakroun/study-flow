@@ -37,7 +37,7 @@ stages:
   - title: Math you actually use
     hours: 30
     goal: You don't need a math degree, but you need vectors, matrices, derivatives and probability to understand what a model does and to answer interview questions.
-    topics: [discrete-random-variables, expectation-variance, conditional-probability, normal-law]
+    topics: [ml-math-essentials, discrete-random-variables, expectation-variance, conditional-probability, normal-law]
     checks:
       - Multiply a matrix by a vector by hand and say what it does to the vector
       - Explain a derivative and a gradient as which way is downhill
@@ -53,7 +53,7 @@ stages:
   - title: Classic machine learning
     hours: 35
     goal: Most real problems with tables of data are still solved with classic models. Learn to split data, train, measure and avoid fooling yourself.
-    topics: [precision-recall]
+    topics: [classic-ml-workflow, precision-recall]
     checks:
       - Split data into train, validation and test sets and explain why the test set is used only once
       - Train a linear model, a decision tree and a gradient boosted model with scikit-learn
@@ -70,6 +70,7 @@ stages:
   - title: Neural networks
     hours: 40
     goal: Language models are neural networks. Build a tiny one by hand so that training, loss and backpropagation stop being magic, then move to PyTorch.
+    topics: [backprop-autograd, attention-transformers]
     checks:
       - Build a small automatic differentiation engine and train a neuron with it
       - Explain backpropagation step by step on a two-layer network
