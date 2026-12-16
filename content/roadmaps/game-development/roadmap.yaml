@@ -1,6 +1,6 @@
 id: game-development
 title: Game development
-kind: stack
+kind: track
 lang: en
 summary: Making games means programming, maths, design and finishing. This path uses Godot, which is free and light. Each stage adds to one game, so you end with something people can play.
 outcome: build, polish and publish a complete 2D game in Godot, with clean code you can keep growing.

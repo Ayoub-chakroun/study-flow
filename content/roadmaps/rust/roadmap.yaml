@@ -1,6 +1,6 @@
 id: rust
 title: Rust path
-kind: stack
+kind: track
 lang: en
 summary: Rust gives the speed of C with memory safety checked by the compiler. It is used for command-line tools, servers, game engines and systems code. The free Rust book (chapter numbers below) is the main guide.
 outcome: write safe, fast Rust programs with good error handling, tests and threads, and publish a finished storage engine.

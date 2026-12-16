@@ -1,6 +1,6 @@
 id: backend-developer
 title: Back-end developer
-kind: stack
+kind: career
 lang: en
 summary: Back-end work is building the server side of an app, the part that stores data, checks who you are and answers requests. This path uses Java with Spring Boot, because you already know Java from your course. Python with FastAPI or TypeScript with Node work the same way if you prefer them.
 outcome: build, test, secure, deploy and run a real web API with a database, following the practices teams use at work.

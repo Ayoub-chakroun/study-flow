@@ -1,6 +1,6 @@
 id: ai-agents
 title: Build AI agents
-kind: stack
+kind: track
 lang: en
 summary: An AI agent is a program that uses a language model to decide its next step, call tools and work toward a goal. The model is the easy part. Giving it the right context, safe tools and a way to measure its answers is the real work.
 outcome: build an LLM app with retrieval, tools and an agent loop, measure how good it is with your own tests, and serve it as an API.
