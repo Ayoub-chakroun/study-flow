@@ -4,7 +4,6 @@ import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
-import { ActivityGrid } from './ActivityGrid';
 import { buildDeck, cardKey, weakCards } from '../../core/srs';
 import { useT, type T } from '../../core/i18n';
 import { dueExercises } from '../../core/exerciseReview';
@@ -89,7 +88,6 @@ export function TodayScreen() {
 
   const [now] = useState(() => new Date());
   const date = now.toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' });
-  const studied = p.log.length > 0 || Object.keys(p.opened).length > 0;
 
   // The courses with the nearest exams, so the pace you need is on the first screen.
   const soon = subjects
@@ -221,7 +219,6 @@ export function TodayScreen() {
             </section>
           )}
 
-          {studied && <ActivityGrid progress={p} />}
         </div>
       </div>
     </main>
