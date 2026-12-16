@@ -315,6 +315,8 @@ for (const r of roadmaps)
     if (st.resources !== undefined && !isTextList(st.resources)) errors.push(`${where}: "resources" must be a list of text lines`);
     if (st.questions !== undefined && !isTextList(st.questions)) errors.push(`${where}: "questions" must be a list of text lines`);
     if (st.hours !== undefined && typeof st.hours !== 'number') errors.push(`${where}: "hours" must be a number`);
+    if (st.moonshot !== undefined && typeof st.moonshot !== 'boolean') errors.push(`${where}: "moonshot" must be true or false`);
+    if (st.moonshot && st !== r.stages[r.stages.length - 1]) errors.push(`${where}: only the last stage can be a moonshot`);
   }
 for (const r of roadmaps) {
   const all = r.stages.flatMap((st) => st.checks ?? []);

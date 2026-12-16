@@ -2,9 +2,8 @@ id: project-commercial-website
 title: Build a commercial website
 kind: project
 lang: en
-summary: The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
+summary: This is a practice project, not a capstone. The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
 outcome: plan, build, secure, launch and run a working online shop on your own.
-capstone: An online shop for a real or pretend small business. Product pages, a cart, accounts, checkout with payments in test mode, order emails, an admin panel, a privacy page, and a live site with HTTPS and backups.
 job_ready:
   expected:
     - "This is the most directly employable project here: it covers what junior web and back-end developers do every day, from pages and forms to a database, payments, security and deployment."
@@ -17,6 +16,7 @@ job_ready:
     - "After stage 7: the live shop with HTTPS, a tested backup, tests in CI and a list of fixes from your first five users. This is the main piece."
     - "What makes it count: a live link, a test account for reviewers, a short note on your security and data choices, and proof that real people used it."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Many juniors build shops, so finishing one doesn't stand out by itself. Real users, real fixes, tests and a clear README do."
     - "For freelance work, many small businesses use Shopify, WooCommerce or local platforms instead of custom code. Learn to set up and customise one of those too, because that's most of the paid work beginners actually win."
     - "Freelance clients care about the price, the deadline, being able to update products themselves and someone to call when it breaks. Agree on maintenance and who pays hosting before you start."
@@ -111,8 +111,8 @@ stages:
       - "Which personal data do you store, and why do you need each piece?"
       - "Pick two items from the OWASP Top 10 and show how your site blocks them."
   - title: The big build, launch and run it
-    hours: 25
-    goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running.
+    hours: 50
+    goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running. Finding users and fixing what they hit takes longer than building, and running a live shop never really ends.
     topics: [git-essentials, testing-in-practice, ci-cd-github-actions]
     checks:
       - Deploy with HTTPS on your own domain

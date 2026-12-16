@@ -58,6 +58,8 @@ export type Stage = {
   project?: string;
   /** "You're done when" list: skills you can tick off once you can really do them. */
   checks?: string[];
+  /** A dream final stage: very hard, open-ended, shown with its own look. */
+  moonshot?: boolean;
   /** Rough hours of focused work for this stage. */
   hours?: number;
   /** Free books, docs or courses for this stage, written as "Name: https://..." lines. */

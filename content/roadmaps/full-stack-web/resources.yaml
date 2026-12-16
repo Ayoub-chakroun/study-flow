@@ -205,8 +205,8 @@ cards:
     exercises:
       - task: "Run `curl -v https://example.com` and label each line of the output: request line, request headers, status line, response headers, body."
         check: "Lines starting with > are what you sent, < is what came back, and the body follows a blank line."
-      - task: "Design the endpoints for the budget app's expenses (list, add, edit, delete) with methods and status codes."
-        check: "GET /expenses 200, POST /expenses 201 with a Location header, PUT or PATCH /expenses/:id 200, DELETE /expenses/:id 204, and 404 for an unknown id."
+      - task: "Design the endpoints for the workspace's notes (list, add, edit, delete) with methods and status codes."
+        check: "GET /notes 200, POST /notes 201 with a Location header, PUT or PATCH /notes/:id 200, DELETE /notes/:id 204, and 404 for an unknown id."
 
   - topic: api-auth-security
     how: "A server can't trust anything the browser sends, so after login it hands out a session id or signed token and checks it on every request. A session cookie set with HttpOnly, Secure and SameSite can't be read by scripts and isn't sent by other sites' forms, which blocks most cookie theft and CSRF. Passwords are stored as slow salted hashes (bcrypt, Argon2), so a leaked database doesn't reveal them."

@@ -17,6 +17,7 @@ job_ready:
     - "After stage 7: version 1.0 released with binaries, a README with install steps and examples, and CI. This is your main piece."
     - "A small accepted pull request to a real Rust project, even a docs fix, shows more than another solo tool."
   reality:
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Rust as your only language is a hard way into a first job. Pair it with a common job language, like Python, TypeScript, Java or C++, and use Rust as the thing that makes you stand out."
     - "The realistic first doors are internships and junior roles at companies that already use Rust for tools or services, or C++ and systems jobs where Rust knowledge is a plus."
     - "Open source is the most realistic way to get noticed: Rust projects label beginner issues and reviewers give careful feedback."

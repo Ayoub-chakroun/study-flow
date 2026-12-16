@@ -3,7 +3,7 @@ title: Back-end developer
 kind: stack
 lang: en
 summary: Back-end work is building the server side of an app, the part that stores data, checks who you are and answers requests. This path uses Java with Spring Boot, because you already know Java from your course. Python with FastAPI or TypeScript with Node work the same way if you prefer them.
-outcome: build, test, secure, deploy and run a real web API with a database, the way a team does it at work.
+outcome: build, test, secure, deploy and run a real web API with a database, following the practices teams use at work.
 capstone: A shop back end. Products, customers, carts and orders in Postgres, a REST API with logins and roles, payments in test mode, order emails, tests that run on every push, and a live deployment you can watch. Each stage adds one layer to the same project.
 job_ready:
   expected:
@@ -198,6 +198,10 @@ stages:
       - Name the trade-off of each choice in one sentence
       - Load test an endpoint and report requests per second and p95 time
       - Find the slowest part with numbers, then make it faster
+      - Publish benchmarks of the order system, with the numbers and the steps to reproduce them
+      - Crash test the order system (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the order system working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
     project: Load test the shop with k6, fix the slowest endpoint, and write a one-page design for 100 times more users.
     resources:
       - k6 docs: https://grafana.com/docs/k6/latest/
