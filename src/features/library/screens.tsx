@@ -339,7 +339,7 @@ export function RoadmapScreen() {
           const other = skip && content.roadmaps.find((o) => o.id === skip.roadmap);
           const deeper = (st.deep?.length ?? 0) + (st.questions?.length ?? 0) + (st.resources?.length ?? 0);
           return (
-            <li key={st.title} className={`stage${done ? ' stage-done' : ''}${skip ? ' stage-skip' : ''}${st.moonshot ? ' stage-moonshot' : ''}`}>
+            <li key={st.title} className={`stage${done ? ' stage-done' : ''}${skip ? ' stage-skip' : ''}${st.moonshot ? ' stage-moonshot' : ''}${i === current && !done && !skip ? ' stage-current' : ''}`}>
               <span className="stage-marker" aria-hidden="true">{done ? '✓' : st.moonshot ? '★' : i + 1}</span>
               <details className="stage-body" open={i === current}>
                 <summary>
@@ -347,6 +347,7 @@ export function RoadmapScreen() {
                   <h2 className="stage-title">{st.title}</h2>
                   {other ? <span className="badge">{tr('Done in {name}', { name: other.title })}</span>
                     : st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
+                  {st.goal && <span className="stage-goal">{st.goal}</span>}
                 </summary>
                 {st.moonshot && <p className="moonshot-note">{tr('A final challenge with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
                 {skip && other && (
@@ -355,7 +356,6 @@ export function RoadmapScreen() {
                     {tr(skip.stages.length > 1 ? 'stages {n}' : 'stage {n}', { n: skip.stages.join(', ') })}. {tr('Skip it if you did that one. If not, the stage is still here.')}
                   </p>
                 )}
-                {st.goal && <p className="stage-goal">{st.goal}</p>}
                 {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} plain />}
                 {st.project && (
                   <p className="project"><strong>{tr(st.moonshot ? 'Your goal:' : text('capstone') ? 'Add to your project:' : 'Build it:')}</strong> {st.project}</p>
