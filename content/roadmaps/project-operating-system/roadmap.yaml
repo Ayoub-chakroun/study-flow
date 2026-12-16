@@ -68,6 +68,7 @@ stages:
       - "How does your allocator find a free block, and what happens on free?"
       - "How do you free a whole linked list without leaking or using freed memory?"
   - title: Small project 3, change a real kernel (xv6)
+    topics: [os-paging]
     hours: 120
     goal: MIT's 6.1810 labs have you add features to xv6, a small Unix kernel. Each lab teaches one piece for real. The full set fills a university semester, so pick 3 or 4 labs first.
     checks:
@@ -96,6 +97,7 @@ stages:
       - "What does the bootloader do before your kernel runs?"
       - "Why does a kernel need an interrupt table?"
   - title: The big build
+    topics: [os-context-switch]
     hours: 200
     goal: Add interrupts and memory pages, then a scheduler, a file system and a shell, in that order, one at a time, testing each before the next. Each part can take weeks, and many people stop after tasks and memory pages, which already shows a lot.
     checks:

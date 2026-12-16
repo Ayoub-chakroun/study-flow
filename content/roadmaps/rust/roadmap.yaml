@@ -117,6 +117,7 @@ stages:
       - "How does Rust stop data races at compile time?"
       - "When do you use a channel, and when Arc with Mutex?"
   - title: Crash safety
+    topics: [write-ahead-log]
     hours: 35
     goal: A storage engine must never lose a write it said was saved. Write every change to a write-ahead log first, flush it to disk before answering, give each record a checksum, and on start replay the log and drop a half-written last record.
     checks:
