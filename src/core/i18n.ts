@@ -68,6 +68,11 @@ const fr: Record<string, string> = {
   'Do first:': 'À faire avant :',
   'Do it together with:': 'À faire en même temps que :',
   'After {what}': 'Après {what}',
+  'Done in {name}': 'Fait dans {name}',
+  'You do this in': 'Tu fais ça dans',
+  'stage {n}': 'étape {n}',
+  'stages {n}': 'étapes {n}',
+  'Skip it if you did that one. If not, the stage is still here.': 'Passe-la si tu l’as déjà faite. Sinon, l’étape est toujours là.',
   'General notes, not from a class file.': "Notes générales, pas tirées d'un fichier de cours.",
   // Today
   'day until your next exam': "jour avant ton prochain examen",

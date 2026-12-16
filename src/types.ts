@@ -58,6 +58,8 @@ export type Stage = {
   project?: string;
   /** "You're done when" list: skills you can tick off once you can really do them. */
   checks?: string[];
+  /** The same stage already exists in another roadmap (1-based stage numbers there), so it shows as one line you can skip. */
+  done_in?: { roadmap: string; stages: number[] };
   /** A dream final stage: very hard, open-ended, shown with its own look. */
   moonshot?: boolean;
   /** Rough hours of focused work for this stage. */

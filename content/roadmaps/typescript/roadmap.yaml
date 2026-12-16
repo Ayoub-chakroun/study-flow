@@ -32,6 +32,7 @@ job_ready:
     - "Clients check examples of similar work, a fixed price with a deadline, clear and fast replies, and whether you'll be there when it breaks."
 stages:
   - title: JavaScript first
+    done_in: { roadmap: full-stack-web, stages: [2] }
     hours: 30
     goal: TypeScript is JavaScript plus types, so learn the base first, including async code.
     topics: [javascript-basics, javascript-arrays-objects]
@@ -47,6 +48,7 @@ stages:
       - "What is a closure? Give an example."
       - "What happens to an error thrown inside an async function that nobody awaits?"
   - title: Types
+    done_in: { roadmap: full-stack-web, stages: [3] }
     hours: 25
     goal: Learn the type system well enough that the compiler catches your mistakes.
     topics: [typescript-types]
@@ -79,6 +81,7 @@ stages:
       - "What does the lock file do, and why use npm ci in CI?"
       - "What does strict mode turn on?"
   - title: Tests
+    done_in: { roadmap: full-stack-web, stages: [6] }
     hours: 15
     goal: Test logic with Vitest, and test types too.
     topics: [testing-in-practice]
@@ -93,6 +96,7 @@ stages:
       - "How do you test code that calls the network without calling it?"
       - "What makes a test slow or flaky, and how do you avoid it?"
   - title: A Node back end
+    done_in: { roadmap: full-stack-web, stages: [5] }
     hours: 30
     goal: Build a typed API on Node with Express or Fastify, and validate input at the edge.
     topics: [http-rest-apis, sql-in-practice]
@@ -108,6 +112,7 @@ stages:
       - "Why validate request bodies with a schema even with TypeScript types?"
       - "Which status code for invalid input, a missing item and a duplicate email?"
   - title: A React front end
+    done_in: { roadmap: full-stack-web, stages: [4] }
     hours: 30
     goal: Use the same types in a React app, so the front end and back end cannot disagree.
     topics: [react-components-state, react-data-forms]

@@ -26,10 +26,12 @@ function useItems(): Item[] {
     })),
     // Roadmaps follow the suggested order (order: in roadmap.yaml); ones without it go last.
     ...[...content.roadmaps].sort((a, b) => Number(a.meta.order ?? 99) - Number(b.meta.order ?? 99)).map((r) => {
-      const topics = r.stages.flatMap((st) => st.topics ?? []);
+      // Stages taught in another roadmap (done_in) are counted there, not here.
+      const own = r.stages.filter((st) => !st.done_in);
+      const topics = own.flatMap((st) => st.topics ?? []);
       return {
         key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
-        read: count(topics), total: topics.length, papers: 0, stages: r.stages.length,
+        read: count(topics), total: topics.length, papers: 0, stages: own.length,
         after: related(r.meta, 'needs_first').map((x) => content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap).join(', ') || undefined,
       };
     }),

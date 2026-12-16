@@ -70,6 +70,7 @@ stages:
       - "Why must the test set stay separate from training?"
       - "When does high accuracy hide a bad model?"
   - title: Small project 3, use a language model
+    done_in: { roadmap: ai-agents, stages: [1, 3] }
     hours: 20
     goal: Call a model through an API, give it a clear job and get structured answers back.
     topics: [llm-apis-structured-output, tool-calling-agents]
@@ -82,6 +83,7 @@ stages:
       - "How do you make the model's output safe for your code to use?"
       - "What does your system prompt say, and why?"
   - title: Small project 4, your documents
+    done_in: { roadmap: ai-agents, stages: [4] }
     hours: 25
     goal: Ground answers in real documents with retrieval, and show the sources.
     topics: [rag-embeddings, ir-basics, precision-recall]

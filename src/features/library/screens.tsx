@@ -289,11 +289,12 @@ export function RoadmapScreen() {
   const { checks } = useProgress();
   const r = content.roadmaps.find((x) => x.id === id);
   if (!r) return <NotFound />;
-  const all = r.stages.flatMap((st) => st.checks ?? []);
+  // A stage marked done_in is taught in another roadmap, so its skills and hours count there, not here.
+  const all = r.stages.flatMap((st) => (st.done_in ? [] : st.checks ?? []));
   const ticked = all.filter((c) => checks[checkKey(r.id, c)]).length;
-  const hours = r.stages.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0);
+  const hours = r.stages.reduce((n, st) => n + (st.moonshot || st.done_in ? 0 : st.hours ?? 0), 0);
   const text = (key: string) => (typeof r.meta[key] === 'string' ? (r.meta[key] as string) : undefined);
-  const stageDone = (i: number) => (r.stages[i].checks ?? []).every((c) => checks[checkKey(r.id, c)]);
+  const stageDone = (i: number) => !!r.stages[i].done_in || (r.stages[i].checks ?? []).every((c) => checks[checkKey(r.id, c)]);
   const current = r.stages.findIndex((_, i) => !stageDone(i));
   const here = current >= 0 ? r.stages[current] : undefined;
   const nextStep = here && (here.checks ?? []).find((c) => !checks[checkKey(r.id, c)]);
@@ -322,18 +323,27 @@ export function RoadmapScreen() {
       </header>
       <ol className="path">
         {r.stages.map((st, i) => {
-          const done = stageDone(i);
+          const skip = st.done_in;
+          const done = !skip && stageDone(i);
+          const other = skip && content.roadmaps.find((o) => o.id === skip.roadmap);
           const deeper = (st.deep?.length ?? 0) + (st.questions?.length ?? 0) + (st.resources?.length ?? 0);
           return (
-            <li key={st.title} className={`stage${done ? ' stage-done' : ''}${st.moonshot ? ' stage-moonshot' : ''}`}>
+            <li key={st.title} className={`stage${done ? ' stage-done' : ''}${skip ? ' stage-skip' : ''}${st.moonshot ? ' stage-moonshot' : ''}`}>
               <span className="stage-marker" aria-hidden="true">{done ? '✓' : st.moonshot ? '★' : i + 1}</span>
               <details className="stage-body" open={i === current}>
                 <summary>
                   {st.moonshot && <span className="moonshot-label">{tr('Moonshot')}</span>}
                   <h2 className="stage-title">{st.title}</h2>
-                  {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
+                  {other ? <span className="badge">{tr('Done in {name}', { name: other.title })}</span>
+                    : st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
                 </summary>
                 {st.moonshot && <p className="moonshot-note">{tr('A dream goal with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
+                {skip && other && (
+                  <p className="stage-skip-note">
+                    {tr('You do this in')} <Link to={`/roadmap/${other.id}`}>{other.title}</Link>,{' '}
+                    {tr(skip.stages.length > 1 ? 'stages {n}' : 'stage {n}', { n: skip.stages.join(', ') })}. {tr('Skip it if you did that one. If not, the stage is still here.')}
+                  </p>
+                )}
                 {st.goal && <p className="stage-goal">{st.goal}</p>}
                 {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} plain />}
                 {st.project && (

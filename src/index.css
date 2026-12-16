@@ -975,6 +975,8 @@ a.today-subject { display: block; color: var(--ink); }
 .roadmap-capstone { margin: 0 0 10px; }
 .roadmap-related { margin: 0 0 12px; padding-left: 1.2rem; max-width: 62ch; }
 .roadmap-related li { margin: 2px 0; }
+.stage-skip .stage-title, .stage-skip .stage-marker { color: var(--muted); }
+.stage-skip-note { margin: 0.25rem 0 0.5rem; padding: 8px 12px; border-left: 3px solid var(--rule); }
 .roadmap-stats { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
 .stage > div { min-width: 0; }
 .stage .badge { display: inline-block; margin: 0 0 4px; }
