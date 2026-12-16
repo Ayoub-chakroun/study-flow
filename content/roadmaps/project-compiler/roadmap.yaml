@@ -17,6 +17,7 @@ job_ready:
     - "After stages 6 and 7: the bytecode VM with a garbage collector, the measured speed-up over the tree-walker, a syntax guide and three example programs. This is the main piece."
     - "Say clearly in the README what came from the book and what you designed yourself. Interviewers know Crafting Interpreters, so your own feature and your measurements are what count."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Few junior jobs build compilers. The realistic doors are internships in compiler, tooling or developer-tools teams, and jobs that touch languages indirectly: linters, code formatters, query engines, game scripting and IDE tooling."
     - "For ordinary developer jobs this project still impresses, because it shows you can finish something hard. Pair it with one practical project so employers also see the everyday skills they hire for."
     - "There is very little freelance work here for beginners. Small paid jobs like writing a parser for a file format or a domain-specific language do exist, but they come through contacts, not platforms."
@@ -124,3 +125,14 @@ stages:
     questions:
       - "Explain mark and sweep in three steps."
       - "Why stress test the collector by running it on every allocation?"
+  - title: "A language that compiles itself"
+    moonshot: true
+    goal: Rewrite your compiler in your own language until it can compile its own source code, which is called self-hosting, and make it produce native machine code instead of bytecode. Go and Rust both had to reach this point. Very few hobby languages ever do.
+    checks:
+      - Add what a compiler needs to your language, like strings, lists, maps and reading files
+      - Produce native code (x86-64 or ARM assembly, or LLVM IR) that runs without your VM
+      - Rewrite the compiler in your own language
+      - Compile the compiler with itself twice and get the same output both times
+    project: A language whose compiler is written in itself, builds itself and produces native programs, with a speed comparison against your bytecode VM.
+    resources:
+      - chibicc, a small self-hosting C compiler built step by step: https://github.com/rui314/chibicc

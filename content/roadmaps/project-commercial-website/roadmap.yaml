@@ -17,6 +17,7 @@ job_ready:
     - "After stage 7: the live shop with HTTPS, a tested backup, tests in CI and a list of fixes from your first five users. This is the main piece."
     - "What makes it count: a live link, a test account for reviewers, a short note on your security and data choices, and proof that real people used it."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Many juniors build shops, so finishing one doesn't stand out by itself. Real users, real fixes, tests and a clear README do."
     - "For freelance work, many small businesses use Shopify, WooCommerce or local platforms instead of custom code. Learn to set up and customise one of those too, because that's most of the paid work beginners actually win."
     - "Freelance clients care about the price, the deadline, being able to update products themselves and someone to call when it breaks. Agree on maintenance and who pays hosting before you start."
@@ -111,8 +112,8 @@ stages:
       - "Which personal data do you store, and why do you need each piece?"
       - "Pick two items from the OWASP Top 10 and show how your site blocks them."
   - title: The big build, launch and run it
-    hours: 25
-    goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running.
+    hours: 50
+    goal: Join everything, put it online with a domain and HTTPS, test it with real people and keep it running. Finding users and fixing what they hit takes longer than building, and running a live shop never really ends.
     topics: [git-essentials, testing-in-practice, ci-cd-github-actions]
     checks:
       - Deploy with HTTPS on your own domain
@@ -126,3 +127,14 @@ stages:
     questions:
       - "How do you know your backups work?"
       - "What happens, step by step, when you release a new version?"
+  - title: "A real shop with real customers"
+    moonshot: true
+    goal: Run your shop as a real small business, with real products, strangers who pay and a site that survives a rush. That means finding or making something to sell, the legal and tax steps for your country, marketing, customer service and returns. Most new online shops make few or no sales at first, so every order from a stranger is a real win.
+    checks:
+      - Complete the legal and tax steps to sell in your country
+      - Get your first order from a stranger, not a friend
+      - Load test a rush of 500 users at once with no lost or double-charged orders
+      - Answer every customer within a day and handle one return or refund from start to end
+    project: A live shop with real orders, your load test results and an honest report on what sold, what didn't and what it cost.
+    resources:
+      - Grafana k6 docs, for load testing: https://grafana.com/docs/k6/latest/

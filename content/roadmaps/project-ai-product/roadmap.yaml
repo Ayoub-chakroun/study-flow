@@ -3,7 +3,7 @@ title: Build an AI product
 kind: project
 lang: en
 summary: The goal is a small app that uses AI to do one narrow job well, and numbers that prove how well. The model is the easy part. Clean data, a clear task, good retrieval and honest testing are the real work. You need Python and an API key for a language model.
-outcome: ship an AI feature that real people use, with a measured quality score, a cost per request and a plan for its mistakes.
+outcome: ship an AI feature and try to get at least a few real people to use it, with a measured quality score, a cost per request and a plan for its mistakes.
 capstone: An app that does one narrow job, for example answering questions about your university's rules from its documents. It has a web page, retrieval over real documents, an eval set of at least 50 cases, and a dashboard of quality, cost and speed.
 job_ready:
   expected:
@@ -17,6 +17,7 @@ job_ready:
     - "After stage 6: the live page, the eval results before and after your improvements, the cost per request and a list of known failure types. This is the main piece."
     - "What makes it count: real documents, a public eval set, and numbers in the README. A chat wrapper with no evals counts for little, because reviewers see many."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "AI tools and models change every few months, so specific APIs age fast. Evals, retrieval and clean software habits stay useful, so put those first."
     - "Most first jobs that use this project are still ordinary developer jobs, where you become the person who adds AI features well. Apply to those, not only to jobs with AI in the title."
     - "Internships in AI teams are popular; apply early and show your eval numbers instead of listing tools."
@@ -98,3 +99,14 @@ stages:
     questions:
       - "How do you know a change made the product better?"
       - "What did real users ask that your test set had missed?"
+  - title: "An agent that fixes real bugs"
+    moonshot: true
+    goal: Build an agent that reads a real GitHub issue, finds the code, writes a fix and runs the project's tests, then measure it on SWE-bench Lite, the public benchmark AI labs use for this job. Large, well-funded teams compete on this score, so even a modest score from your own agent is a serious result. Each run calls a model many times and costs real money, so set a spending limit first.
+    checks:
+      - Give the agent tools to search code, read and edit files and run tests, inside a sandbox
+      - Run it on at least 50 SWE-bench Lite tasks and record the score
+      - Log every step with its cost and time
+      - Study 10 failures, fix the biggest cause and measure again
+    project: A public report with your agent's score, its cost per task and what changed between runs.
+    resources:
+      - SWE-bench leaderboards: https://www.swebench.com/

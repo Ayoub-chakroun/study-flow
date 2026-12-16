@@ -3,7 +3,7 @@ title: Build a complete game
 kind: project
 lang: en
 summary: The goal is one finished game that other people can play and enjoy. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind and plan a game you can really finish. You need Godot (free) and a few free art and sound packs.
-outcome: take a game from idea to a published, polished release that strangers play.
+outcome: take a game from idea to a published, polished release, and do the work to find its first players. Most first games get very few.
 capstone: One finished 2D game, planned in a short design document, built in milestones, tested by real players and published on itch.io.
 job_ready:
   expected:
@@ -17,6 +17,7 @@ job_ready:
     - "After stage 7: the published game with a page, screenshots, a short trailer or GIF, and the update you shipped after feedback. This is the main piece."
     - "Game jams count a lot: a few finished jam games show you can ship under a deadline and work in a team."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "A first job is more realistic at smaller studios, mobile or casual game companies, and companies that use game engines for other things, like training simulators or 3D visualisation."
     - "Many people in games start in a related job, like QA testing, or work as ordinary developers and make games on the side. Both are honest paths, and the second keeps your income stable."
     - "Selling your own game rarely pays at first. Treat sales as a bonus and the game as proof of skill."
@@ -114,3 +115,14 @@ stages:
     questions:
       - "What was the hardest bug before publishing, and how did you find it?"
       - "What did your first update fix, and why that?"
+  - title: "Online multiplayer that feels instant"
+    moonshot: true
+    goal: Make a two-player online game, like a fighting or racing game, that two people in different countries can play and that still feels instant. Rollback netcode guesses the other player's input, then rewinds and replays the moment the real input arrives. It only works if the game is fully deterministic, so the same inputs always give exactly the same result. Studios have whole teams on this, and many released games never get it right.
+    checks:
+      - Make your game deterministic and prove it by replaying a recorded match frame by frame
+      - Save and restore the whole game state fast enough to do it many times per frame
+      - Add rollback so play stays smooth with 150 ms of added network delay
+      - Play a full match with someone in another country and record it
+    project: A released online game with rollback netcode, a recorded match between two countries, and a write-up of every desync you found and fixed.
+    resources:
+      - Rollback netcode addon for Godot: https://gitlab.com/snopek-games/godot-rollback-netcode

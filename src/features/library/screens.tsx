@@ -246,7 +246,7 @@ export function RoadmapScreen() {
   if (!r) return <NotFound />;
   const all = r.stages.flatMap((st) => st.checks ?? []);
   const ticked = all.filter((c) => checks[checkKey(r.id, c)]).length;
-  const hours = r.stages.reduce((n, st) => n + (st.hours ?? 0), 0);
+  const hours = r.stages.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0);
   const text = (key: string) => (typeof r.meta[key] === 'string' ? (r.meta[key] as string) : undefined);
   const stageDone = (i: number) => (r.stages[i].checks ?? []).every((c) => checks[checkKey(r.id, c)]);
   const current = r.stages.findIndex((_, i) => !stageDone(i));
@@ -265,7 +265,7 @@ export function RoadmapScreen() {
           <p className="roadmap-stats">
             {all.length > 0 && tr('{done} of {total} skills ticked', { done: ticked, total: all.length })}
             {all.length > 0 && hours > 0 && ' · '}
-            {hours > 0 && tr('about {n} hours of work', { n: hours })}
+            {hours > 0 && tr('at least {n} hours for a first pass', { n: hours })}
           </p>
         )}
         <p className="roadmap-here">
@@ -279,13 +279,15 @@ export function RoadmapScreen() {
           const done = stageDone(i);
           const deeper = (st.deep?.length ?? 0) + (st.questions?.length ?? 0) + (st.resources?.length ?? 0);
           return (
-            <li key={st.title} className={done ? 'stage stage-done' : 'stage'}>
-              <span className="stage-marker" aria-hidden="true">{done ? '✓' : i + 1}</span>
+            <li key={st.title} className={`stage${done ? ' stage-done' : ''}${st.moonshot ? ' stage-moonshot' : ''}`}>
+              <span className="stage-marker" aria-hidden="true">{done ? '✓' : st.moonshot ? '★' : i + 1}</span>
               <details className="stage-body" open={i === current}>
                 <summary>
+                  {st.moonshot && <span className="moonshot-label">{tr('Moonshot')}</span>}
                   <h2 className="stage-title">{st.title}</h2>
                   {st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
                 </summary>
+                {st.moonshot && <p className="moonshot-note">{tr('A dream goal with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
                 {st.goal && <p className="stage-goal">{st.goal}</p>}
                 {(st.topics?.length ?? 0) > 0 && <TopicRows ids={st.topics ?? []} />}
                 {st.project && (

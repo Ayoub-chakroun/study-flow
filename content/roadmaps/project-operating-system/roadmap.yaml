@@ -17,6 +17,7 @@ job_ready:
     - "After stages 5 and 6: your kernel booting in QEMU, with a README, a diagram of memory and a short video. This is the piece that starts conversations in interviews."
     - "Each research brief you wrote (problem, guess, test, result) is evidence of how you think. Put two of them in the README."
   reality:
+    - "This project's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Kernel and OS developer jobs are few and rarely open to juniors. Embedded and firmware jobs are more common and more realistic, and this project plus C and some microcontroller work is a good start for them."
     - "This project mostly helps you stand out among students, for internships at companies that build hardware, compilers, databases or cloud infrastructure. It is not a quick way to a first job; a web or back-end project gets more interviews."
     - "It's the hardest project here. Many people never finish a kernel, and that's fine: a well-documented xv6 lab set and a kernel that boots and switches tasks already show a lot."
@@ -66,8 +67,8 @@ stages:
       - "How does your allocator find a free block, and what happens on free?"
       - "How do you free a whole linked list without leaking or using freed memory?"
   - title: Small project 3, change a real kernel (xv6)
-    hours: 60
-    goal: MIT's 6.1810 labs have you add features to xv6, a small Unix kernel. Each lab teaches one piece for real.
+    hours: 120
+    goal: MIT's 6.1810 labs have you add features to xv6, a small Unix kernel. Each lab teaches one piece for real. The full set fills a university semester, so pick 3 or 4 labs first.
     checks:
       - Build xv6 and boot it in QEMU
       - Add a new system call and trace its path from user space to the kernel
@@ -94,8 +95,8 @@ stages:
       - "What does the bootloader do before your kernel runs?"
       - "Why does a kernel need an interrupt table?"
   - title: The big build
-    hours: 80
-    goal: Add interrupts, memory pages, tasks, a file system and a shell, one at a time, testing each before the next.
+    hours: 200
+    goal: Add interrupts, memory pages, tasks, a file system and a shell, one at a time, testing each before the next. Each part can take weeks, and many people stop after tasks and memory pages, which already shows a lot.
     checks:
       - Handle keyboard and timer interrupts
       - Manage physical pages and set up paging
@@ -107,3 +108,15 @@ stages:
     questions:
       - "How does a timer interrupt let you switch between two tasks?"
       - "What does a page table entry contain?"
+  - title: "DOOM on your own kernel, on a real PC"
+    moonshot: true
+    goal: Boot your kernel from a USB stick on a real computer, not an emulator, and play DOOM on it. That needs graphics through a framebuffer, a keyboard driver, a timer, a file system that can read the game's data and a small C library on top of your own system calls. Hobby OS developers treat this as a landmark, and many take years to reach it.
+    checks:
+      - Boot your kernel on real hardware from a USB stick
+      - Draw pixels to a framebuffer and read the keyboard through interrupts
+      - Write a small C library on top of your own system calls
+      - Port doomgeneric and play the first level on your kernel
+    project: A video of your kernel booting on a real PC and running DOOM, with the source and a write-up of every part you had to build.
+    resources:
+      - doomgeneric, a DOOM made to be ported: https://github.com/ozkl/doomgeneric
+      - OSDev wiki: https://wiki.osdev.org/Expanded_Main_Page

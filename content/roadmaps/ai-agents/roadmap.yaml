@@ -17,6 +17,8 @@ job_ready:
     - "After stages 5 and 6: the served assistant with its eval set, a baseline score, the improved score and the traces. This is your main piece."
     - "What makes it count: real documents, eval numbers in the README, known failure types and a running cost. A plain chat wrapper or a copied demo counts for little."
   reality:
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
+    - "Jobs with AI in the title are crowded, and many ask for a master's degree or research experience. Most applications get no answer; that's normal and not a verdict on you."
     - "Agent frameworks and model APIs change every few months, so tie your skills to what lasts: evals, retrieval, clean Python, safe tool design and monitoring."
     - "Most first jobs that use this track are ordinary developer jobs where you become the person who adds AI features well. Apply to those too, not only to jobs with AI in the title."
     - "Freelance work exists: a document assistant, sorting emails or extracting data from forms for a small business. Clients care about accuracy, the privacy of their data and the monthly cost, so show your eval method and a cost estimate."

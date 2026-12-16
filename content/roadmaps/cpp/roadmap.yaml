@@ -17,6 +17,7 @@ job_ready:
     - "After stage 6: the measured speed-up with before and after numbers and a profiler screenshot. Performance work is what C++ employers want to see."
     - "What makes it count: a README with build steps that work on a fresh machine, tests in CI, and numbers instead of claims."
   reality:
+    - "The roadmap's hours make you ready to apply for internships, not for a job straight away. Most people need several more months of building real things before a first offer."
     - "Many C++ jobs are in specific fields, like games, embedded, trading or automotive, and each adds its own knowledge. Pick one field and build one project that fits it."
     - "Game studio C++ jobs are competitive; embedded and industrial software jobs are often easier to enter and more common in many countries."
     - "Interviews often ask about pointers, copying, virtual functions, memory layout and complexity. Practise explaining them out loud with your own code."
