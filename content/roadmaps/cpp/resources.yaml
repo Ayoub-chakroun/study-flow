@@ -80,7 +80,7 @@ cards:
     resources:
       - title: "CMake tutorial"
         url: https://cmake.org/cmake/help/latest/guide/tutorial/
-        do: "Do steps 1 to 5 on your own image tool, not the tutorial's code."
+        do: "Do steps 1 to 5 on your own engine, not the tutorial's code."
         answers: "How do I describe a project with a library, a program and tests?"
       - title: "GoogleTest primer"
         url: https://google.github.io/googletest/primer.html

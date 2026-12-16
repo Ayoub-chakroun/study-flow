@@ -44,7 +44,7 @@ cards:
         answers: "How do Option and match replace null checks?"
       - title: "The Rust book: Recoverable errors with Result"
         url: https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html
-        do: "Read it, then use ? everywhere in minigrep instead of unwrap."
+        do: "Read it, then use ? everywhere in your store instead of unwrap."
         answers: "When should I return an error and when should I panic?"
     exercises:
       - task: "Add a new variant to an enum you match on, and build without changing the match."
@@ -107,7 +107,7 @@ cards:
         check: "It doesn't compile: Rc cannot be sent between threads safely. Use Arc."
       - task: "Search a big folder with iter() and with par_iter(), three times each, in --release mode."
         check: "par_iter is faster on a multi-core machine, but less than cores times faster, because reading the disk is shared."
-  - stage: 7
+  - stage: 8
     title: "Finish and release a tool"
     how: "A release is a tagged version people can install without building it. Build with --release for real speed, follow semantic versioning so 1.0 means the interface is stable, and let a CI pipeline build binaries for each operating system when you push a tag. A README with install steps and an example matters as much as the code."
     resources:
