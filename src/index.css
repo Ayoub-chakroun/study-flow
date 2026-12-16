@@ -690,24 +690,13 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .next-lesson .menu-chevron { grid-column: 2; grid-row: 1 / span 2; font-size: 1.6rem; }
 
 /* Activity grid */
-.cell { display: block; aspect-ratio: 1; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.cell-future { background: transparent; }
-.cell-1 { background: color-mix(in srgb, var(--blue) 30%, transparent); }
-.cell-2 { background: color-mix(in srgb, var(--blue) 55%, transparent); }
-.cell-3 { background: color-mix(in srgb, var(--blue) 80%, transparent); }
-.cell-4 { background: var(--blue); }
-.activity-note { color: var(--muted); margin: 8px 0 0; }
-.activity { margin: 20px 0; }
 
 /* Mono Ice extras: dotted grid backdrop and a soft glow */
 :root[data-theme='mono'] body { background-image: radial-gradient(#1A2028 1px, transparent 1px); background-size: 22px 22px; }
-:root[data-theme='mono'] .cell-3, :root[data-theme='mono'] .cell-4 { box-shadow: 0 0 8px #5CC8FF; }
 :root[data-theme='mono'] .countdown { box-shadow: 0 0 24px rgba(92, 200, 255, 0.45); }
 :root[data-theme='mono'] .page-title::after { content: '_'; color: #5CC8FF; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { :root[data-theme='mono'] .page-title::after { animation: none; } }
-.activity-grid { display: grid; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(26, 1fr); grid-auto-flow: column; width: 100%; gap: 3px; }
-.cell { width: auto; height: auto; aspect-ratio: 1; border-radius: 2px; }
 
 /* Update banner */
 .update-banner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--ink); color: var(--paper); border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,0.3); font-weight: 600; max-width: calc(100vw - 20px); }
@@ -726,7 +715,6 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
   .page { animation: rise 0.28s ease-out both; }
-  .cell { animation: pop 0.35s ease-out both; }
   .shelf li, .menu-list li, .pick, .action-card { animation: rise 0.3s ease-out both; }
   .shelf li:nth-child(2), .menu-list li:nth-child(2) { animation-delay: 40ms; }
   .shelf li:nth-child(3), .menu-list li:nth-child(3) { animation-delay: 80ms; }
@@ -853,10 +841,6 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 :root[data-theme='cahier'] .big-button { background: var(--blue); }
 :root[data-theme='cahier'] .chip-on { background: var(--highlight); color: var(--ink); }
 :root[data-theme='cahier'] .pick-on { border-color: var(--margin); box-shadow: 0 0 0 2px var(--margin) !important; }
-:root[data-theme='cahier'] .cell-1 { background: rgb(255 157 208 / 0.45); }
-:root[data-theme='cahier'] .cell-2 { background: rgb(255 120 190 / 0.65); }
-:root[data-theme='cahier'] .cell-3 { background: #F26AAE; }
-:root[data-theme='cahier'] .cell-4 { background: var(--margin); }
 :root[data-theme='cahier'] .flashcard {
   border-radius: 3px; border-top: 3px solid var(--margin);
   background: var(--surface) linear-gradient(transparent calc(100% - 1px), #CFD8F4 calc(100% - 1px)) 0 12px / 100% 32px;
@@ -931,7 +915,6 @@ a.today-subject { display: block; color: var(--ink); }
 .plan { border: 2px solid var(--blue); }
 .weak-card { margin: 0 0 8px; }
 .today-subjects { max-width: none; }
-.activity { margin: 0; }
 @media (min-width: 1100px) {
   .today-grid { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 28px; }
   .today-side { padding-top: 2px; }
@@ -1165,3 +1148,9 @@ a.today-subject { display: block; color: var(--ink); }
 :root[data-theme='cahier'] .goal-title, :root[data-theme='cahier'] .stage-moonshot .stage-title { font-family: var(--font-hand); font-size: 1.9rem; }
 :root[data-theme='mono'] .goal-tile:hover, :root[data-theme='cahier'] .goal-tile:hover { border-color: var(--dream-gold); }
 :root[data-theme='mono'] .lane-goal a { background: var(--blue); border-color: var(--blue); }
+
+/* Today */
+.today-section { font-family: var(--font-display); font-size: 1.35rem; font-weight: 750; color: var(--ink); margin: 36px 0 10px; }
+.plan-then { text-transform: none; letter-spacing: 0; font-size: 0.92rem; }
+.today-subject-when { color: var(--ink); font-weight: 700; }
+.today-subjects { gap: 10px; }
