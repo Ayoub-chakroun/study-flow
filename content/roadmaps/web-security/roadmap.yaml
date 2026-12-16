@@ -1,0 +1,144 @@
+id: web-security
+title: Web security and bug hunting
+kind: track
+lang: en
+summary: Bug hunting is finding security holes in real apps and reporting them so they get fixed, often for a reward through a bug bounty program. You can only break what you understand, so this track starts from how the web works and goes one bug class at a time. Every lab is legal practice. Real targets come only at the end, and only inside a program's written rules.
+outcome: find, prove and clearly report the common web vulnerabilities, explain how to fix each one, and test a real app safely inside a bug bounty program's scope.
+capstone: Public write-ups. For each bug class, solve the PortSwigger labs, then find the same bug in OWASP Juice Shop running on your own machine, and publish a write-up with the proof and the fix. The track ends with reports sent to a real bug bounty program.
+order: 11
+needs_first:
+  - roadmap: full-stack-web
+    why: because you need to know how a web app is built before you can find its holes
+job_ready:
+  expected:
+    - "What this track prepares for: an internship or junior role in application security or penetration testing, and your first bug bounty reports. Most security jobs still expect a developer or IT background first."
+    - Explain and exploit SQL injection, XSS, CSRF, broken access control and SSRF in a lab, and say how to fix each in code.
+    - Use Burp Suite to watch, change and replay requests, and map an app's features before testing them.
+    - Read a bug bounty program's scope and rules, and stay inside them.
+    - Write a report a developer can act on, with steps to reproduce, the impact and a fix.
+  portfolio:
+    - "Write-ups of labs and of Juice Shop show you can explain a bug, not only find it. Publish them on a blog or in a Git repository."
+    - "Valid reports on real programs, even low-severity ones, are the strongest proof. Many programs let you disclose them publicly once fixed."
+    - "Certificates help less than reports, but the PortSwigger Burp Suite Certified Practitioner exam is respected for web testing."
+  reality:
+    - "Testing a system without permission is a crime in Tunisia and nearly everywhere, even if you mean well and report it. Only test labs, your own apps and programs whose scope lists the target."
+    - "Most bug bounty hunters earn little or nothing in their first months. Popular programs get many duplicate reports, so the first valid finding often takes a long time."
+    - "Security teams hire people who understand systems deeply. Your developer roadmaps are the base this track stands on, not a detour."
+    - "Automated scanners find what everyone else finds. Valid bugs usually come from understanding one app's logic better than other testers do."
+stages:
+  - title: The rules and the law
+    hours: 10
+    goal: Before touching any target, learn what you're allowed to test, how a bug bounty program works and how to disclose a bug responsibly.
+    topics: [liability-and-sanctions, ethics-personal-data]
+    checks:
+      - Read a bug bounty program's policy and list what is in scope and out of scope
+      - Explain what coordinated disclosure means and why you wait for the fix
+      - Say what you must never do while testing, like reading other users' data beyond proof or slowing the site down
+    project: Pick two public bug bounty programs and write down their scope, their rules and the bug classes they reward.
+    resources:
+      - "HackerOne disclosure guidelines: https://www.hackerone.com/disclosure-guidelines"
+    questions:
+      - "A site you use has an obvious bug, but it has no bug bounty program. What can you do?"
+      - "Why do programs ban automated scanning on some targets?"
+  - title: How the web looks to an attacker
+    hours: 25
+    goal: Every web bug is a request the server trusted too much. Learn HTTP, cookies, sessions and the Linux shell well enough to see every request an app makes.
+    topics: [http-rest-apis, linux-shell]
+    checks:
+      - Read a raw HTTP request and response and explain every header that matters
+      - Explain how a session cookie keeps you logged in and what HttpOnly, Secure and SameSite do
+      - Intercept, change and replay a request with Burp Suite
+      - Finish the first 15 levels of OverTheWire Bandit
+    project: Run OWASP Juice Shop on your own machine and map every feature and API endpoint it has, using Burp Suite.
+    resources:
+      - "OverTheWire Bandit: https://overthewire.org/wargames/bandit/"
+      - "OWASP Juice Shop: https://owasp.org/www-project-juice-shop/"
+      - "OWASP Top 10: https://owasp.org/Top10/"
+    questions:
+      - "Why can't the server trust anything that comes from the browser?"
+      - "What does the same-origin policy stop, and what doesn't it stop?"
+  - title: Injection
+    hours: 30
+    goal: Injection happens when input is treated as code. SQL injection is the classic, but the same idea breaks shells, templates and more.
+    topics: [sql-in-practice]
+    checks:
+      - Exploit a union-based and a blind SQL injection in the PortSwigger labs
+      - Explain why prepared statements stop SQL injection and where they don't help
+      - Exploit an OS command injection in a lab and say how to fix it
+    project: Find an injection in Juice Shop and publish a write-up with the request, the proof and the fix in code.
+    resources:
+      - "PortSwigger Web Security Academy, SQL injection: https://portswigger.net/web-security/sql-injection"
+      - "PortSwigger Web Security Academy, OS command injection: https://portswigger.net/web-security/os-command-injection"
+    questions:
+      - "Why is escaping quotes by hand weaker than a prepared statement?"
+      - "How do you prove a blind injection exists without dumping any data?"
+  - title: XSS, CSRF and the browser
+    hours: 30
+    goal: Some bugs run in the victim's browser. Cross-site scripting injects script into a page, and CSRF makes the browser send a request the user never meant to send.
+    checks:
+      - Exploit reflected, stored and DOM-based XSS in the PortSwigger labs
+      - Explain how a Content Security Policy limits XSS
+      - Exploit a CSRF in a lab and explain how tokens and SameSite cookies stop it
+      - Show the real impact of an XSS, like acting as the victim, instead of only an alert box
+    project: Find an XSS in Juice Shop and publish a write-up that shows its real impact and the fix.
+    resources:
+      - "PortSwigger Web Security Academy, cross-site scripting: https://portswigger.net/web-security/cross-site-scripting"
+      - "PortSwigger Web Security Academy, CSRF: https://portswigger.net/web-security/csrf"
+      - "OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/"
+    questions:
+      - "Why is an alert(1) proof often rated low, and how do you show more impact?"
+      - "What does SameSite=Lax stop, and what can still get through?"
+  - title: Access control and logins
+    hours: 30
+    goal: Broken access control is the most common serious web bug. It's often as simple as changing an ID in a request and seeing someone else's data.
+    topics: [api-auth-security]
+    checks:
+      - Find an IDOR by changing an object ID in a request, in a lab
+      - Exploit a broken login or password reset flow in the PortSwigger labs
+      - Explain the common mistakes in JWT handling and test for one in a lab
+      - Test every endpoint with two accounts to see what each can reach
+    project: Test Juice Shop with two accounts, find an access control bug, and publish a write-up.
+    resources:
+      - "PortSwigger Web Security Academy, access control: https://portswigger.net/web-security/access-control"
+      - "PortSwigger Web Security Academy, authentication: https://portswigger.net/web-security/authentication"
+    questions:
+      - "Why don't scanners find most access control bugs?"
+      - "What's the difference between authentication and authorisation?"
+  - title: Server-side bugs
+    hours: 25
+    goal: Some inputs make the server itself do harm, like fetching an internal address or reading a file it should never serve.
+    checks:
+      - Exploit an SSRF to reach an internal service in a lab
+      - Exploit a path traversal to read a file outside the web folder
+      - Upload a file the server should have refused, in a lab, and explain the fix
+    project: Publish a write-up of one server-side bug from the labs, with a diagram of what the server was tricked into doing.
+    resources:
+      - "PortSwigger Web Security Academy, SSRF: https://portswigger.net/web-security/ssrf"
+      - "PortSwigger Web Security Academy, path traversal: https://portswigger.net/web-security/file-path-traversal"
+      - "PortSwigger Web Security Academy, file upload vulnerabilities: https://portswigger.net/web-security/file-upload"
+    questions:
+      - "Why is SSRF so dangerous on cloud servers?"
+      - "What does a safe file upload check, and where does it store the file?"
+  - title: Your first real program
+    hours: 40
+    goal: Pick one program with a wide scope, stay on it for weeks, and learn its app better than other testers do. Depth beats jumping between programs.
+    checks:
+      - Choose one program and write down its scope, rules and the features most likely to hide bugs
+      - Map the whole app with Burp Suite and keep notes of every endpoint and role
+      - Write a report with steps to reproduce, impact and a suggested fix, even if it turns out to be a duplicate
+    project: At least three reports sent to one public bug bounty program, with your notes on what you tested and why.
+    resources:
+      - "PortSwigger Web Security Academy, all topics: https://portswigger.net/web-security/all-topics"
+    questions:
+      - "How do you decide which feature of a big app to test first?"
+      - "Your report was closed as a duplicate. What do you learn from it?"
+  - title: "A zero-day in a big app"
+    moonshot: true
+    goal: Find a serious, previously unknown vulnerability in an app or library that millions of people use, report it inside the rules, and see it fixed. It takes deep knowledge of one target and a lot of patience, and most hunters never get there.
+    checks:
+      - Find a high or critical severity bug that no one has reported before
+      - Report it through the program or the project's security contact and follow coordinated disclosure
+      - Get it fixed and credited, with a CVE ID or a public disclosure
+    project: A fixed, credited high-severity vulnerability in a widely used app or library, and a public write-up once disclosure is allowed.
+    resources:
+      - "CVE program: https://www.cve.org/"
