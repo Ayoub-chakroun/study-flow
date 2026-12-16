@@ -1,0 +1,100 @@
+id: game-developer
+title: Game developer
+kind: career
+lang: en
+summary: Game developers write the code that makes a game run and feel good, such as movement, physics, enemy AI, tools and the game loop that ties them together. This path reuses the game development track and the complete game project. Then it adds the math, engine knowledge, performance and team habits that studios test for.
+outcome: build and finish small games quickly, write gameplay code in a real engine, use the math behind movement and cameras, and keep a game running smoothly.
+capstone: You ship two more games. One is made in 48 hours at a game jam with a team. The other is a small game released on a store page such as itch.io, with real players and an update based on what they told you.
+order: 3.8
+needs_first:
+  - roadmap: game-development
+    why: because it teaches the engine, the game loop and how to make a game feel good
+  - roadmap: project-game
+    why: because a finished, published game is the first thing studios ask to see
+job_ready:
+  expected:
+    - "Be honest with yourself first: games is one of the hardest industries to get into. There are many more applicants than jobs, pay is often lower than in other software jobs, and layoffs have been common in recent years. The people who get in usually have several finished games to show."
+    - Write gameplay code in a common engine (Unity with C#, Unreal with C++, or Godot) that teammates can read and change.
+    - Use vectors, dot and cross products and basic matrices for movement, aiming and cameras.
+    - Keep a game at a steady frame rate, and use the profiler to find what is slow.
+    - Work in a team with version control, tasks and short playtests.
+    - Finish and release a game, including the menus, the saving and the other dull parts.
+  portfolio:
+    - "After the game development track and the game project: your finished game with a store page and a short video. This is already worth more than many unfinished prototypes."
+    - "After stages 1 and 2: small demos of the math in action, such as a homing missile, a smooth follow camera and a simple physics toy, each with a short clip."
+    - "After stage 3: a before-and-after profile of a slow scene you fixed, with the frame times."
+    - "After stage 4: a game jam entry made with a team, and a small released game with real player feedback. Together with your main game, this is the portfolio."
+    - "What makes it count: playable builds, short videos, finished games over big unfinished ones, and a note on what you did when it was a team."
+    - "What counts for little: asset store games you can't explain, tutorial clones, and long design documents with no game."
+  reality:
+    - "Studios mostly hire juniors who have shipped something. Game jams are the best way to get finished games, a team and contacts all at once."
+    - "A common way in is a related job first, such as QA tester at a studio, tools or web developer at a games company, or general software work while you keep releasing games on the side."
+    - "Most indie games earn very little. Releasing your own games is great for learning and for your portfolio, but don't plan your income on it."
+    - "If there are few studios where you live, many openings will be remote or abroad, and those are very competitive. English and a public portfolio matter a lot."
+    - "This path's hours make you ready for internships, game jams and junior applications, not for a studio job straight away. Most applications get no answer; that is normal and not a verdict on you."
+stages:
+  - title: Math for games
+    hours: 30
+    goal: Movement, aiming, cameras and collisions are all vector math. Learn the few parts you use every day.
+    checks:
+      - Normalize a vector and move an object at the same speed whatever the frame rate
+      - Use the dot product to tell whether an enemy is in front of you or behind
+      - Turn an object toward a target using the angle between two vectors
+      - Explain what a transform matrix does to a point
+      - Follow a target smoothly with interpolation instead of snapping to it
+    project: Build three small demos in your engine, a homing missile, a smooth follow camera and an enemy that only sees you inside its field of view.
+    resources:
+      - "3Blue1Brown, Essence of linear algebra: https://www.3blue1brown.com/topics/linear-algebra"
+      - "Red Blob Games: https://www.redblobgames.com/"
+    questions:
+      - "Why do you multiply movement by delta time?"
+      - "How does a dot product tell you whether something is in front of you?"
+  - title: Inside the engine
+    hours: 30
+    goal: Know what the engine does for you, so that you can work in any of them. That means scenes, components, physics, input and the basics of drawing.
+    checks:
+      - Explain the difference between the frame update and the fixed physics step
+      - Use collision layers and triggers correctly
+      - Build a reusable component and use it on several objects
+      - Switch scenes without losing the player's data
+      - Try a second engine for a weekend and list what works the same way
+    project: Rebuild one mechanic from your main game in a second engine, for example Godot then Unity, and write down what you had to change.
+    resources:
+      - "Game Programming Patterns (free online book): https://gameprogrammingpatterns.com/"
+      - "Godot documentation: https://docs.godotengine.org/"
+      - "Unity Learn: https://learn.unity.com/"
+    questions:
+      - "Why should physics run on a fixed step?"
+      - "What is a component, and why do engines prefer them to deep class trees?"
+  - title: Performance
+    hours: 20
+    goal: A game has to hit its frame rate on the player's machine, not only on yours. Measure before you change anything.
+    checks:
+      - Read the engine profiler and find the slowest part of a frame
+      - Cut memory allocations in code that runs every frame
+      - Reuse objects from a pool for bullets or particles
+      - Explain draw calls and reduce them
+      - Test on a slower device and set a frame budget
+    project: Make a deliberately heavy scene, profile it, fix the three worst problems and show the frame times before and after.
+    resources:
+      - "Godot, performance: https://docs.godotengine.org/en/stable/tutorials/performance/index.html"
+      - "Unity, the Profiler: https://docs.unity3d.com/Manual/Profiler.html"
+    questions:
+      - "Your game stutters every few seconds. What could cause that?"
+      - "How many milliseconds does one frame have at 60 frames per second?"
+  - title: Jams, teams and release
+    hours: 30
+    goal: Studios hire people who finish games and work well in a team. Game jams train both.
+    checks:
+      - Take part in a 48-hour game jam with at least one teammate
+      - Use Git with a teammate without losing work, scene files included
+      - Run a playtest, note where players struggled and fix the top three problems
+      - Release a small game on itch.io with a page, screenshots and a short video
+      - Ship one update based on player feedback
+    project: The capstone. One team game jam entry, and one small released game with an update.
+    resources:
+      - "itch.io game jams: https://itch.io/jams"
+      - "Global Game Jam: https://globalgamejam.org/"
+    questions:
+      - "Your jam game won't be finished in time. What do you cut?"
+      - "A teammate's change breaks your scene. What do you do?"

@@ -1,0 +1,103 @@
+id: systems-programmer
+title: Systems programmer
+kind: career
+lang: en
+summary: Systems programmers write the software that other software runs on, such as operating systems, compilers, databases, browsers and network services where speed and memory matter. This path reuses the C++ roadmap and the compiler and operating system projects. Then it adds how the machine really runs code, Linux system calls, concurrency and working in a big codebase.
+outcome: write fast, correct low-level code in C++ or Rust, explain what the CPU and memory are doing, debug crashes and races, and find your way around a large existing codebase.
+capstone: You make a real contribution to a large open source systems project, such as a database, a runtime or a language toolchain. That means a bug fix or a small feature that its maintainers merge.
+order: 3.6
+needs_first:
+  - roadmap: cpp
+    why: because most systems code and interviews still use C and C++ (the Rust path works too if you prefer it)
+  - roadmap: project-compiler
+    why: because a compiler teaches parsing, memory and how code becomes instructions
+  - roadmap: project-operating-system
+    why: because a kernel teaches paging, interrupts and scheduling from the inside
+job_ready:
+  expected:
+    - "Be honest with yourself first: systems jobs are fewer than web jobs and harder to get into. They are at companies that build databases, browsers, cloud infrastructure, devices, trading systems and game engines, and they often ask for strong computer science basics or a related degree."
+    - Read and write C and C++ (or Rust) comfortably, with pointers and memory ownership, and no undefined behaviour you can't explain.
+    - Explain caches, virtual memory, system calls and what happens when a program starts.
+    - Write correct multithreaded code with locks and atomics, and find a data race with a sanitizer.
+    - Debug a crash with gdb or lldb and a core dump, and find a slow spot with a profiler.
+    - Find your way around a codebase of hundreds of thousands of lines and make a small, safe change.
+  portfolio:
+    - "After the C++ path: the renderer demo with a profile that shows what you made faster, and by how much."
+    - "After the compiler and operating system projects: both repositories with READMEs, tests and a short write-up of the hardest bug you hit. These already stand out, because few applicants have them."
+    - "After stages 1 to 3: a small Linux tool built on system calls, such as a shell or a key-value server, with benchmarks."
+    - "After stage 4: merged pull requests in a real open source project. This is the main piece, because it proves you can work in code you didn't write."
+    - "What makes it count: benchmarks with numbers, tests, sanitizer runs in CI, and a clear explanation of a hard bug."
+    - "What counts for little: tutorial projects with no tests, and claims of speed with no measurement."
+  reality:
+    - "There are far fewer junior systems jobs than web jobs, and many go to people from internships or strong university programmes. Expect a longer search, and apply for internships early."
+    - "A common way in is a related job first, such as back-end work on performance-heavy services, embedded or firmware work, or testing on a systems product, then moving across."
+    - "Interviews often mix coding problems with questions on memory, concurrency and operating systems, so the coding interviews track and your OS course both pay off here."
+    - "This path's hours make you ready for internships and junior applications, not for a senior job. Most applications get no answer; that is normal and not a verdict on you."
+    - "Freelance systems work for beginners is rare. Open source contributions are the realistic way to build a public record and get noticed by companies."
+stages:
+  - title: How the machine really runs code
+    hours: 30
+    goal: Fast code comes from knowing what the CPU and memory do, such as caches, branch prediction and the cost of each memory access.
+    topics: [os-paging]
+    checks:
+      - Read simple assembly in Compiler Explorer and match it to your C++ code
+      - Explain the cache levels and why walking an array beats walking a linked list
+      - Measure the effect of data layout with a benchmark and explain the result
+      - Explain what virtual memory and the TLB do on every memory access
+    project: Write two versions of the same loop, one cache-friendly and one not, benchmark them, and explain the difference with numbers from perf.
+    resources:
+      - "Computer Systems, A Programmer's Perspective (book site): https://csapp.cs.cmu.edu/"
+      - "Compiler Explorer: https://godbolt.org/"
+    questions:
+      - "Why can two programs with the same Big-O differ in speed by ten times?"
+      - "What is a cache miss, and how would you see one?"
+  - title: Linux system programming
+    hours: 30
+    goal: Every program talks to the kernel through system calls. Learn files, processes, pipes, signals and sockets from C.
+    topics: [system-calls-processes, semaphores-monitors-pipes]
+    checks:
+      - Start processes with fork and exec and wait for them
+      - Connect processes with pipes and handle signals safely
+      - Read and write files with open, read, write and mmap
+      - Write a TCP server that serves many clients with poll or epoll
+      - Trace a program's system calls with strace
+    project: Write a small shell with pipes and redirection, then a key-value server over TCP that serves many clients at once.
+    resources:
+      - "The Linux Programming Interface (book site): https://man7.org/tlpi/"
+      - "Beej's Guide to Network Programming: https://beej.us/guide/bgnet/"
+    questions:
+      - "What exactly happens between typing ls in a shell and seeing the files?"
+      - "Why do servers use epoll instead of one thread per client?"
+  - title: Concurrency done right
+    hours: 30
+    goal: Systems code runs on many cores. Races and deadlocks are the hardest bugs there are, so learn to avoid them and to find them.
+    topics: [mutual-exclusion, rust-concurrency]
+    checks:
+      - Protect shared data with a mutex and explain what goes wrong without it
+      - Use an atomic counter and explain memory ordering in simple words
+      - Find a data race with ThreadSanitizer
+      - Explain the four conditions for a deadlock and break one of them
+      - Build a thread pool with a work queue
+    project: Make your key-value server multithreaded, run it under ThreadSanitizer, and benchmark it against the single-threaded version.
+    resources:
+      - "cppreference, concurrency support: https://en.cppreference.com/w/cpp/thread"
+      - "Rust Atomics and Locks (free online book): https://marabos.nl/atomics/"
+    questions:
+      - "Why is a program with a data race wrong even when the tests pass?"
+      - "When is a lock-free structure worth the trouble?"
+  - title: Work in a big codebase
+    hours: 40
+    goal: Systems jobs are mostly about changing large, old code safely. Learn to read, build, test and contribute to a real project.
+    checks:
+      - Build a large open source project from source and run its tests
+      - Find where a feature lives using grep, a debugger and the project's docs
+      - Reproduce a reported bug and write a failing test for it
+      - Debug a crash from a core dump with gdb
+      - Get a pull request reviewed and merged, answering the reviewers' comments
+    project: The capstone. Pick a project with issues marked for newcomers, such as a database, a runtime or a compiler, and get a fix merged.
+    resources:
+      - "Good First Issue: https://goodfirstissue.dev/"
+      - "GDB documentation: https://sourceware.org/gdb/documentation/"
+    questions:
+      - "How do you find your way in a codebase you've never seen?"
+      - "A maintainer asks you to change your approach. How do you answer?"

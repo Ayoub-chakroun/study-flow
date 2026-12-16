@@ -13,7 +13,46 @@ type Item = {
   comingSoon?: boolean; after?: string;
   /** Roadmaps only: hours for a first pass, skills ticked, and the moonshot stage's title if it has one. */
   hours?: number; skills?: { done: number; total: number }; moonshot?: string;
+  /** Job paths only: the roadmaps to finish first, in order. */
+  steps?: { key: string; to: string; title: string; hours: number; done: boolean }[];
 };
+
+/** Roadmaps as items, in the suggested order (order: in roadmap.yaml); ones without it go last. */
+function roadmapItems(progress: ReturnType<typeof useProgress>): Item[] {
+  const items = [...content.roadmaps].sort((a, b) => Number(a.meta.order ?? 99) - Number(b.meta.order ?? 99)).map((r) => {
+    // Stages taught in another roadmap (done_in) are counted there, not here.
+    const own = r.stages.filter((st) => !st.done_in);
+    const topics = own.flatMap((st) => st.topics ?? []);
+    const checks = own.flatMap((st) => st.checks ?? []);
+    return {
+      key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
+      hours: own.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0),
+      skills: { done: checks.filter((c) => progress.checks[checkKey(r.id, c)]).length, total: checks.length },
+      moonshot: r.stages.find((st) => st.moonshot)?.title,
+      read: 0, total: topics.length, papers: 0, stages: own.length, topics,
+      after: related(r.meta, 'needs_first').map((x) => content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap).join(', ') || undefined,
+    };
+  });
+  const byId = new Map(items.map((it) => [it.key, it]));
+  // Everything to finish before a roadmap: its "do first" list, and theirs before them, in order.
+  const before = (id: string, seen: Set<string>): string[] => {
+    const out: string[] = [];
+    for (const x of related(content.roadmaps.find((o) => o.id === id)?.meta ?? {}, 'needs_first')) {
+      if (seen.has(x.roadmap)) continue;
+      seen.add(x.roadmap);
+      out.push(...before(x.roadmap, seen), x.roadmap);
+    }
+    return out;
+  };
+  return items.map(({ topics, ...it }) => ({
+    ...it,
+    read: topics.filter((t) => progress.opened[t]).length,
+    steps: before(it.key, new Set([it.key])).flatMap((id) => {
+      const s = byId.get(id);
+      return s ? [{ key: s.key, to: s.to, title: s.title, hours: s.hours ?? 0, done: s.skills.total > 0 && s.skills.done === s.skills.total }] : [];
+    }),
+  }));
+}
 
 /** All the things you can study, as cards. Courses and paths share the same card. */
 function useItems(): Item[] {
@@ -27,21 +66,7 @@ function useItems(): Item[] {
       read: count(s.topics), total: s.topics.length,
       examDate: examDateOf(progress, s), papers: s.exams.length, comingSoon: s.comingSoon,
     })),
-    // Roadmaps follow the suggested order (order: in roadmap.yaml); ones without it go last.
-    ...[...content.roadmaps].sort((a, b) => Number(a.meta.order ?? 99) - Number(b.meta.order ?? 99)).map((r) => {
-      // Stages taught in another roadmap (done_in) are counted there, not here.
-      const own = r.stages.filter((st) => !st.done_in);
-      const topics = own.flatMap((st) => st.topics ?? []);
-      const checks = own.flatMap((st) => st.checks ?? []);
-      return {
-        key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
-        hours: own.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0),
-        skills: { done: checks.filter((c) => progress.checks[checkKey(r.id, c)]).length, total: checks.length },
-        moonshot: r.stages.find((st) => st.moonshot)?.title,
-        read: count(topics), total: topics.length, papers: 0, stages: own.length,
-        after: related(r.meta, 'needs_first').map((x) => content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap).join(', ') || undefined,
-      };
-    }),
+    ...roadmapItems(progress),
   ];
 }
 
@@ -88,27 +113,37 @@ function Progress({ it }: { it: Item }) {
   );
 }
 
-/** Job paths are a real sequence, so they are drawn as stops on one line, in order. */
-function Route({ items }: { items: Item[] }) {
+/** Each job is one line: the job on the left, and what to finish before it on the right, in order. */
+function JobLanes({ items }: { items: Item[] }) {
   const t = useT();
   return (
-    <ol className="route">
-      {items.map((it, i) => {
-        const done = !!it.skills && it.skills.total > 0 && it.skills.done === it.skills.total;
+    <ul className="lanes">
+      {items.map((it) => {
+        const steps = it.steps ?? [];
+        const total = (it.hours ?? 0) + steps.reduce((n, s) => n + s.hours, 0);
         return (
-          <li key={it.key} className={done ? 'route-done' : it.skills?.done ? 'route-started' : undefined} style={spine(it.kind)}>
-            <Link to={it.to} className="route-stop">
-              <span className="route-dot" aria-hidden="true">{done ? '✓' : i + 1}</span>
-              <span className="route-body">
-                <span className="route-title">{it.title}</span>
-                {it.hours ? <span className="route-hours">{t('about {n} h', { n: it.hours })}</span> : null}
-                <Progress it={it} />
-              </span>
+          <li key={it.key} className="lane" style={spine(it.kind)}>
+            <Link to={it.to} className="lane-job">
+              <span className="lane-title">{it.title}</span>
+              {total > 0 && <span className="lane-hours">{t(steps.length ? 'about {n} h in all' : 'about {n} h', { n: total })}</span>}
+              <Progress it={it} />
             </Link>
+            {steps.length > 0 ? (
+              <ol className="lane-path" aria-label={t('Finish first')}>
+                {steps.map((s, i) => (
+                  <li key={s.key} className={s.done ? 'lane-step lane-step-done' : 'lane-step'}>
+                    <Link to={s.to}><span className="lane-n" aria-hidden="true">{s.done ? '✓' : i + 1}</span>{s.title}</Link>
+                  </li>
+                ))}
+                <li className="lane-end" aria-hidden="true" />
+              </ol>
+            ) : (
+              <p className="lane-path lane-start">{t('Start here. Nothing to finish first.')}</p>
+            )}
           </li>
         );
       })}
-    </ol>
+    </ul>
   );
 }
 
@@ -151,7 +186,7 @@ function GoalTiles({ items }: { items: Item[] }) {
   );
 }
 
-const beyondLayout: Record<string, (p: { items: Item[] }) => ReactElement> = { careers: Route, tracks: TrackList, projects: GoalTiles };
+const beyondLayout: Record<string, (p: { items: Item[] }) => ReactElement> = { careers: JobLanes, tracks: TrackList, projects: GoalTiles };
 
 /** Segments on the Courses screen: this year's courses, last year's, and learning beyond class. */
 const BEYOND = 'beyond';

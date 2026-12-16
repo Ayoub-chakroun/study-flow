@@ -6,6 +6,9 @@ summary: Back-end work is building the server side of an app, the part that stor
 outcome: build, test, secure, deploy and run a real web API with a database, following the practices teams use at work.
 capstone: A shop back end. Products, customers, carts and orders in Postgres, a REST API with logins and roles, payments in test mode, order emails, tests that run on every push, and a live deployment you can watch. Each stage adds one layer to the same project.
 order: 2
+needs_first:
+  - roadmap: full-stack-web
+    why: because it gives you a first API, a database and one language, which this path takes much deeper
 job_ready:
   expected:
     - Add an endpoint to an existing Spring Boot service, with validation, a migration and tests, following the code style already there.

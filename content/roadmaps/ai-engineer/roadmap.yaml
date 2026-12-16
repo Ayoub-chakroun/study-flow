@@ -1,0 +1,99 @@
+id: ai-engineer
+title: AI engineer
+kind: career
+lang: en
+summary: An AI engineer builds products on top of machine learning models, mostly language models today. The work is the data going in, the model calls, the checks that prove it works and the service around it. This path reuses the Python, AI agents and AI product roadmaps, then adds the math and machine learning that interviewers still ask about.
+outcome: build, measure and ship an AI feature, explain how the model under it learns, and say honestly when a simpler method would do better.
+capstone: You extend the AI product you already built. You train a small model yourself for one part of it, such as sorting incoming requests, compare it with a language model on cost, speed and accuracy, and write up the result with numbers.
+order: 3.2
+needs_first:
+  - roadmap: python
+    why: because almost all AI work is done in Python
+  - roadmap: ai-agents
+    why: because it teaches the model calls, tools, retrieval and evals that most AI engineer jobs use every day
+  - roadmap: project-ai-product
+    why: because it's the product you extend here and the main piece you show employers
+job_ready:
+  expected:
+    - "Be honest with yourself first: many machine learning jobs ask for a master's degree, and research jobs a PhD. AI engineer jobs that build products on language models ask for it less often, and they hire people who can show working, measured projects. That is the door this path aims at."
+    - Call language model APIs, use tools and retrieval, and measure quality with an eval set instead of trying a few prompts by hand.
+    - Explain train, validation and test sets, overfitting, and precision and recall, and pick the right measure for a problem.
+    - Train and evaluate a classic model with scikit-learn and a small neural network with PyTorch, and explain what backpropagation does.
+    - Clean and explore data with pandas and SQL, and notice when the data is the real problem.
+    - Put a model or an AI feature behind an API, log what goes in and out, and watch its cost and speed.
+  portfolio:
+    - "After the Python, AI agents and AI product roadmaps: your assistant with its eval set and scores in the README. This is already a real piece."
+    - "After stages 1 to 3: a small repository where you train a classic model and a small neural network on a public dataset, with honest numbers and what you tried that failed."
+    - "After stage 4: the capstone write-up, comparing your own small model with a language model on cost, speed and accuracy. This is the main piece, because it shows judgement, not just API calls."
+    - "What makes it count: a live demo or a short video, an eval set someone else can run, numbers before and after each change, and a note on what it still gets wrong."
+    - "What counts for little: chat wrappers with no evals, copied notebooks, and course certificates alone."
+  reality:
+    - "AI is one of the most crowded fields to apply to right now. Many beginners show the same chatbot projects, so measured results and real users count for more than the newest framework."
+    - "The realistic ways in are a junior back-end or data job on a team that ships AI features, an internship on an AI or data team, or a junior AI engineer job at a small company. Big AI labs mostly hire people with research papers or years of experience."
+    - "The tools change every few months. The parts that last are Python, data, evaluation and how models learn, which is why this path spends time on them."
+    - "This path's hours make you ready for internships and junior applications, not for a senior title. Most applications get no answer; that is normal and not a verdict on you."
+    - "Freelance work a beginner can win is small: search over a company's documents, automating a repetitive text task, or cleaning a dataset. It comes first from people you know, and clients care that it works and that their data stays private."
+stages:
+  - title: Math you actually use
+    hours: 30
+    goal: You don't need a math degree, but you need vectors, matrices, derivatives and probability to understand what a model does and to answer interview questions.
+    topics: [discrete-random-variables, expectation-variance, conditional-probability, normal-law]
+    checks:
+      - Multiply a matrix by a vector by hand and say what it does to the vector
+      - Explain a derivative and a gradient as which way is downhill
+      - Use Bayes' rule on a small example, such as a spam filter
+      - Compute a mean, a variance and a standard deviation and say what each tells you
+    project: Write gradient descent from scratch in Python with NumPy to fit a straight line to noisy data, and plot the loss going down.
+    resources:
+      - "3Blue1Brown, Essence of linear algebra: https://www.3blue1brown.com/topics/linear-algebra"
+      - "Mathematics for Machine Learning (free book): https://mml-book.github.io/"
+    questions:
+      - "Why does gradient descent take small steps instead of jumping straight to the answer?"
+      - "What does a dot product measure between two embedding vectors?"
+  - title: Classic machine learning
+    hours: 35
+    goal: Most real problems with tables of data are still solved with classic models. Learn to split data, train, measure and avoid fooling yourself.
+    topics: [precision-recall]
+    checks:
+      - Split data into train, validation and test sets and explain why the test set is used only once
+      - Train a linear model, a decision tree and a gradient boosted model with scikit-learn
+      - Spot overfitting by comparing training and validation scores
+      - Choose between accuracy, precision, recall and F1 for a given problem
+      - Explain data leakage with an example
+    project: Pick a public dataset from Kaggle or the UCI repository, build a simple baseline, beat it with a better model, and write down every number.
+    resources:
+      - "Google Machine Learning Crash Course: https://developers.google.com/machine-learning/crash-course"
+      - "scikit-learn tutorials: https://scikit-learn.org/stable/tutorial/index.html"
+    questions:
+      - "Your fraud model is 99% accurate. Why might it still be useless?"
+      - "What is data leakage, and how would you find it?"
+  - title: Neural networks
+    hours: 40
+    goal: Language models are neural networks. Build a tiny one by hand so that training, loss and backpropagation stop being magic, then move to PyTorch.
+    checks:
+      - Build a small automatic differentiation engine and train a neuron with it
+      - Explain backpropagation step by step on a two-layer network
+      - Train an image or text classifier in PyTorch and read its loss curve
+      - Explain what tokens and embeddings are
+      - Explain in plain words what attention does inside a transformer
+    project: Build micrograd and a tiny character-level language model by following along, then train a PyTorch classifier on a public dataset.
+    resources:
+      - "Neural Networks, Zero to Hero (Andrej Karpathy): https://karpathy.ai/zero-to-hero.html"
+      - "PyTorch basics: https://pytorch.org/tutorials/beginner/basics/intro.html"
+    questions:
+      - "Why does a network need a nonlinear activation?"
+      - "The training loss goes down but the validation loss goes up. What is happening?"
+  - title: Small models against big ones
+    hours: 30
+    goal: Much of the job is choosing the cheapest thing that works. Compare prompting, retrieval, fine-tuning and a small trained model on the same task, with numbers.
+    checks:
+      - Fine-tune a small open model or a classifier on your own labelled data
+      - Compare two approaches on the same eval set for accuracy, speed and cost per thousand requests
+      - Explain when fine-tuning helps and when better retrieval or a better prompt is enough
+      - Log every model call with its input, output, time and cost
+    project: The capstone. Replace one part of your AI product with a small model you trained, compare it with the language model, and keep whichever wins.
+    resources:
+      - "Hugging Face courses: https://huggingface.co/learn"
+    questions:
+      - "Your language model feature works but costs too much. What do you try first?"
+      - "How do you know a new version of your prompt is really better?"

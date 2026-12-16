@@ -1,0 +1,114 @@
+id: security-engineer
+title: Security engineer
+kind: career
+lang: en
+summary: Security engineers find and fix weaknesses before attackers do, and catch attacks when they happen. This path reuses the full stack web and web security roadmaps for the attacking side, then adds what most security jobs really are about. That means defence, logs, networks, the cloud and reviewing code.
+outcome: find and explain common web bugs, review code for them, read logs to spot an attack, and harden a Linux server and a cloud account.
+capstone: You defend your own app from the full stack roadmap. You put it on a server, collect its logs in one place, write alerts for the attacks you learned in web security, attack it yourself, then write an incident report and a fix for each finding.
+order: 3.4
+needs_first:
+  - roadmap: full-stack-web
+    why: because you can't secure an app you can't build or read
+  - roadmap: web-security
+    why: because defenders have to know how the attacks work first
+job_ready:
+  expected:
+    - "Be honest with yourself first: most first security jobs are on the defending side, such as a security operations centre (SOC) analyst who watches alerts and investigates them. Pentester and bug hunter jobs are fewer, and they usually go to people with experience or a public record of findings."
+    - Explain the OWASP Top 10 with an example of each, and how to fix it in code.
+    - Read web server, system and login logs and say whether an attack happened, when, and what it touched.
+    - Explain TCP/IP, DNS, TLS and common ports well enough to read a packet capture in Wireshark.
+    - Harden a Linux server and set up least-privilege access in a cloud account.
+    - Write a clear report that says what you found, how bad it is, how to reproduce it and how to fix it.
+  portfolio:
+    - "After the web security roadmap: your write-ups of the labs and any valid bug bounty report, even a low-severity one. A real finding counts for a lot."
+    - "After stages 1 and 2: a home lab with a log server, plus three detection rules you wrote and tested against your own attacks."
+    - "After stages 3 and 4: a code review of an open source project or of your own app, with the issues and the fixes, and a hardened cloud setup explained in a README."
+    - "After stage 5: the capstone incident report. This is the main piece, because it shows you can both attack and defend."
+    - "What makes it count: write-ups in your own words, steps someone else can repeat, and fixes, not only findings. CTF results help too."
+    - "What counts for little: lists of tools you ran, copied write-ups, and certificates with no hands-on work behind them."
+  reality:
+    - "Security rarely hires people straight out of school with no IT experience. Common ways in are a SOC analyst job, IT support or system administration, or a developer job where you become the person who cares about security."
+    - "Certificates matter more in security than in most of IT, because job ads filter on them. An entry-level one can help you get past those filters, but it costs money, so get it once you have hands-on work to talk about."
+    - "Bug bounty income is very uneven. A few people earn a living from it, and most beginners earn little or nothing for months. Treat it as practice and proof, not as a salary."
+    - "This path's hours make you ready for internships and junior SOC applications, not for a senior pentester title. Most applications get no answer; that is normal and not a verdict on you."
+    - "Never test anything without written permission. Unauthorised testing is a crime in most countries, Tunisia included, and one mistake can end a career before it starts."
+stages:
+  - title: Networks and Linux for defenders
+    hours: 30
+    goal: Attacks travel over the network and land on servers. Know both well enough to tell what is normal from what isn't.
+    topics: [ipv4-subnetting, routing-nat, dns-mail, linux-shell]
+    checks:
+      - Capture traffic with Wireshark and follow one HTTP and one DNS conversation
+      - Explain the TLS handshake and what a certificate proves
+      - List the open ports on a machine of yours with nmap and say what each service is
+      - Find failed logins and sudo use in the Linux login logs
+      - Set up a firewall that only lets in what a server needs
+    project: Build a small home lab with two virtual machines, one attacker and one target, and capture the traffic of a port scan and of a login attempt.
+    resources:
+      - "Wireshark user's guide: https://www.wireshark.org/docs/wsug_html_chunked/"
+      - "TryHackMe: https://tryhackme.com/"
+    questions:
+      - "Someone says the website is under attack. Which logs do you open first, and why?"
+      - "What can an attacker on the same Wi-Fi see when a site uses HTTPS?"
+  - title: Logs and detection
+    hours: 35
+    goal: Most security work is defence. You collect logs, notice the attack and respond to it.
+    checks:
+      - Send logs from a server and a web app to one place, such as Wazuh or the Elastic stack
+      - Write a detection rule for brute-force logins and test it
+      - Write a rule that catches one web attack from the web security roadmap
+      - Follow an incident from the first alert to a timeline and a report
+      - Map an attack to the MITRE ATT&CK techniques it uses
+    project: Add a log server to your lab, attack your own target, and write rules until every attack you tried raises an alert.
+    resources:
+      - "MITRE ATT&CK: https://attack.mitre.org/"
+      - "Wazuh documentation: https://documentation.wazuh.com/"
+    questions:
+      - "An alert fires at 3 a.m. for a login from another country. What do you check before waking anyone?"
+      - "Why are too many alerts as bad as too few?"
+  - title: Secure code review
+    hours: 25
+    goal: A bug found in the code is much cheaper than one found in production. Read code the way an attacker reads a website.
+    topics: [api-auth-security, sql-in-practice]
+    checks:
+      - Review a pull request and find an injection, a missing access check and a secret in the code
+      - Run a static analysis tool such as Semgrep and sort real issues from noise
+      - Check dependencies for known vulnerabilities and update one safely
+      - Explain how to store passwords and secrets correctly
+    project: Review the code of your full stack app or a small open source project, report each issue with its fix, and add Semgrep to its CI.
+    resources:
+      - "OWASP Code Review Guide: https://owasp.org/www-project-code-review-guide/"
+      - "Semgrep documentation: https://semgrep.dev/docs/"
+    questions:
+      - "How do you tell a real finding from a false positive?"
+      - "Why is a leaked API key in the Git history still a problem after you delete the file?"
+  - title: Cloud and identity
+    hours: 25
+    goal: Many breaches today come from a cloud account with too much access or a storage bucket left public. Learn to lock access down.
+    topics: [cloud-and-iac]
+    checks:
+      - Explain least privilege and write an access policy that follows it
+      - Turn on multi-factor login and remove unused keys in a cloud account
+      - Turn on audit logs and find your own actions in them
+      - Explain how stolen OAuth or single sign-on tokens can be abused
+    project: Harden a free-tier cloud account. Lock the main account, give each task its own role with least privilege, turn on audit logs and write down every change.
+    resources:
+      - "AWS security best practices in IAM: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    questions:
+      - "Why is an admin key on a developer's laptop a risk even if the laptop is never stolen?"
+      - "What should an audit log let you answer after a breach?"
+  - title: CTFs and reports
+    hours: 25
+    goal: Practise under time pressure and learn to explain what you found. Employers read your reports before they meet you.
+    checks:
+      - Play three CTF events with a team and solve at least one challenge in each
+      - Write a public write-up for each challenge you solved
+      - Write an incident report with a timeline, the impact and the fixes
+      - Explain one finding in five minutes to someone who isn't technical
+    project: The capstone. Attack your own deployed app, catch it with your rules, and publish the incident report.
+    resources:
+      - "CTFtime: https://ctftime.org/"
+      - "picoCTF: https://picoctf.org/"
+    questions:
+      - "How do you decide how severe a bug is?"
+      - "What do you leave out of a public write-up?"
