@@ -1165,3 +1165,12 @@ a.today-subject { display: block; color: var(--ink); }
 .go-deeper[open] > summary::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .go-deeper > summary::after { transition: none; } }
 .stage-moonshot .stage-body > summary .stage-goal { color: var(--dream-ink); }
+
+/* Lesson page */
+.practice > .section-title, .lesson-cta > .section-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 750; color: var(--ink); margin: 40px 0 12px; }
+.lesson summary { list-style: none; display: flex; align-items: baseline; gap: 8px; }
+.lesson summary::-webkit-details-marker { display: none; }
+.lesson summary::before { content: '\203A'; flex: none; display: inline-block; width: 0.7em; font-size: 1.2em; line-height: 1; transition: transform 0.15s ease; }
+.lesson details[open] > summary::before { transform: rotate(90deg); }
+.practice .lesson > ol > li + li { padding-top: 14px; border-top: 1px solid var(--rule); }
+@media (prefers-reduced-motion: reduce) { .lesson summary::before { transition: none; } }
