@@ -29,6 +29,7 @@ job_ready:
     - "Beginner freelance work is small: porting a game to the web, fixing bugs in someone's project, or a simple game for an event or brand. It mostly comes from game jam and community contacts."
 stages:
   - title: Pick one engine
+    done_in: { roadmap: project-game, stages: [1] }
     hours: 15
     goal: Godot is the best start, free and light with a Python-like language (GDScript). Unity uses C#. Do not try both at once.
     topics: [godot-basics]
@@ -43,6 +44,7 @@ stages:
       - "Explain nodes, scenes and signals in Godot."
       - "How did you find your last bug in the engine?"
   - title: The game loop
+    done_in: { roadmap: project-game, stages: [1] }
     hours: 15
     goal: Every game repeats read input, update the world, draw it. Understand it and delta time before any engine feature.
     topics: [game-loop]
@@ -57,6 +59,7 @@ stages:
       - "What is delta time, and what breaks without it?"
       - "Why does physics run on a fixed time step?"
   - title: One small complete game
+    done_in: { roadmap: project-game, stages: [2, 3] }
     hours: 20
     goal: Finish something tiny with a start, a goal, a lose condition and a restart.
     checks:

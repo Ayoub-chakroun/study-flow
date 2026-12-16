@@ -309,6 +309,13 @@ for (const r of roadmaps) {
     }
   }
   if (r.meta.order !== undefined && typeof r.meta.order !== 'number') errors.push(`roadmap "${r.id}": order must be a number`);
+  r.stages.forEach((st, i) => {
+    if (!st.done_in) return;
+    const other = roadmaps.find((o) => o.id === st.done_in?.roadmap);
+    if (!other) errors.push(`roadmap "${r.id}" stage ${i + 1}: done_in names unknown roadmap "${st.done_in.roadmap}"`);
+    else if (!Array.isArray(st.done_in.stages) || !st.done_in.stages.every((n) => Number.isInteger(n) && n >= 1 && n <= other.stages.length))
+      errors.push(`roadmap "${r.id}" stage ${i + 1}: done_in stages must be stage numbers of "${other.id}"`);
+  });
 }
 
 // Cross-file checks: every referenced topic must exist.
