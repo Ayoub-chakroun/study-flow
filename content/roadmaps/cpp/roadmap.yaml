@@ -1,6 +1,6 @@
 id: cpp
 title: C++ path
-kind: stack
+kind: track
 lang: en
 summary: C++ is used where speed matters, games, engines, browsers, finance and embedded systems. Modern C++ (C++17 and later) avoids most old memory bugs with smart pointers and the standard library. learncpp.com is the main free guide.
 outcome: write modern, safe and fast C++, build it with CMake, debug it with real tools, and measure its speed.

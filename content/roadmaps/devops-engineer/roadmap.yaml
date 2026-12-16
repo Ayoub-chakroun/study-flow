@@ -1,6 +1,6 @@
 id: devops-engineer
 title: DevOps engineer
-kind: stack
+kind: career
 lang: en
 summary: DevOps is making software safe to build, ship and run, which is hard, careful work. The daily tools are Linux, scripts, containers, pipelines, the cloud and monitoring. You learn them by taking one real app from your laptop to an automated, watched deployment.
 outcome: set up and run the whole path from a commit to a monitored app in the cloud, with everything written as code.

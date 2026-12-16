@@ -9,6 +9,8 @@ export const config = {
     course: { label: 'Uni course', color: 'var(--spine-course)' },
     language: { label: 'Language', color: 'var(--spine-language)' },
     stack: { label: 'Roadmap', color: 'var(--spine-stack)' },
+    career: { label: 'Job path', color: 'var(--spine-stack)' },
+    track: { label: 'Skill track', color: 'var(--spine-language)' },
     project: { label: 'Goal', color: 'var(--spine-language)' },
   } as Record<string, { label: string; color: string }>,
   /** Flashcard review settings. */
@@ -48,8 +50,10 @@ type Groupable = { kind: string; semester?: string };
 export const groups: { id: string; label: string; short?: string; note: string; test: (x: Groupable) => boolean }[] = [
   { id: 'l2', label: 'This year (L2)', short: 'This year', note: 'Your courses and exams this year.', test: (x) => x.kind === 'course' && !/^L1/.test(x.semester ?? '') && /S[12]/.test(x.semester ?? '') },
   { id: 'l1', label: 'First year (L1)', short: 'First year', note: 'Last year\'s courses, kept for revision. No exams this year.', test: (x) => x.kind === 'course' && /^L1/.test(x.semester ?? '') },
+  { id: 'careers', label: 'Job paths', note: 'Each one leads to a job title. Start at the top. A card that says "After" builds on another one.', test: (x) => x.kind === 'career' },
+  { id: 'tracks', label: 'Skill tracks', note: 'One language or skill in depth. Each one feeds a job path or a project.', test: (x) => x.kind === 'track' || x.kind === 'language' },
   { id: 'projects', label: 'Goals', note: 'Things you want to build, easiest first. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
-  { id: 'paths', label: 'Languages and roadmaps', note: 'Your own learning, no exams. Start at the top. A card that says "After" builds on another one.', test: (x) => x.kind !== 'course' },
+  { id: 'paths', label: 'Other roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
   { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
 ];
 

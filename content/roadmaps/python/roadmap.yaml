@@ -1,6 +1,6 @@
 id: python
 title: Python path
-kind: stack
+kind: track
 lang: en
 summary: Python is used for scripts, data work, AI and web back ends. This path goes past the beginner lessons to idiomatic code, tooling, tests, types and a real web service.
 outcome: write clean, typed, tested Python, package it, and build a small web service with a database.

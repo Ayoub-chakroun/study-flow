@@ -38,7 +38,7 @@ export type Topic = {
 export type Subject = {
   id: string;
   title: string;
-  /** course | language | stack, or any new kind listed in src/core/config.ts */
+  /** course | language | career | track | project | stack, or any new kind listed in src/core/config.ts */
   kind: string;
   lang: string;
   semester?: string;
