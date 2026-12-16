@@ -19,10 +19,12 @@ const NotFound = () => {
   return <Placeholder title={tr('Not in your library')} note={tr("This item isn't in your content folder. Check its id, or go back to Courses.")} />;
 };
 
-export function ExamBadge({ date }: { date: string }) {
+export function ExamBadge({ date, many = false }: { date: string; many?: boolean }) {
   const tr = useT();
   const d = daysUntil(date);
-  const label = d > 1 ? tr('Exam in {n} days', { n: d }) : tr(d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed');
+  const label = many
+    ? (d > 1 ? tr('Exams in {n} days', { n: d }) : tr(d === 1 ? 'Exams tomorrow' : d === 0 ? 'Exams today' : 'Exams passed'))
+    : (d > 1 ? tr('Exam in {n} days', { n: d }) : tr(d === 1 ? 'Exam tomorrow' : d === 0 ? 'Exam today' : 'Exam passed'));
   return <span className={d >= 0 && d <= 14 ? 'badge badge-soon' : 'badge'}>{label}</span>;
 }
 

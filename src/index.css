@@ -1174,3 +1174,8 @@ a.today-subject { display: block; color: var(--ink); }
 .lesson details[open] > summary::before { transform: rotate(90deg); }
 .practice .lesson > ol > li + li { padding-top: 14px; border-top: 1px solid var(--rule); }
 @media (prefers-reduced-motion: reduce) { .lesson summary::before { transition: none; } }
+
+/* Courses page */
+.shelf-section .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 32px 0 12px; }
+.shelf-section .shelf-head .section-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 750; color: var(--ink); margin: 0; }
+.shelf-section:first-of-type .shelf-head { margin-top: 20px; }
