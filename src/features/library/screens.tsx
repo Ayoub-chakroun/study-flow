@@ -7,12 +7,12 @@ import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../.
 import { RichText } from '../../core/RichText';
 import { isQueued, markGotIt, markMissed } from '../../core/exerciseReview';
 import { Sources } from '../../core/Sources';
-import type { DeepCard, DeepExercise, Meta } from '../../types';
+import type { DeepCard, DeepExercise, Meta, Roadmap } from '../../types';
 import { examName } from '../exams/names';
 import { ExplainBack } from './ExplainBack';
 import { LessonView } from './LessonView';
 import { useT } from '../../core/i18n';
-import { daysUntil, shelfLink, spine } from './util';
+import { daysUntil, related, shelfLink, spine } from './util';
 
 const NotFound = () => {
   const tr = useT();
@@ -213,6 +213,25 @@ function DeepCards({ cards, roadmap }: { cards: DeepCard[]; roadmap: string }) {
   );
 }
 
+function Related({ r }: { r: Roadmap }) {
+  const tr = useT();
+  const rows = [
+    ...related(r.meta, 'needs_first').map((x) => ({ ...x, label: 'Do first:' })),
+    ...related(r.meta, 'goes_with').map((x) => ({ ...x, label: 'Do it together with:' })),
+  ];
+  if (rows.length === 0) return null;
+  return (
+    <ul className="roadmap-related">
+      {rows.map((x) => (
+        <li key={x.label + x.roadmap}>
+          <strong>{tr(x.label)}</strong>{' '}
+          <Link to={`/roadmap/${x.roadmap}`}>{content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap}</Link>, {x.why}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The honest "what it takes to get hired" part of a roadmap, from job_ready: in roadmap.yaml. */
 function JobReady({ meta }: { meta: Meta }) {
   const tr = useT();
@@ -287,6 +306,7 @@ export function RoadmapScreen() {
         {text('summary') && <p className="lede">{text('summary')}</p>}
         {text('outcome') && <p className="roadmap-outcome"><strong>{tr('At the end you can:')}</strong> {text('outcome')}</p>}
         {text('capstone') && <p className="project roadmap-capstone"><strong>{tr('Your project:')}</strong> {text('capstone')}</p>}
+        <Related r={r} />
         {(all.length > 0 || hours > 0) && (
           <p className="roadmap-stats">
             {all.length > 0 && tr('{done} of {total} skills ticked', { done: ticked, total: all.length })}

@@ -297,6 +297,20 @@ for (const s of subjects) {
   if (s.comingSoon && s.topics.length > 0) errors.push(`subject "${s.id}": marked coming-soon but lists topics; remove "status: coming-soon" once lessons exist`);
 }
 
+// "needs_first" and "goes_with" name other roadmaps, so a typo would leave a dead link.
+for (const r of roadmaps) {
+  for (const key of ['needs_first', 'goes_with']) {
+    const list = r.meta[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) { errors.push(`roadmap "${r.id}": ${key} must be a list`); continue; }
+    for (const x of list as { roadmap?: unknown; why?: unknown }[]) {
+      if (!roadmaps.some((o) => o.id === x?.roadmap)) errors.push(`roadmap "${r.id}": ${key} names unknown roadmap "${x?.roadmap}"`);
+      if (typeof x?.why !== 'string') errors.push(`roadmap "${r.id}": each ${key} entry needs a "why" line`);
+    }
+  }
+  if (r.meta.order !== undefined && typeof r.meta.order !== 'number') errors.push(`roadmap "${r.id}": order must be a number`);
+}
+
 // Cross-file checks: every referenced topic must exist.
 const known = (id: string) => id in topics;
 for (const t of Object.values(topics))

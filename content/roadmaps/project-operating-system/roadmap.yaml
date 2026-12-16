@@ -5,6 +5,7 @@ lang: en
 summary: The goal is a small kernel that boots in an emulator, runs several tasks in turns, protects memory and has a shell. It is the hardest project here, so you first change a real teaching OS (xv6, from MIT's course 6.1810) before writing your own. You need Linux or WSL, QEMU, a C compiler and patience with very little output.
 outcome: explain how processes, system calls, memory pages, interrupts and file systems work, because you have built each one.
 capstone: Your own kernel, built in this order. It boots in QEMU, manages memory with pages, runs a scheduler that switches between tasks, reads a simple file system and has a shell with ls, cat and echo. A basic GUI with a mouse and movable windows comes last.
+order: 14
 job_ready:
   expected:
     - "Be clear about what this project is for: it makes you understand computers deeply, but almost nobody is hired to write a hobby kernel. The jobs it points to are embedded and firmware development, systems programming in C or C++, drivers, and later kernel or performance work. Those roles also expect solid C, debugging and usually some electronics or a specific platform."

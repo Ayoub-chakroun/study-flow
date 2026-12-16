@@ -5,6 +5,7 @@ lang: en
 summary: Python is used for scripts, data work, AI and web back ends. This path goes past the beginner lessons to idiomatic code, tooling, tests, types and a real web service.
 outcome: write clean, typed, tested Python, package it, and build a small web service with a database.
 capstone: A personal finance tracker. It starts as a script that reads your bank's CSV export, becomes a tested command-line tool, and ends as a FastAPI service with a database and charts.
+order: 4
 job_ready:
   expected:
     - "Which job this path prepares for: a junior Python back-end developer (FastAPI, a database, tests), with scripting and automation as a second skill. It is not enough for a data analyst or data scientist job; those also need deeper SQL, statistics and a portfolio of analyses."

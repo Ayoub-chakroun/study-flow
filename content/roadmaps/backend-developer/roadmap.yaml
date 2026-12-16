@@ -5,6 +5,7 @@ lang: en
 summary: Back-end work is building the server side of an app, the part that stores data, checks who you are and answers requests. This path uses Java with Spring Boot, because you already know Java from your course. Python with FastAPI or TypeScript with Node work the same way if you prefer them.
 outcome: build, test, secure, deploy and run a real web API with a database, following the practices teams use at work.
 capstone: A shop back end. Products, customers, carts and orders in Postgres, a REST API with logins and roles, payments in test mode, order emails, tests that run on every push, and a live deployment you can watch. Each stage adds one layer to the same project.
+order: 2
 job_ready:
   expected:
     - Add an endpoint to an existing Spring Boot service, with validation, a migration and tests, following the code style already there.

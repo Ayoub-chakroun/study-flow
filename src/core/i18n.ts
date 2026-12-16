@@ -57,8 +57,11 @@ const fr: Record<string, string> = {
   Goals: 'Objectifs',
   'Languages and roadmaps': 'Langues et parcours',
   'Extra notes': 'Notes en plus',
-  'Things you want to build. Each one has small steps that lead to it.': 'Ce que tu veux construire. Chaque objectif a de petites étapes.',
-  'Your own learning, no exams.': 'Ton apprentissage perso, sans examen.',
+  'Things you want to build, easiest first. Each one has small steps that lead to it.': 'Ce que tu veux construire, du plus simple au plus dur. Chaque objectif a de petites étapes.',
+  'Your own learning, no exams. Start at the top. A card that says "After" builds on another one.': 'Ton apprentissage perso, sans examen. Commence en haut. Une carte marquée « Après » s’appuie sur une autre.',
+  'Do first:': 'À faire avant :',
+  'Do it together with:': 'À faire en même temps que :',
+  'After {what}': 'Après {what}',
   'General notes, not from a class file.': "Notes générales, pas tirées d'un fichier de cours.",
   // Today
   'day until your next exam': "jour avant ton prochain examen",

@@ -5,6 +5,10 @@ lang: en
 summary: DevOps is making software safe to build, ship and run, which is hard, careful work. The daily tools are Linux, scripts, containers, pipelines, the cloud and monitoring. You learn them by taking one real app from your laptop to an automated, watched deployment.
 outcome: set up and run the whole path from a commit to a monitored app in the cloud, with everything written as code.
 capstone: You run the back-end roadmap's order system (the shop back end) in production instead of building your own app. A Linux server set up by script, containers, a CI/CD pipeline, cloud resources made with Terraform, a small Kubernetes deployment, and dashboards with alerts.
+order: 3
+needs_first:
+  - roadmap: backend-developer
+    why: because you deploy and run its order system instead of building your own app
 job_ready:
   expected:
     - "Be honest with yourself first: DevOps is rarely a first job. Most DevOps and platform roles ask for one to three years in development, system administration or support, because the job is fixing other people's systems under pressure. This path gives you the skills; the title usually comes later."

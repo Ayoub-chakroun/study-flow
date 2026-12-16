@@ -4,12 +4,12 @@ import { content } from '../../core/content';
 import { examDateOf, useProgress } from '../../core/progress';
 import { useT } from '../../core/i18n';
 import { ExamBadge } from './screens';
-import { spine } from './util';
+import { related, spine } from './util';
 
 type Item = {
   key: string; to: string; kind: string; semester?: string; title: string;
   read: number; total: number; examDate?: string; papers: number; stages?: number;
-  comingSoon?: boolean;
+  comingSoon?: boolean; after?: string;
 };
 
 /** All the things you can study, as cards. Courses and paths share the same card. */
@@ -24,11 +24,13 @@ function useItems(): Item[] {
       read: count(s.topics), total: s.topics.length,
       examDate: examDateOf(progress, s), papers: s.exams.length, comingSoon: s.comingSoon,
     })),
-    ...content.roadmaps.map((r) => {
+    // Roadmaps follow the suggested order (order: in roadmap.yaml); ones without it go last.
+    ...[...content.roadmaps].sort((a, b) => Number(a.meta.order ?? 99) - Number(b.meta.order ?? 99)).map((r) => {
       const topics = r.stages.flatMap((st) => st.topics ?? []);
       return {
         key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
         read: count(topics), total: topics.length, papers: 0, stages: r.stages.length,
+        after: related(r.meta, 'needs_first').map((x) => content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap).join(', ') || undefined,
       };
     }),
   ];
@@ -53,6 +55,7 @@ function Card({ it, showKind }: { it: Item; showKind: boolean }) {
           {it.examDate && <ExamBadge date={it.examDate} />}
           {it.papers > 0 && <span className="notebook-meta">{t.n(it.papers, 'paper')}</span>}
           {it.stages !== undefined && <span className="notebook-meta">{t.n(it.stages, 'stage')}</span>}
+          {it.after && <span className="notebook-meta">{t('After {what}', { what: it.after })}</span>}
         </span>
       </Link>
     </li>
