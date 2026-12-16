@@ -41,7 +41,7 @@ export function ActivityGrid({ progress }: { progress: Progress }) {
   }
   return (
     <section className="activity" aria-label={t('Study activity')}>
-      <h2 className="section-title">{t('Your last 6 months')}</h2>
+      <h2 className="section-title today-section">{t('Your last 6 months')}</h2>
       <div className="activity-grid" role="img" aria-label={t('{n} study days in the last 6 months', { n: active })}>
         {days.map((d, i) => (
           <i key={d.day} style={{ animationDelay: `${Math.floor(i / 7) * 18}ms` }} className={d.future ? 'cell cell-future' : `cell cell-${level(d.n)}`} title={`${d.day}: ${t.n(d.n, 'activity', 'activities')}`} />

@@ -21,6 +21,7 @@ const fr: Record<string, string> = {
   'No courses yet. Add a folder under content/subjects/ to start one.': 'Pas encore de cours. Ajoute un dossier dans content/subjects/ pour en commencer un.',
   'Add a roadmap under content/roadmaps/ and it shows up here.': 'Ajoute un parcours dans content/roadmaps/ et il apparaît ici.',
   'Coming up': 'À venir',
+  'Exam in {days}.': 'Examen dans {days}.',
   'Beyond class': 'Hors cours',
   Show: 'Afficher',
   Continue: 'Continuer',

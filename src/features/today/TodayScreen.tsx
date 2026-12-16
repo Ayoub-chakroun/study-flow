@@ -27,7 +27,7 @@ function streak(p: Progress) {
 function pace(t: T, lessons: number, days: number) {
   if (lessons <= 0) return t('You have opened every lesson. Keep reviewing your cards.');
   if (days <= 0) return t('{lessons} left to read.', { lessons: t.n(lessons, 'lesson') });
-  if (lessons >= days) return t('{lessons} left: about {n} a day.', { lessons: t.n(lessons, 'lesson'), n: Math.ceil(lessons / days) });
+  if (lessons >= days || days < lessons * 2) return t('{lessons} left: about {n} a day.', { lessons: t.n(lessons, 'lesson'), n: Math.ceil(lessons / days) });
   return t('{lessons} left: about 1 lesson every {n} days.', { lessons: t.n(lessons, 'lesson'), n: Math.floor(days / lessons) });
 }
 
@@ -187,7 +187,7 @@ export function TodayScreen() {
         <div className="today-side">
           {dueExercises().length > 0 && (
             <section>
-              <h2 className="section-title">{t('Exercises to redo')}</h2>
+              <h2 className="section-title today-section">{t('Exercises to redo')}</h2>
               <ul className="today-redo">
                 {dueExercises().map(({ task, roadmap }) => (
                   <li key={task}>
@@ -200,7 +200,7 @@ export function TodayScreen() {
           )}
           {soon.length > 0 && (
             <section>
-              <h2 className="section-title">{t('Coming up')}</h2>
+              <h2 className="section-title today-section">{t('Coming up')}</h2>
               <ul className="today-subjects">
                 {soon.map(({ sub, unread, read, examDate }) => (
                   <li key={sub.id}>
@@ -212,7 +212,7 @@ export function TodayScreen() {
                       <span className="meter" aria-hidden="true">
                         <span style={{ width: `${(read / Math.max(1, sub.topics.length)) * 100}%` }} />
                       </span>
-                      <span className="today-subject-stats">{pace(t, unread.length, daysUntil(examDate!))}</span>
+                      <span className="today-subject-stats"><strong className="today-subject-when">{t('Exam in {days}.', { days: t.n(daysUntil(examDate!), 'day') })}</strong> {pace(t, unread.length, daysUntil(examDate!))}</span>
                     </Link>
                   </li>
                 ))}
