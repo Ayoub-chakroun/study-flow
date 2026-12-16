@@ -75,11 +75,15 @@ So you start at the loss with a slope of 1. Then you walk back through each piec
 
 Task: inputs x1 = 2 and x2 = -1, weights w1 = 0.5 and w2 = 1.0, bias b = 0.1, target 1. Find the slope of the loss for each weight.
 
-Step 1, forward. z = 0.5·2 + 1.0·(-1) + 0.1 = 0.1. a = tanh(0.1) = 0.0997. The loss is (0.0997 - 1)² = 0.8106.
+Step 1, forward. z = 0.5·2 + 1.0·(-1) + 0.1 = 0.1. a = tanh(0.1) = 0.0997.
+
+The loss is (0.0997 - 1)² = 0.8106.
 
 Step 2, loss to a. The slope of (a - 1)² is 2·(a - 1) = -1.8007.
 
-Step 3, a to z. tanh gives 1 - a² = 0.9901. Multiply: -1.8007 × 0.9901 = -1.7828. That is the slope for z.
+Step 3, a to z. tanh gives 1 - a² = 0.9901. Multiply: -1.8007 × 0.9901 = -1.7828.
+
+That is the slope for z.
 
 Step 4, z to the weights. z = w1·x1 + w2·x2 + b, so the slope for w1 is x1 times the slope for z.
 

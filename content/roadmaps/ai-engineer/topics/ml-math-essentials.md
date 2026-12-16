@@ -96,7 +96,9 @@ Output:
 4.0 0.0 -4.0
 ```
 
-At w = 5 the slope is 4, so going left lowers f. At w = 3 it is 0, the bottom. At w = 1 it is -4, so going right lowers f. The rule (w - 3)² → 2(w - 3) gives the same numbers.
+At w = 5 the slope is 4, so going left lowers f.
+
+At w = 3 it is 0, the bottom. At w = 1 it is -4, so going right lowers f. The rule (w - 3)² → 2(w - 3) gives the same numbers.
 
 ### The gradient points uphill
 
