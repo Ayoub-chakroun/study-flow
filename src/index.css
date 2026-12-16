@@ -1164,3 +1164,4 @@ a.today-subject { display: block; color: var(--ink); }
 :root[data-theme='cahier'] .goal-tile, :root[data-theme='cahier'] .stage-moonshot .stage-body { border: 2px solid #1D4AAE; }
 :root[data-theme='cahier'] .goal-title, :root[data-theme='cahier'] .stage-moonshot .stage-title { font-family: var(--font-hand); font-size: 1.9rem; }
 :root[data-theme='mono'] .goal-tile:hover, :root[data-theme='cahier'] .goal-tile:hover { border-color: var(--dream-gold); }
+:root[data-theme='mono'] .lane-goal a { background: var(--blue); border-color: var(--blue); }
