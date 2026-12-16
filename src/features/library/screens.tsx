@@ -339,7 +339,7 @@ export function RoadmapScreen() {
                   {other ? <span className="badge">{tr('Done in {name}', { name: other.title })}</span>
                     : st.hours && <span className="badge">{tr('about {n} h', { n: st.hours })}</span>}
                 </summary>
-                {st.moonshot && <p className="moonshot-note">{tr('A dream goal with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
+                {st.moonshot && <p className="moonshot-note">{tr('A final challenge with no time estimate. Most people never finish it, and every step toward it still counts.')}</p>}
                 {skip && other && (
                   <p className="stage-skip-note">
                     {tr('You do this in')} <Link to={`/roadmap/${other.id}`}>{other.title}</Link>,{' '}

@@ -38,7 +38,7 @@ export type Topic = {
 export type Subject = {
   id: string;
   title: string;
-  /** course | language | career | track | project | stack, or any new kind listed in src/core/config.ts */
+  /** course | language | career | track | project | practice | stack, or any new kind listed in src/core/config.ts */
   kind: string;
   lang: string;
   semester?: string;
@@ -60,7 +60,7 @@ export type Stage = {
   checks?: string[];
   /** The same stage already exists in another roadmap (1-based stage numbers there), so it shows as one line you can skip. */
   done_in?: { roadmap: string; stages: number[] };
-  /** A dream final stage: very hard, open-ended, shown with its own look. */
+  /** A final challenge stage: very hard, open-ended, shown with its own look. */
   moonshot?: boolean;
   /** Rough hours of focused work for this stage. */
   hours?: number;

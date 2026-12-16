@@ -131,7 +131,7 @@ function TrackList({ items }: { items: Item[] }) {
   );
 }
 
-/** Goals are the big builds, so each shows its dream final stage. */
+/** Goals are the big builds, so each shows its final challenge. */
 function GoalTiles({ items }: { items: Item[] }) {
   const t = useT();
   return (
@@ -141,7 +141,7 @@ function GoalTiles({ items }: { items: Item[] }) {
           <Link to={it.to} className="goal-tile">
             <span className="goal-title">{it.title}</span>
             {it.hours ? <span className="goal-hours">{t('about {n} h', { n: it.hours })}</span> : null}
-            {it.moonshot && <span className="goal-dream"><span aria-hidden="true">★ </span>{t('Dream goal: {what}', { what: it.moonshot })}</span>}
+            {it.moonshot && <span className="goal-dream"><span aria-hidden="true">★ </span>{t('Final challenge: {what}', { what: it.moonshot })}</span>}
             {it.after && <span className="goal-after">{t('After {what}', { what: it.after })}</span>}
             <Progress it={it} />
           </Link>

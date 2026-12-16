@@ -1043,7 +1043,7 @@ a.today-subject { display: block; color: var(--ink); }
 .today-redo li { margin: 0 0 12px; }
 .today-redo p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
 
-/* Beyond class: job paths as a route, skill tracks as an index, goals as dream tiles */
+/* Beyond class: job paths as a route, skill tracks as an index, goals as challenge tiles */
 .beyond-progress { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
 .beyond-progress .meter { height: 5px; margin: 0; width: 100%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
