@@ -1066,6 +1066,8 @@ a.today-subject { display: block; color: var(--ink); }
 .lane-job:focus-visible, .lane-step a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 640px) {
   .lane { grid-template-columns: 1fr; padding-left: 12px; }
+  /* Steps wrap on a phone, so drop the end dot rather than leave it alone on a line. */
+  .lane-end, .lane-step:nth-last-child(2)::after { display: none; }
 }
 
 /* Columns, not a grid, so the suggested order reads down each column. */
