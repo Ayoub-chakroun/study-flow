@@ -5,6 +5,7 @@ import { content, useLesson } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
 import { RichText } from '../../core/RichText';
+import { isQueued, markGotIt, markMissed } from '../../core/exerciseReview';
 import { Sources } from '../../core/Sources';
 import type { DeepCard, DeepExercise, Meta } from '../../types';
 import { examName } from '../exams/names';
@@ -143,10 +144,11 @@ function Resource({ line }: { line: string }) {
 
 /** Per topic: how it works inside, the best places to learn it, and exercises whose check stays hidden until asked. */
 /** An exercise whose check stays locked until you write your own answer, saved in this browser. */
-function Exercise({ e }: { e: DeepExercise }) {
+function Exercise({ e, roadmap }: { e: DeepExercise; roadmap: string }) {
   const tr = useT();
   const key = `study-flow-answer:${e.task}`;
   const [text, setText] = useState(() => localStorage.getItem(key) ?? '');
+  const [queued, setQueued] = useState(() => isQueued(e.task));
   const save = (v: string) => {
     setText(v);
     if (v.trim()) localStorage.setItem(key, v);
@@ -161,6 +163,11 @@ function Exercise({ e }: { e: DeepExercise }) {
         <details className="deep-check">
           <summary>{tr('Show the check')}</summary>
           <RichText>{e.check}</RichText>
+          <p className="deep-grade">
+            <button type="button" className="text-button" onClick={() => { markGotIt(e.task); setQueued(false); }}>{tr('I got it')}</button>
+            <button type="button" className="text-button" onClick={() => { markMissed(e.task, roadmap); setQueued(true); }}>{tr('I missed it')}</button>
+            {queued && <span className="deep-queued">{tr('This comes back on Today in 3 days.')}</span>}
+          </p>
         </details>
       ) : (
         <p className="deep-locked">{tr('Write at least a sentence to unlock the check.')}</p>
@@ -169,7 +176,7 @@ function Exercise({ e }: { e: DeepExercise }) {
   );
 }
 
-function DeepCards({ cards }: { cards: DeepCard[] }) {
+function DeepCards({ cards, roadmap }: { cards: DeepCard[]; roadmap: string }) {
   const tr = useT();
   return (
     <div className="deep">
@@ -196,7 +203,7 @@ function DeepCards({ cards }: { cards: DeepCard[] }) {
             <>
               <strong>{tr('Do it yourself')}</strong>
               <ol className="deep-exercises">
-                {c.exercises.map((e) => <Exercise key={e.task} e={e} />)}
+                {c.exercises.map((e) => <Exercise key={e.task} e={e} roadmap={roadmap} />)}
               </ol>
             </>
           )}
@@ -316,7 +323,7 @@ export function RoadmapScreen() {
                 {deeper > 0 && (
                   <details className="go-deeper">
                     <summary>{tr('Go deeper')}</summary>
-                    {st.deep && <DeepCards cards={st.deep} />}
+                    {st.deep && <DeepCards cards={st.deep} roadmap={r.id} />}
                     {st.questions && st.questions.length > 0 && (
                       <details className="questions">
                         <summary>{tr('Say it out loud ({n} questions)', { n: st.questions.length })}</summary>

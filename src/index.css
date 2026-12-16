@@ -1036,3 +1036,8 @@ a.today-subject { display: block; color: var(--ink); }
 .stage-moonshot .go-deeper > summary { color: #FFD66B; }
 .deep-answer { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 4px; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; resize: vertical; }
 .deep-locked { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+.deep-grade { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 0; }
+.deep-queued { color: var(--muted); font-size: 0.9rem; }
+.today-redo { list-style: none; margin: 0; padding: 0; }
+.today-redo li { margin: 0 0 12px; }
+.today-redo p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }

@@ -7,6 +7,7 @@ import { FocusTimer } from './FocusTimer';
 import { ActivityGrid } from './ActivityGrid';
 import { buildDeck, cardKey, weakCards } from '../../core/srs';
 import { useT, type T } from '../../core/i18n';
+import { dueExercises } from '../../core/exerciseReview';
 
 const daysUntil = (date: string) =>
   Math.round((Date.parse(date) - Date.parse(localDay())) / 864e5);
@@ -184,6 +185,19 @@ export function TodayScreen() {
         </div>
 
         <div className="today-side">
+          {dueExercises().length > 0 && (
+            <section>
+              <h2 className="section-title">{t('Exercises to redo')}</h2>
+              <ul className="today-redo">
+                {dueExercises().map(({ task, roadmap }) => (
+                  <li key={task}>
+                    <Link to={`/roadmap/${roadmap}`}>{content.roadmaps.find((r) => r.id === roadmap)?.title ?? roadmap}</Link>
+                    <p>{task}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {soon.length > 0 && (
             <section>
               <h2 className="section-title">{t('Coming up')}</h2>
