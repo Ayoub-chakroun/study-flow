@@ -122,7 +122,9 @@ ALERT brute force 203.0.113.45 at Dec 14 02:11:13
 ALERT login after brute force ubuntu 203.0.113.45 at Dec 14 02:11:19
 ```
 
-Check the result. The fifth failure from 203.0.113.45 is at 02:11:13, exactly when the first alert fires. sami's single failure raises nothing. The second alert is the one that matters: a guess worked, so someone now has a shell.
+Check the result. The fifth failure from 203.0.113.45 is at 02:11:13, exactly when the first alert fires.
+
+sami's single failure raises nothing. The second alert is the one that matters: a guess worked, so someone now has a shell.
 
 ```mermaid
 xychart-beta

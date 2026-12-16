@@ -60,9 +60,13 @@ def search():
     return {"results": rows}
 ```
 
-Step 1, secrets. Lines 5 and 6 put a session signing key and an API key in the code. Anyone with the repository can forge sessions or charge payments. Move both to environment variables and rotate them, since they are already in git history.
+Step 1, secrets. Lines 5 and 6 put a session signing key and an API key in the code. Anyone with the repository can forge sessions or charge payments.
 
-Step 2, access control. `get_order` checks that someone is logged in, but not that the order is theirs. User 7 can read order 8 by changing the number in the URL. This is an **IDOR**, an insecure direct object reference. Add `AND user_id = ?` with the session's user id.
+Move both to environment variables and rotate them, since they are already in git history.
+
+Step 2, access control. `get_order` checks that someone is logged in, but not that the order is theirs. User 7 can read order 8 by changing the number in the URL.
+
+This is an **IDOR**, an insecure direct object reference. Add `AND user_id = ?` with the session's user id.
 
 Step 3, injection. `search` puts `q` straight into the SQL with an f-string. That is SQL injection, and it can read any table.
 
@@ -109,7 +113,9 @@ No. The type only stops non-numbers. The bug is that any valid number works, who
 
 ### Writing the review comment
 
-A good finding says where, what an attacker can do, and the fix. "Line 21: q goes into the SQL through an f-string. A request to /search can read the users table, including password hashes. Use a ? placeholder, as in get_order."
+A good finding says where, what an attacker can do, and the fix.
+
+"Line 21: q goes into the SQL through an f-string. A request to /search can read the users table, including password hashes. Use a ? placeholder, as in get_order."
 
 Rank findings by impact. The injection and the IDOR leak customer data, so they block the merge. Then show the fix in code, not only in words.
 
@@ -169,7 +175,9 @@ xychart-beta
 
 Most of your app's code is other people's packages. `npm audit`, `pip-audit` and GitHub's Dependabot compare your lock file with databases of known vulnerabilities.
 
-When one is flagged, read the advisory. Is the vulnerable function actually used? Is a fixed version out? Update one package at a time, run the tests, and read its changelog for breaking changes.
+When one is flagged, read the advisory. Is the vulnerable function actually used? Is a fixed version out?
+
+Update one package at a time, run the tests, and read its changelog for breaking changes.
 
 ### Common mistakes
 

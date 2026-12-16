@@ -139,7 +139,9 @@ shop.lab TLSv1.3 b'hello over TLS'
 bank.lab refused: Hostname mismatch, certificate is not valid for 'bank.lab'.
 ```
 
-Check the result. It is the same server, the same key and the same valid chain. Only the name changed, and the client refused. That name check is what stops a stolen certificate for one site being used for another.
+Check the result. It is the same server, the same key and the same valid chain. Only the name changed, and the client refused.
+
+That name check is what stops a stolen certificate for one site being used for another.
 
 ```mermaid
 flowchart TD

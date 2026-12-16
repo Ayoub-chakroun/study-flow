@@ -31,7 +31,9 @@ flowchart LR
 
 ### Evidence before cleanup
 
-The first urge is to wipe the server. Don't, yet. Copy the logs, take a disk snapshot and note what is running first. Once a machine is rebuilt, the questions you did not ask can never be answered.
+The first urge is to wipe the server. Don't, yet.
+
+Copy the logs, take a disk snapshot and note what is running first. Once a machine is rebuilt, the questions you did not ask can never be answered.
 
 Contain without destroying evidence. Block the attacker's address, disable the stolen account and cut the server off from the network. Then investigate a copy.
 
@@ -47,7 +49,9 @@ Task: the brute-force rule from the detection lesson fired on web1. Build one ti
 
 Step 1, collect the sources. Here auth.log has the logins and sudo use, and the web server's access.log has the requests. In real cases you add firewall logs, cloud audit logs and anything else with a timestamp.
 
-Step 2, put every event on one clock. The access log carries a time zone, +0000. The auth log has none, so check the server's setting before you merge. Here both are UTC.
+Step 2, put every event on one clock. The access log carries a time zone, +0000. The auth log has none, so check the server's setting before you merge.
+
+Here both are UTC.
 
 Step 3, merge, sort and keep the lines that involve the attacker.
 
@@ -88,7 +92,9 @@ Output:
 02:14:30 web  203.0.113.45 GET /admin/backup.zip 200 5242880 bytes
 ```
 
-Step 4, read it as a story. The attacker probed the website at 02:09:58, then guessed SSH passwords for a minute. The ubuntu account had a weak password, which worked at 02:11:19. Forty seconds later they downloaded a script as root.
+Step 4, read it as a story. The attacker probed the website at 02:09:58, then guessed SSH passwords for a minute. The ubuntu account had a weak password, which worked at 02:11:19.
+
+Forty seconds later they downloaded a script as root.
 
 Step 5, check the result and judge the impact. The last line is the worst: a 5 MB backup was downloaded with status 200, so it left the server. The report must say what was in that backup.
 
