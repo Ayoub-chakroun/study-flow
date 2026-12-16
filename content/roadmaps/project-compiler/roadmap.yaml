@@ -4,7 +4,7 @@ kind: project
 lang: en
 summary: The goal is a small programming language of your own, first run by a tree-walking interpreter, then compiled to bytecode for a fast virtual machine. This follows the free book Crafting Interpreters, which builds the language Lox twice (jlox in Java, clox in C). Your Java course is enough for the first half. You need Java, a C compiler for the second half, and patience for bugs.
 outcome: explain and build every stage of a language implementation, scanner, parser, resolver, interpreter, bytecode compiler, virtual machine and garbage collector.
-capstone: Your own language. Start with Lox as the book builds it, then change the syntax and add one feature of your own (for example lists, a for-in loop or string interpolation). Finish with a syntax guide and three programs written in it.
+capstone: Your own original language. Start from Lox as the book builds it, then design a language with one genuinely original feature that no popular language has, and check what already exists before you commit to it. It gives clear error messages, and the demo is real programs written in it, not toy examples.
 job_ready:
   expected:
     - "Be clear about what this project is for: compiler engineer jobs exist but are few and mostly want a master's degree or years of experience. What this project really proves is that you can build a large, layered program that works, and that you understand how languages run your code."
@@ -119,7 +119,13 @@ stages:
       - Explain mark and sweep garbage collection
       - Stress test the collector so it runs on every allocation
       - Write a syntax guide for your language
-    project: Name your language, write its syntax guide, and solve three small problems with it (FizzBuzz, a sort and a text adventure).
+      - Give every syntax and runtime error a message with the line, the problem and a hint
+      - Build your original feature and explain why no popular language has it
+      - Publish benchmarks of your language, with the numbers and the steps to reproduce them
+      - Crash test your language (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of your language working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
+    project: Name your language, write its syntax guide, and build two real programs in it, like a small game or a tool you actually use.
     resources:
       - Crafting Interpreters, contents: https://craftinginterpreters.com/contents.html
     questions:

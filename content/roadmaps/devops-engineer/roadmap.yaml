@@ -4,7 +4,7 @@ kind: stack
 lang: en
 summary: DevOps is making software safe to build, ship and run, which is hard, careful work. The daily tools are Linux, scripts, containers, pipelines, the cloud and monitoring. You learn them by taking one real app from your laptop to an automated, watched deployment.
 outcome: set up and run the whole path from a commit to a monitored app in the cloud, with everything written as code.
-capstone: Your platform for one app (use your back-end or full stack project). A Linux server set up by script, containers, a CI/CD pipeline, cloud resources made with Terraform, a small Kubernetes deployment, and dashboards with alerts.
+capstone: You run the back-end roadmap's order system (the shop back end) in production instead of building your own app. A Linux server set up by script, containers, a CI/CD pipeline, cloud resources made with Terraform, a small Kubernetes deployment, and dashboards with alerts.
 job_ready:
   expected:
     - "Be honest with yourself first: DevOps is rarely a first job. Most DevOps and platform roles ask for one to three years in development, system administration or support, because the job is fixing other people's systems under pressure. This path gives you the skills; the title usually comes later."
@@ -166,6 +166,10 @@ stages:
       - Alert on error rate and response time, not on every small thing
       - Find one request across logs with a request id
       - Write a short incident report with cause and fixes
+      - Publish benchmarks of the running order system, with the numbers and the steps to reproduce them
+      - Crash test the running order system (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the running order system working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
     project: Add a dashboard and two alerts for your app, break something on purpose, and write the incident report.
     resources:
       - Prometheus overview: https://prometheus.io/docs/introduction/overview/

@@ -198,6 +198,10 @@ stages:
       - Name the trade-off of each choice in one sentence
       - Load test an endpoint and report requests per second and p95 time
       - Find the slowest part with numbers, then make it faster
+      - Publish benchmarks of the order system, with the numbers and the steps to reproduce them
+      - Crash test the order system (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the order system working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
     project: Load test the shop with k6, fix the slowest endpoint, and write a one-page design for 100 times more users.
     resources:
       - k6 docs: https://grafana.com/docs/k6/latest/

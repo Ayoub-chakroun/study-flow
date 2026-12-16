@@ -2,9 +2,8 @@ id: project-commercial-website
 title: Build a commercial website
 kind: project
 lang: en
-summary: The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
+summary: This is a practice project, not a capstone. The goal is a real online shop that a stranger can use to order and pay for something, and that you can run safely. A site like this is pages, a database, logins, payments, emails and some law, so you build it in layers. You can use PHP and MySQL as in your course, or the Node or Spring Boot stack from the other roadmaps.
 outcome: plan, build, secure, launch and run a working online shop on your own.
-capstone: An online shop for a real or pretend small business. Product pages, a cart, accounts, checkout with payments in test mode, order emails, an admin panel, a privacy page, and a live site with HTTPS and backups.
 job_ready:
   expected:
     - "This is the most directly employable project here: it covers what junior web and back-end developers do every day, from pages and forms to a database, payments, security and deployment."
@@ -127,14 +126,3 @@ stages:
     questions:
       - "How do you know your backups work?"
       - "What happens, step by step, when you release a new version?"
-  - title: "A real shop with real customers"
-    moonshot: true
-    goal: Run your shop as a real small business, with real products, strangers who pay and a site that survives a rush. That means finding or making something to sell, the legal and tax steps for your country, marketing, customer service and returns. Most new online shops make few or no sales at first, so every order from a stranger is a real win.
-    checks:
-      - Complete the legal and tax steps to sell in your country
-      - Get your first order from a stranger, not a friend
-      - Load test a rush of 500 users at once with no lost or double-charged orders
-      - Answer every customer within a day and handle one return or refund from start to end
-    project: A live shop with real orders, your load test results and an honest report on what sold, what didn't and what it cost.
-    resources:
-      - Grafana k6 docs, for load testing: https://grafana.com/docs/k6/latest/
