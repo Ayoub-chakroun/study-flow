@@ -9,8 +9,9 @@ for (const dir of readdirSync(root)) {
   for (const file of ['roadmap.yaml', 'resources.yaml']) {
     let text = '';
     try { text = readFileSync(join(root, dir, file), 'utf8'); } catch { continue; }
-    for (const m of text.matchAll(/https?:\/\/[^\s"'<>]+/g)) {
+    for (const m of text.matchAll(/https?:\/\/[^\s"'<>`]+/g)) {
       const url = m[0].replace(/[),.;]+$/, '');
+      if (/^https?:\/\/(example\.com|localhost)/.test(url)) continue; // placeholders in exercises
       if (!found.has(url)) found.set(url, new Set());
       found.get(url)!.add(dir);
     }
@@ -25,7 +26,8 @@ async function check(url: string): Promise<string | null> {
       if (res.ok) return null;
       if (method === 'GET') return `HTTP ${res.status}`;
     } catch (e) {
-      if (method === 'GET') return (e as Error).name === 'TimeoutError' ? 'timed out' : `no answer (${(e as Error).message})`;
+      const err = e as Error & { cause?: { code?: string } };
+      if (method === 'GET') return err.name === 'TimeoutError' ? 'timed out' : `no answer (${err.cause?.code ?? err.message})`;
     }
   }
   return 'failed';
@@ -42,14 +44,16 @@ await Promise.all(Array.from({ length: 8 }, async () => {
   }
 }));
 
-const blocked = failures.filter((f) => /HTTP (401|403|429)/.test(f.why));
-const broken = failures.filter((f) => !blocked.includes(f));
+// Only a missing page, a server error or a domain that no longer exists counts as broken.
+// Anything else (blocked bots, certificate problems, timeouts) may work in a browser.
+const broken = failures.filter((f) => /HTTP (404|410|5\d\d)|ENOTFOUND/.test(f.why));
+const blocked = failures.filter((f) => !broken.includes(f));
 const show = (list: typeof failures) => {
   for (const f of list.sort((a, b) => a.url.localeCompare(b.url)))
     console.log(`  ${f.why.padEnd(12)} ${f.url}  (${[...found.get(f.url)!].join(', ')})`);
 };
 console.log(`Checked ${urls.length} links.`);
 if (broken.length) { console.log(`\nBroken (${broken.length}):`); show(broken); }
-if (blocked.length) { console.log(`\nRefused the checker, open by hand (${blocked.length}):`); show(blocked); }
+if (blocked.length) { console.log(`\nCould not check, open by hand (${blocked.length}):`); show(blocked); }
 if (!failures.length) console.log('All links work.');
 process.exit(broken.length ? 1 : 0);
