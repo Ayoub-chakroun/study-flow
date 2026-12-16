@@ -973,8 +973,6 @@ a.today-subject { display: block; color: var(--ink); }
 /* Roadmap stage extras (checks, resources, interview questions) */
 .roadmap-outcome { margin: 0 0 10px; max-width: 62ch; }
 .roadmap-capstone { margin: 0 0 10px; }
-.roadmap-related { margin: 0 0 12px; padding-left: 1.2rem; max-width: 62ch; }
-.roadmap-related li { margin: 2px 0; }
 .stage-skip .stage-title, .stage-skip .stage-marker { color: var(--muted); }
 .stage-skip-note { margin: 0.25rem 0 0.5rem; padding: 8px 12px; border-left: 3px solid var(--rule); }
 .roadmap-stats { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
@@ -1018,7 +1016,6 @@ a.today-subject { display: block; color: var(--ink); }
 /* Shelves use the width a big screen gives them */
 .page-wide { max-width: 1120px; }
 
-.roadmap-here { margin: 12px 0 0; padding: 10px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
 .stage-body > summary { cursor: pointer; list-style: none; }
 .stage-body > summary::-webkit-details-marker { display: none; }
 .stage-body > summary .stage-title::after { content: ' ▸'; color: var(--muted); font-size: 0.9rem; }
@@ -1045,3 +1042,62 @@ a.today-subject { display: block; color: var(--ink); }
 .today-redo { list-style: none; margin: 0; padding: 0; }
 .today-redo li { margin: 0 0 12px; }
 .today-redo p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+/* Beyond class: job paths as a route, skill tracks as an index, goals as challenge tiles */
+.beyond-progress { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.beyond-progress .meter { height: 5px; margin: 0; width: 100%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+.route { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.route li { position: relative; }
+.route li:not(:last-child)::after { content: ''; position: absolute; z-index: 0; top: 21px; left: 22px; right: -22px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--spine) 30%, var(--rule)); }
+.route-done:not(:last-child)::after { background: var(--spine); }
+.route-stop { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 6px 0; color: var(--ink); text-decoration: none; }
+.route-dot { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--spine); background: var(--paper); color: var(--spine); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.route-started .route-dot, .route-done .route-dot { background: var(--spine); color: var(--on-accent); }
+.route-body { display: flex; flex-direction: column; gap: 4px; max-width: 22ch; }
+.route-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.route-hours { color: var(--muted); font-size: 0.9rem; }
+.route-stop:hover .route-title { color: var(--spine); }
+.route-stop:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .route { grid-template-columns: 1fr; gap: 18px; }
+  .route li:not(:last-child)::after { top: 44px; bottom: -18px; left: 20px; right: auto; width: 3px; height: auto; }
+  .route-stop { flex-direction: row; align-items: flex-start; gap: 14px; padding: 0; }
+  .route-dot { flex: none; }
+  .route-body { max-width: none; padding-top: 8px; }
+}
+
+/* Columns, not a grid, so the suggested order reads down each column. */
+.track-list { list-style: none; margin: 0; padding: 0; columns: 2 300px; column-gap: 28px; }
+.track-list li { break-inside: avoid; border-bottom: 1px solid var(--rule); }
+.track-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 4px 12px 14px; color: var(--ink); text-decoration: none; border-left: 3px solid transparent; }
+.track-row:hover { border-left-color: var(--spine); background: var(--surface); }
+.track-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.track-title { font-weight: 700; font-size: 1.02rem; }
+.track-hours { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.track-after { grid-column: 1 / -1; color: var(--muted); font-size: 0.86rem; }
+.track-row .beyond-progress { grid-column: 1 / -1; margin-top: 4px; }
+
+.goal-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.goal-tile { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px 22px 22px; border-radius: var(--radius); border: 1px solid transparent; background: linear-gradient(140deg, #12183A, #2A1E5C); color: #E6E2FA; text-decoration: none; }
+.goal-tile:hover { border-color: #F5C542; }
+.goal-tile:focus-visible { outline: 3px solid #F5C542; outline-offset: 3px; }
+.goal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: #FFFFFF; }
+.goal-hours, .goal-after { color: #C9C2F2; font-size: 0.88rem; }
+.goal-dream { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #FFE7A3; font-size: 0.95rem; }
+.goal-dream span { color: #F5C542; }
+.goal-tile .beyond-progress { color: #C9C2F2; }
+.goal-tile .beyond-progress .meter { background: rgba(255, 255, 255, 0.14); }
+.goal-tile .meter span { background: #F5C542; }
+
+/* Roadmap header: where you are first, then the facts, then the long description */
+.roadmap-here { display: flex; flex-direction: column; gap: 4px; align-self: stretch; margin: 8px 0 4px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--highlight); border-radius: 12px; }
+.roadmap-here-stage { color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+.roadmap-here-title { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; }
+.roadmap-here-next { color: var(--ink); max-width: 70ch; }
+.roadmap-here .meter { height: 6px; margin: 8px 0 0; }
+.roadmap-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; align-self: stretch; margin: 10px 0 14px; }
+.roadmap-facts > div { display: flex; flex-direction: column; gap: 2px; }
+.roadmap-facts .roadmap-fact-wide { grid-column: 1 / -1; }
+.roadmap-facts dt { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.roadmap-facts dd { margin: 0; max-width: 70ch; }

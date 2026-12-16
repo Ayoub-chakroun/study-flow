@@ -12,6 +12,7 @@ export const config = {
     career: { label: 'Job path', color: 'var(--spine-stack)' },
     track: { label: 'Skill track', color: 'var(--spine-language)' },
     project: { label: 'Goal', color: 'var(--spine-language)' },
+    practice: { label: 'Practice project', color: 'var(--spine-language)' },
   } as Record<string, { label: string; color: string }>,
   /** Flashcard review settings. */
   review: {
@@ -50,8 +51,8 @@ type Groupable = { kind: string; semester?: string };
 export const groups: { id: string; label: string; short?: string; note: string; test: (x: Groupable) => boolean }[] = [
   { id: 'l2', label: 'This year (L2)', short: 'This year', note: 'Your courses and exams this year.', test: (x) => x.kind === 'course' && !/^L1/.test(x.semester ?? '') && /S[12]/.test(x.semester ?? '') },
   { id: 'l1', label: 'First year (L1)', short: 'First year', note: 'Last year\'s courses, kept for revision. No exams this year.', test: (x) => x.kind === 'course' && /^L1/.test(x.semester ?? '') },
-  { id: 'careers', label: 'Job paths', note: 'Each one leads to a job title. Start at the top. A card that says "After" builds on another one.', test: (x) => x.kind === 'career' },
-  { id: 'tracks', label: 'Skill tracks', note: 'One language or skill in depth. Each one feeds a job path or a project.', test: (x) => x.kind === 'track' || x.kind === 'language' },
+  { id: 'careers', label: 'Job paths', note: 'Each one leads to a job title. Follow them in this order.', test: (x) => x.kind === 'career' },
+  { id: 'tracks', label: 'Skill tracks', note: 'One skill in depth, or a project to practise on. Each one feeds a job path or a goal.', test: (x) => x.kind === 'track' || x.kind === 'language' || x.kind === 'practice' },
   { id: 'projects', label: 'Goals', note: 'Things you want to build, easiest first. Each one has small steps that lead to it.', test: (x) => x.kind === 'project' },
   { id: 'paths', label: 'Other roadmaps', note: 'Your own learning, no exams.', test: (x) => x.kind !== 'course' },
   { id: 'extra', label: 'Extra notes', note: 'General notes, not from a class file.', test: () => true },
