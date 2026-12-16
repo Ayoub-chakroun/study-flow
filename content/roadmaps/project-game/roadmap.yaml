@@ -80,7 +80,7 @@ stages:
   - title: Milestone 1, the core loop
     hours: 30
     goal: Make the one thing the player does over and over feel good, with grey boxes instead of art.
-    topics: [state-activity-diagrams]
+    topics: [state-activity-diagrams, game-state-machines]
     checks:
       - Build the player as a state machine
       - Play the core loop with placeholder shapes, and have a tester ask for another round
