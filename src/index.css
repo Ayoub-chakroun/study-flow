@@ -105,7 +105,7 @@ h1, h2 { font-family: var(--font-display); line-height: 1.15; }
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 232px 1fr; }
   .nav {
-    position: sticky; top: 0; inset: auto; height: 100dvh;
+    position: sticky; inset: 0 auto auto 0; height: 100dvh;
     flex-direction: column; gap: 4px; padding: 28px 16px;
     border-top: 0; border-right: 1px solid var(--rule);
   }
@@ -1056,18 +1056,24 @@ a.today-subject { display: block; color: var(--ink); }
 .lane-job:hover .lane-title { color: var(--spine); }
 .lane-path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; }
 .lane-step { display: flex; align-items: center; }
-.lane-step::after { content: ''; width: 20px; height: 2px; margin: 0 4px; background: color-mix(in srgb, var(--spine) 35%, var(--rule)); }
+/* The connector sits before each step, so a step that wraps to a new line starts with it instead of one dangling at the end. */
+.lane-step + .lane-step::before { content: ''; width: 20px; height: 2px; margin: 0 4px; background: color-mix(in srgb, var(--spine) 35%, var(--rule)); }
 .lane-step a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.92rem; text-decoration: none; }
 .lane-step a:hover { border-color: var(--spine); }
 .lane-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--spine); color: var(--spine); font-size: 0.75rem; font-weight: 800; }
 .lane-step-done .lane-n { background: var(--spine); color: var(--on-accent); }
-.lane-end { width: 14px; height: 14px; border-radius: 50%; background: var(--spine); }
-.lane-start { color: var(--muted); font-size: 0.92rem; }
+.lane-goal a { background: var(--spine); border-color: var(--spine); color: var(--on-accent); font-weight: 700; }
+.lane-goal a:hover { border-color: var(--ink); }
+.lane-goal .lane-n { border-color: currentColor; color: inherit; }
+.lane-start { margin-left: 12px; color: var(--muted); font-size: 0.92rem; }
 .lane-job:focus-visible, .lane-step a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 640px) {
   .lane { grid-template-columns: 1fr; padding-left: 12px; }
-  /* Steps wrap on a phone, so drop the end dot rather than leave it alone on a line. */
-  .lane-end, .lane-step:nth-last-child(2)::after { display: none; }
+  /* On a phone the route runs down the page, so a step never ends a line with a loose connector. */
+  .lane-path { flex-direction: column; align-items: flex-start; row-gap: 0; }
+  .lane-step { flex-direction: column; align-items: flex-start; }
+  .lane-step + .lane-step::before { width: 2px; height: 10px; margin: 0 0 0 16px; }
+  .lane-start { margin: 6px 0 0; }
 }
 
 /* Columns, not a grid, so the suggested order reads down each column. */
@@ -1078,10 +1084,12 @@ a.today-subject { display: block; color: var(--ink); }
 .track-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .track-title { font-weight: 700; font-size: 1.02rem; }
 .track-hours { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
-.track-after { grid-column: 1 / -1; color: var(--muted); font-size: 0.86rem; }
+.track-blurb { grid-column: 1 / -1; color: var(--muted); font-size: 0.9rem; line-height: 1.45; max-width: 60ch; }
+.track-after { grid-column: 1 / -1; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
 .track-row .beyond-progress { grid-column: 1 / -1; margin-top: 4px; }
 
-.goal-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.goal-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 14px; }
+@media (min-width: 1280px) { .goal-grid { grid-template-columns: repeat(2, 1fr); } }
 .goal-tile { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px 22px 22px; border-radius: var(--radius); border: 1px solid transparent; background: linear-gradient(140deg, #12183A, #2A1E5C); color: #E6E2FA; text-decoration: none; }
 .goal-tile:hover { border-color: #F5C542; }
 .goal-tile:focus-visible { outline: 3px solid #F5C542; outline-offset: 3px; }
@@ -1104,3 +1112,31 @@ a.today-subject { display: block; color: var(--ink); }
 .roadmap-facts .roadmap-fact-wide { grid-column: 1 / -1; }
 .roadmap-facts dt { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .roadmap-facts dd { margin: 0; max-width: 70ch; }
+
+/* Beyond class: the three groups read as chapters, not as small grey labels */
+.beyond-section .section-title, .job-ready > .section-title { font-size: 1.55rem; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); margin: 44px 0 4px; }
+.beyond-section:first-of-type .section-title { margin-top: 28px; }
+.beyond-section > .group-note { margin: 0 0 16px; max-width: 62ch; }
+
+/* Roadmap page: the roadmaps to do first, as one numbered list */
+.roadmap-first { margin: 2px 0 0; padding-left: 1.3rem; }
+.roadmap-first li { margin: 4px 0; padding-left: 2px; }
+.roadmap-first li::marker { color: var(--muted); font-weight: 700; }
+
+/* Stage headings open and close with the same turning chevron as the exam list */
+.stage-body > summary .stage-title::after, .stage-body[open] > summary .stage-title::after {
+  content: '\203A'; display: inline-block; margin-left: 10px; font-size: 1.3rem; line-height: 1; color: var(--muted); transition: transform 0.2s;
+}
+.stage-body[open] > summary .stage-title::after { transform: rotate(90deg); }
+
+/* Getting hired: three answers you open one at a time */
+.job-part { margin: 8px 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.job-part > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; list-style: none; font-weight: 700; }
+.job-part > summary::-webkit-details-marker { display: none; }
+.job-part > summary::after { content: '\203A'; font-size: 1.4rem; line-height: 1; color: var(--muted); transition: transform 0.2s; }
+.job-part[open] > summary::after { transform: rotate(90deg); }
+.job-part > summary:hover { color: var(--blue); }
+.job-part ul { margin: 0; padding: 0 16px 14px 2.2rem; max-width: 72ch; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-body > summary .stage-title::after, .job-part > summary::after { transition: none; }
+}

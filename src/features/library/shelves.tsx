@@ -13,9 +13,23 @@ type Item = {
   comingSoon?: boolean; after?: string;
   /** Roadmaps only: hours for a first pass, skills ticked, and the moonshot stage's title if it has one. */
   hours?: number; skills?: { done: number; total: number }; moonshot?: string;
+  /** Roadmaps only: the start of the summary, enough to say what it is in a line. */
+  blurb?: string;
   /** Job paths only: the roadmaps to finish first, in order. */
   steps?: { key: string; to: string; title: string; hours: number; done: boolean }[];
 };
+
+/** The first sentence of a summary, or the first two when the first is too short to say much. */
+function blurbOf(summary: unknown): string | undefined {
+  if (typeof summary !== 'string' || !summary.trim()) return undefined;
+  const sentences = summary.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [summary];
+  let out = '';
+  for (const x of sentences) {
+    out += x;
+    if (out.trim().length >= 55) break;
+  }
+  return out.trim();
+}
 
 /** Roadmaps as items, in the suggested order (order: in roadmap.yaml); ones without it go last. */
 function roadmapItems(progress: ReturnType<typeof useProgress>): Item[] {
@@ -29,6 +43,7 @@ function roadmapItems(progress: ReturnType<typeof useProgress>): Item[] {
       hours: own.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0),
       skills: { done: checks.filter((c) => progress.checks[checkKey(r.id, c)]).length, total: checks.length },
       moonshot: r.stages.find((st) => st.moonshot)?.title,
+      blurb: blurbOf(r.meta.summary),
       read: 0, total: topics.length, papers: 0, stages: own.length, topics,
       after: related(r.meta, 'needs_first').map((x) => content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap).join(', ') || undefined,
     };
@@ -128,18 +143,20 @@ function JobLanes({ items }: { items: Item[] }) {
               {total > 0 && <span className="lane-hours">{t(steps.length ? 'about {n} h in all' : 'about {n} h', { n: total })}</span>}
               <Progress it={it} />
             </Link>
-            {steps.length > 0 ? (
-              <ol className="lane-path" aria-label={t('Finish first')}>
-                {steps.map((s, i) => (
-                  <li key={s.key} className={s.done ? 'lane-step lane-step-done' : 'lane-step'}>
-                    <Link to={s.to}><span className="lane-n" aria-hidden="true">{s.done ? '✓' : i + 1}</span>{s.title}</Link>
-                  </li>
-                ))}
-                <li className="lane-end" aria-hidden="true" />
-              </ol>
-            ) : (
-              <p className="lane-path lane-start">{t('Start here. Nothing to finish first.')}</p>
-            )}
+            <ol className="lane-path" aria-label={t('The way to this job')}>
+              {steps.map((s, i) => (
+                <li key={s.key} className={s.done ? 'lane-step lane-step-done' : 'lane-step'}>
+                  <Link to={s.to}><span className="lane-n" aria-hidden="true">{s.done ? '✓' : i + 1}</span>{s.title}</Link>
+                </li>
+              ))}
+              <li className="lane-step lane-goal">
+                <Link to={it.to}>
+                  <span className="lane-n" aria-hidden="true">{steps.length + 1}</span>
+                  {t('{n} stages on this path', { n: it.stages ?? 0 })}
+                </Link>
+              </li>
+              {steps.length === 0 && <li className="lane-start">{t('Nothing to finish first')}</li>}
+            </ol>
           </li>
         );
       })}
@@ -157,6 +174,7 @@ function TrackList({ items }: { items: Item[] }) {
           <Link to={it.to} className="track-row">
             <span className="track-title">{it.title}</span>
             <span className="track-hours">{it.hours ? t('about {n} h', { n: it.hours }) : t.n(it.total, 'lesson')}</span>
+            {it.blurb && <span className="track-blurb">{it.blurb}</span>}
             {it.after && <span className="track-after">{t('After {what}', { what: it.after })}</span>}
             <Progress it={it} />
           </Link>
@@ -176,8 +194,8 @@ function GoalTiles({ items }: { items: Item[] }) {
           <Link to={it.to} className="goal-tile">
             <span className="goal-title">{it.title}</span>
             {it.hours ? <span className="goal-hours">{t('about {n} h', { n: it.hours })}</span> : null}
-            {it.moonshot && <span className="goal-dream"><span aria-hidden="true">★ </span>{t('Final challenge: {what}', { what: it.moonshot })}</span>}
             {it.after && <span className="goal-after">{t('After {what}', { what: it.after })}</span>}
+            {it.moonshot && <span className="goal-dream"><span aria-hidden="true">★ </span>{t('Final challenge: {what}', { what: it.moonshot })}</span>}
             <Progress it={it} />
           </Link>
         </li>
@@ -243,7 +261,7 @@ export function CoursesScreen() {
         beyond.map((g) => {
           const Layout = beyondLayout[g.id];
           return (
-          <section key={g.id} className="shelf-section">
+          <section key={g.id} className="shelf-section beyond-section">
             <h2 className="section-title">{t(g.label)}</h2>
             <p className="group-note">{t(g.note)}</p>
             {Layout

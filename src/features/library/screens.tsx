@@ -215,17 +215,26 @@ function DeepCards({ cards, roadmap }: { cards: DeepCard[]; roadmap: string }) {
 
 function Related({ r }: { r: Roadmap }) {
   const tr = useT();
-  const rows = [
-    ...related(r.meta, 'needs_first').map((x) => ({ ...x, label: 'Do first' })),
-    ...related(r.meta, 'goes_with').map((x) => ({ ...x, label: 'Do it together with' })),
-  ];
-  if (rows.length === 0) return null;
+  const first = related(r.meta, 'needs_first');
+  const along = related(r.meta, 'goes_with');
+  if (first.length === 0 && along.length === 0) return null;
+  const link = (id: string) => <Link to={`/roadmap/${id}`}>{content.roadmaps.find((o) => o.id === id)?.title ?? id}</Link>;
   return (
     <>
-      {rows.map((x) => (
-        <div key={x.label + x.roadmap} className="roadmap-fact-wide">
-          <dt>{tr(x.label)}</dt>
-          <dd><Link to={`/roadmap/${x.roadmap}`}>{content.roadmaps.find((o) => o.id === x.roadmap)?.title ?? x.roadmap}</Link>, {x.why}</dd>
+      {first.length > 0 && (
+        <div className="roadmap-fact-wide">
+          <dt>{tr(first.length > 1 ? 'Do these first, in order' : 'Do first')}</dt>
+          <dd>
+            {first.length > 1
+              ? <ol className="roadmap-first">{first.map((x) => <li key={x.roadmap}>{link(x.roadmap)}, {x.why}</li>)}</ol>
+              : <>{link(first[0].roadmap)}, {first[0].why}</>}
+          </dd>
+        </div>
+      )}
+      {along.map((x) => (
+        <div key={x.roadmap} className="roadmap-fact-wide">
+          <dt>{tr('Do it together with')}</dt>
+          <dd>{link(x.roadmap)}, {x.why}</dd>
         </div>
       ))}
     </>
