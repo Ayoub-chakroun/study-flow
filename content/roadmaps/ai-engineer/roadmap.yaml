@@ -63,7 +63,7 @@ stages:
     project: Pick a public dataset from Kaggle or the UCI repository, build a simple baseline, beat it with a better model, and write down every number.
     resources:
       - "Google Machine Learning Crash Course: https://developers.google.com/machine-learning/crash-course"
-      - "scikit-learn tutorials: https://scikit-learn.org/stable/tutorial/index.html"
+      - "scikit-learn, getting started: https://scikit-learn.org/stable/getting_started.html"
     questions:
       - "Your fraud model is 99% accurate. Why might it still be useless?"
       - "What is data leakage, and how would you find it?"
