@@ -38,7 +38,7 @@ stages:
   - title: How the machine really runs code
     hours: 30
     goal: Fast code comes from knowing what the CPU and memory do, such as caches, branch prediction and the cost of each memory access.
-    topics: [os-paging]
+    topics: [cache-locality, reading-assembly, os-paging]
     checks:
       - Read simple assembly in Compiler Explorer and match it to your C++ code
       - Explain the cache levels and why walking an array beats walking a linked list
@@ -54,7 +54,7 @@ stages:
   - title: Linux system programming
     hours: 30
     goal: Every program talks to the kernel through system calls. Learn files, processes, pipes, signals and sockets from C.
-    topics: [system-calls-processes, semaphores-monitors-pipes]
+    topics: [sockets-poll-server, system-calls-processes, semaphores-monitors-pipes]
     checks:
       - Start processes with fork and exec and wait for them
       - Connect processes with pipes and handle signals safely
@@ -71,7 +71,7 @@ stages:
   - title: Concurrency done right
     hours: 30
     goal: Systems code runs on many cores. Races and deadlocks are the hardest bugs there are, so learn to avoid them and to find them.
-    topics: [mutual-exclusion, rust-concurrency]
+    topics: [data-races-atomics, mutual-exclusion, rust-concurrency]
     checks:
       - Protect shared data with a mutex and explain what goes wrong without it
       - Use an atomic counter and explain memory ordering in simple words
@@ -88,6 +88,7 @@ stages:
   - title: Work in a big codebase
     hours: 40
     goal: Systems jobs are mostly about changing large, old code safely. Learn to read, build, test and contribute to a real project.
+    topics: [debugging-big-codebases]
     checks:
       - Build a large open source project from source and run its tests
       - Find where a feature lives using grep, a debugger and the project's docs
