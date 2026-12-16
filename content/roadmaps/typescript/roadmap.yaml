@@ -4,7 +4,6 @@ kind: stack
 lang: en
 summary: TypeScript is JavaScript with types. It runs in the browser and on servers, so one language covers a whole app. This path takes you from the JavaScript base to a typed full stack project with tests.
 outcome: write strict, well-typed TypeScript for both the front end and a Node back end, with tooling and tests set up the way teams do.
-capstone: A collaborative notes workspace. A shared package of types, a Node API and a React front end that all use those types. Several people edit the same notes, it keeps working offline, and conflicting edits merge without losing anyone's work.
 job_ready:
   expected:
     - "Nobody hires a 'TypeScript developer' as such. The jobs are front-end, full stack or Node back-end roles where TypeScript is the language, so you need one of those sides as well."
@@ -118,17 +117,12 @@ stages:
     questions:
       - "How do you type a component's props?"
       - "What three states must every data-loading screen handle?"
-  - title: Offline and collaboration
-    hours: 50
-    goal: Turn the notes app into a workspace several people share. Edits are saved in the browser while offline and synced when the connection returns, and two people's changes to the same note merge without losing either. This is the hard part, so test it with two browsers and a cut network.
+  - title: Type the workspace
+    hours: 30
+    goal: Bring TypeScript's strictness to the collaborative workspace you build in the full-stack roadmap, so the React app, the API and the sync messages cannot disagree. Nothing new gets built, it only gets safer.
     checks:
-      - Save edits in the browser while offline and sync them when the connection returns
-      - Merge two people's edits to the same note without losing either
-      - Show who else is editing a note right now
-      - Publish benchmarks of the workspace, with the numbers and the steps to reproduce them
-      - Crash test the workspace (kill it mid-task, feed it bad input) and show it recovers or fails safely
-      - Record a short demo video of the workspace working
-      - Write up your three hardest bugs, each with the symptom, the cause and the fix
-    project: The workspace syncing between two browsers, working offline and merging conflicting edits.
-    questions:
-      - "What happens when two people change the same sentence while one of them is offline?"
+      - Turn on strict mode across the workspace and fix every error without using any
+      - Validate every request, response and sync message at runtime with a schema
+      - Share one typed API contract between the server and the React app
+      - Rename a field and show the compiler finds every place to fix
+    project: The full-stack workspace with strict types, runtime validation and one shared API contract.

@@ -4,7 +4,7 @@ kind: stack
 lang: en
 summary: A full stack developer builds both halves of a web app, the pages people use and the server behind them. This path goes HTML and CSS, then JavaScript, TypeScript and React for the front end, then a typed API and database, then tests and deployment.
 outcome: build a complete web app from a design to a live, tested site with accounts and a database, using docs and help when stuck, and know what you still need to learn.
-capstone: A shared budget app. People sign up, add expenses, split them with friends and see charts by month. It starts as one HTML page and grows into a React and TypeScript app with its own API, database, tests and a live link.
+capstone: A collaborative notes workspace. People sign up, write notes together and see each other's changes live. It keeps working offline, and conflicting edits merge without losing anyone's work. It starts as one HTML page and grows into a React and TypeScript app with its own API, database, tests and a live link.
 job_ready:
   expected:
     - Add a feature to a codebase you didn't write, and find a bug with the debugger and the network tab instead of guessing.
@@ -16,8 +16,8 @@ job_ready:
     - Read English docs and error messages on your own; most answers are only there.
   portfolio:
     - "After stages 1 to 3: practice only. Static pages and small scripts show you're learning, not that you can be hired."
-    - "After stage 4: the budget app's React front end, with real loading and error states. Still not enough alone."
-    - "After stages 5 to 7: the whole budget app with accounts, a database, tests, CI and a live link. This is your main piece."
+    - "After stage 4: the workspace's React front end, with real loading and error states. Still not enough alone."
+    - "After stages 5 to 7: the whole workspace with accounts, a database, live sync, tests, CI and a live link. This is your main piece."
     - "Then one project for a real person, like a local shop, a club or an association, used by real people. This counts more than any clone and is how freelance starts."
     - "What makes a project count: a live link, a README with a screenshot and setup steps, a clean commit history and tests that run in CI."
     - "What counts for little: todo apps and copies of Netflix or Spotify from a video. Recruiters see hundreds of them."
@@ -40,7 +40,7 @@ stages:
       - Use semantic tags (header, nav, main, button) instead of div for everything
       - Label every form field and reach every control with the keyboard
       - Check a page with the browser's accessibility and Lighthouse tools
-    project: Build the budget app's static pages, a sign up form, an expense list and a month summary, responsive and accessible.
+    project: Build the workspace's static pages, a sign up form, a list of notes and a note editor, responsive and accessible.
     resources:
       - MDN learn web development: https://developer.mozilla.org/en-US/docs/Learn_web_development
     questions:
@@ -56,7 +56,7 @@ stages:
       - Fetch JSON from an API with async and await, and handle errors
       - Explain the event loop and why the page freezes on long work
       - Store data in localStorage and load it back
-    project: Make the expense list work in plain JavaScript, add, delete and total expenses, saved in localStorage.
+    project: Make the notes list work in plain JavaScript, add, edit and delete notes, saved in localStorage.
     resources:
       - javascript.info: https://javascript.info/
     questions:
@@ -71,7 +71,7 @@ stages:
       - Model choices with union types and narrow them safely
       - Write a small generic function
       - Set up a Vite project with strict TypeScript and a linter
-    project: Move the budget app to a Vite and TypeScript project with strict mode on and no type errors.
+    project: Move the workspace to a Vite and TypeScript project with strict mode on and no type errors.
     resources:
       - TypeScript handbook: https://www.typescriptlang.org/docs/handbook/intro.html
     questions:
@@ -88,7 +88,7 @@ stages:
       - Load data from an API with loading and error states
       - Build a controlled form with validation messages
       - Explain when useEffect is needed and when it is not
-    project: Rebuild the budget app in React with routing, a form to add expenses and a chart page.
+    project: Rebuild the workspace in React with routing, a note editor and a page of shared notes.
     resources:
       - React docs, learn: https://react.dev/learn
     questions:
@@ -100,12 +100,12 @@ stages:
     goal: Now build the server. Use Node with Express or Fastify in TypeScript, or the PHP from your course, with a real database and logins.
     topics: [http-rest-apis, api-auth-security, sql-in-practice, php-sessions-database]
     checks:
-      - Design REST endpoints for users, expenses and groups
+      - Design REST endpoints for users, notes and shared workspaces
       - Store data in Postgres or MySQL with migrations
       - Hash passwords and keep users logged in safely
-      - Make sure a user can never read another user's expenses
+      - Make sure a user can never read notes that were not shared with them
       - Share types between front end and back end
-    project: Give the budget app its own API and database with accounts, and switch the React app from localStorage to the API.
+    project: Give the workspace its own API and database with accounts, and switch the React app from localStorage to the API.
     resources:
       - Full Stack Open: https://fullstackopen.com/en/
       - PostgreSQL tutorial: https://www.postgresql.org/docs/current/tutorial.html
@@ -120,8 +120,8 @@ stages:
       - Unit test helper functions with Vitest
       - Test a React component the way a user uses it (React Testing Library)
       - Test API endpoints against a test database
-      - Write one end-to-end test of sign up and add expense (Playwright)
-    project: Add unit, component, API and one end-to-end test to the budget app.
+      - Write one end-to-end test of sign up and add a note (Playwright)
+    project: Add unit, component, API and one end-to-end test to the workspace.
     resources:
       - Vitest guide: https://vitest.dev/guide/
       - Playwright docs: https://playwright.dev/docs/intro
@@ -137,9 +137,23 @@ stages:
       - Run lint, type check and tests in CI on every pull request
       - Deploy the front end and the API, each with its own settings
       - Keep secrets in the host's settings, never in the code
-    project: Deploy the budget app with HTTPS and a CI pipeline, then invite two friends to use it and fix what they report.
+    project: Deploy the workspace with HTTPS and a CI pipeline, then invite two friends to use it and fix what they report.
     resources:
       - GitHub Actions docs: https://docs.github.com/en/actions
     questions:
       - "What runs in CI before a pull request can be merged?"
       - "Where do secrets live for the front end and the API?"
+  - title: Live sync, offline and conflicts
+    hours: 50
+    goal: Turn the app into a workspace several people share live. Edits are saved in the browser while offline and synced when the connection returns, and two people's changes to the same note merge without losing either. This is the hard part, so test it with two browsers and a cut network.
+    checks:
+      - Show other people's edits live without a page reload
+      - Save edits in the browser while offline and sync them when the connection returns
+      - Merge two people's edits to the same note without losing either
+      - Publish benchmarks of the workspace, with the numbers and the steps to reproduce them
+      - Crash test the workspace (kill it mid-task, feed it bad input) and show it recovers or fails safely
+      - Record a short demo video of the workspace working
+      - Write up your three hardest bugs, each with the symptom, the cause and the fix
+    project: The workspace syncing live between two browsers, working offline and merging conflicting edits.
+    questions:
+      - "What happens when two people change the same sentence while one of them is offline?"
