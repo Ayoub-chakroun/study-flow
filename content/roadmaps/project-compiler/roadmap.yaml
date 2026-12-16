@@ -5,7 +5,7 @@ lang: en
 summary: The goal is a small programming language of your own, first run by a tree-walking interpreter, then compiled to bytecode for a fast virtual machine. This follows the free book Crafting Interpreters, which builds the language Lox twice (jlox in Java, clox in C). Your Java course is enough for the first half. You need Java, a C compiler for the second half, and patience for bugs.
 outcome: explain and build every stage of a language implementation, scanner, parser, resolver, interpreter, bytecode compiler, virtual machine and garbage collector.
 capstone: Your own original language. Start from Lox as the book builds it, then design a language with one genuinely original feature that no popular language has, and check what already exists before you commit to it. It gives clear error messages, and the demo is real programs written in it, not toy examples.
-order: 13
+order: 15
 job_ready:
   expected:
     - "Be clear about what this project is for: compiler engineer jobs exist but are few and mostly want a master's degree or years of experience. What this project really proves is that you can build a large, layered program that works, and that you understand how languages run your code."

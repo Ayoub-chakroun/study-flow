@@ -5,7 +5,7 @@ lang: en
 summary: The goal is one finished game that other people can play and enjoy. Games come in kinds (platformer, top-down, puzzle, card or strategy, multiplayer), and each needs different skills. Learn on tiny games first, then choose one kind and plan a game you can really finish. You need Godot (free) and a few free art and sound packs.
 outcome: take a game from idea to a published, polished release, and do the work to find its first players. Most first games get very few.
 capstone: One finished 2D game in Godot, shared with the game development track, so you build one game, not two. It is planned in a short design document, built in milestones with a player state machine, enemies with AI, menus, saving and sound, tested by real players and published on itch.io.
-order: 12
+order: 14
 goes_with:
   - roadmap: game-development
     why: because that track teaches the skills this game needs, in order

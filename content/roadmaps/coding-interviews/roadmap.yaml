@@ -1,0 +1,153 @@
+id: coding-interviews
+title: Coding interviews
+kind: track
+lang: en
+summary: Almost every developer hiring process has a coding test, a timed problem you solve while explaining your thinking. It tests data structures and algorithms, and it's a separate skill from building apps, so it needs its own practice. You can use any language you know well; Python and Java are the most common choices.
+outcome: recognise the common problem patterns, solve medium problems in about 30 minutes while explaining your thinking out loud, and state the time and space cost of your answer.
+capstone: A problem notebook in a Git repository. Every problem you solve gets a short note on the pattern, the complexity and the mistake you made first. By the end it holds about 150 problems and the notes from 5 timed mock interviews.
+order: 5
+job_ready:
+  expected:
+    - "What this track prepares for: the coding round of internship and junior interviews. It doesn't replace the projects that get you invited to that round."
+    - Solve easy problems in about 15 minutes and medium ones in about 30, in the language you'll use at the interview.
+    - Say the time and space complexity of your solution and of the brute-force one, and why yours is better.
+    - Think out loud from the start, ask about edge cases, and test your code by hand before saying it's done.
+    - Spot the pattern behind a new problem, like two pointers, a hash map, BFS or dynamic programming, from its description.
+  portfolio:
+    - "The notebook itself is not a portfolio piece. Recruiters don't read solved problem lists, so keep your projects as the main proof."
+    - "A contest rating, like Codeforces or a regional ICPC result, is the one exception. It's a real signal on a CV, especially for big companies."
+  reality:
+    - "Interviews vary a lot. Big companies lean on these problems, while many small companies ask about your projects or give a take-home task instead."
+    - "Memorising answers fails fast, because interviewers change the problem a little. Learn the pattern and why it works."
+    - "Most people need 2 to 3 months of steady practice before medium problems feel normal. Doing 2 problems a day beats 20 on a weekend."
+    - "Being stuck in silence hurts more than a slow answer. Practise talking while you think, even alone."
+stages:
+  - title: Big-O and arrays
+    hours: 20
+    goal: Learn to count how much work your code does, and solve your first array and string problems with that in mind.
+    topics: [big-o, searching]
+    checks:
+      - Give the time and space complexity of a loop, a nested loop and a binary search
+      - Explain why a nested loop over n items is O(n²) and when that's too slow
+      - Reverse an array in place and check whether a string is a palindrome
+    project: Start the notebook. Solve 10 easy array and string problems and write a note for each.
+    resources:
+      - "Tech Interview Handbook, algorithms study cheatsheets: https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/"
+      - "NeetCode roadmap: https://neetcode.io/roadmap"
+    questions:
+      - "Your solution is O(n log n). What does that mean for an input 1000 times larger?"
+      - "Why do we drop constants in Big-O, and when do they still matter?"
+  - title: Hash maps, two pointers and sliding windows
+    hours: 25
+    goal: These three patterns solve a large share of easy and medium problems. A hash map trades memory for speed, and two pointers or a window avoid nested loops.
+    checks:
+      - Solve two sum in O(n) with a hash map and explain why it's faster than the double loop
+      - Use two pointers on a sorted array to find a pair or remove duplicates
+      - Use a sliding window to find the longest substring without repeating characters
+      - Explain what makes a hash map lookup O(1) on average and when it isn't
+    project: Solve 20 problems from the arrays and hashing, two pointers and sliding window groups, with notes.
+    resources:
+      - "NeetCode roadmap: https://neetcode.io/roadmap"
+      - "Open Data Structures, hash tables chapter: https://opendatastructures.org/"
+    questions:
+      - "When would you use a set instead of a map?"
+      - "How do you know a problem can be solved with a sliding window?"
+  - title: Stacks, queues and linked lists
+    hours: 20
+    goal: Learn the structures that keep things in order, and the pointer work interviewers like to test with linked lists.
+    checks:
+      - Check balanced brackets with a stack
+      - Reverse a linked list iteratively and recursively
+      - Detect a cycle in a linked list with a slow and a fast pointer
+      - Use a monotonic stack to find the next greater element
+    project: Solve 15 problems from the stack and linked list groups, with notes.
+    resources:
+      - "VisuAlgo, animated data structures: https://visualgo.net/en"
+    questions:
+      - "Why does the slow and fast pointer trick always meet inside a cycle?"
+      - "When would a queue be the right structure instead of a stack?"
+  - title: Sorting, binary search and recursion
+    hours: 20
+    goal: Know what sorting costs and when to sort first, use binary search beyond sorted arrays, and write recursion you can trust.
+    topics: [sorting, recursion-complexity]
+    checks:
+      - Explain how merge sort works and why it's O(n log n)
+      - Binary search on the answer, like the smallest speed that finishes in time
+      - Write a recursive function with a clear base case and say its complexity
+      - Generate all subsets of a small set with backtracking
+    project: Solve 15 binary search and backtracking problems, with notes.
+    resources:
+      - "MIT 6.006 Introduction to Algorithms: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    questions:
+      - "Why is binary search on the answer allowed only when the condition is monotonic?"
+      - "What's the difference between recursion and backtracking?"
+  - title: Trees and heaps
+    hours: 30
+    goal: Trees show up in a large share of medium problems. Learn the traversals by heart and use a heap whenever you need the smallest or largest item fast.
+    checks:
+      - Write preorder, inorder and postorder traversals, both recursive and with a stack
+      - Find the depth of a binary tree and check whether it's a valid binary search tree
+      - Do a level-order traversal with a queue
+      - Find the k largest items with a heap and say its complexity
+    project: Solve 20 tree and heap problems, with notes.
+    resources:
+      - "Competitive Programmer's Handbook (free PDF): https://cses.fi/book/book.pdf"
+    questions:
+      - "Why does an inorder traversal of a binary search tree give sorted output?"
+      - "Why is a heap better than sorting when you only need the top k items?"
+  - title: Graphs
+    hours: 30
+    goal: Many problems are graphs in disguise, like grids, word ladders and course orders. Learn to see the graph, then pick BFS, DFS or a shortest path.
+    topics: [graph-traversal, shortest-path]
+    checks:
+      - Count islands in a grid with BFS or DFS
+      - Find the shortest path in an unweighted graph with BFS
+      - Order tasks with dependencies using a topological sort
+      - Explain when you need Dijkstra instead of BFS
+    project: Solve 20 graph problems, including at least 5 grid problems, with notes.
+    resources:
+      - "CP-Algorithms, graph section: https://cp-algorithms.com/"
+      - "CSES problem set: https://cses.fi/problemset/"
+    questions:
+      - "How do you turn a grid into a graph?"
+      - "What happens to BFS if the edges have different weights?"
+  - title: Dynamic programming
+    hours: 35
+    goal: Dynamic programming is recursion that remembers its answers. It's the topic people fear most, so learn the method instead of memorising problems.
+    checks:
+      - Turn a recursive solution into a memoised one and then a table
+      - Solve climbing stairs, house robber and coin change, and explain the state each time
+      - Solve longest common subsequence with a 2D table
+      - Say what the state, the transition and the base case are for a new problem
+    project: Solve 20 dynamic programming problems, with notes on the state and transition for each.
+    resources:
+      - "NeetCode roadmap: https://neetcode.io/roadmap"
+      - "CSES problem set, dynamic programming: https://cses.fi/problemset/"
+    questions:
+      - "How do you know a problem needs dynamic programming?"
+      - "What does memoisation change in the complexity of the Fibonacci recursion?"
+  - title: Mock interviews
+    hours: 20
+    goal: Solving alone is not the same as solving with someone watching. Practise the whole interview, from questions to testing, under a timer.
+    checks:
+      - Do 5 timed mock interviews of 45 minutes with a friend or a recording
+      - Ask about input size and edge cases before writing code
+      - Explain a brute force first, then improve it
+      - Test your solution by hand on a small example before saying it's done
+    project: Add the 5 mock interviews to the notebook, each with what went well and what to fix.
+    resources:
+      - "Tech Interview Handbook, coding interview best practices: https://www.techinterviewhandbook.org/coding-interview-techniques/"
+    questions:
+      - "What do you say in the first two minutes of a coding interview?"
+      - "You're stuck for five minutes. What do you do?"
+  - title: "Reach Expert on Codeforces"
+    moonshot: true
+    goal: Competitive programming takes these skills far past interviews. Codeforces rates you from live timed contests, and Expert (a rating of 1600) puts you ahead of most people who compete there. It takes most people a year or more of weekly contests.
+    checks:
+      - Take part in 30 rated Codeforces contests
+      - Upsolve every contest problem you couldn't finish during the contest
+      - Reach a rating of 1600 or more
+    project: A Codeforces profile with an Expert rating, and a write-up of the 10 hardest problems you solved.
+    resources:
+      - "Codeforces: https://codeforces.com/"
+      - "Competitive Programmer's Handbook (free PDF): https://cses.fi/book/book.pdf"

@@ -5,7 +5,7 @@ lang: en
 summary: Making games means programming, maths, design and finishing. This path uses Godot, which is free and light. Each stage adds to one game, so you end with something people can play.
 outcome: build, polish and publish a complete 2D game in Godot, with clean code you can keep growing.
 capstone: Your capstone is the game in the game project, so you build one game, not two. This track teaches the skills in order, and each stage adds them to that game.
-order: 7
+order: 8
 goes_with:
   - roadmap: project-game
     why: because each stage here adds its skills to that game
