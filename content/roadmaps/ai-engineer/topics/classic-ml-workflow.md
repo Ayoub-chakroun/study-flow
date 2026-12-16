@@ -148,7 +148,9 @@ A **decision tree** asks yes or no questions, like "hours > 4.5?", until it reac
 
 Accuracy counts every mistake the same. Often one mistake costs much more than the other. **Precision** asks how many flagged cases were real, and **recall** asks how many real cases were flagged.
 
-Say a model flags 40 payments, 30 of them real fraud, and misses 20 other frauds. Precision is 30 / 40 = 0.75. Recall is 30 / 50 = 0.6. F1 is their harmonic mean, useful when both matter.
+Say a model flags 40 payments, 30 of them real fraud, and misses 20 other frauds.
+
+Precision is 30 / 40 = 0.75. Recall is 30 / 50 = 0.6. F1 is their harmonic mean, useful when both matter.
 
 - Missing a disease is worse than a false alarm: favour recall.
 - Blocking a real customer's card annoys them: favour precision.
