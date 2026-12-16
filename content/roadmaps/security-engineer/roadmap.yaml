@@ -36,7 +36,7 @@ stages:
   - title: Networks and Linux for defenders
     hours: 30
     goal: Attacks travel over the network and land on servers. Know both well enough to tell what is normal from what isn't.
-    topics: [ipv4-subnetting, routing-nat, dns-mail, linux-shell]
+    topics: [tls-certificates, ipv4-subnetting, routing-nat, dns-mail, linux-shell]
     checks:
       - Capture traffic with Wireshark and follow one HTTP and one DNS conversation
       - Explain the TLS handshake and what a certificate proves
@@ -53,6 +53,7 @@ stages:
   - title: Logs and detection
     hours: 35
     goal: Most security work is defence. You collect logs, notice the attack and respond to it.
+    topics: [log-detection-rules]
     checks:
       - Send logs from a server and a web app to one place, such as Wazuh or the Elastic stack
       - Write a detection rule for brute-force logins and test it
@@ -69,7 +70,7 @@ stages:
   - title: Secure code review
     hours: 25
     goal: A bug found in the code is much cheaper than one found in production. Read code the way an attacker reads a website.
-    topics: [api-auth-security, sql-in-practice]
+    topics: [secure-code-review, api-auth-security, sql-in-practice]
     checks:
       - Review a pull request and find an injection, a missing access check and a secret in the code
       - Run a static analysis tool such as Semgrep and sort real issues from noise
@@ -100,6 +101,7 @@ stages:
   - title: CTFs and reports
     hours: 25
     goal: Practise under time pressure and learn to explain what you found. Employers read your reports before they meet you.
+    topics: [incident-reports]
     checks:
       - Play three CTF events with a team and solve at least one challenge in each
       - Write a public write-up for each challenge you solved
