@@ -9,7 +9,7 @@ It also covers what a degree usually doesn't: job paths such as back-end, securi
 Try it at **[bluwry.github.io/study-flow](https://bluwry.github.io/study-flow/)**, which always runs the latest `main`. It works in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded.
 
 <p align="center">
-  <img src="docs/screenshots/today.png" alt="The Today screen: exam countdown, cards to review, a focus plan and the courses coming up" width="72%">
+  <img src="docs/screenshots/today.png" alt="The Today screen: exam countdown, the next lesson to read and the courses coming up" width="72%">
   <img src="docs/screenshots/phone.png" alt="The Today screen on a phone, dark theme" width="24%">
 </p>
 
