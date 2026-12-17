@@ -5,9 +5,9 @@ export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono' | 'cahier'; fo
 
 export const prefOptions = {
   theme: [
-    { id: 'system', label: 'Match my phone', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8', split: '#1C1C1E' },
+    { id: 'system', label: 'Match my phone', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8', split: '#2C2C2E' },
     { id: 'light', label: 'Light', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8' },
-    { id: 'dark', label: 'Dark', paper: '#1C1C1E', ink: '#FFFFFF', accent: '#409CFF' },
+    { id: 'dark', label: 'Dark', paper: '#2C2C2E', ink: '#E5E5E7', accent: '#409CFF' },
     { id: 'mono', label: 'Mono Ice', paper: '#000000', ink: '#F4F6F8', accent: '#5CC8FF', special: true },
     { id: 'cahier', label: 'Cahier', paper: '#FCFCFF', ink: '#1D4AAE', accent: '#E5484D', special: true, notebook: true },
   ],
@@ -57,7 +57,7 @@ export function applyPrefs() {
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
   const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : current.theme === 'cahier' ? '#FCFCFF' : dark ? '#000000' : '#F3F5F8'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : current.theme === 'cahier' ? '#FCFCFF' : dark ? '#1C1C1E' : '#F3F5F8'));
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
