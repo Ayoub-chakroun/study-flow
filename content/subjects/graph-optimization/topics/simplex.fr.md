@@ -82,6 +82,70 @@ On est en $(0, 6)$ avec $Z = 3000$. Il reste une valeur positive (300), donc on 
 
 Aucun $C_j - Z_j$ n'est positif : on s'arrête. L'optimum est $x_1 = 2$, $x_2 = 6$, $Z = 3600$. L'écart $x_3 = 2$ signifie que 2 unités de la première ressource restent inutilisées.
 
+```steps
+Le même exemple, un geste à la fois.
+
+step: On part de $(0, 0)$ avec $Z = 0$. Les écarts $x_3, x_4, x_5$ forment la base.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | 2 | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 500 | 0 | 0 | 0 |
+
+step: Le plus grand $C_j - Z_j$ vaut 500, sous $x_2$. Donc $x_2$ entre.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | 2 | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | <mark>500</mark> | 0 | 0 | 0 |
+
+step: Rapports sur la colonne de $x_2$ : $12/2 = 6$ et $18/2 = 9$ (la ligne de $x_3$ a 0, on l'ignore). 6 est plus petit, donc $x_4$ sort, et le pivot est 2.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | <mark>2</mark> | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 500 | 0 | 0 | 0 |
+
+step: Pivot : on divise la ligne de $x_2$ par 2, règle du rectangle ailleurs. On est en $(0, 6)$, $Z = 3000$. 300 est encore positif.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 0 | $x_5$ | 6 | 3 | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | <mark>3000</mark> | 0 | 500 | 0 | 250 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 0 | 0 | -250 | 0 |
+
+step: $x_1$ entre (300). Rapports : $4/1 = 4$ et $6/3 = 2$. Donc $x_5$ sort, et le pivot est 3.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 0 | $x_5$ | 6 | <mark>3</mark> | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | 3000 | 0 | 500 | 0 | 250 | 0 |
+|  | $C_j - Z_j$ |  | <mark>300</mark> | 0 | 0 | -250 | 0 |
+
+step: Aucun $C_j - Z_j$ n'est positif : on s'arrête. L'optimum est $x_1 = 2$, $x_2 = 6$, $Z = 3600$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 2 | 0 | 0 | 1 | 1/3 | -1/3 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 300 | $x_1$ | 2 | 1 | 0 | 0 | -1/3 | 1/3 |
+|  | $Z_j$ | <mark>3600</mark> | 300 | 500 | 0 | 150 | 100 |
+|  | $C_j - Z_j$ |  | 0 | 0 | 0 | -150 | -100 |
+```
+
 <figure class="fig">
 <svg viewBox="0 0 340 282" role="img" aria-label="Étapes du simplexe de (0, 0) à l'optimum">
 <rect class="f-a" x="6" y="4" width="180" height="54" rx="6"/>

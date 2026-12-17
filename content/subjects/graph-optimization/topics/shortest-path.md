@@ -51,7 +51,50 @@ Start from A.
 
 The distances from A are: B = 7, C = 9, F = 11, D = 20, E = 20. The path to E is A, C, F, E, with $9 + 2 + 9 = 20$. The direct edge A-F (14) is worse than A, C, F (11).
 
-<visual name="dijkstra-steps"></visual>
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+note A 0
+note B ∞
+note C ∞
+note D ∞
+note E ∞
+note F ∞
+step: Start from A: $d(A) = 0$, every other vertex is at $\infty$. The number next to a vertex is its best distance so far.
+focus A
+step: **Fix A** (0). Its neighbours get B = 0 + 7 = 7, C = 9, F = 14.
+done A
+note B 7
+note C 9
+note F 14
+step: **Fix B** (7), the smallest unfixed. Through B, D = 7 + 15 = 22. C would get 17, worse than 9: no change.
+done B A-B
+note D 22
+step: **Fix C** (9). D = 9 + 11 = 20 beats 22, and F = 9 + 2 = 11 beats 14.
+done C A-C
+note D 20
+note F 11
+step: **Fix F** (11). E = 11 + 9 = 20.
+done F C-F
+note E 20
+step: **Fix D** (20). E would get 26, worse than 20: no change.
+done D C-D
+step: **Fix E** (20). Every vertex is fixed. The blue lines are the shortest paths from A; to E it's A, C, F, E.
+done E E-F
+```
 
 ### Cost
 
@@ -84,6 +127,52 @@ Keep a list with every town and a number: the best distance found so far. At the
 2. Look at its neighbours. For each one, try the route through the circled town: circled distance plus road length.
 3. If this is smaller than the neighbour's number, replace it.
 4. Repeat until every town is circled.
+
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+note A 0
+note B ∞
+note C ∞
+note D ∞
+note E ∞
+note F ∞
+step: Start from A: $d(A) = 0$, every other vertex is at $\infty$. The number next to a vertex is its best distance so far.
+focus A
+step: **Fix A** (0). Its neighbours get B = 0 + 7 = 7, C = 9, F = 14.
+done A
+note B 7
+note C 9
+note F 14
+step: **Fix B** (7), the smallest unfixed. Through B, D = 7 + 15 = 22. C would get 17, worse than 9: no change.
+done B A-B
+note D 22
+step: **Fix C** (9). D = 9 + 11 = 20 beats 22, and F = 9 + 2 = 11 beats 14.
+done C A-C
+note D 20
+note F 11
+step: **Fix F** (11). E = 11 + 9 = 20.
+done F C-F
+note E 20
+step: **Fix D** (20). E would get 26, worse than 20: no change.
+done D C-D
+step: **Fix E** (20). Every vertex is fixed. The blue lines are the shortest paths from A; to E it's A, C, F, E.
+done E E-F
+```
+
 
 ### A small check
 

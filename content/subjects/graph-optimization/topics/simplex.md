@@ -90,6 +90,70 @@ We are at $(0, 6)$ with $Z = 3000$. There is still a positive value (300), so we
 
 No $C_j - Z_j$ is positive: stop. The optimum is $x_1 = 2$, $x_2 = 6$, $Z = 3600$. The slack $x_3 = 2$ means 2 units of the first resource stay unused.
 
+```steps
+Go through the same example one move at a time.
+
+step: Start at $(0, 0)$ with $Z = 0$. The slacks $x_3, x_4, x_5$ are the basis.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | 2 | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 500 | 0 | 0 | 0 |
+
+step: The largest $C_j - Z_j$ is 500, under $x_2$. So $x_2$ enters.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | 2 | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | <mark>500</mark> | 0 | 0 | 0 |
+
+step: Ratios down the $x_2$ column: $12/2 = 6$ and $18/2 = 9$ (the $x_3$ row has 0, skip it). 6 is smaller, so $x_4$ leaves, and the pivot is 2.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 0 | $x_4$ | 12 | 0 | <mark>2</mark> | 0 | 1 | 0 |
+| 0 | $x_5$ | 18 | 3 | 2 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 500 | 0 | 0 | 0 |
+
+step: Pivot: divide the $x_2$ row by 2, use the rectangle rule elsewhere. Now $(0, 6)$, $Z = 3000$. 300 is still positive.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 0 | $x_5$ | 6 | 3 | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | <mark>3000</mark> | 0 | 500 | 0 | 250 | 0 |
+|  | $C_j - Z_j$ |  | 300 | 0 | 0 | -250 | 0 |
+
+step: $x_1$ enters (300). Ratios: $4/1 = 4$ and $6/3 = 2$. So $x_5$ leaves, and the pivot is 3.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 0 | 1 | 0 | 0 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 0 | $x_5$ | 6 | <mark>3</mark> | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | 3000 | 0 | 500 | 0 | 250 | 0 |
+|  | $C_j - Z_j$ |  | <mark>300</mark> | 0 | 0 | -250 | 0 |
+
+step: No $C_j - Z_j$ is positive: stop. The optimum is $x_1 = 2$, $x_2 = 6$, $Z = 3600$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 2 | 0 | 0 | 1 | 1/3 | -1/3 |
+| 500 | $x_2$ | 6 | 0 | 1 | 0 | 1/2 | 0 |
+| 300 | $x_1$ | 2 | 1 | 0 | 0 | -1/3 | 1/3 |
+|  | $Z_j$ | <mark>3600</mark> | 300 | 500 | 0 | 150 | 100 |
+|  | $C_j - Z_j$ |  | 0 | 0 | 0 | -150 | -100 |
+```
+
 <figure class="fig">
 <svg viewBox="0 0 340 282" role="img" aria-label="Simplex steps from (0, 0) to the optimum">
 <rect class="f-a" x="6" y="4" width="180" height="54" rx="6"/>

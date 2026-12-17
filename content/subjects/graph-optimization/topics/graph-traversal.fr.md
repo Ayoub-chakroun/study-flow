@@ -46,6 +46,59 @@ Exemple du cours, voisins dans l'ordre alphabétique. Arêtes : $s$–$a$, $s$�
 
 Résultat : $d = (s{:}0, a{:}1, b{:}1, c{:}2, d{:}2, e{:}2, f{:}3, g{:}3)$. Pour obtenir un plus court chemin vers $g$, on remonte les pères : $g \to e \to b \to s$, donc $s \to b \to e \to g$, de longueur 3.
 
+```graph
+s at 0 1
+a at 1 0.3
+b at 1 1.7
+c at 2 -0.1
+d at 2 1
+e at 2 2.1
+f at 3 0.4
+g at 3 2.1
+s - a
+s - b
+a - c
+a - d
+b - d
+b - e
+c - f
+d - f
+e - g
+step: Départ : $s$ est gris, $d[s] = 0$. File : ($s$). Le nombre à côté d'un sommet est $d$.
+seen s
+note s 0
+step: On défile $s$. Ses voisins blancs $a$, $b$ reçoivent $d = 1$, père $s$. File : $a, b$. $s$ devient noir.
+done s s-a s-b
+seen a b
+note a 1
+note b 1
+step: On défile $a$. On découvre $c$, $d$ ($d = 2$). File : $b, c, d$.
+done a a-c a-d
+seen c d
+note c 2
+note d 2
+step: On défile $b$. On découvre $e$ ($d = 2$). $d$ est déjà gris : on l'ignore. File : $c, d, e$.
+done b b-e
+seen e
+note e 2
+dim b-d
+step: On défile $c$. On découvre $f$ ($d = 3$). File : $d, e, f$.
+done c c-f
+seen f
+note f 3
+step: On défile $d$. Son voisin $f$ est déjà gris : rien de nouveau. File : $e, f$.
+done d
+dim d-f
+step: On défile $e$. On découvre $g$ ($d = 3$). File : $f, g$.
+done e e-g
+seen g
+note g 3
+step: On défile $f$, puis $g$ : rien de nouveau. La file est vide. On remonte les pères depuis $g$ : $s \to b \to e \to g$, longueur 3.
+done f g
+good s-b b-e e-g
+```
+
+
 **Usages du BFS :** plus courts chemins quand les arcs n'ont pas de coût, composantes connexes (relancer le BFS depuis chaque sommet blanc : nombre de relances = nombre de composantes), tester si un graphe est biparti.
 
 <details><summary>Vérifie-toi : pourquoi d est-il déjà gris quand on défile b ?</summary>
@@ -73,6 +126,60 @@ Exemple du cours, départ en $a$, listes triées. Arcs : $a\to b$, $b \to c$, $b
 | $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
 
 La visite va $a \to b \to c \to e \to f \to d$, puis remonte. Les intervalles $[dec, fin]$ sont soit **emboîtés**, soit **disjoints** (propriété des parenthèses). Emboîtés signifie qu'un sommet est descendant de l'autre.
+
+```graph
+a at 0 1
+b at 1.2 0
+c at 1.2 2
+d at 2.6 0
+e at 2.6 2
+f at 3.6 1
+a -> b
+b -> c
+b -> d
+c -> a
+c -> e
+d -> e
+e -> f
+f -> d
+step: Visite de $a$ : $dec[a] = 1$, $a$ est gris. La note est $dec/fin$.
+seen a
+note a 1/–
+step: $a \to b$, $b$ est blanc : visite de $b$, $dec = 2$.
+seen b
+done a-b
+note b 2/–
+step: $b \to c$, blanc : visite de $c$, $dec = 3$.
+seen c
+done b-c
+note c 3/–
+step: $c \to a$, mais $a$ est **gris** : arc arrière. $a$ est un ancêtre de $c$, donc le graphe a un circuit $a \to b \to c \to a$.
+bad c-a
+step: $c \to e$, blanc : visite de $e$, $dec = 4$.
+seen e
+done c-e
+note e 4/–
+step: $e \to f$ : visite de $f$, $dec = 5$. Puis $f \to d$ : visite de $d$, $dec = 6$.
+seen f d
+done e-f f-d
+note f 5/–
+note d 6/–
+step: $d \to e$ : $e$ est gris, encore un arc arrière. $d$ n'a plus rien : $fin[d] = 7$, $d$ devient noir.
+bad d-e
+done d
+note d 6/7
+step: On remonte : $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
+done f e c
+note f 5/8
+note e 4/9
+note c 3/10
+step: $b \to d$ : $d$ est déjà noir, arc avant. $fin[b] = 11$, puis $fin[a] = 12$. Les arcs bleus forment l'arbre du DFS.
+dim b-d
+done b a
+note b 2/11
+note a 1/12
+```
+
 
 <figure class="fig">
 <svg viewBox="0 0 340 433" role="img" aria-label="Arborescence du parcours en profondeur avec arcs retour et avant">
@@ -154,9 +261,116 @@ Imagine que tu explores un bâtiment. Tu peux le visiter **étage par étage** :
 
 Le BFS garde une **file** : le premier sommet entré est le premier sorti. Tu prends le sommet en tête, tu regardes ses voisins, et tu mets les nouveaux à la fin. Comme tu termines un niveau entier avant le suivant, le numéro du niveau est exactement la **distance** depuis le départ. C'est pourquoi le BFS trouve les plus courts chemins quand chaque pas coûte pareil.
 
+```graph
+s at 0 1
+a at 1 0.3
+b at 1 1.7
+c at 2 -0.1
+d at 2 1
+e at 2 2.1
+f at 3 0.4
+g at 3 2.1
+s - a
+s - b
+a - c
+a - d
+b - d
+b - e
+c - f
+d - f
+e - g
+step: Départ : $s$ est gris, $d[s] = 0$. File : ($s$). Le nombre à côté d'un sommet est $d$.
+seen s
+note s 0
+step: On défile $s$. Ses voisins blancs $a$, $b$ reçoivent $d = 1$, père $s$. File : $a, b$. $s$ devient noir.
+done s s-a s-b
+seen a b
+note a 1
+note b 1
+step: On défile $a$. On découvre $c$, $d$ ($d = 2$). File : $b, c, d$.
+done a a-c a-d
+seen c d
+note c 2
+note d 2
+step: On défile $b$. On découvre $e$ ($d = 2$). $d$ est déjà gris : on l'ignore. File : $c, d, e$.
+done b b-e
+seen e
+note e 2
+dim b-d
+step: On défile $c$. On découvre $f$ ($d = 3$). File : $d, e, f$.
+done c c-f
+seen f
+note f 3
+step: On défile $d$. Son voisin $f$ est déjà gris : rien de nouveau. File : $e, f$.
+done d
+dim d-f
+step: On défile $e$. On découvre $g$ ($d = 3$). File : $f, g$.
+done e e-g
+seen g
+note g 3
+step: On défile $f$, puis $g$ : rien de nouveau. La file est vide. On remonte les pères depuis $g$ : $s \to b \to e \to g$, longueur 3.
+done f g
+good s-b b-e e-g
+```
+
+
 ### DFS : une pile d'assiettes
 
 Le DFS garde une **pile** (ou utilise la récursivité, qui est une pile cachée) : le dernier sommet entré est le premier sorti. Chaque sommet reçoit deux dates : quand tu y entres pour la première fois ($dec$) et quand tu le quittes définitivement ($fin$). Les dates s'emboîtent comme des parenthèses : $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+
+```graph
+a at 0 1
+b at 1.2 0
+c at 1.2 2
+d at 2.6 0
+e at 2.6 2
+f at 3.6 1
+a -> b
+b -> c
+b -> d
+c -> a
+c -> e
+d -> e
+e -> f
+f -> d
+step: Visite de $a$ : $dec[a] = 1$, $a$ est gris. La note est $dec/fin$.
+seen a
+note a 1/–
+step: $a \to b$, $b$ est blanc : visite de $b$, $dec = 2$.
+seen b
+done a-b
+note b 2/–
+step: $b \to c$, blanc : visite de $c$, $dec = 3$.
+seen c
+done b-c
+note c 3/–
+step: $c \to a$, mais $a$ est **gris** : arc arrière. $a$ est un ancêtre de $c$, donc le graphe a un circuit $a \to b \to c \to a$.
+bad c-a
+step: $c \to e$, blanc : visite de $e$, $dec = 4$.
+seen e
+done c-e
+note e 4/–
+step: $e \to f$ : visite de $f$, $dec = 5$. Puis $f \to d$ : visite de $d$, $dec = 6$.
+seen f d
+done e-f f-d
+note f 5/–
+note d 6/–
+step: $d \to e$ : $e$ est gris, encore un arc arrière. $d$ n'a plus rien : $fin[d] = 7$, $d$ devient noir.
+bad d-e
+done d
+note d 6/7
+step: On remonte : $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
+done f e c
+note f 5/8
+note e 4/9
+note c 3/10
+step: $b \to d$ : $d$ est déjà noir, arc avant. $fin[b] = 11$, puis $fin[a] = 12$. Les arcs bleus forment l'arbre du DFS.
+dim b-d
+done b a
+note b 2/11
+note a 1/12
+```
+
 
 ### Les couleurs simplifient tout
 
