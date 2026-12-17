@@ -87,6 +87,56 @@ flowchart TD
 
 Good choices: `flowchart` for steps and decisions, `xychart-beta` for growth and numbers, `block-beta` for grids and memory layouts, `sequenceDiagram` for messages between parts, `classDiagram` for OOP. Add a one-line caption under it with `<p class="caption">...</p>` saying what to notice.
 
+## Graphs and networks, drawn and stepped through
+
+Use a ```` ```graph ```` block for any graph, tree or network: every worked example and exam exercise on a graph or topology gets one, with the answer marked on it. Add `step:` lines to walk through an algorithm with Back and Next. The app draws it in the theme's colours, and whatever changed in a step gets a yellow highlighter so the eye goes there first.
+
+````
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+A - B 7
+A - C 9
+B - C 10
+note A 0
+step: Start: $d(A) = 0$.
+focus A
+step: **Fix A.** B gets 7, C gets 9.
+done A
+note B 7
+note C 9
+step: **Fix B** (7). Through B, C would cost 17, worse than 9.
+done B A-B
+```
+````
+
+- **Vertices**: `A at 0 1` places A on a grid (x to the right, y down; halves are fine). Without positions the vertices go on a circle; place them when the course drawing has a shape the student should recognise. Keep about 1 to 1.5 squares between vertices, and 3 between switches that have port badges.
+- **Devices**: `S1 switch at 0 0 "32768 · AA"` draws a switch with a small line under it. Kinds: `switch`, `router`, `pc`, `hub`, `server`.
+- **Edges**: `A - B 7` (edge with label 7), `A -> B 7` (arc), `S1:F0/1 - S2:F0/2 19` (link with port names at each end). `A -> A` is a loop.
+- **Marks**: `done`, `seen`, `good`, `bad`, `dim` or `focus`, followed by vertices and edges (`A`, `A-B`). `done` is blue (fixed, finished, in the tree), `seen` grey (discovered but not finished, the course's grey), `good` green (root, final path), `bad` red and dashed (blocked, rejected, makes a cycle), `dim` faded (not used). `plain A` removes a mark.
+- **Notes**: `note A d=0` puts a small label next to A (distances, colours, dates); `note A-B 3/5` replaces an edge's label. `note A` alone removes it.
+- **Ports**: `port S1 S2 RP` puts a badge on the port of S1 that faces S2. RP is green, DP blue, BLK (or ALT) red; any other text (a VLAN number, `trunk`) stays plain.
+- **Steps**: each `step: text` starts a step that keeps every mark of the step before. Lines before the first step hold for all steps. The step text is Markdown, so keep it to one or two sentences that say what happens and why.
+
+For tables that change step by step (simplex tableaux, a table of distances), use a ```` ```steps ```` block: Markdown cut into steps by `step: text` lines. Text before the first step stays on top. Mark the pivot with `<mark>…</mark>`.
+
+````
+```steps
+step: $x_2$ enters (biggest $C_j - Z_j$), row 2 leaves (smallest ratio).
+
+| B | b | $x_1$ | $x_2$ |
+| --- | --- | --- | --- |
+| $e_2$ | 12 | 0 | <mark>2</mark> |
+
+step: Divide the pivot row by 2.
+
+| B | b | $x_1$ | $x_2$ |
+| --- | --- | --- | --- |
+| $x_2$ | 6 | 0 | 1 |
+```
+````
+
 A Check yourself block looks like this (keep the blank lines):
 
 ```
