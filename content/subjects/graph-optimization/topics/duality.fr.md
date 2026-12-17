@@ -12,18 +12,42 @@ Chaque PL, appelé le **primal** (P), a un jumeau appelé son **dual** (D). Le d
 
 Le dual cherche la meilleure combinaison des seconds membres des contraintes qui donne la meilleure **borne** possible sur l'objectif. Pour un primal de maximisation, il donne la meilleure borne supérieure.
 
+### D'où vient le dual : construire une borne
+
+Le cours part de $\min Z = 5x_1 + 6x_2$ avec $2x_1 + 3x_2 \ge 10$ $(C_1)$, $x_1 + x_2 \ge 5$ $(C_2)$ et $x_1, x_2 \ge 0$. Le point $(2, 3)$ est réalisable et donne $Z = 28$. Dans un min, un point réalisable donne une borne **supérieure** : $Z^* \le 28$.
+
+Pour savoir combien on peut espérer gagner, on veut une borne **inférieure**. Combine les contraintes pour que chaque coefficient reste au plus égal à celui de $Z$ :
+
+- $C_1$ seule : $5x_1 + 6x_2 \ge 2x_1 + 3x_2 \ge 10$, donc $Z^* \ge 10$.
+- $C_1 + C_2$ : $5x_1 + 6x_2 \ge 3x_1 + 4x_2 \ge 15$, donc $Z^* \ge 15$.
+- $C_1 + 3C_2$ : $5x_1 + 6x_2 = 5x_1 + 6x_2 \ge 10 + 15 = 25$, donc $Z^* \ge 25$.
+
+L'optimum est entre 25 et 28. Le dual, c'est exactement cette recherche. Il trouve les multiplicateurs $y_1, y_2 \ge 0$ qui donnent la **meilleure** borne $10y_1 + 5y_2$, avec $2y_1 + y_2 \le 5$ et $3y_1 + y_2 \le 6$.
+
+<details><summary>Vérifie-toi : pourquoi chaque coefficient de la combinaison doit-il rester au plus égal à celui de Z ?</summary>
+
+Parce que $x_1, x_2 \ge 0$. Si $2y_1 + y_2 \le 5$, alors $(2y_1 + y_2)x_1 \le 5x_1$. En ajoutant les deux colonnes, la combinaison reste $\le Z$, donc son second membre aussi.
+
+</details>
+
 ### Règles de dualisation
 
-| Primal (max) | Dual (min) |
-| --- | --- |
-| coefficients de l'objectif $c_j$ | seconds membres des contraintes duales |
-| seconds membres $b_i$ | coefficients de l'objectif dual |
-| contrainte $i$ de type $\le$ | variable $y_i \ge 0$ |
-| contrainte $i$ de type $=$ | variable $y_i$ libre |
-| variable $x_j \ge 0$ | contrainte $j$ de type $\ge$ |
-| matrice $A$ | matrice transposée $A^T$ |
+Trois règles valent toujours. Le max devient un min et le min devient un max. Les coefficients $c_j$ de l'objectif deviennent les seconds membres du dual, et les $b_i$ deviennent l'objectif dual. La matrice est transposée : tu lis le primal par colonnes.
 
-Pour un primal de minimisation, les rôles du max et du min s'échangent, et les contraintes $\ge$ donnent $y_i \ge 0$.
+Le tableau du cours donne les signes. Lis-le de gauche à droite quand le primal est un max, et de droite à gauche quand c'est un min.
+
+| Maximisation | Minimisation |
+| --- | --- |
+| nombre de contraintes | nombre de variables |
+| nombre de variables | nombre de contraintes |
+| contrainte $=$ | variable quelconque (libre) |
+| contrainte $\le$ | variable $\ge 0$ |
+| contrainte $\ge$ | variable $\le 0$ |
+| variable quelconque | contrainte $=$ |
+| variable $\ge 0$ | contrainte $\ge$ |
+| variable $\le 0$ | contrainte $\le$ |
+
+Donc dans un max, une ligne $\le$ donne $y_i \ge 0$. Dans un min, une ligne $\ge$ donne $y_i \ge 0$. Ce sont les cas « naturels », et les autres signes suivent le tableau.
 
 ### Exemple : l'usine
 
@@ -62,13 +86,44 @@ Lecture : un kg de plus de matière $p$ vaut 20 D. Une heure de plus de machine 
 
 Cela permet de trouver la solution d'un problème à partir de l'autre.
 
+**Exemple du cours.** $\max Z = 15x_1 + 25x_2$ avec $x_1 + 3x_2 \le 96$ (1), $x_1 + x_2 \le 40$ (2), $7x_1 + 4x_2 \le 238$ (3) et $x_1, x_2 \ge 0$. L'optimum est $x_1 = 12$, $x_2 = 28$. Le dual est $\min W = 96y_1 + 40y_2 + 238y_3$ avec $y_1 + y_2 + 7y_3 \ge 15$, $3y_1 + y_2 + 4y_3 \ge 25$ et $y \ge 0$.
+
+- (1) donne $12 + 84 = 96$ et (2) donne $40$ : les deux sont saturées.
+- (3) donne $84 + 112 = 196 < 238$ : pas saturée, donc $y_3 = 0$.
+- $x_1 > 0$ et $x_2 > 0$, donc les deux contraintes duales sont des égalités : $y_1 + y_2 = 15$ et $3y_1 + y_2 = 25$.
+
+En soustrayant, $2y_1 = 10$, donc $y_1 = 5$ et $y_2 = 10$. Vérification : $W = 480 + 400 = 880$ et $Z = 180 + 700 = 880$.
+
+### Exemples du cours : une variable libre et une égalité
+
+**Primal max.** $\max Z = 3x_1 + x_2 - 2x_3$ avec $x_1 + 2x_2 \ge 10$, $3x_1 - x_2 + x_3 = 7$, $x_1 + 3x_3 \le 8$, $x_1$ quelconque, $x_2, x_3 \ge 0$. Lis le tableau de gauche à droite :
+
+- Les trois lignes $\ge$, $=$, $\le$ donnent $y_1 \le 0$, $y_2$ libre, $y_3 \ge 0$.
+- $x_1$ libre donne une égalité : $y_1 + 3y_2 + y_3 = 3$.
+- $x_2 \ge 0$ et $x_3 \ge 0$ donnent des lignes $\ge$ : $2y_1 - y_2 \ge 1$ et $y_2 + 3y_3 \ge -2$.
+- L'objectif est $\min W = 10y_1 + 7y_2 + 8y_3$.
+
+**Primal min.** Mêmes données avec $\min Z$. Lis le tableau de droite à gauche, et le dual est un max avec le même objectif et les mêmes membres de gauche :
+
+- Les lignes $\ge$, $=$, $\le$ d'un min donnent $y_1 \ge 0$, $y_2$ libre, $y_3 \le 0$.
+- $x_1$ libre donne toujours $y_1 + 3y_2 + y_3 = 3$.
+- $x_2, x_3 \ge 0$ donnent maintenant des lignes $\le$ : $2y_1 - y_2 \le 1$ et $y_2 + 3y_3 \le -2$.
+
+Sur la diapositive du cours pour cet exemple min, la dernière ligne de signes indique $y_1 = 0$, $y_2 \ge 0$, $y_3 \ge 0$. Le tableau donne $y_1 \ge 0$, $y_2$ libre, $y_3 \le 0$, donc vérifie cette ligne avec le tableau.
+
+<details><summary>Vérifie-toi : dans un primal min, une variable x ≤ 0. Quelle contrainte duale donne-t-elle ?</summary>
+
+Lis le tableau de droite à gauche : variable $\le 0$ côté min correspond à une contrainte $\ge$ côté max. La ligne duale de cette variable est donc $\ge c_j$.
+
+</details>
+
 ### Une contrainte $\ge$ dans un max
 
 Les problèmes d'examen mélangent souvent des contraintes $\le$ et $\ge$. Le tableau des règles plus haut attend un max avec des lignes $\le$. Commence donc par transformer chaque ligne $\ge$ en ligne $\le$ : multiplie-la par $-1$, second membre compris.
 
 Exemple de l'examen 2026 : $3x_1 + 2x_2 \ge 2690$ devient $-3x_1 - 2x_2 \le -2690$. Sa variable duale $y_3 \ge 0$ reçoit alors $-3$, $-2$ dans les contraintes duales et $-2690$ dans $W$.
 
-Les manuels donnent aussi un raccourci : dans un max, une ligne $\ge$ donne une variable $y_i \le 0$. On obtient le même dual. La transformation ci-dessus est plus sûre à l'examen, car tu n'utilises que le tableau du cours.
+Le tableau du cours donne aussi une règle directe : dans un max, une ligne $\ge$ donne une variable $y_i \le 0$. Les deux façons mènent au même dual, avec $y_i$ remplacé par $-y_i$. Utilise celle qu'attend ton examen, sans les mélanger dans une même réponse.
 
 <details><summary>Vérifie-toi : max Z = 2x1 + x2 avec x1 + x2 ≥ 3. Que devient la ligne avant de passer au dual ?</summary>
 
@@ -126,7 +181,7 @@ La première donne $y_2 = 4 - 2y_1$. Alors $y_1 + 12 - 6y_1 = 3$, donc $5y_1 = 9
 
 - **Oublier d'échanger max et min.** Un primal max donne toujours un dual min, et inversement.
 - **Mal transposer la matrice.** Le coefficient de $x_j$ dans la ligne $i$ devient le coefficient de $y_i$ dans la ligne duale $j$. Lis le primal par colonnes.
-- **Garder une ligne $\ge$ telle quelle dans un max.** Multiplie-la d'abord par $-1$, sinon les signes du dual seront faux.
+- **Garder une ligne $\ge$ telle quelle dans un max avec $y_i \ge 0$.** Multiplie-la d'abord par $-1$, ou donne-lui $y_i \le 0$ comme le dit le tableau du cours.
 - **Oublier le signe moins sur $b$ après la transformation.** $-x_1 - x_2 \le -6$ met $-6y_3$ dans $W$, pas $+6y_3$.
 - **Poser $y_i = 0$ pour une contrainte saturée.** Seule une contrainte avec un écart $> 0$ impose $y_i = 0$. Une contrainte saturée a souvent $y_i > 0$.
 - **Ne pas vérifier $W = Z$.** Cette vérification d'une ligne attrape la plupart des erreurs.
@@ -342,6 +397,18 @@ A: Pose $y_i = 0$ pour chaque contrainte avec un écart, écris les lignes duale
 Q: Où lis-tu $y_i$ dans le tableau final d'un max avec des lignes $\le$ ?
 A: Dans la ligne $Z_j$ sous l'écart $s_i$. Le $C_j - Z_j$ à cet endroit vaut $-y_i$.
 
+Q: Dans le tableau du cours, que donne une contrainte $\ge$ d'un max dans le dual ?
+A: Une variable duale $y_i \le 0$. Tu peux aussi multiplier la ligne par $-1$ d'abord et garder $y_i \ge 0$.
+
+Q: Que donne une variable libre du primal dans le dual ?
+A: Une contrainte d'égalité dans le dual.
+
+Q: Comment le cours construit-il une borne inférieure pour $\min Z = 5x_1 + 6x_2$ avec $2x_1 + 3x_2 \ge 10$ et $x_1 + x_2 \ge 5$ ?
+A: On combine les lignes pour que chaque coefficient reste au plus égal à celui de $Z$ : $C_1 + 3C_2$ donne $Z \ge 25$. Le dual cherche la meilleure combinaison de ce type.
+
+Q: Exemple du cours : $\max 15x_1 + 25x_2$ a son optimum en $(12, 28)$ et la ligne (3) n'est pas saturée. Quelle est la solution duale ?
+A: $y_3 = 0$, puis $y_1 + y_2 = 15$ et $3y_1 + y_2 = 25$, donc $y = (5, 10, 0)$ et $W = 880 = Z$.
+
 ## Quiz
 
 ### Le primal est un $\max$ avec trois contraintes $\le$ et deux variables. Combien de variables et de contraintes dans le dual ?
@@ -413,5 +480,21 @@ A: Dans la ligne $Z_j$ sous l'écart $s_i$. Le $C_j - Z_j$ à cet endroit vaut $
    $Z = 30 + 16 = 46$. La ligne (3) donne $6 + 8 = 14$, surplus 6, donc $y_3 = 0$. Les lignes (1) et (2) sont saturées. Les deux $x_j > 0$, donc $y_1 + 2y_2 = 5$ et $y_1 + y_2 = 4$. La soustraction donne $y_2 = 1$, puis $y_1 = 3$.
 
    Vérification : $W = 30 + 16 - 0 = 46 = Z$. Une unité de plus de la ressource (1) vaut 3, une de plus de la ressource (2) vaut 1, et le minimum (3) vaut 0.
+
+   </details>
+
+5. Exercice du cours. $\min Z = 2x_1 + 5x_2 + 3x_3$ avec $x_1 \ge 10$ (1), $x_2 \ge 15$ (2), $x_1 + 2x_2 + x_3 \ge 60$ (3), $2x_1 + x_2 + 2x_3 \ge 95$ (4) et $x_1, x_2, x_3 \ge 0$. Donne le dual (D), résous-le par le simplexe, puis déduis l'optimum de (P).
+   <details><summary>Solution</summary>
+
+   Un min avec des lignes $\ge$ donne un max avec des lignes $\le$ et $y \ge 0$. Lis les colonnes de $x_1$, $x_2$, $x_3$ : $\max W = 10y_1 + 15y_2 + 60y_3 + 95y_4$ avec $y_1 + y_3 + 2y_4 \le 2$, $y_2 + 2y_3 + y_4 \le 5$, $y_3 + 2y_4 \le 3$ et $y \ge 0$.
+
+   Ajoute les écarts $s_1, s_2, s_3$. La première base est $s_1 = 2$, $s_2 = 5$, $s_3 = 3$, et $C_j - Z_j$ vaut $10, 15, 60, 95$ sous $y_1$ à $y_4$.
+
+   - Itération 1 : $y_4$ entre avec 95. Rapports $2/2 = 1$, $5/1 = 5$, $3/2 = 1{,}5$ : $s_1$ sort. $y_4 = 1$, $W = 95$.
+   - Itération 2 : $C_j - Z_j$ vaut $-75/2$, $15$, $25/2$, $0$. $y_2$ entre avec 15. Seule la ligne $s_2$ a un coefficient positif, rapport $4/1$ : $s_2$ sort. $y_2 = 4$, $W = 155$.
+
+   La dernière ligne vaut $-30, 0, -10, 0$ sous $y_1$ à $y_4$ et $-40, -15, 0$ sous $s_1, s_2, s_3$. Rien n'est positif, donc $y = (0, 4, 0, 1)$ avec $W = 155$.
+
+   Les valeurs du primal se lisent sous les écarts, comme moins $C_j - Z_j$ : $x_1 = 40$, $x_2 = 15$, $x_3 = 0$. Vérification : $Z = 80 + 75 = 155 = W$. Les lignes (2) et (4) sont saturées ($15$ et $80 + 15 = 95$), ce qui colle avec $y_2, y_4 > 0$.
 
    </details>
