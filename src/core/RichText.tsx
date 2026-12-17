@@ -6,13 +6,20 @@ import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
 import { visuals } from '../visuals';
 import { Diagram } from './Diagram';
+import { GraphFigure } from './GraphFigure';
+import { MarkdownSteps } from './StepThrough';
 
-// ```mermaid blocks become diagrams; everything else renders as normal Markdown.
+const renderText = (md: string) => <RichText>{md}</RichText>;
+
+// ```mermaid blocks become diagrams, ```graph blocks become drawn graphs and networks,
+// ```steps blocks become Markdown shown one step at a time; everything else renders as normal Markdown.
 const components: Components = {
   pre({ children, ...rest }) {
     const child = Array.isArray(children) ? children[0] : children;
     const props = (child as { props?: { className?: string; children?: unknown } })?.props;
     if (props?.className === 'language-mermaid') return <Diagram code={String(props.children).trim()} />;
+    if (props?.className === 'language-graph') return <GraphFigure source={String(props.children)} renderText={renderText} />;
+    if (props?.className === 'language-steps') return <MarkdownSteps source={String(props.children)} render={renderText} />;
     return <pre {...rest}>{children}</pre>;
   },
   // <visual name="paper-race"></visual> embeds an interactive visual from src/visuals/.

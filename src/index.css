@@ -281,6 +281,65 @@ code, pre { font-family: var(--font-code); }
 .runner-looks { min-width: 84px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .visual-result { margin: 4px 0 0; font-weight: 700; font-size: 1.05rem; min-height: 1.5em; }
 
+/* Drawn graphs and networks (```graph blocks) and the step-by-step frame around them */
+.graph-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; font-family: var(--font-ui); }
+.graph-svg text { font-variant-numeric: tabular-nums; }
+.g-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.g-arrow { fill: var(--ink); opacity: 0.7; }
+.g-edge.t-done .g-line { stroke: var(--blue); stroke-width: 4.5; opacity: 1; }
+.g-edge.t-done .g-arrow { fill: var(--blue); opacity: 1; }
+.g-edge.t-good .g-line { stroke: var(--success); stroke-width: 4.5; opacity: 1; }
+.g-edge.t-good .g-arrow { fill: var(--success); opacity: 1; }
+.g-edge.t-bad .g-line { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: 7 6; opacity: 1; }
+.g-edge.t-bad .g-arrow { fill: var(--danger); opacity: 1; }
+.g-edge.t-dim, .g-weight.t-dim, .g-node.t-dim { opacity: 0.28; }
+.g-edge .g-mark { fill: none; stroke: var(--highlight); stroke-width: 16; stroke-linecap: round; opacity: 0.55; }
+.g-node .g-mark { fill: var(--highlight); opacity: 0.6; }
+.g-shape { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.g-stand { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.g-id { fill: var(--ink); font-weight: 700; }
+.g-sub { fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.g-node.t-done .g-shape { fill: var(--blue); stroke: var(--blue); }
+.g-node.t-good .g-shape { fill: var(--success); stroke: var(--success); }
+.g-node.t-done .g-id, .g-node.t-good .g-id { fill: var(--on-accent); }
+.g-node.t-bad .g-shape { stroke: var(--danger); stroke-width: 3; stroke-dasharray: 5 4; }
+.g-node.t-bad .g-id { fill: var(--danger); }
+.g-weight rect, .g-note rect, .g-port rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+.g-weight text, .g-note text, .g-port text { fill: var(--ink); font-weight: 700; }
+.g-weight.t-done rect { stroke: var(--blue); }
+.g-weight.t-done text { fill: var(--blue); }
+.g-weight.t-bad text { fill: var(--danger); }
+.g-note rect { fill: var(--paper); }
+.g-note.changed rect, .g-port.changed rect { fill: var(--highlight); stroke: var(--highlight); }
+.g-note.changed text, .g-port.changed text { fill: var(--highlight-ink); }
+.g-port.t-good rect { fill: var(--success); stroke: var(--success); }
+.g-port.t-done rect { fill: var(--blue); stroke: var(--blue); }
+.g-port.t-bad rect { fill: var(--danger); stroke: var(--danger); }
+.g-port.t-good text, .g-port.t-done text, .g-port.t-bad text { fill: var(--on-accent); }
+.g-port.changed.t-good rect, .g-port.changed.t-done rect, .g-port.changed.t-bad rect { stroke: var(--highlight); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .g-shape, .g-line, .g-arrow, .g-port rect, .g-note rect { transition: fill 0.25s, stroke 0.25s, stroke-width 0.25s, opacity 0.25s; }
+  .g-mark { animation: g-mark-in 0.35s ease-out both; }
+}
+@keyframes g-mark-in { from { opacity: 0; } }
+.stepper:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.stepper-body { overflow-x: auto; }
+.stepper-body > :first-child { margin-top: 0; }
+.stepper-caption { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; min-height: 4.4em; text-align: left; color: var(--ink); font-size: 1rem; }
+.graph-still .stepper-caption { min-height: 0; color: var(--muted); }
+.stepper-count { font-size: 0.85rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stepper-text p { margin: 0; }
+.stepper-text p + p { margin-top: 6px; }
+.stepper-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stepper-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.stepper-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.stepper-dot { position: relative; width: 16px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.stepper-dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 4px; background: var(--rule); transform: translate(-50%, -50%); }
+.stepper-dot.seen::before { background: var(--muted); }
+.stepper-dot.on::before { width: 13px; background: var(--blue); }
+.stepper .chip:disabled { opacity: 0.45; cursor: default; }
+.stepper .go { min-width: 8em; }
+
 .dots { display: grid; grid-template-columns: repeat(var(--n), 20px); gap: 5px; margin: 0 0 16px; }
 .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--rule); }
 .dot-on { background: var(--blue); }

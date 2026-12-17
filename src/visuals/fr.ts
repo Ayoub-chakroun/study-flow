@@ -15,6 +15,13 @@ export const frVisuals: Record<string, string> = {
   'Step {n} of {total}.': 'Étape {n} sur {total}.',
   'Step {n} of {total}:': 'Étape {n} sur {total} :',
 
+  // Drawn graphs and step-by-step examples in lessons (```graph and ```steps blocks)
+  'Step {n} of {total}': 'Étape {n} sur {total}',
+  'Start again': 'Recommencer',
+  'Worked example, step by step': 'Exemple résolu, étape par étape',
+  'Graph with {n} vertices and {m} edges': 'Graphe à {n} sommets et {m} arêtes',
+  'Graph lines not understood:': 'Lignes du graphe non comprises :',
+
   // A* (artificial intelligence)
   'Weighted graph used for the A star example': "Graphe pondéré de l'exemple A*",
   'Pick {node}: f = {g} + {h} = {f}, the lowest in Open.': 'On prend {node} : f = {g} + {h} = {f}, le plus petit dans Ouvert.',
