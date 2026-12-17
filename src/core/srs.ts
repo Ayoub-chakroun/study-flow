@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { DefaultScheduler, Rating } from 'ts-fsrs';
 import { config } from './config';
 import { content } from './content';
-import { getProgress, localDay, updateProgress, type Progress } from './progress';
+import { examDateOf, getProgress, localDay, updateProgress, type Progress } from './progress';
 import type { Card } from '../types';
 
 /**
@@ -88,6 +88,15 @@ export function buildDeck(scope: Scope, p: Progress = getProgress(), now = new D
   }
   due.sort((a, b) => a.dueAt - b.dueAt);
   const room = scope.topic ? fresh.length : Math.max(0, (p.settings.newPerDay ?? config.review.newPerDay) - newToday(p));
+  // Across everything, new cards from courses with an exam coming up go first,
+  // and other lessons add only a few a day, so they never push exam work down.
+  const exam = new Set(content.subjects.filter((s) => (examDateOf(p, s) ?? '') >= localDay()).flatMap((s) => s.topics));
+  if (!scope.topic && !scope.subject && exam.size > 0) {
+    const other = fresh.filter((c) => !exam.has(c.topicId));
+    const otherToday = p.log.filter((l) => l.n && localDay(new Date(l.t)) === localDay() && !exam.has(l.k.split(':')[0])).length;
+    const mine = fresh.filter((c) => exam.has(c.topicId)).concat(other.slice(0, Math.max(0, config.review.newOtherPerDay - otherToday)));
+    return { due, fresh: mine.slice(0, room), freshWaiting: fresh.length };
+  }
   return { due, fresh: fresh.slice(0, room), freshWaiting: fresh.length };
 }
 
