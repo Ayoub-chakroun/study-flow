@@ -397,6 +397,8 @@ code, pre { font-family: var(--font-code); }
   min-height: 220px; padding: 24px 22px; margin-bottom: 18px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 2px 0 var(--rule);
 }
+/* Show answer is as wide as the card above it. */
+.flashcard + .big-button { max-width: none; }
 .flashcard-topic { display: block; margin-bottom: 10px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .flashcard-front { font-size: 1.2rem; font-weight: 600; }
 .flashcard-front p, .flashcard-back p { margin: 0 0 8px; }
@@ -423,7 +425,7 @@ code, pre { font-family: var(--font-code); }
 .lesson-cta .explain { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .explain-title { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 8px; }
 .explain-actions { display: flex; align-items: center; gap: 16px; }
-.sources-quiet { margin: 16px 0 0; }
+.sources.sources-quiet { margin: 24px 0 0; }
 .sources-quiet summary { list-style: none; display: inline; font-size: 0.88rem; }
 .sources-quiet summary::-webkit-details-marker { display: none; }
 
