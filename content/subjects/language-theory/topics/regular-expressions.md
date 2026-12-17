@@ -100,7 +100,7 @@ The lemma only proves **non**-regularity. To prove a language **is** regular, gi
 
 ### Later in the course: from an automaton to an ER
 
-Kleene's theorem links the two descriptions: a language is regular iff a finite automaton recognises it. To go from an automaton to an ER, write one equation per state ($L_i = aL_j + \dots$, plus $\varepsilon$ if the state is final) and solve with **Arden's rule**: the solution of $L = aL + b$ is $L = a^*b$.
+Kleene's theorem links the two descriptions: a language is regular iff a finite automaton recognises it. To go from an automaton to an ER, write one equation per state: $L_i = aL_j + \dots$, plus $\varepsilon$ if the state is final. Then solve with **Arden's rule**: the solution of $L = aL + b$ is $L = a^*b$.
 
 ### Counting with expressions
 

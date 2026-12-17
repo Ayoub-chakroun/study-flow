@@ -23,7 +23,7 @@ Un **ensemble** est une collection d'objets sans répétition. Il y a trois faç
 | Compréhension | Donner une propriété | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ |
 | Induction | Éléments de base plus une règle | $\mathbb{N} = \{0;\ x \in \mathbb{N} \Rightarrow x + 1 \in \mathbb{N}\}$ |
 
-Avec $A = \{a, b\}$, $B = \{a, c\}$ et $\Omega = \{a, b, c\}$ : $A \cap B = \{a\}$, $A - B = \{b\}$, $\overline{A} = \{c\}$, $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. L'**ensemble des parties** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ est l'ensemble de tous les sous-ensembles.
+Prenons $A = \{a, b\}$, $B = \{a, c\}$ et $\Omega = \{a, b, c\}$. Alors $A \cap B = \{a\}$, $A - B = \{b\}$ et $\overline{A} = \{c\}$. Aussi $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. L'**ensemble des parties** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ est l'ensemble de tous les sous-ensembles.
 
 Cardinalité : $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ et $\text{card}(2^A) = 2^{\text{card}(A)}$. Les langages peuvent se définir des trois mêmes façons.
 
@@ -63,10 +63,40 @@ Chacune des 2 positions a 3 choix, donc $3 \times 3 = 9$ mots.
 
 </details>
 
+### Identités utiles
+
+| Identité | Pourquoi |
+| --- | --- |
+| $\emptyset . L = L . \emptyset = \emptyset$ | Aucun mot à coller à gauche ou à droite |
+| $\{\varepsilon\} . L = L$ | Coller le mot vide ne change rien |
+| $\emptyset^* = \{\varepsilon\}$ | $L^0 = \{\varepsilon\}$ est toujours dans l'étoile |
+| $\{\varepsilon\}^* = \{\varepsilon\}$ | Coller des mots vides donne le mot vide |
+| $L^+ = L . L^*$ | Au moins un mot de $L$, puis un nombre quelconque |
+| $\varepsilon \in L^+$ ssi $\varepsilon \in L$ | On n'obtient $\varepsilon$ qu'en collant $\varepsilon$ |
+
+### Exemple d'examen : produit, puissance et étoile
+
+**Énoncé.** Soit $L = \{a, ab\}$ sur $X = \{a, b\}$. Calcule $L^2$, liste les mots de $L^*$ de longueur au plus 3, puis dis si $ba$ et $abb$ sont dans $L^*$.
+
+1. $L^2 = L . L$. On colle chaque mot à chaque mot : $a.a = aa$, $a.ab = aab$, $ab.a = aba$, $ab.ab = abab$. Donc $L^2 = \{aa, aab, aba, abab\}$.
+2. $L^*$ jusqu'à la longueur 3. La longueur 0 donne $\varepsilon$. Puis $a$ et $ab$ viennent de $L$, $aa$ de $L^2$, et $aaa$, $aab$, $aba$ en collant un troisième bloc. La liste est $\varepsilon, a, aa, ab, aaa, aab, aba$.
+3. $ba \notin L^*$. Chaque mot de $L$ commence par $a$, donc chaque mot non vide de $L^*$ commence par $a$.
+4. $abb \notin L^*$. Chaque $b$ vient d'un bloc $ab$, donc un $b$ suit toujours un $a$. Le deuxième $b$ suit un $b$.
+
+Pour prouver qu'un mot **est** dans $L^*$, découpe-le en blocs de $L$. Pour prouver qu'il **n'y est pas**, trouve une propriété que chaque bloc garde.
+
+<details><summary>Vérifie-toi : combien de mots a {a, aa}^2 ?</summary>
+
+Trois : $aa$, $aaa$ et $aaaa$. $a.aa$ et $aa.a$ donnent tous deux $aaa$, donc le compte n'est pas $2 \times 2$.
+
+</details>
+
 ### Erreurs fréquentes
 
 - Confondre $\varepsilon$ (le mot vide) avec $\emptyset$ (aucun mot). $\{\varepsilon\}$ a un mot, $\emptyset$ n'en a aucun.
 - Croire que $L_1 . L_2 = L_2 . L_1$. L'ordre compte.
+- Prendre $\text{card}(L_1 . L_2) = \text{card}(L_1) \times \text{card}(L_2)$ à chaque fois. Deux couples peuvent donner le même mot.
+- Écrire $\emptyset^* = \emptyset$. En fait $\emptyset^* = \{\varepsilon\}$.
 
 ## Learn (beginner)
 
@@ -151,6 +181,52 @@ Non. Par exemple $\{a\}.\{b\} = \{ab\}$ mais $\{b\}.\{a\} = \{ba\}$.
 
 Un alphabet donne des symboles, un mot en est une rangée finie, et un langage est un ensemble de mots. Les langages se combinent par union, produit et étoile.
 
+### Méthode pour l'examen : calculer un produit, une puissance ou une étoile
+
+1. Produit $L_1 . L_2$ : fais une grille, les mots de $L_1$ à gauche et les mots de $L_2$ en haut. Remplis chaque case avec le mot de gauche puis celui du haut.
+2. Supprime les mots répétés. La réponse est un ensemble.
+3. Puissance $L^2$ : le produit $L . L$. $L^3$ est $L^2 . L$.
+4. Étoile $L^*$ : écris d'abord $\varepsilon$, puis les mots de $L$, puis $L^2$, et arrête-toi à la longueur demandée.
+
+### Méthode pour l'examen : un mot est-il dans $L^*$ ?
+
+1. Essaie de découper le mot en morceaux qui sont tous des mots de $L$. Si ça marche, écris le découpage, comme $ba \mid a$.
+2. Si aucun découpage ne marche, trouve ce que chaque mot de $L$ garde, comme « commence par $a$ » ou « finit par $a$ ».
+3. Montre que le mot casse cette règle. C'est ta preuve.
+
+### Exercice type examen, résolu lentement
+
+**Énoncé.** Sur $X = \{a, b\}$, soient $L_1 = \{a, ba\}$ et $L_2 = \{\varepsilon, a\}$.
+
+1. Calcule $L_1 \cup L_2$ et $L_1 \cap L_2$.
+2. Calcule $L_1 . L_2$ et $L_2 . L_1$. Sont-ils égaux ?
+3. Calcule $L_1^2$.
+4. Les mots $baa$, $aab$ et $bba$ sont-ils dans $L_1^*$ ?
+
+**Question 1.** On réunit les deux listes : $L_1 \cup L_2 = \{\varepsilon, a, ba\}$. Seul $a$ est dans les deux : $L_1 \cap L_2 = \{a\}$.
+
+**Question 2.** Grille de $L_1 . L_2$ : $a.\varepsilon = a$, $a.a = aa$, $ba.\varepsilon = ba$, $ba.a = baa$. Donc $L_1 . L_2 = \{a, aa, ba, baa\}$.
+
+Grille de $L_2 . L_1$ : $\varepsilon.a = a$, $\varepsilon.ba = ba$, $a.a = aa$, $a.ba = aba$. Donc $L_2 . L_1 = \{a, aa, ba, aba\}$.
+
+Ils ne sont pas égaux : $baa$ est dans le premier, $aba$ dans le second. Le produit n'est pas commutatif.
+
+**Question 3.** $L_1^2 = L_1 . L_1$ : $a.a = aa$, $a.ba = aba$, $ba.a = baa$, $ba.ba = baba$. Donc $L_1^2 = \{aa, aba, baa, baba\}$.
+
+**Question 4.**
+
+- $baa$ : on le découpe en $ba \mid a$. Les deux morceaux sont dans $L_1$, donc oui.
+- $aab$ : les deux mots de $L_1$ finissent par $a$, donc chaque mot non vide de $L_1^*$ finit par $a$. $aab$ finit par $b$, donc non.
+- $bba$ : dans $L_1$, chaque $b$ est suivi directement d'un $a$. Ici le premier $b$ est suivi d'un $b$, donc non.
+
+### À retenir
+
+- Un langage est un ensemble : pas de répétition, l'ordre de la liste ne compte pas.
+- $L_1 . L_2$ colle le mot de gauche puis celui de droite. Les inverser peut changer le résultat.
+- $L^*$ contient toujours $\varepsilon$, même si $L$ ne le contient pas.
+- $\emptyset^* = \{\varepsilon\}$, mais $\emptyset . L = \emptyset$.
+- Pour montrer qu'un mot est dans $L^*$, donne le découpage. Pour montrer qu'il n'y est pas, donne la règle qu'il casse.
+
 ## Key points
 
 - Alphabet : ensemble fini de symboles. Mot : suite finie de symboles. $\varepsilon$ est le mot vide.
@@ -195,6 +271,21 @@ A: $\emptyset$ n'a aucun mot. $\{\varepsilon\}$ a exactement un mot, le mot vide
 Q: Préfixes propres de $babb$ ?
 A: b, ba, bab (tous les préfixes sauf le mot entier).
 
+Q: Que vaut $\emptyset^*$ ?
+A: $\{\varepsilon\}$, car $L^0 = \{\varepsilon\}$ est toujours dans l'étoile.
+
+Q: $L^+$ écrit avec $L^*$ ? Quand a-t-on $\varepsilon \in L^+$ ?
+A: $L^+ = L . L^*$. $\varepsilon \in L^+$ seulement si $\varepsilon \in L$.
+
+Q: Combien de mots a $\{a, aa\}^2$ ?
+A: Trois : $aa$, $aaa$, $aaaa$. Deux couples différents donnent $aaa$.
+
+Q: $ba$ est-il dans $\{a, ab\}^*$ ?
+A: Non. Chaque mot de $\{a, ab\}$ commence par $a$, donc chaque mot non vide de l'étoile aussi.
+
+Q: Palindromes de longueur 3 sur $\{a, b\}$ ?
+A: $aaa$, $aba$, $bab$, $bbb$.
+
 ## Quiz
 
 ### Que vaut $\lvert ababac\rvert_a$ ?
@@ -233,5 +324,41 @@ A: b, ba, bab (tous les préfixes sauf le mot entier).
    <details><summary>Solution</summary>
 
    Préfixes : a, ab, abc. Suffixes : c, bc, abc. Miroir : $cba$.
+
+   </details>
+3. Soit $L = \{a, bb\}$. Liste les mots de $L^*$ de longueur au plus 4.
+   <details><summary>Solution</summary>
+
+   Longueur 0 : $\varepsilon$. Longueur 1 : $a$. Longueur 2 : $aa$, $bb$. Longueur 3 : $aaa$, $abb$, $bba$. Longueur 4 : $aaaa$, $aabb$, $abba$, $bbaa$, $bbbb$.
+
+   Vérification : dans chaque mot, les $b$ vont par deux, car $bb$ est le seul bloc qui contient un $b$.
+
+   </details>
+4. Sur $X = \{a, b\}$, combien de mots ont exactement la longueur 3 ? Combien ont une longueur au plus 2 ?
+   <details><summary>Solution</summary>
+
+   Longueur 3 : chacune des 3 positions a 2 choix, donc $2^3 = 8$ mots.
+
+   Longueur au plus 2 : $1 + 2 + 4 = 7$ mots, à savoir $\varepsilon$, $a$, $b$, $aa$, $ab$, $ba$, $bb$.
+
+   </details>
+5. Soient $L_1 = \{a, b\}$, $L_2 = \{ab\}$ et $L_3 = \{\varepsilon, b\}$. Calcule $(L_1 \cup L_2) . L_3$ et $L_3 . (L_1 \cup L_2)$.
+   <details><summary>Solution</summary>
+
+   $L_1 \cup L_2 = \{a, b, ab\}$.
+
+   $(L_1 \cup L_2) . L_3 = \{a, b, ab, ab, bb, abb\} = \{a, b, ab, bb, abb\}$. Le mot $ab$ apparaît deux fois dans la grille mais une seule fois dans l'ensemble.
+
+   $L_3 . (L_1 \cup L_2) = \{a, b, ab, ba, bb, bab\}$.
+
+   Les deux résultats diffèrent ($ba$, $bab$ contre $abb$), donc l'ordre du produit compte.
+
+   </details>
+6. Écris par compréhension le langage des mots sur $\{a, b\}$ qui ont autant de $a$ que de $b$. Donne quatre de ses mots.
+   <details><summary>Solution</summary>
+
+   $L = \{w \in \{a, b\}^* \mid \lvert w\rvert_a = \lvert w\rvert_b\}$.
+
+   Quatre mots : $\varepsilon$, $ab$, $ba$, $aabb$. Note que $\varepsilon$ appartient à $L$ : il a zéro $a$ et zéro $b$.
 
    </details>

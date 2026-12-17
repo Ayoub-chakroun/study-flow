@@ -26,7 +26,7 @@ Several arrows between the same two states can be merged into one arrow with sta
 
 ### Transition table
 
-When at most one arrow labelled $s$ leaves each state, you can write the diagram as a table: one row per state, one column per symbol, plus a column **FIN** (end of word). A missing arrow is written ERREUR. In FIN, a final state gets ACCEPTE and the others ERREUR.
+When at most one arrow labelled $s$ leaves each state, you can write the diagram as a table. It has one row per state, one column per symbol, and a column **FIN** (end of word). A missing arrow is written ERREUR. In FIN, a final state gets ACCEPTE and the others ERREUR.
 
 Course example: an **identifier** is a letter followed by letters or digits. States 1 (initial), 2 (error), 3 (final).
 
@@ -46,7 +46,7 @@ Course example: an **identifier** is a letter followed by letters or digits. Sta
 | **Non ambigu** (unambiguous) | **at most one** transition labelled $s$ leaves $e$ |
 | **Déterministe** | complete **and** unambiguous: **exactly one** |
 
-To make an unambiguous diagram complete, add a **sink state** (état poubelle): a non-final state that loops to itself on every symbol, and send every missing transition to it.
+To make an unambiguous diagram complete, add a **sink state** (état poubelle). It is a non-final state that loops to itself on every symbol. Send every missing transition to it.
 
 <figure class="fig">
 <svg viewBox="0 0 340 362" role="img" aria-label="Automaton with a trash state 4">
@@ -95,7 +95,15 @@ A **deterministic finite automaton** (AFD) is a 5-tuple $M = (S, \Sigma, \delta,
 - $\iota \in S$: the initial state;
 - $F \subseteq S$: the final states.
 
-Course example: $(\{A, B, C\}, \{a, b, c\}, \delta, A, \{A, B\})$ with $\delta(A, a) = B$, $\delta(A, b) = C$, $\delta(A, c) = A$, $\delta(B, a) = A$, $\delta(B, b) = B$, $\delta(B, c) = C$, $\delta(C, a) = A$, $\delta(C, b) = B$, $\delta(C, c) = C$. You can also write $\delta$ as a set of pairs: $\{((A, a), B), ((A, b), C), \dots\}$.
+Course example: $(\{A, B, C\}, \{a, b, c\}, \delta, A, \{A, B\})$. Its transitions are in this table.
+
+| $\delta$ | a | b | c |
+| --- | --- | --- | --- |
+| A | B | C | A |
+| B | A | B | C |
+| C | A | B | C |
+
+You can also write $\delta$ as a set of pairs: $\{((A, a), B), ((A, b), C), \dots\}$.
 
 ### Accepting a word
 

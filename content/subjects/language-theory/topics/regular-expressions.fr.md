@@ -94,7 +94,7 @@ Le lemme ne prouve que la **non**-régularité. Pour prouver qu'un langage **est
 
 ### Plus tard dans le cours : d'un automate à une ER
 
-Le théorème de Kleene relie les deux descriptions : un langage est régulier si et seulement si un automate fini le reconnaît. Pour passer d'un automate à une ER, on écrit une équation par état ($L_i = aL_j + \dots$, plus $\varepsilon$ si l'état est final) et on résout avec le **lemme d'Arden** : la solution de $L = aL + b$ est $L = a^*b$.
+Le théorème de Kleene relie les deux descriptions : un langage est régulier si et seulement si un automate fini le reconnaît. Pour passer d'un automate à une ER, on écrit une équation par état : $L_i = aL_j + \dots$, plus $\varepsilon$ si l'état est final. Puis on résout avec le **lemme d'Arden** : la solution de $L = aL + b$ est $L = a^*b$.
 
 ### Compter avec les expressions
 
