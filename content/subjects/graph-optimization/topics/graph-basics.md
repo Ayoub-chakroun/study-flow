@@ -161,6 +161,8 @@ No. The vertex of degree 4 is linked to all 4 others, so no vertex can have degr
 
 **Counting.** With $n$ labelled vertices and no loops, there are $n(n-1)/2$ possible edges, each present or not. So there are $2^{n(n-1)/2}$ undirected graphs. A directed graph has $n(n-1)$ possible arcs, so $2^{n(n-1)}$ graphs. For $n = 3$: 8 undirected and 64 directed.
 
+**With loops.** If a vertex may be linked to itself, each of the $n$ loops is one more choice. That gives $2^{n^2}$ directed graphs and $2^{n(n+1)/2}$ undirected ones.
+
 **Graphs of states.** A puzzle becomes a graph: each **state** is a vertex, and each allowed move is an arc. Solving the puzzle means finding a path from the start state to the goal. TD 4 does this with two containers of 5 and 3 litres: a state is the pair of amounts, and you look for a path from $(0, 0)$ to a state holding 4 litres.
 
 **The ferryman (course chapter 1).** A ferryman must take a wolf, a goat and a cabbage across a river. His boat holds him and one of them. Left alone, the wolf eats the goat, and the goat eats the cabbage.
@@ -490,6 +492,15 @@ A: $2^{n(n-1)/2}$: each of the $n(n-1)/2$ pairs has an edge or not.
 Q: Ferryman, wolf, goat and cabbage: what is a state, and how many crossings does the shortest solution take?
 A: A state is who stands on the start bank. A BFS on the graph of allowed states gives 7 crossings.
 
+Q: Containers of 5 L and 3 L: how many operations, at least, to get 4 litres?
+A: 6, found by a BFS from $(0, 0)$: fill the 5 L, pour into the 3 L, empty the 3 L, pour again, fill the 5 L, top up the 3 L. The 5 L then holds 4 litres.
+
+Q: How many graphs are there on $n$ labelled vertices when loops are allowed?
+A: $2^{n^2}$ directed graphs and $2^{n(n+1)/2}$ undirected graphs.
+
+Q: In a group of 20 children, can 7 have exactly 3 friends, 9 exactly 4 and 4 exactly 5?
+A: No. The degrees would add up to $21 + 36 + 20 = 77$, an odd number, but the sum must be $2m$.
+
 ## Quiz
 
 ### In $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$, what is $d^+(1)$?
@@ -587,3 +598,77 @@ A: A state is who stands on the start bank. A BFS on the graph of allowed states
    The 11 people are not possible: the degrees would add up to $11 \times 3 = 33$, an odd number, but the sum must be $2m$.
 
    </details>
+
+7. TD 4, exercise 3. You want 4 litres from a barrel, with two unmarked containers of 5 L and 3 L. Model it as a graph and find the shortest way.
+   <details><summary>Solution</summary>
+
+   A state $(a, b)$ gives the litres in the 5 L container and in the 3 L one. An arc is one operation: fill a container from the barrel, empty it into the barrel, or pour one into the other until the first is empty or the second is full.
+
+   Run a BFS from $(0, 0)$ and write each state at its distance:
+
+   | Distance | New states |
+   | --- | --- |
+   | 0 | $(0, 0)$ |
+   | 1 | $(5, 0)$, $(0, 3)$ |
+   | 2 | $(2, 3)$, $(5, 3)$, $(3, 0)$ |
+   | 3 | $(2, 0)$, $(3, 3)$ |
+   | 4 | $(0, 2)$, $(5, 1)$ |
+   | 5 | $(5, 2)$, $(0, 1)$ |
+   | 6 | $(4, 3)$, $(1, 0)$ |
+
+   The first state with $a = 4$ is $(4, 3)$, at distance 6. Follow it back to the start:
+
+   - Fill the 5 L: $(5, 0)$.
+   - Pour the 5 L into the 3 L: $(2, 3)$.
+   - Empty the 3 L: $(2, 0)$.
+   - Pour the 5 L into the 3 L: $(0, 2)$.
+   - Fill the 5 L: $(5, 2)$.
+   - Top up the 3 L from the 5 L, so 1 litre moves: $(4, 3)$.
+
+   Six operations is the minimum, because a BFS gives distances. Emptying the 3 L at the end makes 7. Starting by filling the 3 L instead takes 8 operations to reach $(4, 0)$.
+
+   </details>
+
+8. TD 4, exercise 4. In an undirected graph $G = (X, U)$ with $m = |U|$, prove that $\sum_{x \in X} d(x) = 2m$. Then, in a group of 20 children, can 7 have exactly 3 friends, 9 exactly 4 and 4 exactly 5?
+   <details><summary>Solution</summary>
+
+   Count the pairs (vertex $x$, edge $u$) where $x$ is an end of $u$, in two ways. By vertex, $x$ is in $d(x)$ pairs, so the total is $\sum d(x)$. By edge, each edge has two ends, so the total is $2m$.
+
+   For the children, take one vertex per child and one edge per friendship, since a friendship goes both ways. The degrees would add up to $7 \times 3 + 9 \times 4 + 4 \times 5 = 21 + 36 + 20 = 77$.
+
+   77 is odd, but the sum must be $2m$, so the situation is impossible. Another way to see it: $7 + 4 = 11$ children would have an odd degree, and the number of odd vertices must be even.
+
+   </details>
+
+9. TD 4, exercise 5. Bridges join the islands of an archipelago, so you can go from any island to any other. An even number of bridges leaves each island. Translate this into graphs, then show that if one bridge closes for repairs, you can still go from any island to any other.
+   <details><summary>Solution</summary>
+
+   Islands are vertices and bridges are edges. Two islands may share several bridges, so it is a **multigraph**. The hypotheses say $G$ is connected and every degree is even. You must show that $G - e$ stays connected for every edge $e$.
+
+   Take an edge $e = \{A, B\}$ and suppose $G - e$ is not connected. Since $G$ was connected, $G - e$ has exactly two pieces, one with $A$ and one with $B$. Call $G_1$ the piece with $A$.
+
+   Removing $e$ lowers only the degrees of $A$ and $B$, by 1 each. In $G_1$, every degree is still even except the degree of $A$, which is now odd. So $G_1$ has exactly one odd vertex, but the handshake lemma says that number is even. This contradiction shows $G - e$ is connected.
+
+   Second proof, with Euler: connected with all degrees even means there is an Eulerian cycle. Write it so it ends with $e$: $A, S_1, \dots, S_k, B, A$. Remove that last edge, and the chain $A, S_1, \dots, S_k, B$ still passes through every island.
+
+   </details>
+
+10. TD 4, exercise 6. A directed graph has 8 vertices with successor lists A: F; B: A, C, E, F, G; C: E; D: H; E: A, B, F, H; F: H; G: C, D, E; H: D. Is it strongly connected? If not, give its strongly connected components and its reduced graph.
+    <details><summary>Solution</summary>
+
+    The graph has $1 + 5 + 1 + 1 + 4 + 1 + 3 + 1 = 17$ arcs. Predecessors, for the backward sets: A: B, E; B: E; C: B, G; D: G, H; E: B, C, G; F: A, B, E; G: B; H: D, E, F.
+
+    | Vertex | Forward set | Backward set | Component |
+    | --- | --- | --- | --- |
+    | B | all 8 vertices | $\{B, C, E, G\}$ | $\{B, C, E, G\}$ |
+    | A | $\{A, D, F, H\}$ | $\{A, B, C, E, G\}$ | $\{A\}$ |
+    | F | $\{D, F, H\}$ | $\{A, B, C, E, F, G\}$ | $\{F\}$ |
+    | D | $\{D, H\}$ | all 8 vertices | $\{D, H\}$ |
+
+    For B: B goes to A, C, E, F, G, then F to H and H to D, so it reaches everyone. Backwards, only E leads to B, then C and G lead to E, and B leads to G.
+
+    It is not strongly connected: from A you only reach F, H and D, never B. There are 4 components, and $4 + 1 + 1 + 2 = 8$ vertices, so every vertex is placed.
+
+    Reduced graph: BCEG $\to$ A, BCEG $\to$ F, BCEG $\to$ DH, A $\to$ F and F $\to$ DH. It has no circuit, like every reduced graph.
+
+    </details>

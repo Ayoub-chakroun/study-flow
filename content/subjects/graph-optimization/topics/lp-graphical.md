@@ -375,6 +375,9 @@ A: $(3, 1.5)$ with $Z = 21$.
 Q: Optimum of the artisan, max $30x_1 + 25x_2$?
 A: $(30, 20)$ with $Z = 1400$.
 
+Q: Course exercise on carton boxes: which plan maximises the sales?
+A: 600 boxes of type 1 and 3 600 of type 2, for 19 800 dollars. The assembly time and the staples are used up; the carton is not.
+
 ## Quiz
 
 ### What is $Z$ at $(2,3)$ for $Z = 50x_1 + 60x_2$?
@@ -461,5 +464,18 @@ A: $(30, 20)$ with $Z = 1400$.
    Corners: $(0, 0)$ 0, $(6, 0)$ 12, $(6, 1)$ 16, $(0, 4)$ 16. Two corners tie at 16.
 
    $Z = 2(x_1 + 2x_2)$, so the objective line is parallel to $x_1 + 2x_2 = 8$. Every point of the side from $(6, 1)$ to $(0, 4)$ gives $Z = 16$.
+
+   </details>
+
+6. Course exercise. A company has 10 000 m² of carton and makes two types of box. A box of type 1 or 2 needs 1 or 2 m² of carton and 2 or 3 minutes of assembly. Only 200 hours of work are available this week. A type 2 box needs four times as many staples as a type 1 box, and the staples can assemble at most 15 000 type 1 boxes. The boxes sell for 3 dollars and 5 dollars. Write the LP that maximises the sales, then solve it.
+   <details><summary>Solution</summary>
+
+   Let $x_1$ and $x_2$ be the numbers of boxes of each type. Turn the hours into minutes: $200 \times 60 = 12\,000$. Count the staples in "type 1 boxes": a type 2 box counts 4.
+
+   $\max Z = 3x_1 + 5x_2$ with $x_1 + 2x_2 \le 10\,000$ (carton), $2x_1 + 3x_2 \le 12\,000$ (time), $x_1 + 4x_2 \le 15\,000$ (staples) and $x_1, x_2 \ge 0$.
+
+   Corners of the region: $(0, 0)$ gives 0, $(6000, 0)$ gives 18 000, $(0, 3750)$ gives 18 750. Time and staples cross where $2x_1 + 3x_2 = 12\,000$ and $x_1 + 4x_2 = 15\,000$. Doubling the second and subtracting gives $5x_2 = 18\,000$, so $x_2 = 3600$ and $x_1 = 600$, with $Z = 1800 + 18\,000 = 19\,800$.
+
+   The best plan is 600 boxes of type 1 and 3 600 of type 2, for 19 800 dollars. The carton line never touches the region: at the optimum only $600 + 7200 = 7800$ m² are used.
 
    </details>

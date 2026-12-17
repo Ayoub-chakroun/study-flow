@@ -17,4 +17,6 @@ sources:
     url: https://drive.google.com/file/d/1dEAR9ZM6ZeJwDL1sR_yvuNuT1CirhOeT/view
   - title: TD 2 Graphe & Optimisation
     url: https://drive.google.com/file/d/1m1gtFZ-MnALTMrPB4VH7s_D-7YudiEtu/view
+  - title: Cours Graphe & Optimisation, partie 1 complète (programmation linéaire et dualité)
+    url: https://drive.google.com/file/d/1Q8wqZDDvJFvq77Oi8qYkEqpA0_EadCMe/view
 topics: [lp-modelling, lp-graphical, simplex, simplex-big-m, duality, graph-basics, graph-traversal, spanning-tree, shortest-path]

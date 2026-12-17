@@ -481,6 +481,9 @@ A: Not yet. It is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$
 Q: What does phase 1 of the two-phase method minimise, and what does $W > 0$ at its end mean?
 A: The sum of the artificial variables. $W > 0$ means there is no feasible solution.
 
+Q: TD 3 exercise 2, as changed in class: what is the maximum, and why is the answer not unique?
+A: $Z = 16$, at $(0, 1, 0, 1)$ and at $(0, 0, 0, 4)$. At the optimum the non-basic surplus $e_2$ has $C_j - Z_j = 0$.
+
 ## Quiz
 
 ### What do you add to $x_1 + 2x_2 \ge 40$?
@@ -563,5 +566,26 @@ A: The sum of the artificial variables. $W > 0$ means there is no feasible solut
    $x_1$ enters with $1 + M$ (tied with $x_2$, take the first). Ratios $2/1 = 2$ and $4/1 = 4$: $s_1$ leaves. New basis: $x_1 = 2$, $a_2 = 2$. The last row is $0, 0, -1 - M, -M, 0$, so nothing can improve.
 
    The table stops with $a_2 = 2 > 0$ in the basis, so there is no feasible solution. It makes sense: $x_1 + x_2$ cannot be at most 2 and at least 4.
+
+   </details>
+
+6. TD 3, exercise 2, as changed in class. Solve with the Big M method: $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4$, s.c. $x_1 + 3x_2 + 5x_3 + x_4 \le 4$, $4x_1 + 2x_2 - 2x_3 + x_4 \ge 3$, $2x_1 + 2x_3 - 2x_4 \le 5$, $x_2 - 4x_3 + x_4 \ge 1$, all $x_i \ge 0$.
+   <details><summary>Solution</summary>
+
+   Standard form: $x_1 + 3x_2 + 5x_3 + x_4 + s_1 = 4$, $4x_1 + 2x_2 - 2x_3 + x_4 - e_2 + a_2 = 3$, $2x_1 + 2x_3 - 2x_4 + s_3 = 5$ and $x_2 - 4x_3 + x_4 - e_4 + a_4 = 1$. The objective becomes $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4 - Ma_2 - Ma_4$.
+
+   First basis: $s_1 = 4$, $a_2 = 3$, $s_3 = 5$, $a_4 = 1$, so $Z = -4M$. The first $C_j - Z_j$ row is $1 + 4M$, $12 + 3M$, $15 - 6M$, $4 + 2M$ under $x_1$ to $x_4$, and $-M$ under $e_2$ and $e_4$.
+
+   - Iteration 1: $x_1$ enters, because $4M$ is the largest $M$ part. Ratios $4$, $3/4$ and $5/2$: $a_2$ leaves. Point $(3/4, 0, 0, 0)$, but $a_4 = 1$ is still in the basis.
+   - Iteration 2: $x_2$ enters with $23/2 + M$. Ratios $13/10$, $3/2$ and $1$: $a_4$ leaves. Point $(1/4, 1, 0, 0)$ with $Z = 49/4$. Both artificial variables are gone, so this point is feasible.
+   - Iteration 3: $x_3$ enters with $123/2$. Ratios $3/62$ (row $s_1$) and $1/6$ (row $x_1$): $s_1$ leaves. $Z = 472/31$, about 15.2.
+   - Iteration 4: $e_4$ enters with $49/31$. Ratios $3/10$ (row $x_3$) and $11/16$ (row $x_1$): $x_3$ leaves. Point $(1/10, 13/10, 0, 0)$ with $Z = 157/10$.
+   - Iteration 5: $x_4$ enters with $3/10$. Ratios $1$ (row $x_1$) and $13/3$ (row $x_2$): $x_1$ leaves. Point $(0, 1, 0, 1)$ with $Z = 16$.
+
+   The last row is $-3, 0, -5, 0, -4, 0, 0, 0, -M, -M$ under $x_1, x_2, x_3, x_4, s_1, e_2, s_3, e_4, a_2, a_4$. Nothing is positive, so $Z = 16$ is the maximum.
+
+   The non-basic $e_2$ has $C_j - Z_j = 0$, so there are several optimal solutions. Let $e_2$ enter: only the $x_2$ row has a positive entry, so $x_2$ leaves. That gives $(0, 0, 0, 4)$, also with $Z = 16$, and every point between the two is optimal.
+
+   Check without the table: 4 times the first constraint gives $4x_1 + 12x_2 + 20x_3 + 4x_4 \le 16$. Each coefficient of $Z$ is at most the matching one, and every $x_i \ge 0$, so $Z \le 16$. The point $(0, 1, 0, 1)$ gives $4$, $3$, $-2$ and $2$ in the four constraints, so it is feasible and reaches 16.
 
    </details>

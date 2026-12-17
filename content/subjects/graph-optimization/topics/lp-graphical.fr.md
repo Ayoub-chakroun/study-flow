@@ -369,6 +369,9 @@ A: $(3 ; 1{,}5)$ avec $Z = 21$.
 Q: Optimum de l'artisan, max $30x_1 + 25x_2$ ?
 A: $(30, 20)$ avec $Z = 1400$.
 
+Q: Exercice du cours sur les boîtes en carton : quel plan maximise le chiffre d'affaires ?
+A: 600 boîtes de type 1 et 3 600 de type 2, pour 19 800 dollars. Le temps d'assemblage et les agrafes sont épuisés, pas le carton.
+
 ## Quiz
 
 ### Que vaut $Z$ en $(2,3)$ pour $Z = 50x_1 + 60x_2$ ?
@@ -455,5 +458,18 @@ A: $(30, 20)$ avec $Z = 1400$.
    Sommets : $(0, 0)$ 0, $(6, 0)$ 12, $(6, 1)$ 16, $(0, 4)$ 16. Deux sommets sont à égalité à 16.
 
    $Z = 2(x_1 + 2x_2)$, donc la droite de l'objectif est parallèle à $x_1 + 2x_2 = 8$. Chaque point du côté qui va de $(6, 1)$ à $(0, 4)$ donne $Z = 16$.
+
+   </details>
+
+6. Exercice du cours. Une entreprise dispose de 10 000 m² de carton et fabrique deux types de boîtes. Une boîte de type 1 ou 2 demande 1 ou 2 m² de carton et 2 ou 3 minutes d'assemblage. Seules 200 heures de travail sont disponibles cette semaine. Une boîte de type 2 demande quatre fois plus d'agrafes qu'une boîte de type 1, et le stock d'agrafes permet d'assembler au plus 15 000 boîtes de type 1. Les boîtes se vendent 3 dollars et 5 dollars. Écris le PL qui maximise le chiffre d'affaires, puis résous-le.
+   <details><summary>Solution</summary>
+
+   Soit $x_1$ et $x_2$ les nombres de boîtes de chaque type. Convertis les heures en minutes : $200 \times 60 = 12\,000$. Compte les agrafes en « boîtes de type 1 » : une boîte de type 2 compte pour 4.
+
+   $\max Z = 3x_1 + 5x_2$ avec $x_1 + 2x_2 \le 10\,000$ (carton), $2x_1 + 3x_2 \le 12\,000$ (temps), $x_1 + 4x_2 \le 15\,000$ (agrafes) et $x_1, x_2 \ge 0$.
+
+   Sommets de la région : $(0, 0)$ donne 0, $(6000, 0)$ donne 18 000, $(0, 3750)$ donne 18 750. Temps et agrafes se coupent là où $2x_1 + 3x_2 = 12\,000$ et $x_1 + 4x_2 = 15\,000$. En doublant la seconde et en soustrayant, $5x_2 = 18\,000$, donc $x_2 = 3600$ et $x_1 = 600$, avec $Z = 1800 + 18\,000 = 19\,800$.
+
+   Le meilleur plan est 600 boîtes de type 1 et 3 600 de type 2, pour 19 800 dollars. La droite du carton ne touche jamais la région : à l'optimum, seuls $600 + 7200 = 7800$ m² sont utilisés.
 
    </details>

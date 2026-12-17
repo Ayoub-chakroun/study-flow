@@ -475,6 +475,9 @@ A: Pas encore. Il est seulement réalisable. Continue à pivoter tant qu'un $C_j
 Q: Que minimise la phase 1 de la méthode des deux phases, et que veut dire $W > 0$ à la fin ?
 A: La somme des variables artificielles. $W > 0$ veut dire qu'il n'y a pas de solution réalisable.
 
+Q: TD 3 exercice 2, modifié en classe : quel est le maximum, et pourquoi la solution n'est-elle pas unique ?
+A: $Z = 16$, en $(0, 1, 0, 1)$ et en $(0, 0, 0, 4)$. À l'optimum, la variable d'excédent hors base $e_2$ a $C_j - Z_j = 0$.
+
 ## Quiz
 
 ### Qu'ajoute-t-on à $x_1 + 2x_2 \ge 40$ ?
@@ -557,5 +560,26 @@ A: La somme des variables artificielles. $W > 0$ veut dire qu'il n'y a pas de so
    $x_1$ entre avec $1 + M$ (à égalité avec $x_2$, on prend le premier). Rapports $2/1 = 2$ et $4/1 = 4$ : $s_1$ sort. Nouvelle base : $x_1 = 2$, $a_2 = 2$. La dernière ligne vaut $0, 0, -1 - M, -M, 0$, donc plus rien ne peut améliorer.
 
    Le tableau s'arrête avec $a_2 = 2 > 0$ en base, donc il n'y a pas de solution réalisable. C'est logique : $x_1 + x_2$ ne peut pas être au plus 2 et au moins 4.
+
+   </details>
+
+6. TD 3, exercice 2, modifié en classe. Résous avec la méthode du grand M : $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4$, s.c. $x_1 + 3x_2 + 5x_3 + x_4 \le 4$, $4x_1 + 2x_2 - 2x_3 + x_4 \ge 3$, $2x_1 + 2x_3 - 2x_4 \le 5$, $x_2 - 4x_3 + x_4 \ge 1$, tous les $x_i \ge 0$.
+   <details><summary>Solution</summary>
+
+   Forme standard : $x_1 + 3x_2 + 5x_3 + x_4 + s_1 = 4$, $4x_1 + 2x_2 - 2x_3 + x_4 - e_2 + a_2 = 3$, $2x_1 + 2x_3 - 2x_4 + s_3 = 5$ et $x_2 - 4x_3 + x_4 - e_4 + a_4 = 1$. L'objectif devient $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4 - Ma_2 - Ma_4$.
+
+   Première base : $s_1 = 4$, $a_2 = 3$, $s_3 = 5$, $a_4 = 1$, donc $Z = -4M$. La première ligne $C_j - Z_j$ vaut $1 + 4M$, $12 + 3M$, $15 - 6M$, $4 + 2M$ sous $x_1$ à $x_4$, et $-M$ sous $e_2$ et $e_4$.
+
+   - Itération 1 : $x_1$ entre, car $4M$ est la plus grande partie en $M$. Rapports $4$, $3/4$ et $5/2$ : $a_2$ sort. Point $(3/4, 0, 0, 0)$, mais $a_4 = 1$ est encore en base.
+   - Itération 2 : $x_2$ entre avec $23/2 + M$. Rapports $13/10$, $3/2$ et $1$ : $a_4$ sort. Point $(1/4, 1, 0, 0)$ avec $Z = 49/4$. Les deux variables artificielles sont sorties, donc ce point est réalisable.
+   - Itération 3 : $x_3$ entre avec $123/2$. Rapports $3/62$ (ligne $s_1$) et $1/6$ (ligne $x_1$) : $s_1$ sort. $Z = 472/31$, environ 15,2.
+   - Itération 4 : $e_4$ entre avec $49/31$. Rapports $3/10$ (ligne $x_3$) et $11/16$ (ligne $x_1$) : $x_3$ sort. Point $(1/10, 13/10, 0, 0)$ avec $Z = 157/10$.
+   - Itération 5 : $x_4$ entre avec $3/10$. Rapports $1$ (ligne $x_1$) et $13/3$ (ligne $x_2$) : $x_1$ sort. Point $(0, 1, 0, 1)$ avec $Z = 16$.
+
+   La dernière ligne vaut $-3, 0, -5, 0, -4, 0, 0, 0, -M, -M$ sous $x_1, x_2, x_3, x_4, s_1, e_2, s_3, e_4, a_2, a_4$. Rien n'est positif, donc $Z = 16$ est le maximum.
+
+   La variable hors base $e_2$ a $C_j - Z_j = 0$, donc il y a plusieurs solutions optimales. Fais entrer $e_2$ : seule la ligne $x_2$ a un coefficient positif, donc $x_2$ sort. On obtient $(0, 0, 0, 4)$, aussi avec $Z = 16$, et tout point entre les deux est optimal.
+
+   Vérification sans tableau : 4 fois la première contrainte donne $4x_1 + 12x_2 + 20x_3 + 4x_4 \le 16$. Chaque coefficient de $Z$ est au plus égal au coefficient correspondant, et tous les $x_i \ge 0$, donc $Z \le 16$. Le point $(0, 1, 0, 1)$ donne $4$, $3$, $-2$ et $2$ dans les quatre contraintes, donc il est réalisable et atteint 16.
 
    </details>
