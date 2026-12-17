@@ -55,7 +55,78 @@ Use the same graph as for Dijkstra: A-B 7, A-C 9, A-F 14, B-C 10, B-D 15, C-D 11
 
 Five edges are taken for six vertices. The total weight is $2 + 6 + 7 + 9 + 9 = 33$.
 
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: Sort the edges: C-F 2, D-E 6, A-B 7, A-C 9, E-F 9, B-C 10, C-D 11, A-F 14, B-D 15. Nothing is taken yet.
+step: **C-F (2)**: C and F are in different groups. Take it.
+done C-F C F
+step: **D-E (6)**: take it. Two groups now: {C, F} and {D, E}.
+done D-E D E
+step: **A-B (7)**: take it. A third group {A, B}.
+done A-B A B
+step: **A-C (9)**: A and C are in different groups. Take it: {A, B, C, F}.
+done A-C
+step: **E-F (9)**: joins {A, B, C, F} and {D, E}. Take it. That's 5 edges for 6 vertices ($n - 1$): stop.
+done E-F
+step: The other edges would close a cycle: both ends are already in the tree. Total $2 + 6 + 7 + 9 + 9 = 33$.
+bad B-C C-D A-F B-D
+```
+
+
 **Prim** from A gives the same tree: A-B (7), A-C (9), C-F (2), F-E (9), E-D (6). Total 33.
+
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: **Prim from A.** A is in the tree. The grey edges leave the tree: A-B 7, A-C 9, A-F 14.
+done A
+seen A-B A-C A-F
+step: Take the cheapest grey edge, **A-B (7)**. B joins, and B-C, B-D become candidates.
+done B A-B
+seen B-C B-D
+step: Cheapest leaving edge: **A-C (9)**. C joins. B-C now has both ends inside: it's out.
+done C A-C
+dim B-C
+seen C-D C-F
+step: **C-F (2)**. F joins. A-F is out, E-F becomes a candidate.
+done F C-F
+dim A-F
+seen E-F
+step: **E-F (9)**, cheaper than C-D (11) and B-D (15). E joins.
+done E E-F
+seen D-E
+step: **D-E (6)**. D joins: every vertex is in. Same tree as Kruskal, total 33.
+done D D-E
+dim C-D B-D
+```
+
 
 When several edges have the same weight, the MST may not be unique, but its weight is.
 
@@ -80,9 +151,80 @@ You must link six villages with the cheapest cables. You do not need every road.
 
 Sort all roads from cheapest to most expensive. Walk down the list. Build a road if it joins two places that are not yet connected. Skip it if the two places are already connected, because it would only make a loop.
 
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: Sort the edges: C-F 2, D-E 6, A-B 7, A-C 9, E-F 9, B-C 10, C-D 11, A-F 14, B-D 15. Nothing is taken yet.
+step: **C-F (2)**: C and F are in different groups. Take it.
+done C-F C F
+step: **D-E (6)**: take it. Two groups now: {C, F} and {D, E}.
+done D-E D E
+step: **A-B (7)**: take it. A third group {A, B}.
+done A-B A B
+step: **A-C (9)**: A and C are in different groups. Take it: {A, B, C, F}.
+done A-C
+step: **E-F (9)**: joins {A, B, C, F} and {D, E}. Take it. That's 5 edges for 6 vertices ($n - 1$): stop.
+done E-F
+step: The other edges would close a cycle: both ends are already in the tree. Total $2 + 6 + 7 + 9 + 9 = 33$.
+bad B-C C-D A-F B-D
+```
+
+
 ### Prim: grow from one village
 
 Start at one village. Look at all roads leaving your connected group. Build the cheapest one. Your group grows by one village. Repeat.
+
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: **Prim from A.** A is in the tree. The grey edges leave the tree: A-B 7, A-C 9, A-F 14.
+done A
+seen A-B A-C A-F
+step: Take the cheapest grey edge, **A-B (7)**. B joins, and B-C, B-D become candidates.
+done B A-B
+seen B-C B-D
+step: Cheapest leaving edge: **A-C (9)**. C joins. B-C now has both ends inside: it's out.
+done C A-C
+dim B-C
+seen C-D C-F
+step: **C-F (2)**. F joins. A-F is out, E-F becomes a candidate.
+done F C-F
+dim A-F
+seen E-F
+step: **E-F (9)**, cheaper than C-D (11) and B-D (15). E joins.
+done E E-F
+seen D-E
+step: **D-E (6)**. D joins: every vertex is in. Same tree as Kruskal, total 33.
+done D D-E
+dim C-D B-D
+```
+
 
 ### Do they agree?
 

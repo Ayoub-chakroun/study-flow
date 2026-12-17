@@ -52,6 +52,59 @@ Course example, with neighbours in alphabetical order. Edges: $s$–$a$, $s$–$
 
 Result: $d = (s{:}0, a{:}1, b{:}1, c{:}2, d{:}2, e{:}2, f{:}3, g{:}3)$. To get a shortest path to $g$, climb the fathers: $g \to e \to b \to s$, so $s \to b \to e \to g$, length 3.
 
+```graph
+s at 0 1
+a at 1 0.3
+b at 1 1.7
+c at 2 -0.1
+d at 2 1
+e at 2 2.1
+f at 3 0.4
+g at 3 2.1
+s - a
+s - b
+a - c
+a - d
+b - d
+b - e
+c - f
+d - f
+e - g
+step: Start: $s$ is grey, $d[s] = 0$. Queue: ($s$). The number next to a vertex is $d$.
+seen s
+note s 0
+step: Dequeue $s$. White neighbours $a$, $b$ get $d = 1$, father $s$. Queue: $a, b$. $s$ is black.
+done s s-a s-b
+seen a b
+note a 1
+note b 1
+step: Dequeue $a$. Discover $c$, $d$ ($d = 2$). Queue: $b, c, d$.
+done a a-c a-d
+seen c d
+note c 2
+note d 2
+step: Dequeue $b$. Discover $e$ ($d = 2$). $d$ is already grey: ignore it. Queue: $c, d, e$.
+done b b-e
+seen e
+note e 2
+dim b-d
+step: Dequeue $c$. Discover $f$ ($d = 3$). Queue: $d, e, f$.
+done c c-f
+seen f
+note f 3
+step: Dequeue $d$. Its neighbour $f$ is already grey: nothing new. Queue: $e, f$.
+done d
+dim d-f
+step: Dequeue $e$. Discover $g$ ($d = 3$). Queue: $f, g$.
+done e e-g
+seen g
+note g 3
+step: Dequeue $f$, then $g$: nothing new. The queue is empty. Climb the fathers from $g$: $s \to b \to e \to g$, length 3.
+done f g
+good s-b b-e e-g
+```
+
+
 **Uses of BFS:** shortest paths when arcs have no cost, connected components (restart BFS from each white vertex: number of restarts = number of components), testing if a graph is bipartite.
 
 <details><summary>Check yourself: why is d already grey when b is dequeued?</summary>
@@ -79,6 +132,60 @@ Course example, start at $a$, lists sorted. Arcs: $a\to b$, $b \to c$, $b \to d$
 | $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
 
 The visit goes $a \to b \to c \to e \to f \to d$, then backs up. The intervals $[dec, fin]$ are either **nested** or **disjoint** (parenthesis property). Nested means one vertex is a descendant of the other.
+
+```graph
+a at 0 1
+b at 1.2 0
+c at 1.2 2
+d at 2.6 0
+e at 2.6 2
+f at 3.6 1
+a -> b
+b -> c
+b -> d
+c -> a
+c -> e
+d -> e
+e -> f
+f -> d
+step: Visit $a$: $dec[a] = 1$, $a$ is grey. The note is $dec/fin$.
+seen a
+note a 1/–
+step: $a \to b$, $b$ is white: visit $b$, $dec = 2$.
+seen b
+done a-b
+note b 2/–
+step: $b \to c$, white: visit $c$, $dec = 3$.
+seen c
+done b-c
+note c 3/–
+step: $c \to a$, but $a$ is **grey**: a back arc. $a$ is an ancestor of $c$, so the graph has a circuit $a \to b \to c \to a$.
+bad c-a
+step: $c \to e$, white: visit $e$, $dec = 4$.
+seen e
+done c-e
+note e 4/–
+step: $e \to f$: visit $f$, $dec = 5$. Then $f \to d$: visit $d$, $dec = 6$.
+seen f d
+done e-f f-d
+note f 5/–
+note d 6/–
+step: $d \to e$: $e$ is grey, another back arc. $d$ has nothing left: $fin[d] = 7$, $d$ turns black.
+bad d-e
+done d
+note d 6/7
+step: Back up: $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
+done f e c
+note f 5/8
+note e 4/9
+note c 3/10
+step: $b \to d$: $d$ is already black, a forward arc. $fin[b] = 11$, then $fin[a] = 12$. The blue arcs are the DFS tree.
+dim b-d
+done b a
+note b 2/11
+note a 1/12
+```
+
 
 <figure class="fig">
 <svg viewBox="0 0 340 433" role="img" aria-label="Depth-first search tree with back and forward arcs">
@@ -162,9 +269,116 @@ BFS keeps a **queue**: the first vertex in is the first one out. You take the ve
 
 Because you finish a whole level before the next, the level number is exactly the **distance** from the start. That's why BFS finds shortest paths when every step costs the same.
 
+```graph
+s at 0 1
+a at 1 0.3
+b at 1 1.7
+c at 2 -0.1
+d at 2 1
+e at 2 2.1
+f at 3 0.4
+g at 3 2.1
+s - a
+s - b
+a - c
+a - d
+b - d
+b - e
+c - f
+d - f
+e - g
+step: Start: $s$ is grey, $d[s] = 0$. Queue: ($s$). The number next to a vertex is $d$.
+seen s
+note s 0
+step: Dequeue $s$. White neighbours $a$, $b$ get $d = 1$, father $s$. Queue: $a, b$. $s$ is black.
+done s s-a s-b
+seen a b
+note a 1
+note b 1
+step: Dequeue $a$. Discover $c$, $d$ ($d = 2$). Queue: $b, c, d$.
+done a a-c a-d
+seen c d
+note c 2
+note d 2
+step: Dequeue $b$. Discover $e$ ($d = 2$). $d$ is already grey: ignore it. Queue: $c, d, e$.
+done b b-e
+seen e
+note e 2
+dim b-d
+step: Dequeue $c$. Discover $f$ ($d = 3$). Queue: $d, e, f$.
+done c c-f
+seen f
+note f 3
+step: Dequeue $d$. Its neighbour $f$ is already grey: nothing new. Queue: $e, f$.
+done d
+dim d-f
+step: Dequeue $e$. Discover $g$ ($d = 3$). Queue: $f, g$.
+done e e-g
+seen g
+note g 3
+step: Dequeue $f$, then $g$: nothing new. The queue is empty. Climb the fathers from $g$: $s \to b \to e \to g$, length 3.
+done f g
+good s-b b-e e-g
+```
+
+
 ### DFS: a pile of plates
 
 DFS keeps a **stack** (or uses recursion, which is a hidden stack): the last vertex in is the first out. Each vertex gets two timestamps: when you first enter it ($dec$) and when you leave it for good ($fin$). The timestamps nest like brackets: $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+
+```graph
+a at 0 1
+b at 1.2 0
+c at 1.2 2
+d at 2.6 0
+e at 2.6 2
+f at 3.6 1
+a -> b
+b -> c
+b -> d
+c -> a
+c -> e
+d -> e
+e -> f
+f -> d
+step: Visit $a$: $dec[a] = 1$, $a$ is grey. The note is $dec/fin$.
+seen a
+note a 1/–
+step: $a \to b$, $b$ is white: visit $b$, $dec = 2$.
+seen b
+done a-b
+note b 2/–
+step: $b \to c$, white: visit $c$, $dec = 3$.
+seen c
+done b-c
+note c 3/–
+step: $c \to a$, but $a$ is **grey**: a back arc. $a$ is an ancestor of $c$, so the graph has a circuit $a \to b \to c \to a$.
+bad c-a
+step: $c \to e$, white: visit $e$, $dec = 4$.
+seen e
+done c-e
+note e 4/–
+step: $e \to f$: visit $f$, $dec = 5$. Then $f \to d$: visit $d$, $dec = 6$.
+seen f d
+done e-f f-d
+note f 5/–
+note d 6/–
+step: $d \to e$: $e$ is grey, another back arc. $d$ has nothing left: $fin[d] = 7$, $d$ turns black.
+bad d-e
+done d
+note d 6/7
+step: Back up: $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
+done f e c
+note f 5/8
+note e 4/9
+note c 3/10
+step: $b \to d$: $d$ is already black, a forward arc. $fin[b] = 11$, then $fin[a] = 12$. The blue arcs are the DFS tree.
+dim b-d
+done b a
+note b 2/11
+note a 1/12
+```
+
 
 ### The colours make it simple
 

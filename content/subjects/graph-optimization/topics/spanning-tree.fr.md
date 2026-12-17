@@ -52,7 +52,78 @@ On utilise le même graphe que pour Dijkstra : A-B 7, A-C 9, A-F 14, B-C 10, B-D
 
 Cinq arêtes sont prises pour six sommets. Le poids total est $2 + 6 + 7 + 9 + 9 = 33$.
 
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: On trie les arêtes : C-F 2, D-E 6, A-B 7, A-C 9, E-F 9, B-C 10, C-D 11, A-F 14, B-D 15. Rien n'est pris.
+step: **C-F (2)** : C et F sont dans des groupes différents. On la prend.
+done C-F C F
+step: **D-E (6)** : on la prend. Deux groupes : {C, F} et {D, E}.
+done D-E D E
+step: **A-B (7)** : on la prend. Un troisième groupe {A, B}.
+done A-B A B
+step: **A-C (9)** : A et C sont dans des groupes différents. On la prend : {A, B, C, F}.
+done A-C
+step: **E-F (9)** : relie {A, B, C, F} et {D, E}. On la prend. Ça fait 5 arêtes pour 6 sommets ($n - 1$) : on s'arrête.
+done E-F
+step: Les autres arêtes fermeraient un cycle : leurs deux bouts sont déjà dans l'arbre. Total $2 + 6 + 7 + 9 + 9 = 33$.
+bad B-C C-D A-F B-D
+```
+
+
 **Prim** depuis A donne le même arbre : A-B (7), A-C (9), C-F (2), F-E (9), E-D (6). Total 33.
+
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: **Prim depuis A.** A est dans l'arbre. Les arêtes grises sortent de l'arbre : A-B 7, A-C 9, A-F 14.
+done A
+seen A-B A-C A-F
+step: On prend l'arête grise la moins chère, **A-B (7)**. B entre, et B-C, B-D deviennent candidates.
+done B A-B
+seen B-C B-D
+step: Arête sortante la moins chère : **A-C (9)**. C entre. B-C a maintenant ses deux bouts dedans : elle est éliminée.
+done C A-C
+dim B-C
+seen C-D C-F
+step: **C-F (2)**. F entre. A-F est éliminée, E-F devient candidate.
+done F C-F
+dim A-F
+seen E-F
+step: **E-F (9)**, moins chère que C-D (11) et B-D (15). E entre.
+done E E-F
+seen D-E
+step: **D-E (6)**. D entre : tous les sommets sont dedans. Même arbre que Kruskal, total 33.
+done D D-E
+dim C-D B-D
+```
+
 
 Quand plusieurs arêtes ont le même poids, l'ACM peut ne pas être unique, mais son poids l'est.
 
@@ -77,9 +148,80 @@ Tu dois relier six villages avec les câbles les moins chers. Tu n'as pas besoin
 
 Trie toutes les routes de la moins chère à la plus chère. Descends la liste. Construis une route si elle relie deux endroits pas encore reliés. Ignore-la si les deux endroits sont déjà reliés, car elle ne ferait qu'une boucle.
 
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: On trie les arêtes : C-F 2, D-E 6, A-B 7, A-C 9, E-F 9, B-C 10, C-D 11, A-F 14, B-D 15. Rien n'est pris.
+step: **C-F (2)** : C et F sont dans des groupes différents. On la prend.
+done C-F C F
+step: **D-E (6)** : on la prend. Deux groupes : {C, F} et {D, E}.
+done D-E D E
+step: **A-B (7)** : on la prend. Un troisième groupe {A, B}.
+done A-B A B
+step: **A-C (9)** : A et C sont dans des groupes différents. On la prend : {A, B, C, F}.
+done A-C
+step: **E-F (9)** : relie {A, B, C, F} et {D, E}. On la prend. Ça fait 5 arêtes pour 6 sommets ($n - 1$) : on s'arrête.
+done E-F
+step: Les autres arêtes fermeraient un cycle : leurs deux bouts sont déjà dans l'arbre. Total $2 + 6 + 7 + 9 + 9 = 33$.
+bad B-C C-D A-F B-D
+```
+
+
 ### Prim : grandir à partir d'un village
 
 Pars d'un village. Regarde toutes les routes qui quittent ton groupe relié. Construis la moins chère. Ton groupe grandit d'un village. Recommence.
+
+```graph
+A at 0 1
+B at 1 0
+C at 1.2 1.3
+D at 2.6 0.3
+E at 3.2 1.4
+F at 2 2.2
+A - B 7
+A - C 9
+A - F 14
+B - C 10
+B - D 15
+C - D 11
+C - F 2
+D - E 6
+E - F 9
+step: **Prim depuis A.** A est dans l'arbre. Les arêtes grises sortent de l'arbre : A-B 7, A-C 9, A-F 14.
+done A
+seen A-B A-C A-F
+step: On prend l'arête grise la moins chère, **A-B (7)**. B entre, et B-C, B-D deviennent candidates.
+done B A-B
+seen B-C B-D
+step: Arête sortante la moins chère : **A-C (9)**. C entre. B-C a maintenant ses deux bouts dedans : elle est éliminée.
+done C A-C
+dim B-C
+seen C-D C-F
+step: **C-F (2)**. F entre. A-F est éliminée, E-F devient candidate.
+done F C-F
+dim A-F
+seen E-F
+step: **E-F (9)**, moins chère que C-D (11) et B-D (15). E entre.
+done E E-F
+seen D-E
+step: **D-E (6)**. D entre : tous les sommets sont dedans. Même arbre que Kruskal, total 33.
+done D D-E
+dim C-D B-D
+```
+
 
 ### Sont-ils d'accord ?
 
