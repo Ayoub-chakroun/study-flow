@@ -94,6 +94,79 @@ L'élection peut choisir une racine mal placée, par exemple un switch loin du s
 
 L'IEEE recommande un **diamètre** d'au plus **7 switchs** entre deux stations, avec les temporisateurs par défaut.
 
+### Exemple d'examen : le DS de novembre, huit switchs
+
+Le DS 2026 donnait ce réseau. Tous les switchs ont la priorité par défaut, donc c'est l'adresse MAC qui décide : **SW1** (11-11-11-11-11-11) a le plus petit Bridge ID et devient racine. Les autres MAC vont de 22-22-… pour SW2 à 88-88-… pour SW8.
+
+<figure class="fig">
+<svg viewBox="0 0 340 306" role="img" aria-label="Huit switchs, SW1 racine, trois ports bloqués">
+<path class="f-line" d="M45,24 L170,24 M170,24 L295,24 M45,24 L150,114 M295,24 L150,114 M295,24 L295,114 M150,114 L295,114 M150,114 L45,204 M295,114 L295,204 M45,204 L295,284 M295,204 L295,284"/>
+<rect class="f-a" x="10" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="45" y="29.4">SW1</text>
+<rect class="f-a" x="135" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="170" y="29.4">SW2</text>
+<rect class="f-a" x="260" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="29.4">SW3</text>
+<rect class="f-a" x="115" y="100" width="70" height="28" rx="6"/>
+<text class="f-b" x="150" y="119.4">SW4</text>
+<rect class="f-a" x="260" y="100" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="119.4">SW5</text>
+<rect class="f-a" x="10" y="190" width="70" height="28" rx="6"/>
+<text class="f-b" x="45" y="209.4">SW6</text>
+<rect class="f-a" x="260" y="190" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="209.4">SW7</text>
+<rect class="f-a" x="260" y="270" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="289.4">SW8</text>
+<text class="f-s" x="107" y="16">4</text>
+<text class="f-s" x="232" y="16">4</text>
+<text class="f-s" x="84" y="72">19</text>
+<text class="f-s" x="236" y="78">19</text>
+<text class="f-s" x="312" y="72">19</text>
+<text class="f-s" x="222" y="106">4</text>
+<text class="f-s" x="110" y="164">19</text>
+<text class="f-s" x="312" y="162">19</text>
+<text class="f-s" x="160" y="256">4</text>
+<text class="f-s" x="312" y="248">4</text>
+<path class="f-line-r" d="M186,82 L198,94 M198,82 L186,94 M289,84 L301,96 M301,84 L289,96 M289,256 L301,268 M301,256 L289,268"/>
+</svg>
+</figure>
+<p class="caption">Les nombres sont les coûts des liens. Les croix rouges marquent les trois ports bloqués.</p>
+
+**Étape 1 : le coût de chaque switch jusqu'à la racine.** Additionne les coûts le long du chemin le moins cher. L'autre chemin est donné pour que tu voies pourquoi il perd.
+
+| Switch | Coût jusqu'à la racine | Port racine face à | L'autre chemin |
+| --- | --- | --- | --- |
+| SW2 | 4 | SW1 | aucun moins cher |
+| SW3 | 8 | SW2 | via SW4 : 19 + 19 = 38 |
+| SW4 | 19 | SW1 | via SW3 : 8 + 19 = 27 |
+| SW5 | 23 | SW4 | via SW3 : 8 + 19 = 27 |
+| SW6 | 38 | SW4 | via SW8 : 42 + 4 = 46 |
+| SW7 | 42 | SW5 | via SW8 : 42 + 4 = 46 |
+| SW8 | 42 | SW6 | via SW7 : 42 + 4 = 46 |
+
+**Étape 2 : les liens sans port racine.** Chacun a besoin d'un port désigné. Compare le coût propre de chaque switch jusqu'à la racine :
+
+- **SW3–SW4** : SW3 coûte 8, SW4 coûte 19. Le port de SW3 est DP, **le port de SW4 est bloqué**.
+- **SW3–SW5** : SW3 coûte 8, SW5 coûte 23. Le port de SW3 est DP, **le port de SW5 est bloqué**.
+- **SW7–SW8** : les deux coûtent 42. Égalité, donc le plus petit Bridge ID gagne : SW7 (77-…) bat SW8 (88-…). **Le port de SW8 est bloqué**.
+
+Tous les autres liens ont un port racine à un bout, donc l'autre bout est DP.
+
+**Vérifie le résultat.** Il y a 10 liens entre 8 switchs. Un arbre garde 8 − 1 = 7 liens, donc exactement 3 liens doivent être bloqués, et on en a trouvé 3.
+
+Le même DS commençait par deux questions qui reviennent chaque année. Voici des réponses à la note maximale :
+
+- **Quel problème apparaît sans STP ?** Les liens redondants forment une boucle de couche 2. Un broadcast ou une trame inconnue tourne sans fin, ce qui donne une **tempête de broadcast**, des tables MAC instables et un réseau saturé.
+- **Existe-t-il une solution ?** Oui, STP (IEEE 802.1D). Il met certains ports en état blocking sans retirer les câbles. Si un lien actif tombe, il remet un port bloqué en forwarding.
+
+<details><summary>Vérifie-toi</summary>
+
+Le lien SW4–SW5 tombe. Quel est le nouveau port racine de SW5, et quels ports changent d'état ?
+
+SW5 atteint maintenant la racine via SW3 pour 8 + 19 = 27, donc son port racine est face à SW3 et ce port passe en forwarding. SW7 coûte maintenant 27 + 19 = 46, plus que les 42 de SW8. Donc sur SW7–SW8 les rôles s'inversent : le port de SW8 transmet et celui de SW7 se bloque.
+
+</details>
+
 ### Types de BPDU et temporisateurs
 
 | BPDU | Sens | Rôle |
@@ -314,7 +387,7 @@ PortFast, idéalement avec BPDU guard.
 2. **Ports racines** : pour chaque autre switch, liste chaque chemin vers la racine et additionne les coûts. Le chemin le moins cher donne le RP. Égalité : voisin de plus petit Bridge ID.
 3. **Ports désignés** : pour chaque segment entre switchs, compare les coûts des deux switchs vers la racine. Le plus petit coût obtient le DP. Égalité : plus petit Bridge ID. Tous les ports de la racine sont DP.
 4. **Ports bloqués** : tout port switch-switch qui n'est ni RP ni DP.
-5. Vérifie : il doit y avoir exactement un port bloqué par boucle.
+5. Vérifie : liens bloqués = liens entre switchs − (nombre de switchs − 1).
 
 ### Méthode pour l'examen : questions sur les temporisateurs
 
@@ -423,6 +496,18 @@ A: `spanning-tree vlan 1 root primary`
 Q: Quel mode STP est le défaut Cisco ?
 A: PVST+, un spanning tree par VLAN.
 
+Q: Sur un lien entre deux switchs sans port racine, qu'est-ce qui décide du port désigné ?
+A: Le coût propre de chaque switch jusqu'à la racine : le plus petit gagne. Égalité : le plus petit Bridge ID.
+
+Q: Un réseau a N switchs et L liens entre switchs. Combien de liens STP bloque-t-il ?
+A: L − (N − 1). L'arbre garde N − 1 liens.
+
+Q: Question d'examen : quel problème apparaît dans un réseau commuté avec des liens redondants et sans STP ?
+A: Une boucle de couche 2 : les trames tournent sans fin, tempêtes de broadcast, tables MAC instables, réseau saturé.
+
+Q: Deux switchs à 42 de la racine partagent un lien : SW7 (77-77-…) et SW8 (88-88-…). Quel port se bloque ?
+A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
+
 ## Quiz
 
 ### Switchs A (priorité 32768, MAC 00-11), B (priorité 32768, MAC 00-0F), C (priorité 36864, MAC 00-01). Lequel est racine ?
@@ -499,5 +584,73 @@ A: PVST+, un spanning tree par VLAN.
    <details><summary>Solution</summary>
 
    Tout le trafic entre les branches de l'arbre passe par la racine. Une racine en couche accès porterait le trafic des autres services sur de petits liens et saturerait. La couche distribution est au milieu avec des liens rapides, donc l'administrateur baisse sa priorité (ou utilise `root primary`) pour en faire la racine.
+
+   </details>
+
+4. TD 2, exercice 1. Quatre switchs A, B, C, D. Priorités : A 10, B 8, C 12, D 12. Seconds identifiants (la partie MAC) : A 4, B 7, C 5, D 10. Liens : A2–B1 coût 19, A1–C1 coût 19, B2–C2 coût 19, A3–D1 coût 2, C3–D2 coût 2. Applique STP et dis quels ports transmettent.
+   <details><summary>Solution</summary>
+
+   **Racine** : B, plus petite priorité (8).
+
+   **Ports racine** :
+   - A : A2 direct 19, A1 via C 38, A3 via D 2 + 21 = 23. RP **A2**.
+   - C : C2 direct 19. RP **C2**.
+   - D : D1 via A 2 + 19 = 21, D2 via C 2 + 19 = 21. Égalité, donc le voisin de plus petit Bridge ID : A (10) bat C (12). RP **D1**.
+
+   **Ports désignés** :
+   - B1 et B2 : ports de la racine.
+   - A3 : D1 est un port racine, donc A3 est DP.
+   - A1–C1 : A et C coûtent tous les deux 19. Égalité, plus petit Bridge ID : A. **A1 est DP, C1 est bloqué**.
+   - C3–D2 : C coûte 19, D coûte 21. **C3 est DP, D2 est bloqué**.
+
+   **Transmettent** : B1, B2, A2, A1, A3, C2, C3, D1. **Bloqués** : C1 et D2.
+
+   La correction officielle met C3 parmi les ports bloqués dans sa dernière réponse. Sa propre étape 3 trouvait C3 désigné, et un port désigné transmet toujours, donc C3 transmet.
+
+   </details>
+
+5. TD 2, exercice 2. Cinq switchs ; le numéro de chaque switch est sa priorité. Liens : S1–S3 à 10 Mb/s, S3–S4 à 10 Mb/s, S4–S5 à 10 Mb/s, S3–S5 à 100 Mb/s, S5–S2 à 100 Mb/s. Les PC du LAN 1 (avec M1) sont sur S1, ceux du LAN 2 (avec M2) sur S2, des imprimantes sur S4 et S5. Applique STP, puis donne le chemin d'une trame de M1 vers M2.
+   <details><summary>Solution</summary>
+
+   Coûts : 10 Mb/s vaut 100, 100 Mb/s vaut 19. **Racine** : S1, plus petit numéro.
+
+   | Switch | Coût jusqu'à la racine | Port racine face à |
+   | --- | --- | --- |
+   | S3 | 100 | S1 |
+   | S5 | 100 + 19 = 119 | S3 |
+   | S2 | 119 + 19 = 138 | S5 |
+   | S4 | 100 + 100 = 200 (via S5 : 219) | S3 |
+
+   **Ports désignés** : tous les ports de S1 ; S3 vers S4 et vers S5 ; S5 vers S2 ; chaque port vers un PC ou une imprimante.
+
+   **Lien S4–S5** : aucun port racine dessus. S5 coûte 119, S4 coûte 200, donc le port de S5 est DP et **le port de S4 vers S5 est bloqué**.
+
+   **Chemin M1 → M2** : M1 → S1 → S3 → S5 → S2 → M2. Le lien direct S4–S5 n'est jamais utilisé.
+
+   </details>
+
+6. TD 2, exercice 3. Six switchs Cisco, tous de priorité 32769. MAC : Sw1 000D.BDD2.A9E8, Sw2 0001.4218.1E43, Sw3 0090.0C39.3C69, Sw4 0001.C907.582B, Sw5 00D0.BA59.9E18, Sw6 0005.5E4E.C412. Liens : Sw1 G0/1–Sw4 G0/1 (coût 4). Tous les autres coûtent 19 : Sw1 F0/1–Sw2 F0/1, Sw1 F0/2–Sw3 F0/2, Sw2 F0/3–Sw3 F0/1, Sw2 F0/2–Sw5 F0/1, Sw3 F0/4–Sw4 F0/2, Sw3 F0/3–Sw5 F0/2, Sw4 F0/1–Sw5 F0/3, Sw4 F0/3–Sw6 F0/1, Sw5 F0/4–Sw6 F0/2. Trouve la racine, les ports racine, les ports désignés et les ports bloqués.
+   <details><summary>Solution</summary>
+
+   **Racine** : même priorité, donc on compare les MAC. 0001.4218… (Sw2) est plus petit que 0001.C907… (Sw4). **Sw2 est racine.**
+
+   | Switch | Coût jusqu'à la racine | Port racine |
+   | --- | --- | --- |
+   | Sw1 | 19 | F0/1 |
+   | Sw3 | 19 | F0/1 |
+   | Sw5 | 19 | F0/1 |
+   | Sw4 | 19 + 4 = 23, via Sw1 | G0/1 |
+   | Sw6 | 19 + 19 = 38, via Sw5 | F0/2 |
+
+   **Liens sans port racine**, comparés avec le coût propre de chaque switch :
+   - Sw1–Sw3 : 19 contre 19. Égalité, plus petite MAC : Sw1. **Sw3 F0/2 bloqué.**
+   - Sw3–Sw5 : 19 contre 19. Égalité, plus petite MAC : Sw3 (0090… < 00D0…). **Sw5 F0/2 bloqué.**
+   - Sw3–Sw4 : Sw3 coûte 19, Sw4 coûte 23. **Sw4 F0/2 bloqué.**
+   - Sw4–Sw5 : Sw5 coûte 19, Sw4 coûte 23. **Sw4 F0/1 bloqué.**
+   - Sw4–Sw6 : Sw4 coûte 23, Sw6 coûte 38. **Sw6 F0/1 bloqué.**
+
+   Vérification : 10 liens, 6 switchs, donc 10 − 5 = 5 liens bloqués. On en a 5.
+
+   La correction du TD donne le DP à Sw4 sur Sw3–Sw4 et Sw4–Sw5. Elle compare le coût à travers chaque port (38 contre 38) au lieu du coût propre des switchs. Le chapitre 2 utilise le coût propre de chaque switch, donc écris tes coûts à l'examen pour montrer la méthode.
 
    </details>

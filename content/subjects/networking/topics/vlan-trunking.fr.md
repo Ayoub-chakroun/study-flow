@@ -21,6 +21,38 @@ Deux PC dans **des VLAN différents ne peuvent pas communiquer directement** au 
 
 Tous les ports d'un switch Cisco sont au départ dans le **VLAN 1**, le VLAN par défaut. Les VLAN 1002 à 1005 sont réservés (fddi-default, token-ring-default, etc.). La base des VLAN est enregistrée en **flash** dans le fichier `vlan.dat`.
 
+### Les numéros de VLAN
+
+Un numéro de VLAN, le **VID**, s'écrit sur 12 bits, il va donc de 0 à 4095. Les numéros 0 et 4095 sont réservés.
+
+| Plage | Numéros | Remarques |
+| --- | --- | --- |
+| Standard (normale) | 1 à 1005 | Enregistrée dans `vlan.dat`. Tu peux créer de 2 à 1001. |
+| Réservés dedans | 1 et 1002 à 1005 | Existent dès le départ et ne peuvent pas être supprimés |
+| Étendue | 1006 à 4094 | Enregistrée dans la configuration en cours, pour les grands réseaux |
+
+### Comment un équipement est mis dans un VLAN
+
+Le cours donne trois façons, une par couche :
+
+- **Par port** (couche 1) : le port du switch décide. Branche le PC sur un autre port et son VLAN peut changer. C'est la façon habituelle chez Cisco.
+- **Par adresse MAC** (couche 2) : le switch cherche l'adresse MAC du PC dans une table. Le PC garde son VLAN où qu'il se branche.
+- **Par sous-réseau ou par protocole** (couche 3) : le VLAN suit le sous-réseau IP ou le protocole transporté par la trame.
+
+Un VLAN réglé à la main sur un port est **statique**. Un VLAN choisi dans une table qui suit l'équipement (MAC, sous-réseau) est **dynamique**.
+
+### Les types de VLAN sur un switch Cisco
+
+| Type | Ce qu'il transporte |
+| --- | --- |
+| **VLAN de données** | Le trafic des utilisateurs. Il sépare les utilisateurs en groupes. Aussi appelé VLAN utilisateur. |
+| **VLAN par défaut** | Le VLAN 1. Chaque port y démarre. |
+| **VLAN natif** | Les trames non étiquetées sur un trunk. VLAN 1 tant que tu ne le changes pas. |
+| **VLAN de gestion** | Le trafic pour administrer le switch (SSH, Telnet, HTTPS, SNMP), via une SVI. VLAN 1 tant que tu ne le changes pas. |
+| **VLAN voix** | Le trafic des téléphones IP, qui demande une priorité et moins de 150 ms de délai. |
+
+Bonne pratique : sors les VLAN natif et de gestion du VLAN 1, et donne-leur des numéros différents. Garde le trafic voix et le trafic de gestion hors des VLAN de données.
+
 ### Ports d'accès et ports trunk
 
 - Un port **d'accès** appartient à un seul VLAN et relie un équipement terminal.
@@ -49,6 +81,52 @@ Sur un trunk, **IEEE 802.1Q** étiquette chaque trame avec son numéro de VLAN, 
 </svg>
 </figure>
 <p class="caption">PC-A et PC-B partagent le VLAN 10 à travers deux switchs grâce au trunk.</p>
+
+### ISL et 802.1Q
+
+Deux protocoles peuvent étiqueter les trames sur un trunk :
+
+| | **ISL** | **IEEE 802.1Q** |
+| --- | --- | --- |
+| Propriétaire | Cisco seulement | Norme ouverte, tous les constructeurs |
+| Comment il marque une trame | Il enveloppe toute la trame dans un nouvel en-tête de 26 octets et une queue de 4 octets | Il insère une étiquette de 4 octets dans la trame |
+| VLAN natif | Non | Oui, envoyé sans étiquette |
+| Aujourd'hui | Obsolète | Utilisé partout |
+
+### Dans l'étiquette 802.1Q
+
+L'étiquette de 4 octets se place juste après l'adresse MAC source, avant le champ Type. La trame a changé, donc le switch recalcule un nouveau FCS.
+
+| Champ | Taille | Sens |
+| --- | --- | --- |
+| TPID | 16 bits | Toujours 0x8100. Il signale « une étiquette suit ». |
+| PRI | 3 bits | Priorité de 0 à 7 (802.1p), utilisée pour la voix |
+| CFI | 1 bit | En général 0 |
+| VID | 12 bits | Le numéro du VLAN |
+
+PRI, CFI et VID forment ensemble le **TCI** de 16 bits. PRI et CFI remplissent exactement le premier chiffre hexadécimal du TCI. Le numéro du VLAN est donc formé des **trois derniers chiffres hexa**.
+
+### Exemple résolu : lire le VLAN dans une capture
+
+**Énoncé** (comme le TD 3, exercice 3) : une capture montre les octets d'étiquette `81 00 A0 14`. Donne la priorité et le VLAN.
+
+**Étape 1 : est-ce une étiquette ?** Les deux premiers octets sont `81 00`, le TPID. C'est donc une trame 802.1Q.
+
+**Étape 2 : découpe le TCI.** Le TCI vaut 0xA014, en binaire 1010 0000 0001 0100.
+
+**Étape 3 : la priorité.** PRI, ce sont les 3 premiers bits : 101 = **5**. CFI est le bit suivant : 0.
+
+**Étape 4 : le VLAN.** VID, ce sont les 12 derniers bits, 0x014 = 1 × 16 + 4 = **20**.
+
+La priorité vaut donc 5 et le VLAN est le **20**. Dans le TD 3, le champ VID vaut 0x020, donc le VLAN est 2 × 16 + 0 = **32**.
+
+<details><summary>Vérifie-toi</summary>
+
+Le TCI vaut 0x0063. Quel VLAN, et quelle priorité ?
+
+Les trois derniers chiffres hexa sont 063, donc le VLAN est 6 × 16 + 3 = 99. Le premier chiffre vaut 0, donc la priorité est 0.
+
+</details>
 
 ### Créer des VLAN et affecter des ports
 
@@ -99,6 +177,45 @@ S1(config-if)# switchport trunk allowed vlan 3,4,8
 ```
 
 Avant le trunk, PC-A et PC-B (tous deux VLAN 10, même sous-réseau) ne peuvent pas se pinguer. Le lien F0/1 est encore un port d'accès du VLAN 1. Après le trunk, ils le peuvent, si le VLAN existe sur les deux switchs et est autorisé sur le trunk.
+
+### DTP : comment un port devient trunk
+
+Les switchs Cisco peuvent s'accorder seuls sur un trunk grâce à **DTP** (Dynamic Trunking Protocol), un protocole Cisco. Chaque port a un mode, et le couple de modes décide du lien :
+
+| Une extrémité \ l'autre | trunk | dynamic desirable | dynamic auto | access |
+| --- | --- | --- | --- | --- |
+| **trunk** | Trunk | Trunk | Trunk | Erreur |
+| **dynamic desirable** | Trunk | Trunk | Trunk | Accès |
+| **dynamic auto** | Trunk | Trunk | Accès | Accès |
+| **access** | Erreur | Accès | Accès | Accès |
+
+Un port en dynamic auto attend seulement qu'on le lui demande. Deux ports en dynamic auto donnent donc un lien d'**accès**, car aucun ne demande. Beaucoup de switchs Cisco sortent d'usine en dynamic auto, c'est pourquoi les liens entre switchs neufs restent des ports d'accès.
+
+Bonne pratique : configure les trunks à la main avec `switchport mode trunk`, et coupe DTP avec `switchport nonegotiate`. Coupe-le aussi quand l'autre extrémité n'est pas un équipement Cisco, et sur les ports côté utilisateurs, où un faux message DTP pourrait ouvrir un trunk.
+
+### Quelques commandes en plus
+
+```
+S(config)# vlan 101,102-107                   ! plusieurs VLAN d'un coup
+S(config)# no vlan 100                        ! supprime seulement le VLAN 100
+S(config-if)# no switchport access vlan 30    ! le port revient dans le VLAN 1
+S# show interfaces f0/1 switchport            ! mode, VLAN d'accès, VLAN voix
+S# show vlan id 10
+S# show vlan name Students
+```
+
+- Après `no vlan 100`, les ports du VLAN 100 ne passent pas dans le VLAN 1. Ils restent liés au VLAN supprimé et deviennent **inactifs** jusqu'à ce que tu leur donnes un autre VLAN.
+- Si tu mets un port dans un VLAN qui n'existe pas encore, le switch affiche « % Access VLAN does not exist. Creating vlan 30 » et le crée.
+
+Un port peut porter un PC et un téléphone IP branchés l'un derrière l'autre, avec un VLAN chacun :
+
+```
+S(config)# interface f0/18
+S(config-if)# switchport mode access
+S(config-if)# switchport access vlan 20       ! VLAN de données, pour le PC
+S(config-if)# mls qos trust cos               ! faire confiance à la priorité du téléphone
+S(config-if)# switchport voice vlan 150       ! VLAN voix, pour le téléphone
+```
 
 ### Commandes de vérification
 
@@ -173,6 +290,28 @@ L'interface G0/0/1 du routeur est encore éteinte, donc le lien est down. Un tru
 
 </details>
 
+### Les autres façons de router entre VLAN
+
+| Méthode | Comment | Limite |
+| --- | --- | --- |
+| **Ancienne (legacy)** | Un port de routeur par VLAN, chacun câblé à un port d'accès | Tu manques vite de ports sur le routeur |
+| **Router-on-a-stick** | Un lien trunk, une sous-interface par VLAN | Un seul lien porte tout le trafic entre VLAN |
+| **Switch de couche 3** | Une SVI par VLAN comme passerelle, avec `ip routing` | Plus cher, mais il route en matériel, donc c'est le plus rapide |
+
+Sur un switch de couche 3 :
+
+```
+S(config)# ip routing
+S(config)# interface vlan 10
+S(config-if)# ip address 192.168.10.1 255.255.255.0
+S(config-if)# no shutdown
+S(config)# interface vlan 20
+S(config-if)# ip address 192.168.20.1 255.255.255.0
+S(config-if)# no shutdown
+```
+
+Les PC du VLAN 10 utilisent 192.168.10.1 comme passerelle. Une SVI ne monte que si son VLAN existe et qu'au moins un port de ce VLAN est up. Avec `no switchport`, un port d'un switch de couche 3 devient un **port routé**. Il reçoit une adresse IP comme un port de routeur et n'appartient à aucun VLAN.
+
 ### Exemple résolu : pourquoi les deux PC ne se pinguent-ils pas ?
 
 **Énoncé** (type examen) : PC-A (192.168.10.3/24) est sur S1 F0/6, PC-B (192.168.10.4/24) sur S2 F0/18. Les deux ports sont des ports d'accès du VLAN 10. S1 F0/1 et S2 F0/1 sont reliés. PC-A ne peut pas pinguer PC-B. Trouve la cause.
@@ -194,6 +333,64 @@ S1(config-if)# switchport trunk allowed vlan add 10
 
 **Vérification.** `show interfaces trunk` liste maintenant 10,20,99 et le ping fonctionne.
 
+### Exemple d'examen : quatre VLAN sur trois switchs (TD 3)
+
+S1 est au centre. Son G0/1 va vers S2 G0/1 et son G0/2 vers S3 G0/2. Sur S2 et S3, les ports F0/1, F0/2 et F0/3 relient des PC des VLAN 11 (Etudiants), 12 (Enseignants) et 13 (Invites). Le VLAN 88 est Management. Il faut tout configurer, avec le VLAN 88 comme VLAN natif sur les trunks.
+
+**Q1. Configuration par défaut ?** Chaque port est dans le VLAN 1. Avant tout changement, tous les PC partagent donc un seul domaine de broadcast, et PC-A et PC-B se pinguent.
+
+**Q2. Crée les VLAN.** Sur les trois switchs, S1 compris :
+
+```
+S1(config)# vlan 11
+S1(config-vlan)# name Etudiants
+S1(config-vlan)# vlan 12
+S1(config-vlan)# name Enseignants
+S1(config-vlan)# vlan 13
+S1(config-vlan)# name Invites
+S1(config-vlan)# vlan 88
+S1(config-vlan)# name Management
+```
+
+Pourquoi aussi sur S1 ? Il n'a aucun PC, mais les trames des VLAN 11 à 13 le traversent. Un switch rejette les trames d'un VLAN qu'il ne connaît pas. Vérifie avec `show vlan`.
+
+**Q3. Affecte les ports d'accès.** Sur S2, et pareil sur S3 :
+
+```
+S2(config)# interface fa0/1
+S2(config-if)# switchport mode access
+S2(config-if)# switchport access vlan 11
+S2(config-if)# interface fa0/2
+S2(config-if)# switchport mode access
+S2(config-if)# switchport access vlan 12
+S2(config-if)# interface fa0/3
+S2(config-if)# switchport mode access
+S2(config-if)# switchport access vlan 13
+```
+
+Vérifie avec `show vlan brief` : F0/1 apparaît sous le VLAN 11, F0/2 sous le 12, F0/3 sous le 13.
+
+**Q4. Pourquoi PC-A et PC-B ne se pinguent-ils plus ?** Ils sont maintenant dans des VLAN différents, donc dans des domaines de broadcast différents, et il n'y a pas de routeur. De plus, les liens entre switchs sont encore des ports d'accès du VLAN 1. Même deux PC du VLAN 11, l'un sur S2 et l'autre sur S3, ne peuvent donc pas encore se joindre.
+
+**Q5. Configure les trunks avec le VLAN natif 88.**
+
+```
+S1(config)# interface range g0/1-2
+S1(config-if-range)# switchport mode trunk
+S1(config-if-range)# switchport trunk native vlan 88
+S1(config-if-range)# switchport trunk allowed vlan 11,12,13,88
+```
+
+S2 sur G0/1 et S3 sur G0/2 reçoivent les trois mêmes commandes. Les raisons, une par ligne :
+
+- `mode trunk` aux deux extrémités, car deux ports en dynamic auto resteraient en accès.
+- Le même VLAN natif aux deux extrémités, sinon les switchs signalent un désaccord de VLAN natif.
+- La correction écrit `allowed vlan 11,12,13`. Cela suffit pour les PC. Mais le VLAN 88 est alors bloqué sur les trunks, donc une adresse de gestion dans le VLAN 88 ne passerait pas. Ajouter 88 ne coûte rien.
+
+Maintenant `show interfaces trunk` sur S1 liste G0/1 et G0/2, mode on, natif 88, VLAN 11,12,13,88. Deux PC du même VLAN sur S2 et S3 se pinguent. Des PC de VLAN différents ne le peuvent toujours pas : il faut du routage.
+
+Cisco conseille un VLAN natif différent du VLAN de gestion. Le TD 3, exercice 6, fait ainsi : natif 99, gestion 88.
+
 ### Erreurs fréquentes
 
 - **Croire que deux VLAN peuvent communiquer sans routeur.** Chaque VLAN est son propre domaine de broadcast. Il faut un routage inter-VLAN.
@@ -203,6 +400,11 @@ S1(config-if)# switchport trunk allowed vlan add 10
 - **Donner aux PC la mauvaise passerelle.** La passerelle de chaque PC est l'adresse de la sous-interface de son propre VLAN.
 - **Prendre la SVI pour un routeur.** Sur un switch de couche 2, l'interface VLAN 99 sert seulement à administrer le switch.
 - **Essayer de supprimer le VLAN 1.** C'est le VLAN par défaut, il ne peut pas être supprimé.
+- **Créer les VLAN seulement sur les switchs qui ont des PC.** Un switch au milieu rejette les trames d'un VLAN qu'il ne connaît pas.
+- **Oublier un VLAN utile dans la liste autorisée.** Le VLAN natif ou de gestion est alors rejeté sur le trunk.
+- **Compter sur DTP.** Deux ports en dynamic auto restent des ports d'accès. Écris `switchport mode trunk`.
+- **Lire tout le TCI comme numéro de VLAN.** Seuls les 12 derniers bits, les trois derniers chiffres hexa, forment le VID.
+- **Croire que `no vlan 100` déplace ses ports dans le VLAN 1.** Ils restent liés au VLAN supprimé et deviennent inactifs.
 
 ### En une phrase
 
@@ -354,6 +556,25 @@ Un paquet du VLAN 4 vers le VLAN 3 monte sur le trunk avec l'étiquette 4, est r
 3. Pour chaque VLAN : `interface g0/0/1.N`, `encapsulation dot1Q N`, `ip address` (la passerelle).
 4. Donner à chaque PC comme passerelle l'adresse de la sous-interface de son VLAN.
 
+### Méthode pour l'examen : le numéro de VLAN dans une capture
+
+1. Trouve les 4 octets après la MAC source. S'ils commencent par `81 00`, c'est une étiquette 802.1Q.
+2. Les 2 octets suivants forment le TCI, quatre chiffres hexa.
+3. Enlève le premier chiffre hexa. Il ne contient que la priorité et le CFI.
+4. Convertis les trois derniers chiffres : premier × 256 + deuxième × 16 + troisième.
+5. Exemple : le TCI 0x0020 donne 020, donc 0 × 256 + 2 × 16 + 0 = **VLAN 32**.
+
+Si on te demande la priorité : écris le premier chiffre hexa en binaire et garde ses 3 premiers bits.
+
+### Méthode pour l'examen : des VLAN sur plusieurs switchs
+
+1. Crée chaque VLAN sur chaque switch, même sur un switch sans PC.
+2. Chaque port de PC : `switchport mode access`, puis `switchport access vlan N`.
+3. Chaque lien entre switchs : `switchport mode trunk`, avec le même VLAN natif aux deux extrémités.
+4. Si tu écris une liste autorisée, mets chaque VLAN qui doit passer, natif et gestion compris.
+5. Des VLAN différents ont toujours besoin d'un routeur ou d'un switch de couche 3.
+6. Justifie chaque commande en une ligne. Le DS note la raison, pas seulement la commande.
+
 ### Exercice type examen, résolu lentement
 
 **Exercice.** Sur le switch S1, le VLAN 10 (Ventes, 192.168.10.0/24) utilise les ports F0/2 et F0/3. Le VLAN 20 (Info, 192.168.20.0/24) utilise le port F0/4. Le port G0/0/1 du routeur R1 est relié à F0/1 de S1. Écris la configuration pour que les deux VLAN communiquent, et donne la passerelle de chaque PC.
@@ -415,6 +636,9 @@ Un paquet du VLAN 4 vers le VLAN 3 monte sur le trunk avec l'étiquette 4, est r
 - Port d'accès : un VLAN, pour un PC. Trunk : plusieurs VLAN, étiquetés en 802.1Q, VLAN natif sans étiquette.
 - Un VLAN ne traverse un trunk que s'il y est autorisé.
 - Router-on-a-stick : lien trunk, une sous-interface `encapsulation dot1Q` par VLAN, chacune passerelle de son VLAN.
+- VLAN standard : 1 à 1005 (tu crées de 2 à 1001). Étendus : 1006 à 4094.
+- Étiquette 802.1Q : 0x8100, puis 3 bits de priorité, 1 bit CFI, 12 bits de VLAN. Les trois derniers chiffres hexa sont le VLAN.
+- DTP : deux ports en dynamic auto restent en accès. Configure les trunks à la main.
 
 ## Key points
 
@@ -424,6 +648,10 @@ Un paquet du VLAN 4 vers le VLAN 3 monte sur le trunk avec l'étiquette 4, est r
 - Le VLAN natif n'est pas étiqueté et doit être le même aux deux extrémités.
 - `switchport mode trunk` se met aux deux extrémités du lien.
 - Router-on-a-stick : un lien trunk, une sous-interface 802.1Q par VLAN, chacune passerelle de son VLAN.
+- Étiquette 802.1Q : TPID 0x8100, PRI 3 bits, CFI 1 bit, VID 12 bits. ISL est propre à Cisco et obsolète.
+- VLAN standard de 1 à 1005, étendus de 1006 à 4094.
+- Types de VLAN : données, par défaut, natif, gestion, voix. Sors le natif et la gestion du VLAN 1, et sépare-les.
+- Routage entre VLAN : ancienne méthode, router-on-a-stick, ou switch de couche 3 avec une SVI par VLAN.
 
 ## Cards
 
@@ -469,6 +697,63 @@ A: `encapsulation dot1Q 3`, puis l'adresse IP de la passerelle.
 Q: La sous-interface du VLAN natif reçoit-elle une adresse IP ?
 A: Non.
 
+Q: Les plages de numéros de VLAN ?
+A: Standard de 1 à 1005 (tu peux créer de 2 à 1001). Étendue de 1006 à 4094.
+
+Q: Quels VLAN existent dès le départ et ne peuvent pas être supprimés ?
+A: Le VLAN 1 et les VLAN 1002 à 1005.
+
+Q: Trois façons de mettre un équipement dans un VLAN ?
+A: Par port (couche 1), par adresse MAC (couche 2), par sous-réseau ou protocole (couche 3).
+
+Q: Cinq types de VLAN sur un switch Cisco ?
+A: Données, par défaut, natif, gestion et voix.
+
+Q: ISL ou 802.1Q ?
+A: ISL est propre à Cisco et enveloppe toute la trame. 802.1Q est une norme et insère une étiquette de 4 octets.
+
+Q: Les champs de l'étiquette 802.1Q ?
+A: TPID 0x8100 (16 bits), PRI (3 bits), CFI (1 bit), VID (12 bits).
+
+Q: Le TCI vaut 0x0020. Quel VLAN ?
+A: Les trois derniers chiffres hexa sont 020 : 2 × 16 = 32.
+
+Q: Les deux extrémités d'un lien sont en dynamic auto. Que devient le lien ?
+A: Un lien d'accès. Aucun trunk ne se forme.
+
+Q: Commande qui coupe DTP sur un port ?
+A: `switchport nonegotiate`
+
+Q: Que deviennent les ports d'un VLAN supprimé ?
+A: Ils lui restent liés et deviennent inactifs jusqu'à ce que tu leur donnes un autre VLAN.
+
+Q: Commande qui règle le VLAN du téléphone sur un port ?
+A: `switchport voice vlan N`
+
+Q: Trois façons de router entre VLAN ?
+A: L'ancienne méthode (un port de routeur par VLAN), router-on-a-stick, et un switch de couche 3 avec des SVI.
+
+Q: Commande qui permet à un switch de couche 3 de router entre ses SVI ?
+A: `ip routing`
+
+Q: Que fait `no switchport` sur un port de switch de couche 3 ?
+A: Il en fait un port routé, avec sa propre adresse IP et sans VLAN.
+
+Q: Quels matériels font fonctionner un réseau de VLAN ?
+A: Des switchs, plus un routeur (ou un switch de couche 3) pour relier les VLAN.
+
+Q: Que règles-tu sur un PC pour le mettre dans un VLAN ?
+A: Rien. Le PC ne connaît pas son VLAN. C'est le port du switch qui décide.
+
+Q: Pourquoi les VLAN aident-ils la sécurité ?
+A: Les groupes sont séparés, et le trafic entre eux doit passer par un routeur, où l'administrateur ne laisse passer que ce que la politique autorise.
+
+Q: Avec un sous-réseau par VLAN, un VLAN n'est-il qu'un sous-réseau ?
+A: Non. Un VLAN sépare les domaines de broadcast au niveau 2, regroupe les PC où qu'ils se branchent, et économise des switchs et du câblage.
+
+Q: Donne deux cas réels où les VLAN sont indispensables.
+A: Un domaine de broadcast devenu trop grand, et un câblage fixe alors que le rôle de chaque poste change.
+
 ## Quiz
 
 ### Que réduit un VLAN ?
@@ -502,6 +787,57 @@ A: Non.
 - [x] `delete vlan.dat`
 - [ ] `no vlan 1`
 > Les VLAN sont dans `vlan.dat`, pas dans la configuration de démarrage.
+
+### Sur un trunk, quel VLAN transporte les trames sans étiquette ?
+- [ ] Le VLAN de gestion
+- [x] Le VLAN natif
+- [ ] Le VLAN voix
+- [ ] Un VLAN de données
+
+### Quel type de VLAN sert à SSH, Telnet, HTTPS et SNMP vers le switch ?
+- [ ] Données
+- [x] Gestion
+- [ ] Natif
+- [ ] Voix
+
+### Quel type de VLAN est prévu pour moins de 150 ms de délai ?
+- [ ] Données
+- [ ] Natif
+- [x] Voix
+> Les appels se coupent quand le délai est trop long.
+
+### Un port du VLAN 30 reçoit `no switchport access vlan 30`. Que se passe-t-il ?
+- [ ] Le port s'éteint
+- [x] Le port revient dans le VLAN 1
+- [ ] Le VLAN 30 est supprimé
+
+### Quelle commande supprime seulement le VLAN 100 ?
+- [ ] `delete vlan.dat`
+- [x] `no vlan 100`
+- [ ] `erase vlan 100`
+> `delete vlan.dat` efface tous les VLAN.
+
+### Les deux extrémités d'un lien sont en dynamic auto. Le lien devient :
+- [ ] Un trunk
+- [x] Un lien d'accès
+- [ ] Éteint
+> Chaque extrémité attend que l'autre demande.
+
+### Le champ VID d'une étiquette 802.1Q vaut 0x020. Le VLAN est :
+- [ ] 20
+- [x] 32
+- [ ] 2
+> La valeur est en hexa : 2 × 16 + 0 = 32.
+
+### Quelle commande affiche le mode, le VLAN d'accès et le VLAN voix de F0/1 ?
+- [ ] `show vlan brief`
+- [x] `show interfaces f0/1 switchport`
+- [ ] `show interfaces trunk`
+
+### Avec le routage par SVI sur un switch de couche 3, qu'est-ce qui est vrai ?
+- [x] Chaque VLAN reçoit une `interface vlan` qui porte l'adresse de sa passerelle
+- [ ] Chaque VLAN a besoin de son propre port physique de routeur
+- [ ] Le switch route sans `ip routing`
 
 ## Practice
 
@@ -541,5 +877,70 @@ A: Non.
    ```
 
    Les PC du VLAN 10 utilisent 172.16.10.1 comme passerelle, ceux du VLAN 20 utilisent 172.16.20.1. Le port du switch face à G0/0 doit être un trunk.
+
+   </details>
+
+3. Une capture montre les octets d'étiquette `81 00 60 0A`. Donne la priorité et le VLAN.
+   <details><summary>Solution</summary>
+
+   `81 00` est le TPID, c'est donc une étiquette 802.1Q. Le TCI vaut 0x600A, en binaire 0110 0000 0000 1010.
+
+   PRI, ce sont les 3 premiers bits, 011 = 3. CFI vaut 0. VID, ce sont les trois derniers chiffres hexa, 00A = 10.
+
+   Priorité 3, VLAN 10.
+
+   </details>
+
+4. Quel lien donnent ces couples DTP ? a) trunk et dynamic auto, b) dynamic auto et dynamic auto, c) dynamic desirable et dynamic auto, d) dynamic desirable et access.
+   <details><summary>Solution</summary>
+
+   a) Trunk : l'extrémité trunk demande et l'extrémité auto accepte. b) Accès : personne ne demande. c) Trunk : desirable demande. d) Accès : un port access ne devient jamais trunk.
+
+   </details>
+
+5. TD 3, exercice 6, switch S1 seulement. Crée les VLAN 10 ventes, 20 Production, 30 Marketing, 88 Gestion et 99 Natif. S1 s'administre en 172.31.88.2/24 avec la passerelle 172.31.88.1. G0/1 et G0/2 sont des trunks avec le VLAN natif 99. Écris la configuration et justifie-la.
+   <details><summary>Solution</summary>
+
+   ```
+   S1(config)# interface vlan 88
+   S1(config-if)# ip address 172.31.88.2 255.255.255.0
+   S1(config-if)# no shutdown
+   S1(config-if)# exit
+   S1(config)# ip default-gateway 172.31.88.1
+   S1(config)# vlan 10
+   S1(config-vlan)# name ventes
+   S1(config-vlan)# vlan 20
+   S1(config-vlan)# name Production
+   S1(config-vlan)# vlan 30
+   S1(config-vlan)# name Marketing
+   S1(config-vlan)# vlan 88
+   S1(config-vlan)# name Gestion
+   S1(config-vlan)# vlan 99
+   S1(config-vlan)# name Natif
+   S1(config-vlan)# exit
+   S1(config)# interface range g0/1-2
+   S1(config-if-range)# switchport mode trunk
+   S1(config-if-range)# switchport trunk native vlan 99
+   S1(config-if-range)# switchport trunk allowed vlan 10,20,30,88,99
+   ```
+
+   La SVI du VLAN 88 donne à S1 une adresse de gestion. `ip default-gateway` lui permet de répondre depuis d'autres réseaux. Le VLAN natif 99 n'est pas le VLAN de gestion 88, comme Cisco le conseille. La liste autorisée contient chaque VLAN qui doit passer, 88 et 99 compris.
+
+   </details>
+
+6. Un switch de couche 3 doit router entre le VLAN 10 (192.168.10.0/24) et le VLAN 20 (192.168.20.0/24), avec la première adresse de chaque sous-réseau comme passerelle. Écris la configuration. Quand chaque SVI monte-t-elle ?
+   <details><summary>Solution</summary>
+
+   ```
+   S(config)# ip routing
+   S(config)# interface vlan 10
+   S(config-if)# ip address 192.168.10.1 255.255.255.0
+   S(config-if)# no shutdown
+   S(config)# interface vlan 20
+   S(config-if)# ip address 192.168.20.1 255.255.255.0
+   S(config-if)# no shutdown
+   ```
+
+   Une SVI monte quand son VLAN existe et qu'au moins un port de ce VLAN est up. Sans `ip routing`, le switch ne routerait pas entre les deux SVI.
 
    </details>
