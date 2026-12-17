@@ -4,9 +4,9 @@ Study Flow is a study app for university courses. Each course is a folder of Mar
 
 It started with my own CS courses at ISIMM, and those are the courses in the repo right now. The plan is for it to hold courses from most universities in Tunisia, shared by the students who take them. The app itself isn't tied to one school: put your own courses in `content/` and it works the same way (see [Using it for your own courses](#using-it-for-your-own-courses)).
 
-It also has longer paths for things a degree usually doesn't cover, like back-end work, Rust or writing a compiler.
+It also covers what a degree usually doesn't: job paths such as back-end, security or game development, skill tracks such as Rust or TypeScript, and big goals like writing a compiler.
 
-It runs in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded. The latest version of `main` is online at **[bluwry.github.io/study-flow](https://bluwry.github.io/study-flow/)**.
+Try it at **[bluwry.github.io/study-flow](https://bluwry.github.io/study-flow/)**, which always runs the latest `main`. It works in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded.
 
 <p align="center">
   <img src="docs/screenshots/today.png" alt="The Today screen: exam countdown, cards to review, a focus plan and the courses coming up" width="72%">
@@ -17,11 +17,11 @@ It runs in the browser, installs like an app on a PC or an Android phone, and wo
 
 **Today** is where I start. It counts down to the next exam and has one "Up next" button: review the cards that are due, or read the next lesson of the course with the nearest exam. Under it are up to two more steps, like a quiz on a lesson I've read or one I keep forgetting, and a 25 minute timer that stays folded away until I want it. On the side each course shows a reading pace, like "about 1 lesson every 2 days", so I can see when I'm falling behind.
 
-**Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a regular version and a step-by-step version for starting from zero, then flashcards, a quiz and an "explain it back" box where I write the idea in my own words and check it against the key points.
+**Courses** has every course, grouped by year and then semester. The current year comes first, and older years stay there for revision. Each lesson has a regular version and a step-by-step version for starting from zero, then flashcards, a quiz, practice exercises with worked solutions and an "explain it back" box where I write the idea in my own words and check it against the key points.
 
 **Exams** has past papers with worked solutions, sorted by exam date. Papers can stay in the language they were set in. Mine are French, with the solutions in English, and the French terms from every paper add up to a glossary. There's a timed mock mode for sitting one properly.
 
-**Beyond class**, the last switch in Courses, is for learning outside the degree. Some paths cover a language or a job (Python, TypeScript, C++, Rust, back-end, full stack, DevOps, AI agents, game development). Others build one thing from start to finish: a compiler, an operating system, a game, a commercial website, an AI product. Every stage has a "you're done when you can" checklist, a piece to add to one project that grows through the whole path, free resources, and interview questions to answer out loud.
+**Beyond class**, the last switch in Courses, is for learning outside the degree. It has three groups. Job paths (back-end, full stack, DevOps, AI engineer, security engineer, systems programmer, game developer) put the stages to job-ready in order, with rough hours, and end with what getting hired takes. Skill tracks cover one subject each: Python, TypeScript, C++, Rust, web security, AI agents, game development and coding interviews. Goals build one hard thing from start to finish, like a compiler, an operating system, a game or an AI product, and each ends with a final challenge. Every stage has a "you're done when you can" checklist, a piece to add to one project that grows through the whole path, free resources, and interview questions to answer out loud.
 
 **Search** looks through lessons, flashcards, exam exercises and the French glossary, and ignores accents, so `systeme` finds `système`.
 
