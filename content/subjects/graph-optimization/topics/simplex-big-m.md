@@ -89,6 +89,34 @@ Answer: $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 
 **Unbounded (course).** $\max Z = 10x_1 + 14x_2$ with $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Nothing stops $x_1$ from growing. In the table, the column with $C_j - Z_j = 10$ has entries $(0, -1, -1)$: no leaving variable, so the maximum is $+\infty$.
 
+### The two-phase method
+
+The course plan also names the simplex in **two phases**, and part 3 shows it as a flowchart. It handles the same $\ge$ and $=$ rows, but without a symbol $M$ in the numbers.
+
+- **Phase 1.** Keep the same standard form with artificial variables. Replace the real objective with $\min W = t_1 + t_2 + \dots$, the sum of the artificial variables. Run the simplex on $W$.
+- **End of phase 1.** If the optimum gives $W > 0$, an artificial variable cannot reach 0, so the problem has **no feasible solution**. If $W = 0$, every artificial variable is 0 and the final basis is a feasible start.
+- **Phase 2.** Delete the artificial columns, put the real objective back in the $C_j$ row, recompute $Z_j$ and $C_j - Z_j$, and keep pivoting as usual.
+
+```mermaid
+graph TD
+  S[Standard form with artificial variables] --> P1[Phase 1: min W = sum of artificials]
+  P1 --> Q{W = 0 at the optimum?}
+  Q -- no --> N[No feasible solution]
+  Q -- yes --> D[Drop the artificial columns]
+  D --> P2[Phase 2: simplex on the real Z]
+```
+<p class="caption">Phase 1 only looks for a feasible corner. Phase 2 then finds the best one.</p>
+
+Take the course example $\max Z = 4x_1 + 5x_2$ with $2x_1 + 2x_2 \ge 8$, $x_2 = 3$ and $9x_1 + 3x_2 \le 27$. Phase 1 minimises $W = t_1 + t_2$.
+
+Phase 2 then reaches the same optimum as Big M, $(2, 3)$ with $Z = 23$. Both methods always agree: Big M does the two phases at once, with $M$ playing the role of $W$.
+
+<details><summary>Check yourself: phase 1 ends with W = 2. What do you conclude?</summary>
+
+An artificial variable is still positive at its best, so the constraints cannot all hold. The problem has no feasible solution, and phase 2 is not run.
+
+</details>
+
 ### What each exam question asks
 
 The past papers ask the same chain of questions every time. Here is what each one wants.
@@ -450,6 +478,12 @@ A: Multiply each entry by the $C_B$ of its row and add them, keeping the $M$ ter
 Q: The artificial variables have just left the basis. Is the point optimal?
 A: Not yet. It is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$.
 
+Q: What does phase 1 of the two-phase method minimise, and what does $W > 0$ at its end mean?
+A: The sum of the artificial variables. $W > 0$ means there is no feasible solution.
+
+Q: TD 3 exercise 2, as changed in class: what is the maximum, and why is the answer not unique?
+A: $Z = 16$, at $(0, 1, 0, 1)$ and at $(0, 0, 0, 4)$. At the optimum the non-basic surplus $e_2$ has $C_j - Z_j = 0$.
+
 ## Quiz
 
 ### What do you add to $x_1 + 2x_2 \ge 40$?
@@ -532,5 +566,26 @@ A: Not yet. It is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$
    $x_1$ enters with $1 + M$ (tied with $x_2$, take the first). Ratios $2/1 = 2$ and $4/1 = 4$: $s_1$ leaves. New basis: $x_1 = 2$, $a_2 = 2$. The last row is $0, 0, -1 - M, -M, 0$, so nothing can improve.
 
    The table stops with $a_2 = 2 > 0$ in the basis, so there is no feasible solution. It makes sense: $x_1 + x_2$ cannot be at most 2 and at least 4.
+
+   </details>
+
+6. TD 3, exercise 2, as changed in class. Solve with the Big M method: $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4$, s.c. $x_1 + 3x_2 + 5x_3 + x_4 \le 4$, $4x_1 + 2x_2 - 2x_3 + x_4 \ge 3$, $2x_1 + 2x_3 - 2x_4 \le 5$, $x_2 - 4x_3 + x_4 \ge 1$, all $x_i \ge 0$.
+   <details><summary>Solution</summary>
+
+   Standard form: $x_1 + 3x_2 + 5x_3 + x_4 + s_1 = 4$, $4x_1 + 2x_2 - 2x_3 + x_4 - e_2 + a_2 = 3$, $2x_1 + 2x_3 - 2x_4 + s_3 = 5$ and $x_2 - 4x_3 + x_4 - e_4 + a_4 = 1$. The objective becomes $\max Z = x_1 + 12x_2 + 15x_3 + 4x_4 - Ma_2 - Ma_4$.
+
+   First basis: $s_1 = 4$, $a_2 = 3$, $s_3 = 5$, $a_4 = 1$, so $Z = -4M$. The first $C_j - Z_j$ row is $1 + 4M$, $12 + 3M$, $15 - 6M$, $4 + 2M$ under $x_1$ to $x_4$, and $-M$ under $e_2$ and $e_4$.
+
+   - Iteration 1: $x_1$ enters, because $4M$ is the largest $M$ part. Ratios $4$, $3/4$ and $5/2$: $a_2$ leaves. Point $(3/4, 0, 0, 0)$, but $a_4 = 1$ is still in the basis.
+   - Iteration 2: $x_2$ enters with $23/2 + M$. Ratios $13/10$, $3/2$ and $1$: $a_4$ leaves. Point $(1/4, 1, 0, 0)$ with $Z = 49/4$. Both artificial variables are gone, so this point is feasible.
+   - Iteration 3: $x_3$ enters with $123/2$. Ratios $3/62$ (row $s_1$) and $1/6$ (row $x_1$): $s_1$ leaves. $Z = 472/31$, about 15.2.
+   - Iteration 4: $e_4$ enters with $49/31$. Ratios $3/10$ (row $x_3$) and $11/16$ (row $x_1$): $x_3$ leaves. Point $(1/10, 13/10, 0, 0)$ with $Z = 157/10$.
+   - Iteration 5: $x_4$ enters with $3/10$. Ratios $1$ (row $x_1$) and $13/3$ (row $x_2$): $x_1$ leaves. Point $(0, 1, 0, 1)$ with $Z = 16$.
+
+   The last row is $-3, 0, -5, 0, -4, 0, 0, 0, -M, -M$ under $x_1, x_2, x_3, x_4, s_1, e_2, s_3, e_4, a_2, a_4$. Nothing is positive, so $Z = 16$ is the maximum.
+
+   The non-basic $e_2$ has $C_j - Z_j = 0$, so there are several optimal solutions. Let $e_2$ enter: only the $x_2$ row has a positive entry, so $x_2$ leaves. That gives $(0, 0, 0, 4)$, also with $Z = 16$, and every point between the two is optimal.
+
+   Check without the table: 4 times the first constraint gives $4x_1 + 12x_2 + 20x_3 + 4x_4 \le 16$. Each coefficient of $Z$ is at most the matching one, and every $x_i \ge 0$, so $Z \le 16$. The point $(0, 1, 0, 1)$ gives $4$, $3$, $-2$ and $2$ in the four constraints, so it is feasible and reaches 16.
 
    </details>

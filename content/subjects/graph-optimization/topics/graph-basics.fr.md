@@ -156,7 +156,20 @@ Non. Le sommet de degré 4 est relié aux 4 autres, donc aucun sommet ne peut av
 
 **Compter.** Avec $n$ sommets numérotés et sans boucles, il y a $n(n-1)/2$ arêtes possibles, chacune présente ou non. Il y a donc $2^{n(n-1)/2}$ graphes non orientés. Un graphe orienté a $n(n-1)$ arcs possibles, donc $2^{n(n-1)}$ graphes. Pour $n = 3$ : 8 non orientés et 64 orientés.
 
+**Avec des boucles.** Si un sommet peut être relié à lui-même, chacune des $n$ boucles est un choix de plus. Cela donne $2^{n^2}$ graphes orientés et $2^{n(n+1)/2}$ graphes non orientés.
+
 **Graphes d'états.** Une énigme devient un graphe : chaque **état** est un sommet, et chaque mouvement permis est un arc. Résoudre l'énigme, c'est trouver un chemin de l'état de départ à l'état voulu. Le TD 4 le fait avec deux récipients de 5 et 3 litres : un état est le couple des quantités, et on cherche un chemin de $(0, 0)$ vers un état qui contient 4 litres.
+
+**Le passeur (chapitre 1 du cours).** Un passeur doit faire traverser une rivière à un loup, une chèvre et un chou. Sa barque porte lui et un seul des trois. Laissés seuls, le loup mange la chèvre, et la chèvre mange le chou.
+
+Un état est l'ensemble de ceux qui sont sur la rive de départ, passeur compris. On enlève les états qui laissent le loup avec la chèvre, ou la chèvre avec le chou, sans le passeur.
+
+Un arc relie deux états quand une traversée mène de l'un à l'autre. Un BFS de « tous sur la rive de départ » vers « tous de l'autre côté » trouve le plus court chemin, qui compte 7 traversées.
+
+1. Faire passer la chèvre, puis revenir seul.
+2. Faire passer le loup, puis ramener la chèvre.
+3. Faire passer le chou, puis revenir seul.
+4. Faire passer la chèvre.
 
 ### Exemple résolu : le graphe est-il connexe ?
 
@@ -471,6 +484,18 @@ A: Les degrés vont de 0 à $n - 1$, mais 0 et $n - 1$ ne peuvent pas apparaîtr
 Q: Combien y a-t-il de graphes simples non orientés sur $n$ sommets numérotés ?
 A: $2^{n(n-1)/2}$ : chacune des $n(n-1)/2$ paires a une arête ou non.
 
+Q: Passeur, loup, chèvre et chou : qu'est-ce qu'un état, et combien de traversées faut-il au minimum ?
+A: Un état est l'ensemble de ceux qui sont sur la rive de départ. Un BFS sur le graphe des états permis donne 7 traversées.
+
+Q: Récipients de 5 L et de 3 L : combien d'opérations, au minimum, pour obtenir 4 litres ?
+A: 6, trouvées par un BFS depuis $(0, 0)$ : remplir le 5 L, verser dans le 3 L, vider le 3 L, verser encore, remplir le 5 L, compléter le 3 L. Le 5 L contient alors 4 litres.
+
+Q: Combien y a-t-il de graphes sur $n$ sommets numérotés quand les boucles sont permises ?
+A: $2^{n^2}$ graphes orientés et $2^{n(n+1)/2}$ graphes non orientés.
+
+Q: Dans un groupe de 20 enfants, 7 peuvent-ils avoir exactement 3 amis, 9 exactement 4 et 4 exactement 5 ?
+A: Non. Les degrés auraient pour somme $21 + 36 + 20 = 77$, un nombre impair, alors que la somme doit valoir $2m$.
+
 ## Quiz
 
 ### Dans $A = \{(1,2),(1,3),(2,3),(3,2),(4,4),(4,5)\}$, que vaut $d^+(1)$ ?
@@ -568,3 +593,77 @@ A: $2^{n(n-1)/2}$ : chacune des $n(n-1)/2$ paires a une arête ou non.
    Les 11 personnes, c'est impossible : les degrés auraient pour somme $11 \times 3 = 33$, un nombre impair, alors que la somme doit valoir $2m$.
 
    </details>
+
+7. TD 4, exercice 3. On veut prélever 4 litres dans un tonneau avec deux récipients non gradués de 5 L et de 3 L. Modélise par un graphe et trouve la méthode la plus courte.
+   <details><summary>Solution</summary>
+
+   Un état $(a, b)$ donne les litres dans le récipient de 5 L et dans celui de 3 L. Un arc est une opération : remplir un récipient au tonneau, le vider dans le tonneau, ou transvaser l'un dans l'autre jusqu'à ce que le premier soit vide ou le second plein.
+
+   Fais un BFS depuis $(0, 0)$ et note chaque état à sa distance :
+
+   | Distance | Nouveaux états |
+   | --- | --- |
+   | 0 | $(0, 0)$ |
+   | 1 | $(5, 0)$, $(0, 3)$ |
+   | 2 | $(2, 3)$, $(5, 3)$, $(3, 0)$ |
+   | 3 | $(2, 0)$, $(3, 3)$ |
+   | 4 | $(0, 2)$, $(5, 1)$ |
+   | 5 | $(5, 2)$, $(0, 1)$ |
+   | 6 | $(4, 3)$, $(1, 0)$ |
+
+   Le premier état avec $a = 4$ est $(4, 3)$, à distance 6. Remonte jusqu'au départ :
+
+   - Remplir le 5 L : $(5, 0)$.
+   - Verser le 5 L dans le 3 L : $(2, 3)$.
+   - Vider le 3 L : $(2, 0)$.
+   - Verser le 5 L dans le 3 L : $(0, 2)$.
+   - Remplir le 5 L : $(5, 2)$.
+   - Compléter le 3 L avec le 5 L, donc 1 litre passe : $(4, 3)$.
+
+   Six opérations, c'est le minimum, car un BFS donne les distances. Vider le 3 L à la fin en fait 7. Commencer par remplir le 3 L demande 8 opérations pour arriver à $(4, 0)$.
+
+   </details>
+
+8. TD 4, exercice 4. Dans un graphe non orienté $G = (X, U)$ avec $m = |U|$, montre que $\sum_{x \in X} d(x) = 2m$. Ensuite, dans un groupe de 20 enfants, 7 peuvent-ils avoir exactement 3 amis, 9 exactement 4 et 4 exactement 5 ?
+   <details><summary>Solution</summary>
+
+   Compte de deux façons les couples (sommet $x$, arête $u$) où $x$ est une extrémité de $u$. Par sommet, $x$ est dans $d(x)$ couples, donc le total vaut $\sum d(x)$. Par arête, chaque arête a deux extrémités, donc le total vaut $2m$.
+
+   Pour les enfants, prends un sommet par enfant et une arête par amitié, car une amitié marche dans les deux sens. Les degrés auraient pour somme $7 \times 3 + 9 \times 4 + 4 \times 5 = 21 + 36 + 20 = 77$.
+
+   77 est impair, alors que la somme doit valoir $2m$, donc la situation est impossible. Autre façon de le voir : $7 + 4 = 11$ enfants auraient un degré impair, et le nombre de sommets impairs doit être pair.
+
+   </details>
+
+9. TD 4, exercice 5. Des ponts relient les îles d'un archipel, de sorte qu'on peut aller de toute île à toute autre. De chaque île part un nombre pair de ponts. Traduis le problème en graphes, puis montre que si un pont est fermé pour travaux, on peut encore aller de toute île à toute autre.
+   <details><summary>Solution</summary>
+
+   Les îles sont les sommets et les ponts sont les arêtes. Deux îles peuvent avoir plusieurs ponts entre elles, c'est donc un **multigraphe**. Les hypothèses disent que $G$ est connexe et que tous ses degrés sont pairs. Il faut montrer que $G - e$ reste connexe pour toute arête $e$.
+
+   Prends une arête $e = \{A, B\}$ et suppose $G - e$ non connexe. Comme $G$ était connexe, $G - e$ a exactement deux morceaux, l'un avec $A$ et l'autre avec $B$. Appelle $G_1$ le morceau qui contient $A$.
+
+   Enlever $e$ ne baisse que les degrés de $A$ et de $B$, de 1 chacun. Dans $G_1$, tous les degrés restent pairs sauf celui de $A$, devenu impair. Donc $G_1$ a exactement un sommet impair, alors que le lemme des poignées de main dit que ce nombre est pair. Cette contradiction montre que $G - e$ est connexe.
+
+   Deuxième preuve, avec Euler : connexe avec tous les degrés pairs, le graphe a un cycle eulérien. Écris-le pour qu'il finisse par $e$ : $A, S_1, \dots, S_k, B, A$. Enlève cette dernière arête, et la chaîne $A, S_1, \dots, S_k, B$ passe encore par toutes les îles.
+
+   </details>
+
+10. TD 4, exercice 6. Un graphe orienté a 8 sommets, avec les listes de successeurs A : F ; B : A, C, E, F, G ; C : E ; D : H ; E : A, B, F, H ; F : H ; G : C, D, E ; H : D. Est-il fortement connexe ? Sinon, donne ses composantes fortement connexes et son graphe réduit.
+    <details><summary>Solution</summary>
+
+    Le graphe a $1 + 5 + 1 + 1 + 4 + 1 + 3 + 1 = 17$ arcs. Prédécesseurs, pour les ascendants : A : B, E ; B : E ; C : B, G ; D : G, H ; E : B, C, G ; F : A, B, E ; G : B ; H : D, E, F.
+
+    | Sommet | Descendants | Ascendants | Composante |
+    | --- | --- | --- | --- |
+    | B | les 8 sommets | $\{B, C, E, G\}$ | $\{B, C, E, G\}$ |
+    | A | $\{A, D, F, H\}$ | $\{A, B, C, E, G\}$ | $\{A\}$ |
+    | F | $\{D, F, H\}$ | $\{A, B, C, E, F, G\}$ | $\{F\}$ |
+    | D | $\{D, H\}$ | les 8 sommets | $\{D, H\}$ |
+
+    Pour B : B va vers A, C, E, F, G, puis F vers H et H vers D, donc il atteint tout le monde. En remontant, seul E mène à B, puis C et G mènent à E, et B mène à G.
+
+    Il n'est pas fortement connexe : depuis A, on n'atteint que F, H et D, jamais B. Il y a 4 composantes, et $4 + 1 + 1 + 2 = 8$ sommets, donc chaque sommet est placé.
+
+    Graphe réduit : BCEG $\to$ A, BCEG $\to$ F, BCEG $\to$ DH, A $\to$ F et F $\to$ DH. Il n'a pas de circuit, comme tout graphe réduit.
+
+    </details>

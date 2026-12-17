@@ -5,6 +5,9 @@ lang: en
 minutes: 25
 tags: [optimization, linear-programming, duality]
 prereqs: [simplex]
+sources:
+  - title: Cours Graphe & Optimisation, partie 1 complète (programmation linéaire et dualité)
+    url: https://drive.google.com/file/d/1Q8wqZDDvJFvq77Oi8qYkEqpA0_EadCMe/view
 ---
 
 ## Learn
@@ -15,18 +18,42 @@ Every LP, called the **primal** (P), has a twin LP called its **dual** (D). The 
 
 The dual looks for the best combination of the constraint right-hand sides that gives the best possible **bound** on the objective. For a maximisation (P) it gives the best upper bound.
 
+### Where the dual comes from: building a bound
+
+The course starts from $\min Z = 5x_1 + 6x_2$ with $2x_1 + 3x_2 \ge 10$ $(C_1)$, $x_1 + x_2 \ge 5$ $(C_2)$ and $x_1, x_2 \ge 0$. The point $(2, 3)$ is feasible and gives $Z = 28$. In a min, a feasible point gives an **upper** bound: $Z^* \le 28$.
+
+To know how much better you can hope for, you want a **lower** bound. Combine the constraints so that each coefficient stays at most the matching one in $Z$:
+
+- $C_1$ alone: $5x_1 + 6x_2 \ge 2x_1 + 3x_2 \ge 10$, so $Z^* \ge 10$.
+- $C_1 + C_2$: $5x_1 + 6x_2 \ge 3x_1 + 4x_2 \ge 15$, so $Z^* \ge 15$.
+- $C_1 + 3C_2$: $5x_1 + 6x_2 = 5x_1 + 6x_2 \ge 10 + 15 = 25$, so $Z^* \ge 25$.
+
+The optimum is between 25 and 28. The dual is exactly this search. It finds the multipliers $y_1, y_2 \ge 0$ that give the **best** bound $10y_1 + 5y_2$, with $2y_1 + y_2 \le 5$ and $3y_1 + y_2 \le 6$.
+
+<details><summary>Check yourself: why must each coefficient of the combination stay at most the one in Z?</summary>
+
+Because $x_1, x_2 \ge 0$. If $2y_1 + y_2 \le 5$, then $(2y_1 + y_2)x_1 \le 5x_1$. Adding the two columns gives combination $\le Z$, so the combined right-hand side is below $Z$ too.
+
+</details>
+
 ### Rules of dualisation
 
-| Primal (max) | Dual (min) |
-| --- | --- |
-| objective coefficients $c_j$ | right-hand sides of the dual constraints |
-| right-hand sides $b_i$ | objective coefficients of the dual |
-| constraint $i$ of type $\le$ | variable $y_i \ge 0$ |
-| constraint $i$ of type $=$ | variable $y_i$ free |
-| variable $x_j \ge 0$ | constraint $j$ of type $\ge$ |
-| matrix $A$ | transposed matrix $A^T$ |
+Three rules always hold. Max becomes min and min becomes max. The coefficients $c_j$ of the objective become the right-hand sides of the dual, and the $b_i$ become the dual objective. The matrix is transposed: you read the primal by columns.
 
-For a primal minimisation, the roles of max and min are swapped, and $\ge$ constraints give $y_i \ge 0$.
+The course table gives the signs. Read it from left to right when the primal is a max, and from right to left when it is a min.
+
+| Maximisation | Minimisation |
+| --- | --- |
+| number of constraints | number of variables |
+| number of variables | number of constraints |
+| constraint $=$ | variable free (any sign) |
+| constraint $\le$ | variable $\ge 0$ |
+| constraint $\ge$ | variable $\le 0$ |
+| variable free | constraint $=$ |
+| variable $\ge 0$ | constraint $\ge$ |
+| variable $\le 0$ | constraint $\le$ |
+
+So in a max, a $\le$ row gives $y_i \ge 0$. In a min, a $\ge$ row gives $y_i \ge 0$. Those are the "natural" cases, and the other signs follow the table.
 
 ### Example: the factory
 
@@ -65,13 +92,44 @@ At the optimum, for each pair (constraint, variable):
 
 This lets you find the solution of one problem from the other.
 
+**Course example.** $\max Z = 15x_1 + 25x_2$ with $x_1 + 3x_2 \le 96$ (1), $x_1 + x_2 \le 40$ (2), $7x_1 + 4x_2 \le 238$ (3) and $x_1, x_2 \ge 0$. The optimum is $x_1 = 12$, $x_2 = 28$. The dual is $\min W = 96y_1 + 40y_2 + 238y_3$ with $y_1 + y_2 + 7y_3 \ge 15$, $3y_1 + y_2 + 4y_3 \ge 25$ and $y \ge 0$.
+
+- (1) gives $12 + 84 = 96$ and (2) gives $40$: both tight.
+- (3) gives $84 + 112 = 196 < 238$: not tight, so $y_3 = 0$.
+- $x_1 > 0$ and $x_2 > 0$, so both dual constraints are equalities: $y_1 + y_2 = 15$ and $3y_1 + y_2 = 25$.
+
+Subtracting gives $2y_1 = 10$, so $y_1 = 5$ and $y_2 = 10$. Check: $W = 480 + 400 = 880$ and $Z = 180 + 700 = 880$.
+
+### Course examples: a free variable and an equality
+
+**Max primal.** $\max Z = 3x_1 + x_2 - 2x_3$ with $x_1 + 2x_2 \ge 10$, $3x_1 - x_2 + x_3 = 7$, $x_1 + 3x_3 \le 8$, $x_1$ free, $x_2, x_3 \ge 0$. Read the table from left to right:
+
+- The three rows $\ge$, $=$, $\le$ give $y_1 \le 0$, $y_2$ free, $y_3 \ge 0$.
+- $x_1$ free gives an equality: $y_1 + 3y_2 + y_3 = 3$.
+- $x_2 \ge 0$ and $x_3 \ge 0$ give $\ge$ rows: $2y_1 - y_2 \ge 1$ and $y_2 + 3y_3 \ge -2$.
+- The objective is $\min W = 10y_1 + 7y_2 + 8y_3$.
+
+**Min primal.** Same data with $\min Z$. Read the table from right to left, and the dual is a max with the same objective and the same left-hand sides:
+
+- The rows $\ge$, $=$, $\le$ of a min give $y_1 \ge 0$, $y_2$ free, $y_3 \le 0$.
+- $x_1$ free still gives $y_1 + 3y_2 + y_3 = 3$.
+- $x_2, x_3 \ge 0$ now give $\le$ rows: $2y_1 - y_2 \le 1$ and $y_2 + 3y_3 \le -2$.
+
+On the course slide for this min example, the last line of signs reads $y_1 = 0$, $y_2 \ge 0$, $y_3 \ge 0$. The table gives $y_1 \ge 0$, $y_2$ free, $y_3 \le 0$, so check that line with the table.
+
+<details><summary>Check yourself: in a min primal, a variable x ≤ 0. What dual constraint does it give?</summary>
+
+Read the table from right to left: variable $\le 0$ on the min side matches a constraint $\ge$ on the max side. So the dual row of that variable is $\ge c_j$.
+
+</details>
+
 ### A $\ge$ constraint in a max problem
 
 Exam problems often mix $\le$ and $\ge$ constraints. The rules table above expects a max with $\le$ rows. So first turn every $\ge$ row into a $\le$ row: multiply it by $-1$, right-hand side included.
 
 Example from the 2026 exam: $3x_1 + 2x_2 \ge 2690$ becomes $-3x_1 - 2x_2 \le -2690$. Its dual variable $y_3 \ge 0$ then gets $-3$, $-2$ in the dual constraints and $-2690$ in $W$.
 
-Textbooks also give a shortcut: in a max, a $\ge$ row gives a variable $y_i \le 0$. It leads to the same dual. The conversion above is safer in an exam, because you only use the course table.
+The course table also gives a direct rule: in a max, a $\ge$ row gives a variable $y_i \le 0$. Both ways lead to the same dual, with $y_i$ replaced by $-y_i$. Use the one your exam expects, and don't mix them in one answer.
 
 <details><summary>Check yourself: max Z = 2x1 + x2 with x1 + x2 ≥ 3. What does the row become before dualising?</summary>
 
@@ -129,7 +187,7 @@ From the first, $y_2 = 4 - 2y_1$. Then $y_1 + 12 - 6y_1 = 3$, so $5y_1 = 9$ and 
 
 - **Forgetting to swap max and min.** A max primal always gives a min dual, and the reverse.
 - **Transposing the matrix wrongly.** The coefficient of $x_j$ in row $i$ becomes the coefficient of $y_i$ in dual row $j$. Read the primal by columns.
-- **Keeping a $\ge$ row as it is in a max.** Multiply it by $-1$ first, or the signs of the dual will be wrong.
+- **Keeping a $\ge$ row as it is in a max with $y_i \ge 0$.** Either multiply it by $-1$ first, or give it $y_i \le 0$ as the course table says.
 - **Forgetting the minus sign on $b$ after converting.** $-x_1 - x_2 \le -6$ puts $-6y_3$ in $W$, not $+6y_3$.
 - **Setting $y_i = 0$ for a tight constraint.** Only a constraint with slack $> 0$ forces $y_i = 0$. A tight one usually has $y_i > 0$.
 - **Not checking $W = Z$.** This one-line check catches most errors.
@@ -345,6 +403,18 @@ A: Set $y_i = 0$ for each constraint with slack, write the dual rows of the posi
 Q: Where do you read $y_i$ in the final table of a max with $\le$ rows?
 A: In the $Z_j$ row under the slack $s_i$. The $C_j - Z_j$ there is $-y_i$.
 
+Q: In the course table, what does a $\ge$ constraint of a max give in the dual?
+A: A dual variable $y_i \le 0$. You can also multiply the row by $-1$ first and keep $y_i \ge 0$.
+
+Q: What does a free primal variable give in the dual?
+A: An equality constraint in the dual.
+
+Q: How does the course build a lower bound for $\min Z = 5x_1 + 6x_2$ with $2x_1 + 3x_2 \ge 10$ and $x_1 + x_2 \ge 5$?
+A: Combine the rows so each coefficient stays at most the one in $Z$: $C_1 + 3C_2$ gives $Z \ge 25$. The dual looks for the best such combination.
+
+Q: Course example: $\max 15x_1 + 25x_2$ has its optimum at $(12, 28)$ and row (3) is not tight. What is the dual solution?
+A: $y_3 = 0$, then $y_1 + y_2 = 15$ and $3y_1 + y_2 = 25$, so $y = (5, 10, 0)$ and $W = 880 = Z$.
+
 ## Quiz
 
 ### The primal is $\max$ with three $\le$ constraints and two variables. How many variables and constraints in the dual?
@@ -416,5 +486,21 @@ A: In the $Z_j$ row under the slack $s_i$. The $C_j - Z_j$ there is $-y_i$.
    $Z = 30 + 16 = 46$. Row (3) gives $6 + 8 = 14$, surplus 6, so $y_3 = 0$. Rows (1) and (2) are tight. Both $x_j > 0$, so $y_1 + 2y_2 = 5$ and $y_1 + y_2 = 4$. Subtracting gives $y_2 = 1$, then $y_1 = 3$.
 
    Check: $W = 30 + 16 - 0 = 46 = Z$. One more unit of resource (1) is worth 3, one more of resource (2) is worth 1, and the minimum (3) is worth 0.
+
+   </details>
+
+5. Course exercise. $\min Z = 2x_1 + 5x_2 + 3x_3$ with $x_1 \ge 10$ (1), $x_2 \ge 15$ (2), $x_1 + 2x_2 + x_3 \ge 60$ (3), $2x_1 + x_2 + 2x_3 \ge 95$ (4) and $x_1, x_2, x_3 \ge 0$. Give the dual (D), solve it with the simplex, then deduce the optimum of (P).
+   <details><summary>Solution</summary>
+
+   A min with $\ge$ rows gives a max with $\le$ rows and $y \ge 0$. Read the columns of $x_1$, $x_2$, $x_3$: $\max W = 10y_1 + 15y_2 + 60y_3 + 95y_4$ with $y_1 + y_3 + 2y_4 \le 2$, $y_2 + 2y_3 + y_4 \le 5$, $y_3 + 2y_4 \le 3$ and $y \ge 0$.
+
+   Add the slacks $s_1, s_2, s_3$. The first basis is $s_1 = 2$, $s_2 = 5$, $s_3 = 3$, and $C_j - Z_j$ is $10, 15, 60, 95$ under $y_1$ to $y_4$.
+
+   - Iteration 1: $y_4$ enters with 95. Ratios $2/2 = 1$, $5/1 = 5$, $3/2 = 1.5$: $s_1$ leaves. $y_4 = 1$, $W = 95$.
+   - Iteration 2: $C_j - Z_j$ is $-75/2$, $15$, $25/2$, $0$. $y_2$ enters with 15. Only the $s_2$ row has a positive entry, ratio $4/1$: $s_2$ leaves. $y_2 = 4$, $W = 155$.
+
+   The last row is $-30, 0, -10, 0$ under $y_1$ to $y_4$ and $-40, -15, 0$ under $s_1, s_2, s_3$. Nothing is positive, so $y = (0, 4, 0, 1)$ with $W = 155$.
+
+   The primal values are read under the slacks, as minus $C_j - Z_j$: $x_1 = 40$, $x_2 = 15$, $x_3 = 0$. Check: $Z = 80 + 75 = 155 = W$. Rows (2) and (4) are tight ($15$ and $80 + 15 = 95$), which fits $y_2, y_4 > 0$.
 
    </details>
