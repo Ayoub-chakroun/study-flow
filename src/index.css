@@ -641,9 +641,9 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 /* Mono Ice: black, white and one cold accent, with hard corners */
 :root[data-theme='mono'] {
   color-scheme: dark;
-  --paper: #000000; --surface: #0B0D12; --ink: #F4F6F8; --muted: #8A93A0; --rule: #232A33;
+  --paper: #000000; --surface: #0B0D12; --ink: #E6EEF2; --muted: #8A93A0; --rule: #232A33;
   --blue: #5CC8FF; --highlight: #5CC8FF; --highlight-ink: #000000;
-  --spine-course: #F4F6F8; --spine-language: #5CC8FF; --spine-stack: #8A93A0;
+  --spine-course: #E6EEF2; --spine-language: #5CC8FF; --spine-stack: #8A93A0;
   --on-accent: #000000; --success: #5CE0B0; --danger: #FF6B7A;
 }
 :root[data-theme='mono'] * { border-radius: 0 !important; }
@@ -1133,7 +1133,7 @@ a.today-subject { display: block; color: var(--ink); }
 }
 :root[data-theme='mono'] {
   --dream-bg: #05080C; --dream-shadow: 0 0 0 1px #5CC8FF, 0 0 22px rgba(92, 200, 255, 0.25);
-  --dream-title: #F4F6F8; --dream-ink: #D6DCE3; --dream-muted: #8A93A0; --dream-wish: #5CC8FF;
+  --dream-title: #E6EEF2; --dream-ink: #D6DCE3; --dream-muted: #8A93A0; --dream-wish: #5CC8FF;
   --dream-link: #5CC8FF; --dream-gold: #5CC8FF; --dream-panel: #0B0D12; --dream-line: #232A33;
   --dream-star-bg: #5CC8FF; --dream-star-ink: #000000;
 }

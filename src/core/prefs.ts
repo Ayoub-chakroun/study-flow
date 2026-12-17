@@ -8,7 +8,7 @@ export const prefOptions = {
     { id: 'system', label: 'Match my phone', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8', split: '#2C2C2E' },
     { id: 'light', label: 'Light', paper: '#F3F5F8', ink: '#16213A', accent: '#2F4BD8' },
     { id: 'dark', label: 'Dark', paper: '#2C2C2E', ink: '#E5E5E7', accent: '#409CFF' },
-    { id: 'mono', label: 'Mono Ice', paper: '#000000', ink: '#F4F6F8', accent: '#5CC8FF', special: true },
+    { id: 'mono', label: 'Mono Ice', paper: '#000000', ink: '#E6EEF2', accent: '#5CC8FF', special: true },
     { id: 'cahier', label: 'Cahier', paper: '#FCFCFF', ink: '#1D4AAE', accent: '#E5484D', special: true, notebook: true },
   ],
   font: [
