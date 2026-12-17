@@ -6,7 +6,7 @@ It started with my own CS courses at ISIMM, and those are the courses in the rep
 
 It also has longer paths for things a degree usually doesn't cover, like back-end work, Rust or writing a compiler.
 
-It runs in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded. The latest version of `main` is online at **[ayoub-chakroun.github.io/study-flow](https://ayoub-chakroun.github.io/study-flow/)**.
+It runs in the browser, installs like an app on a PC or an Android phone, and works offline once it's loaded. The latest version of `main` is online at **[bluwry.github.io/study-flow](https://bluwry.github.io/study-flow/)**.
 
 <p align="center">
   <img src="docs/screenshots/today.png" alt="The Today screen: exam countdown, cards to review, a focus plan and the courses coming up" width="72%">
