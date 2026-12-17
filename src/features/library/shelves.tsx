@@ -250,7 +250,7 @@ export function CoursesScreen() {
       {year ? (
         <>
           <p className="group-note">{t(year.note)}</p>
-          {year.sections.map((sec) => {
+          {year.sections.map((sec) => ({ ...sec, items: sec.items.filter((it) => !it.comingSoon) })).filter((sec) => sec.items.length > 0).map((sec) => {
             // When every course in a section has the same exam date, say it once by the heading.
             const date = sec.items[0]?.examDate;
             const shared = sec.items.length > 1 && date && sec.items.every((it) => it.examDate === date) ? date : undefined;
@@ -266,6 +266,13 @@ export function CoursesScreen() {
               </section>
             );
           })}
+          {/* Courses with no lessons yet wait in one short line at the bottom, so they never push real ones down. */}
+          {year.items.some((it) => it.comingSoon) && (
+            <section className="shelf-section">
+              <h2 className="section-title">{t('Lessons coming soon')}</h2>
+              <p className="group-note">{year.items.filter((it) => it.comingSoon).map((it) => it.title).join(', ')}</p>
+            </section>
+          )}
         </>
       ) : (
         beyond.map((g) => {
