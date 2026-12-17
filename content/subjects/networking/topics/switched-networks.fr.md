@@ -138,12 +138,69 @@ Quatre domaines de collision : le segment du hub et les ports 2, 3, 4. Un seul d
 
 **Vérification.** Un broadcast de PC3 atteint PC1, PC2, PC4 et G0/0 de R, mais jamais PC5 ni PC6.
 
+### Exemple d'examen : le DS de novembre, un hub et deux switchs
+
+Le DS 2026 (noté sur 8 points) utilisait ce réseau. PC1 et PC2 sont sur le hub H1, relié au port 1 du switch S1. Le port 2 de S1 va vers le port 1 de S2. PC3 est sur le port 2 de S2 et PC4 sur le port 3.
+
+<figure class="fig">
+<svg viewBox="0 0 340 222" role="img" aria-label="PC1 et PC2 sur le hub H1, H1 sur le port 1 de S1, port 2 de S1 vers port 1 de S2, PC3 sur le port 2 de S2, PC4 sur le port 3 de S2">
+<path class="f-line" d="M120,26 L262,26 M120,26 L50,106 M50,106 L30,196 M50,106 L110,196 M262,26 L236,156 M262,26 L306,110"/>
+<rect class="f-a" x="88" y="12" width="64" height="28" rx="6"/>
+<text class="f-b" x="120" y="31.4">S1</text>
+<rect class="f-a" x="230" y="12" width="64" height="28" rx="6"/>
+<text class="f-b" x="262" y="31.4">S2</text>
+<rect class="f-g" x="24" y="92" width="52" height="28" rx="6"/>
+<text class="f-b" x="50" y="111.4">H1</text>
+<rect class="f-box" x="2" y="182" width="56" height="28" rx="6"/>
+<text class="f-b" x="30" y="201.4">PC1</text>
+<rect class="f-box" x="82" y="182" width="56" height="28" rx="6"/>
+<text class="f-b" x="110" y="201.4">PC2</text>
+<rect class="f-box" x="208" y="142" width="56" height="28" rx="6"/>
+<text class="f-b" x="236" y="161.4">PC3</text>
+<rect class="f-box" x="278" y="96" width="56" height="28" rx="6"/>
+<text class="f-b" x="306" y="115.4">PC4</text>
+<text class="f-s" x="74" y="56">p1</text>
+<text class="f-s" x="166" y="18">p2</text>
+<text class="f-s" x="216" y="18">p1</text>
+<text class="f-s" x="234" y="84">p2</text>
+<text class="f-s" x="300" y="62">p3</text>
+</svg>
+</figure><p class="caption">Le réseau du DS. Chaque réponse ci-dessous suit la trame d'un équipement à l'autre.</p>
+
+**1. Domaines de collision : 4.** Le hub répète tout, donc PC1, PC2, H1 et le port 1 de S1 partagent un domaine. Le lien S1–S2 en est un deuxième, et les liens vers PC3 et PC4 en font deux de plus.
+
+**2. Domaines de diffusion : 1.** Il n'y a pas de routeur, et hubs et switchs laissent passer les broadcasts.
+
+**3a. Tables vides, PC1 envoie à PC2.** H1 répète la trame vers PC2 et vers S1. S1 apprend PC1 sur le port 1 ; PC2 est inconnu, donc S1 inonde vers le port 2. S2 apprend PC1 sur le port 1 ; PC2 est inconnu, donc S2 inonde vers PC3 et PC4.
+Reçoivent : **H1, PC2, S1, S2, PC3, PC4**.
+
+**3b. PC3 envoie à PC1.** S2 apprend PC3 sur le port 2. PC1 est connu sur le port 1, donc la trame va seulement vers S1. S1 apprend PC3 sur le port 2 et envoie sur le port 1, où H1 la répète vers PC1 et PC2.
+Reçoivent : **S2, S1, H1, PC1, PC2**. PC4 ne reçoit rien.
+
+**3c. Les tables maintenant.**
+
+| Switch | MAC | Port |
+| --- | --- | --- |
+| S1 | PC1 | 1 |
+| S1 | PC3 | 2 |
+| S2 | PC1 | 1 |
+| S2 | PC3 | 2 |
+
+**3d. PC1 envoie à PC3.** H1 répète la trame vers PC2 et S1. Les deux switchs connaissent PC3, donc S1 envoie sur le port 2 et S2 sur le port 2.
+Reçoivent : **H1, PC2, S1, S2, PC3**. PC2 reçoit quand même une copie à cause du hub, mais PC4 ne reçoit rien.
+
+**4. H1 remplacé par un switch S3.** Chaque lien devient son propre domaine de collision : PC1–S3, PC2–S3, S3–S1, S1–S2, S2–PC3 et S2–PC4. Cela fait **6 domaines de collision**, et toujours **1 domaine de diffusion**.
+
+Les notes de l'enseignant disent que chaque réponse doit être justifiée. Écris donc l'apprentissage et la raison de chaque décision de transfert, comme ci-dessus, pas seulement la liste des équipements.
+
 ### Erreurs fréquentes
 
 - **Dire que le switch apprend la MAC de destination.** Il apprend la MAC **source**, sur le port d'entrée de la trame.
 - **Renvoyer une destination inconnue par le port d'entrée.** L'inondation va vers tous les ports **sauf** celui d'entrée.
 - **Dire qu'un switch coupe les domaines de broadcast.** Sans VLAN, tous ses ports en partagent un seul. Seuls un routeur ou des VLAN les coupent.
 - **Compter un domaine de collision par PC derrière un hub.** Tous les équipements d'un hub en partagent un seul.
+- **Compter deux fois un lien entre deux switchs.** Les deux ports à ses bouts forment un seul domaine de collision.
+- **Oublier le hub et les switchs dans une liste « qui reçoit ».** Liste chaque équipement par lequel passe la trame.
 - **Lire 0x0800 comme une longueur.** 0x0800 vaut 2048, plus que 1500, donc c'est un type : IPv4 dans une trame Ethernet II.
 - **Dire que le cut-through vérifie le FCS.** Il commence à envoyer avant la fin de la trame, donc il ne peut pas.
 
@@ -272,6 +329,13 @@ Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, com
 2. Un hub relié à un port de switch partage le domaine de ce port : compte-le une seule fois.
 3. **Broadcast** : compte les interfaces de routeur utilisées (et les VLAN, s'il y en a). Les hubs et les switchs n'ajoutent rien.
 
+### Méthode pour l'examen : qui reçoit la trame ?
+
+1. Pars de l'émetteur et suis la trame un équipement à la fois.
+2. **Hub** : il répète la trame vers tous ses autres ports et n'apprend rien.
+3. **Switch** : apprends d'abord la MAC source sur le port d'entrée. Ensuite, si la destination est connue, envoie sur ce seul port (jette la trame si c'est le port d'entrée). Si elle est inconnue ou si c'est un broadcast, envoie sur tous les ports sauf celui d'entrée.
+4. Liste chaque équipement atteint, hubs et switchs compris. Mets les tables à jour avant de répondre à la question suivante.
+
 ### Exercice type examen, résolu lentement
 
 **Exercice.** Un switch a PC-A sur le port 1, PC-B sur le port 2, PC-C sur le port 3 et PC-D sur le port 4. Sa table MAC est vide. Ces trames sont envoyées dans l'ordre : A → D, D → A, B → broadcast, C → B. Pour chacune, donne ce que le switch apprend, où va la trame, et la table après.
@@ -336,6 +400,18 @@ A: Non. Seul un routeur (ou les VLAN) le fait.
 Q: Trois formats de switchs ?
 A: Fixe, modulaire, empilable.
 
+Q: Deux switchs sont reliés port à port. Combien de domaines de collision ce lien forme-t-il ?
+A: Un seul. Chaque lien sans hub est un domaine de collision.
+
+Q: PC1 et PC2 partagent un hub sur le port 1 d'un switch. PC1 envoie à PC2. Le switch reçoit-il la trame ?
+A: Oui. Le hub la répète sur tous ses ports, donc le switch la reçoit et apprend PC1 sur le port 1.
+
+Q: Un switch trouve la MAC de destination sur le port même par lequel la trame est entrée. Que fait-il ?
+A: Il jette (filtre) la trame. La destination l'a déjà reçue sur ce segment.
+
+Q: Dans le DS de novembre, le hub H1 est remplacé par le switch S3. Combien de domaines de collision et de diffusion alors ?
+A: 6 domaines de collision, un par lien, et toujours 1 domaine de diffusion.
+
 ## Quiz
 
 ### Le champ type/longueur d'une trame vaut 0x05DC (1500). Qu'est-ce que c'est ?
@@ -380,5 +456,37 @@ A: Fixe, modulaire, empilable.
    <details><summary>Solution</summary>
 
    Domaines de collision : segment du hub, port 2, port 3, le lien S–routeur, et l'autre lien du routeur. Cela fait 5. Domaines de broadcast : le côté switch et l'autre côté du routeur, donc 2.
+
+   </details>
+
+3. Même réseau que le DS de novembre, avec les tables comme en 3c (S1 : PC1 port 1, PC3 port 2 ; S2 : PC1 port 1, PC3 port 2). PC2 envoie une trame à PC4. Qui la reçoit, et quelles sont les tables après ?
+   <details><summary>Solution</summary>
+
+   H1 répète la trame vers PC1 et S1. S1 apprend PC2 sur le port 1 ; PC4 est inconnu, donc il inonde vers le port 2. S2 apprend PC2 sur le port 1 ; PC4 est inconnu, donc il inonde vers les ports 2 et 3.
+
+   Reçoivent : H1, PC1, S1, S2, PC3, PC4.
+
+   | Switch | Table après |
+   | --- | --- |
+   | S1 | PC1 port 1, PC3 port 2, PC2 port 1 |
+   | S2 | PC1 port 1, PC3 port 2, PC2 port 1 |
+
+   </details>
+
+4. Ensuite, PC4 répond à PC2. Qui reçoit la trame, et qu'apprend chaque switch ?
+   <details><summary>Solution</summary>
+
+   S2 apprend PC4 sur le port 3. PC2 est connu sur le port 1, donc la trame va seulement vers S1. S1 apprend PC4 sur le port 2 et envoie sur le port 1. H1 la répète vers PC1 et PC2.
+
+   Reçoivent : S2, S1, H1, PC1, PC2. PC3 ne reçoit rien.
+
+   </details>
+
+5. Puis PC2 envoie une trame à PC1. Qui la reçoit ?
+   <details><summary>Solution</summary>
+
+   H1 répète la trame vers PC1 et S1. S1 connaît déjà PC2 sur le port 1. Il trouve aussi PC1 sur le port 1, qui est le port d'entrée, donc il jette (filtre) la trame.
+
+   Reçoivent : H1, PC1, S1. S2, PC3 et PC4 ne reçoivent rien.
 
    </details>

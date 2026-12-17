@@ -14,6 +14,8 @@ sources:
     url: https://drive.google.com/file/d/1TF36WPC-6LK1x2XHbr0RIFoyixbKCddX/view
   - title: Exercices STP
     url: https://drive.google.com/file/d/1FqhZhuvGmQQwg0AUcfbJ_xuYyiomaq0m/view
+  - title: DS Services des réseaux 2026, correction
+    url: https://drive.google.com/file/d/1wY3VmIT9QMg-4yZ_sNNOdurMYh7-iPw6/view
 ---
 
 ## Learn
@@ -105,6 +107,79 @@ If the link S1–S3 breaks, STP runs again and the blocked port starts forwardin
 The election can pick a badly placed root, for example a switch far from the server. Its links then saturate. The admin lowers the **priority** of a better switch, usually at the **distribution** layer.
 
 The IEEE recommends a **diameter** of at most **7 switches** between two end stations with the default timers.
+
+### Exam example: the November DS, eight switches
+
+The 2026 DS gave this network. Every switch has the default priority, so the MAC address decides: **SW1** (11-11-11-11-11-11) has the lowest Bridge ID and is root. The other MACs are 22-22-… for SW2 up to 88-88-… for SW8.
+
+<figure class="fig">
+<svg viewBox="0 0 340 306" role="img" aria-label="Eight switches, SW1 root, three blocked ports">
+<path class="f-line" d="M45,24 L170,24 M170,24 L295,24 M45,24 L150,114 M295,24 L150,114 M295,24 L295,114 M150,114 L295,114 M150,114 L45,204 M295,114 L295,204 M45,204 L295,284 M295,204 L295,284"/>
+<rect class="f-a" x="10" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="45" y="29.4">SW1</text>
+<rect class="f-a" x="135" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="170" y="29.4">SW2</text>
+<rect class="f-a" x="260" y="10" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="29.4">SW3</text>
+<rect class="f-a" x="115" y="100" width="70" height="28" rx="6"/>
+<text class="f-b" x="150" y="119.4">SW4</text>
+<rect class="f-a" x="260" y="100" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="119.4">SW5</text>
+<rect class="f-a" x="10" y="190" width="70" height="28" rx="6"/>
+<text class="f-b" x="45" y="209.4">SW6</text>
+<rect class="f-a" x="260" y="190" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="209.4">SW7</text>
+<rect class="f-a" x="260" y="270" width="70" height="28" rx="6"/>
+<text class="f-b" x="295" y="289.4">SW8</text>
+<text class="f-s" x="107" y="16">4</text>
+<text class="f-s" x="232" y="16">4</text>
+<text class="f-s" x="84" y="72">19</text>
+<text class="f-s" x="236" y="78">19</text>
+<text class="f-s" x="312" y="72">19</text>
+<text class="f-s" x="222" y="106">4</text>
+<text class="f-s" x="110" y="164">19</text>
+<text class="f-s" x="312" y="162">19</text>
+<text class="f-s" x="160" y="256">4</text>
+<text class="f-s" x="312" y="248">4</text>
+<path class="f-line-r" d="M186,82 L198,94 M198,82 L186,94 M289,84 L301,96 M301,84 L289,96 M289,256 L301,268 M301,256 L289,268"/>
+</svg>
+</figure>
+<p class="caption">Numbers are link costs. Red crosses mark the three blocked ports.</p>
+
+**Step 1: each switch's cost to the root.** Add the costs along the cheapest path. The other path is shown so you can see why it loses.
+
+| Switch | Cost to root | Root port faces | The other path |
+| --- | --- | --- | --- |
+| SW2 | 4 | SW1 | none cheaper |
+| SW3 | 8 | SW2 | via SW4: 19 + 19 = 38 |
+| SW4 | 19 | SW1 | via SW3: 8 + 19 = 27 |
+| SW5 | 23 | SW4 | via SW3: 8 + 19 = 27 |
+| SW6 | 38 | SW4 | via SW8: 42 + 4 = 46 |
+| SW7 | 42 | SW5 | via SW8: 42 + 4 = 46 |
+| SW8 | 42 | SW6 | via SW7: 42 + 4 = 46 |
+
+**Step 2: the links with no root port on them.** Each one needs a designated port. Compare the two switches' own costs to the root:
+
+- **SW3–SW4**: SW3 costs 8, SW4 costs 19. SW3's port is DP, **SW4's port is blocked**.
+- **SW3–SW5**: SW3 costs 8, SW5 costs 23. SW3's port is DP, **SW5's port is blocked**.
+- **SW7–SW8**: both cost 42. Tie, so the lower Bridge ID wins: SW7 (77-…) beats SW8 (88-…). **SW8's port is blocked**.
+
+Every other link has a root port on one end, so the other end is DP.
+
+**Check the result.** There are 10 links between 8 switches. A tree keeps 8 − 1 = 7 links, so exactly 3 links must be blocked, and we found 3.
+
+The same DS opened with two questions that come back every year. Here are full-mark answers:
+
+- **What problem appears without STP?** The redundant links form a layer 2 loop. A broadcast or an unknown frame turns forever, which gives a **broadcast storm**, unstable MAC tables and a saturated network.
+- **Is there a solution?** Yes, STP (IEEE 802.1D). It puts some ports in blocking state without removing the cables. If an active link fails, it brings a blocked port back to forwarding.
+
+<details><summary>Check yourself</summary>
+
+The link SW4–SW5 fails. What is SW5's new root port, and which ports change state?
+
+SW5 now reaches the root through SW3 for 8 + 19 = 27, so its root port faces SW3 and that port goes to forwarding. SW7 now costs 27 + 19 = 46, more than SW8's 42. So on SW7–SW8 the roles swap: SW8's port forwards and SW7's port blocks.
+
+</details>
 
 ### BPDU types and timers
 
@@ -326,7 +401,7 @@ PortFast, ideally with BPDU guard.
 2. **Root ports**: for every other switch, list each path to the root and add the costs. The cheapest path gives the RP. Tie: neighbour with the lowest Bridge ID.
 3. **Designated ports**: for every segment between switches, compare the two switches' costs to the root. Lower cost gets the DP. Tie: lower Bridge ID. All root ports are DP.
 4. **Blocked ports**: every switch-to-switch port that is neither RP nor DP.
-5. Check: there should be exactly one blocked port per loop.
+5. Check: blocked links = links between switches − (number of switches − 1).
 
 ### Exam recipe: timer questions
 
@@ -435,6 +510,18 @@ A: `spanning-tree vlan 1 root primary`
 Q: Which STP mode is the Cisco default?
 A: PVST+, one spanning tree per VLAN.
 
+Q: On a link between two switches with no root port on it, what decides the designated port?
+A: Each switch's own cost to the root: the lower one wins. Tie: the lower Bridge ID.
+
+Q: A network has N switches and L links between switches. How many links does STP block?
+A: L − (N − 1). The tree keeps N − 1 links.
+
+Q: Exam question: what problem appears in a switched network with redundant links and no STP?
+A: A layer 2 loop: frames turn forever, broadcast storms, unstable MAC tables, a saturated network.
+
+Q: Two switches both 42 from the root share a link: SW7 (77-77-…) and SW8 (88-88-…). Which port blocks?
+A: SW8's port. Same cost, so the higher Bridge ID loses.
+
 ## Quiz
 
 ### Switches A (priority 32768, MAC 00-11), B (priority 32768, MAC 00-0F), C (priority 36864, MAC 00-01). Which is root?
@@ -511,5 +598,73 @@ A: PVST+, one spanning tree per VLAN.
    <details><summary>Solution</summary>
 
    All traffic between branches of the tree goes through the root. A root at the access layer would carry other departments' traffic on small links and saturate. The distribution layer sits in the middle with fast links, so the admin lowers its priority (or uses `root primary`) to make it root.
+
+   </details>
+
+4. TD 2, exercise 1. Four switches A, B, C, D. Priorities: A 10, B 8, C 12, D 12. Second identifiers (the MAC part): A 4, B 7, C 5, D 10. Links: A2–B1 cost 19, A1–C1 cost 19, B2–C2 cost 19, A3–D1 cost 2, C3–D2 cost 2. Run STP and say which ports forward.
+   <details><summary>Solution</summary>
+
+   **Root**: B, lowest priority (8).
+
+   **Root ports**:
+   - A: A2 direct 19, A1 through C 38, A3 through D 2 + 21 = 23. RP **A2**.
+   - C: C2 direct 19. RP **C2**.
+   - D: D1 through A 2 + 19 = 21, D2 through C 2 + 19 = 21. Tie, so the neighbour with the lower Bridge ID: A (10) beats C (12). RP **D1**.
+
+   **Designated ports**:
+   - B1 and B2: ports of the root.
+   - A3: D1 is a root port, so A3 is DP.
+   - A1–C1: A and C both cost 19. Tie, lower Bridge ID: A. **A1 is DP, C1 is blocked**.
+   - C3–D2: C costs 19, D costs 21. **C3 is DP, D2 is blocked**.
+
+   **Forwarding**: B1, B2, A2, A1, A3, C2, C3, D1. **Blocked**: C1 and D2.
+
+   The official correction lists C3 as blocked in its last answer. Its own step 3 found C3 designated, and a designated port always forwards, so C3 forwards.
+
+   </details>
+
+5. TD 2, exercise 2. Five switches; each switch's number is its priority. Links: S1–S3 at 10 Mb/s, S3–S4 at 10 Mb/s, S4–S5 at 10 Mb/s, S3–S5 at 100 Mb/s, S5–S2 at 100 Mb/s. PCs of LAN 1 (with M1) are on S1, PCs of LAN 2 (with M2) are on S2, printers on S4 and S5. Run STP, then give the path of a frame from M1 to M2.
+   <details><summary>Solution</summary>
+
+   Costs: 10 Mb/s is 100, 100 Mb/s is 19. **Root**: S1, lowest number.
+
+   | Switch | Cost to root | Root port faces |
+   | --- | --- | --- |
+   | S3 | 100 | S1 |
+   | S5 | 100 + 19 = 119 | S3 |
+   | S2 | 119 + 19 = 138 | S5 |
+   | S4 | 100 + 100 = 200 (through S5: 219) | S3 |
+
+   **Designated ports**: all of S1's ports; S3 towards S4 and towards S5; S5 towards S2; every port to a PC or a printer.
+
+   **Link S4–S5**: no root port on it. S5 costs 119, S4 costs 200, so S5's port is DP and **S4's port towards S5 is blocked**.
+
+   **Path M1 → M2**: M1 → S1 → S3 → S5 → S2 → M2. The direct S4–S5 link is never used.
+
+   </details>
+
+6. TD 2, exercise 3. Six Cisco switches, all with priority 32769. MACs: Sw1 000D.BDD2.A9E8, Sw2 0001.4218.1E43, Sw3 0090.0C39.3C69, Sw4 0001.C907.582B, Sw5 00D0.BA59.9E18, Sw6 0005.5E4E.C412. Links: Sw1 G0/1–Sw4 G0/1 (cost 4). All the others cost 19: Sw1 F0/1–Sw2 F0/1, Sw1 F0/2–Sw3 F0/2, Sw2 F0/3–Sw3 F0/1, Sw2 F0/2–Sw5 F0/1, Sw3 F0/4–Sw4 F0/2, Sw3 F0/3–Sw5 F0/2, Sw4 F0/1–Sw5 F0/3, Sw4 F0/3–Sw6 F0/1, Sw5 F0/4–Sw6 F0/2. Find the root, root ports, designated ports and blocked ports.
+   <details><summary>Solution</summary>
+
+   **Root**: same priority, so compare MACs. 0001.4218… (Sw2) is lower than 0001.C907… (Sw4). **Sw2 is root.**
+
+   | Switch | Cost to root | Root port |
+   | --- | --- | --- |
+   | Sw1 | 19 | F0/1 |
+   | Sw3 | 19 | F0/1 |
+   | Sw5 | 19 | F0/1 |
+   | Sw4 | 19 + 4 = 23, through Sw1 | G0/1 |
+   | Sw6 | 19 + 19 = 38, through Sw5 | F0/2 |
+
+   **Links with no root port on them**, compared with each switch's own cost:
+   - Sw1–Sw3: 19 against 19. Tie, lower MAC: Sw1. **Sw3 F0/2 blocked.**
+   - Sw3–Sw5: 19 against 19. Tie, lower MAC: Sw3 (0090… < 00D0…). **Sw5 F0/2 blocked.**
+   - Sw3–Sw4: Sw3 costs 19, Sw4 costs 23. **Sw4 F0/2 blocked.**
+   - Sw4–Sw5: Sw5 costs 19, Sw4 costs 23. **Sw4 F0/1 blocked.**
+   - Sw4–Sw6: Sw4 costs 23, Sw6 costs 38. **Sw6 F0/1 blocked.**
+
+   Check: 10 links, 6 switches, so 10 − 5 = 5 blocked links. Found 5.
+
+   The TD correction gives Sw4 the DP on Sw3–Sw4 and Sw4–Sw5. It compares the cost through each port (38 against 38) instead of the switches' own costs. Chapter 2 uses each switch's own cost, so write your costs in the exam to show the method.
 
    </details>
