@@ -154,11 +154,13 @@ Course example: order $a, b, c, e, f, d$ (fins 12 to 7). In $G^t$, DFS from $a$ 
 
 ### Two ways to explore a maze
 
-Imagine exploring a building. You can visit it **floor by floor**: first every room next to the entrance, then every room next to those, and so on. That's BFS. Or you can follow one corridor as far as it goes, and only when you hit a dead end, walk back to the last junction and try another way. That's DFS.
+Imagine exploring a building. You can visit it **floor by floor**: first every room next to the entrance, then every room next to those, and so on. That's BFS. Or you can follow one corridor as far as it goes. At a dead end, you walk back to the last junction and try another way. That's DFS.
 
 ### BFS: a queue at the bakery
 
-BFS keeps a **queue**: the first vertex in is the first one out. You take the vertex at the front, look at its neighbours, and put the new ones at the back. Because you finish a whole level before the next, the level number is exactly the **distance** from the start. That's why BFS finds shortest paths when every step costs the same.
+BFS keeps a **queue**: the first vertex in is the first one out. You take the vertex at the front, look at its neighbours, and put the new ones at the back.
+
+Because you finish a whole level before the next, the level number is exactly the **distance** from the start. That's why BFS finds shortest paths when every step costs the same.
 
 ### DFS: a pile of plates
 

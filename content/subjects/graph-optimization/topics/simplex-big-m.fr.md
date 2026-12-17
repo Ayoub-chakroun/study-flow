@@ -83,6 +83,34 @@ Réponse : $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 
 **Non borné (cours).** $\max Z = 10x_1 + 14x_2$ avec $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Rien n'empêche $x_1$ de croître. Dans le tableau, la colonne de $C_j - Z_j = 10$ a les coefficients $(0, -1, -1)$ : pas de variable sortante, donc le maximum est $+\infty$.
 
+### La méthode des deux phases
+
+Le plan du cours cite aussi le simplexe en **deux phases**, et la partie 3 le montre sous forme d'organigramme. Il traite les mêmes lignes $\ge$ et $=$, mais sans symbole $M$ dans les nombres.
+
+- **Phase 1.** Garde la même forme standard avec variables artificielles. Remplace le vrai objectif par $\min W = t_1 + t_2 + \dots$, la somme des variables artificielles. Déroule le simplexe sur $W$.
+- **Fin de la phase 1.** Si l'optimum donne $W > 0$, une variable artificielle ne peut pas atteindre 0, donc le problème n'a **pas de solution réalisable**. Si $W = 0$, chaque variable artificielle vaut 0 et la base finale est un départ réalisable.
+- **Phase 2.** Supprime les colonnes artificielles, remets le vrai objectif dans la ligne $C_j$, recalcule $Z_j$ et $C_j - Z_j$, et continue à pivoter comme d'habitude.
+
+```mermaid
+graph TD
+  S[Forme standard avec variables artificielles] --> P1[Phase 1 : min W = somme des artificielles]
+  P1 --> Q{W = 0 à l'optimum ?}
+  Q -- non --> N[Pas de solution réalisable]
+  Q -- oui --> D[Enlever les colonnes artificielles]
+  D --> P2[Phase 2 : simplexe sur le vrai Z]
+```
+<p class="caption">La phase 1 cherche seulement un sommet réalisable. La phase 2 trouve ensuite le meilleur.</p>
+
+Prends l'exemple du cours $\max Z = 4x_1 + 5x_2$ avec $2x_1 + 2x_2 \ge 8$, $x_2 = 3$ et $9x_1 + 3x_2 \le 27$. La phase 1 minimise $W = t_1 + t_2$.
+
+La phase 2 atteint ensuite le même optimum que le grand M, $(2, 3)$ avec $Z = 23$. Les deux méthodes sont toujours d'accord : le grand M fait les deux phases d'un coup, et $M$ joue le rôle de $W$.
+
+<details><summary>Vérifie-toi : la phase 1 finit avec W = 2. Que conclus-tu ?</summary>
+
+Une variable artificielle reste positive même au mieux, donc les contraintes ne peuvent pas toutes être vérifiées. Le problème n'a pas de solution réalisable, et on ne fait pas la phase 2.
+
+</details>
+
 ### Ce que demande chaque question d'examen
 
 Les sujets passés posent toujours la même suite de questions. Voici ce que chacune attend.
@@ -443,6 +471,9 @@ A: On multiplie chaque coefficient par le $C_B$ de sa ligne et on additionne, en
 
 Q: Les variables artificielles viennent de quitter la base. Le point est-il optimal ?
 A: Pas encore. Il est seulement réalisable. Continue à pivoter tant qu'un $C_j - Z_j$ améliore $Z$.
+
+Q: Que minimise la phase 1 de la méthode des deux phases, et que veut dire $W > 0$ à la fin ?
+A: La somme des variables artificielles. $W > 0$ veut dire qu'il n'y a pas de solution réalisable.
 
 ## Quiz
 

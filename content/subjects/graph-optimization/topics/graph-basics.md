@@ -163,6 +163,17 @@ No. The vertex of degree 4 is linked to all 4 others, so no vertex can have degr
 
 **Graphs of states.** A puzzle becomes a graph: each **state** is a vertex, and each allowed move is an arc. Solving the puzzle means finding a path from the start state to the goal. TD 4 does this with two containers of 5 and 3 litres: a state is the pair of amounts, and you look for a path from $(0, 0)$ to a state holding 4 litres.
 
+**The ferryman (course chapter 1).** A ferryman must take a wolf, a goat and a cabbage across a river. His boat holds him and one of them. Left alone, the wolf eats the goat, and the goat eats the cabbage.
+
+A state is the set of who stands on the start bank, ferryman included. Remove the states that leave the wolf with the goat, or the goat with the cabbage, without the ferryman.
+
+An arc joins two states when one crossing goes from one to the other. A BFS from "all on the start bank" to "all across" finds the shortest path, which has 7 crossings.
+
+1. Take the goat across, then come back alone.
+2. Take the wolf across, then bring the goat back.
+3. Take the cabbage across, then come back alone.
+4. Take the goat across.
+
 ### Worked example: is the graph connected?
 
 **Task.** $V = \{A, B, C, D, E, F, G, H, I\}$ and $E = \{AB, AD, BD, BE, CF, FG, CG, GH\}$. Draw the graph, give the degrees, say whether it is connected, run a BFS from A, and give all the connected components.
@@ -475,6 +486,9 @@ A: Degrees go from 0 to $n - 1$, but 0 and $n - 1$ cannot both appear, so $n$ ve
 
 Q: How many undirected simple graphs are there on $n$ labelled vertices?
 A: $2^{n(n-1)/2}$: each of the $n(n-1)/2$ pairs has an edge or not.
+
+Q: Ferryman, wolf, goat and cabbage: what is a state, and how many crossings does the shortest solution take?
+A: A state is who stands on the start bank. A BFS on the graph of allowed states gives 7 crossings.
 
 ## Quiz
 

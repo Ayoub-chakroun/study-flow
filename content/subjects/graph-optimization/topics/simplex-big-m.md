@@ -89,6 +89,34 @@ Answer: $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 
 **Unbounded (course).** $\max Z = 10x_1 + 14x_2$ with $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Nothing stops $x_1$ from growing. In the table, the column with $C_j - Z_j = 10$ has entries $(0, -1, -1)$: no leaving variable, so the maximum is $+\infty$.
 
+### The two-phase method
+
+The course plan also names the simplex in **two phases**, and part 3 shows it as a flowchart. It handles the same $\ge$ and $=$ rows, but without a symbol $M$ in the numbers.
+
+- **Phase 1.** Keep the same standard form with artificial variables. Replace the real objective with $\min W = t_1 + t_2 + \dots$, the sum of the artificial variables. Run the simplex on $W$.
+- **End of phase 1.** If the optimum gives $W > 0$, an artificial variable cannot reach 0, so the problem has **no feasible solution**. If $W = 0$, every artificial variable is 0 and the final basis is a feasible start.
+- **Phase 2.** Delete the artificial columns, put the real objective back in the $C_j$ row, recompute $Z_j$ and $C_j - Z_j$, and keep pivoting as usual.
+
+```mermaid
+graph TD
+  S[Standard form with artificial variables] --> P1[Phase 1: min W = sum of artificials]
+  P1 --> Q{W = 0 at the optimum?}
+  Q -- no --> N[No feasible solution]
+  Q -- yes --> D[Drop the artificial columns]
+  D --> P2[Phase 2: simplex on the real Z]
+```
+<p class="caption">Phase 1 only looks for a feasible corner. Phase 2 then finds the best one.</p>
+
+Take the course example $\max Z = 4x_1 + 5x_2$ with $2x_1 + 2x_2 \ge 8$, $x_2 = 3$ and $9x_1 + 3x_2 \le 27$. Phase 1 minimises $W = t_1 + t_2$.
+
+Phase 2 then reaches the same optimum as Big M, $(2, 3)$ with $Z = 23$. Both methods always agree: Big M does the two phases at once, with $M$ playing the role of $W$.
+
+<details><summary>Check yourself: phase 1 ends with W = 2. What do you conclude?</summary>
+
+An artificial variable is still positive at its best, so the constraints cannot all hold. The problem has no feasible solution, and phase 2 is not run.
+
+</details>
+
 ### What each exam question asks
 
 The past papers ask the same chain of questions every time. Here is what each one wants.
@@ -449,6 +477,9 @@ A: Multiply each entry by the $C_B$ of its row and add them, keeping the $M$ ter
 
 Q: The artificial variables have just left the basis. Is the point optimal?
 A: Not yet. It is only feasible. Keep pivoting until no $C_j - Z_j$ improves $Z$.
+
+Q: What does phase 1 of the two-phase method minimise, and what does $W > 0$ at its end mean?
+A: The sum of the artificial variables. $W > 0$ means there is no feasible solution.
 
 ## Quiz
 

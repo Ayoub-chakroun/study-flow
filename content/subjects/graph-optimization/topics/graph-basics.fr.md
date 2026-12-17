@@ -158,6 +158,17 @@ Non. Le sommet de degré 4 est relié aux 4 autres, donc aucun sommet ne peut av
 
 **Graphes d'états.** Une énigme devient un graphe : chaque **état** est un sommet, et chaque mouvement permis est un arc. Résoudre l'énigme, c'est trouver un chemin de l'état de départ à l'état voulu. Le TD 4 le fait avec deux récipients de 5 et 3 litres : un état est le couple des quantités, et on cherche un chemin de $(0, 0)$ vers un état qui contient 4 litres.
 
+**Le passeur (chapitre 1 du cours).** Un passeur doit faire traverser une rivière à un loup, une chèvre et un chou. Sa barque porte lui et un seul des trois. Laissés seuls, le loup mange la chèvre, et la chèvre mange le chou.
+
+Un état est l'ensemble de ceux qui sont sur la rive de départ, passeur compris. On enlève les états qui laissent le loup avec la chèvre, ou la chèvre avec le chou, sans le passeur.
+
+Un arc relie deux états quand une traversée mène de l'un à l'autre. Un BFS de « tous sur la rive de départ » vers « tous de l'autre côté » trouve le plus court chemin, qui compte 7 traversées.
+
+1. Faire passer la chèvre, puis revenir seul.
+2. Faire passer le loup, puis ramener la chèvre.
+3. Faire passer le chou, puis revenir seul.
+4. Faire passer la chèvre.
+
 ### Exemple résolu : le graphe est-il connexe ?
 
 **Énoncé.** $V = \{A, B, C, D, E, F, G, H, I\}$ et $E = \{AB, AD, BD, BE, CF, FG, CG, GH\}$. Dessiner le graphe, donner les degrés, dire s'il est connexe, appliquer un BFS depuis A, et donner toutes les composantes connexes.
@@ -470,6 +481,9 @@ A: Les degrés vont de 0 à $n - 1$, mais 0 et $n - 1$ ne peuvent pas apparaîtr
 
 Q: Combien y a-t-il de graphes simples non orientés sur $n$ sommets numérotés ?
 A: $2^{n(n-1)/2}$ : chacune des $n(n-1)/2$ paires a une arête ou non.
+
+Q: Passeur, loup, chèvre et chou : qu'est-ce qu'un état, et combien de traversées faut-il au minimum ?
+A: Un état est l'ensemble de ceux qui sont sur la rive de départ. Un BFS sur le graphe des états permis donne 7 traversées.
 
 ## Quiz
 
