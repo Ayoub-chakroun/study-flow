@@ -18,6 +18,8 @@ export const config = {
   review: {
     /** Most new cards you meet in one day, so reviews never pile up. */
     newPerDay: 20,
+    /** While an exam is coming up, most new cards a day from lessons outside your exam courses. */
+    newOtherPerDay: 5,
     /** How sure the app tries to keep you of each card when it comes back (0.9 = 90%). */
     retention: 0.9,
     /** A card you miss comes back in the same session if it is due again within this many minutes. */
