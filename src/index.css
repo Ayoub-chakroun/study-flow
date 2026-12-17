@@ -1033,31 +1033,36 @@ a.today-subject { display: block; color: var(--ink); }
 .beyond-progress .meter { height: 5px; margin: 0; width: 100%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
 /* One line per job: the job on the left, the roadmaps to finish first on the right, ending in a dot for the job. */
-.lanes { list-style: none; margin: 4px 0 8px; padding: 0; border-top: 1px solid var(--rule); }
-.lane { display: grid; grid-template-columns: minmax(180px, 250px) 1fr; gap: 10px 28px; align-items: center; padding: 16px 0 16px 16px; border-bottom: 1px solid var(--rule); border-left: 4px solid var(--spine); }
+.lanes { container-type: inline-size; list-style: none; margin: 4px 0 8px; padding: 0; border-top: 1px solid var(--rule); }
+.lane { position: relative; display: grid; grid-template-columns: minmax(180px, 250px) 1fr; gap: 10px 28px; align-items: center; padding: 16px 0 16px 16px; border-bottom: 1px solid var(--rule); border-left: 4px solid var(--spine); }
 .lane-job { display: flex; flex-direction: column; gap: 3px; color: var(--ink); text-decoration: none; }
 .lane-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
 .lane-hours { color: var(--muted); font-size: 0.9rem; }
 .lane-job:hover .lane-title { color: var(--spine); }
-.lane-path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; }
-.lane-step { display: flex; align-items: center; }
-/* The connector sits before each step, so a step that wraps to a new line starts with it instead of one dangling at the end. */
-.lane-step + .lane-step::before { content: ''; width: 20px; height: 2px; margin: 0 4px; background: color-mix(in srgb, var(--spine) 35%, var(--rule)); }
+.lane-path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
+.lane-step { position: relative; display: flex; align-items: center; }
+/* The connector sits in the gap before each step. Flex leaves no gap at the start of a row, so a wrapped step's connector is hidden and a bend joins the rows instead. */
+.lane-step + .lane-step::before { content: ''; position: absolute; top: calc(50% - 1px); right: calc(100% + 4px); width: 20px; height: 2px; background: color-mix(in srgb, var(--spine) 35%, var(--rule)); }
 .lane-step a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.92rem; text-decoration: none; }
+.lane-step.lane-step-bend::before { display: none; }
+.lane-bends { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lane-bends path { fill: none; stroke: color-mix(in srgb, var(--spine) 35%, var(--rule)); stroke-width: 2; }
 .lane-step a:hover { border-color: var(--spine); }
-.lane-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--spine); color: var(--spine); font-size: 0.75rem; font-weight: 800; }
+.lane-n { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--spine); color: var(--spine); font-size: 0.75rem; font-weight: 800; }
 .lane-step-done .lane-n { background: var(--spine); color: var(--on-accent); }
 .lane-goal a { background: var(--spine); border-color: var(--spine); color: var(--on-accent); font-weight: 700; }
 .lane-goal a:hover { border-color: var(--ink); }
 .lane-goal .lane-n { border-color: currentColor; color: inherit; }
-.lane-start { margin-left: 12px; color: var(--muted); font-size: 0.92rem; }
+.lane-start { color: var(--muted); font-size: 0.92rem; }
 .lane-job:focus-visible, .lane-step a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+/* Too narrow for the job and its route side by side: the route goes under the job and gets the full width. */
+@container (max-width: 720px) { .lane { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-  .lane { grid-template-columns: 1fr; padding-left: 12px; }
+  .lane { padding-left: 12px; }
   /* On a phone the route runs down the page, so a step never ends a line with a loose connector. */
   .lane-path { flex-direction: column; align-items: flex-start; row-gap: 0; }
   .lane-step { flex-direction: column; align-items: flex-start; }
-  .lane-step + .lane-step::before { width: 2px; height: 10px; margin: 0 0 0 16px; }
+  .lane-step + .lane-step::before { position: static; width: 2px; height: 10px; margin: 0 0 0 16px; }
   .lane-start { margin: 6px 0 0; }
 }
 

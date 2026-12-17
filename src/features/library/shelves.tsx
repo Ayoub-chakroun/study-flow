@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useLayoutEffect, useRef, type ReactElement } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { groupItems, kindOf } from '../../core/config';
 import { content } from '../../core/content';
@@ -147,8 +147,34 @@ function Progress({ it, withStage = true }: { it: Item; withStage?: boolean }) {
 /** Each job is one line: the job on the left, and what to finish before it on the right, in order. */
 function JobLanes({ items }: { items: Item[] }) {
   const t = useT();
+  const ref = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const ul = ref.current;
+    if (!ul) return;
+    // When a route wraps, draw one curved line from the end of a row to the start of the next, so no step looks cut off.
+    const draw = () => ul.querySelectorAll<HTMLElement>('.lane').forEach((lane) => {
+      const box = lane.getBoundingClientRect();
+      const row = getComputedStyle(lane.querySelector('.lane-path')!).flexDirection === 'row';
+      const steps = [...lane.querySelectorAll<HTMLElement>('.lane-step')];
+      const d = steps.map((s, i) => {
+        const prev = steps[i - 1]?.querySelector('a')?.getBoundingClientRect();
+        const next = s.querySelector('a')!.getBoundingClientRect();
+        const bend = row && !!prev && next.top >= prev.bottom;
+        s.classList.toggle('lane-step-bend', bend);
+        if (!bend) return '';
+        const x1 = prev.right - prev.height / 2 - box.left, x2 = next.left + 17 - box.left;
+        const y1 = prev.bottom - box.top, y2 = next.top - box.top, ym = (y1 + y2) / 2, r = Math.max(0, Math.min(8, (y2 - y1) / 2, (x1 - x2) / 2));
+        return `M${x1} ${y1}V${ym - r}Q${x1} ${ym} ${x1 - r} ${ym}H${x2 + r}Q${x2} ${ym} ${x2} ${ym + r}V${y2}`;
+      }).join('');
+      lane.querySelector('.lane-bends path')!.setAttribute('d', d);
+    });
+    const watch = new ResizeObserver(draw);
+    ul.querySelectorAll('.lane-path').forEach((p) => watch.observe(p));
+    document.fonts.ready.then(draw);
+    return () => watch.disconnect();
+  }, [items]);
   return (
-    <ul className="lanes">
+    <ul className="lanes" ref={ref}>
       {items.map((it) => {
         const steps = it.steps ?? [];
         const total = (it.hours ?? 0) + steps.reduce((n, s) => n + s.hours, 0);
@@ -173,6 +199,7 @@ function JobLanes({ items }: { items: Item[] }) {
               </li>
               {steps.length === 0 && <li className="lane-start">{t('Nothing to finish first')}</li>}
             </ol>
+            <svg className="lane-bends" aria-hidden="true"><path /></svg>
           </li>
         );
       })}
