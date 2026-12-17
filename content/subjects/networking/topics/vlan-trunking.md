@@ -349,6 +349,50 @@ S1(config-if)# switchport trunk allowed vlan add 10
 
 S1 sits in the middle. Its G0/1 goes to S2 G0/1 and its G0/2 goes to S3 G0/2. On S2 and S3, ports F0/1, F0/2 and F0/3 connect PCs of VLAN 11 (Etudiants), 12 (Enseignants) and 13 (Invites). VLAN 88 is Management. The task is to configure it all, with VLAN 88 as native VLAN on the trunks.
 
+```graph
+S1 switch at 2 0
+S2 switch at 0.6 1.5
+S3 switch at 3.4 1.5
+PC1 pc at -0.2 3
+PC2 pc at 0.6 3
+PC3 pc at 1.4 3
+PC4 pc at 2.6 3
+PC5 pc at 3.4 3
+PC6 pc at 4.2 3
+S1:G0/1 - S2:G0/1
+S1:G0/2 - S3:G0/2
+S2 - PC1
+S2 - PC2
+S2 - PC3
+S3 - PC4
+S3 - PC5
+S3 - PC6
+step: **Q1.** Out of the box every port is in VLAN 1, so the six PCs share one broadcast domain.
+port PC1 S2 1
+port PC2 S2 1
+port PC3 S2 1
+port PC4 S3 1
+port PC5 S3 1
+port PC6 S3 1
+step: **Q2 and Q3.** Create VLANs 11, 12, 13 and 88 on all three switches. On S2 and S3, F0/1 goes to VLAN 11, F0/2 to 12, F0/3 to 13.
+port PC1 S2 11
+port PC2 S2 12
+port PC3 S2 13
+port PC4 S3 11
+port PC5 S3 12
+port PC6 S3 13
+step: **Q4.** The links between switches are still access ports in VLAN 1. So PC1 and PC4, both in VLAN 11, can't reach each other yet.
+bad S1-S2 S1-S3
+note S1-S2 VLAN 1
+note S1-S3 VLAN 1
+step: **Q5.** G0/1 and G0/2 become trunks: native VLAN 88, allowed 11, 12, 13 and 88. PC1 reaches PC4 now. PC1 and PC2 still need a router.
+plain S1-S2 S1-S3
+good S2-PC1 S1-S2 S1-S3 S3-PC4
+note S1-S2 trunk
+note S1-S3 trunk
+note S1 native 88
+```
+
 **Q1. Default configuration?** Every port is in VLAN 1. So before any change, all PCs share one broadcast domain, and PC-A and PC-B can ping.
 
 **Q2. Create the VLANs.** On all three switches, S1 included:
