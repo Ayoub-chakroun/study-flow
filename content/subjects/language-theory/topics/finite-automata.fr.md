@@ -20,7 +20,7 @@ Plusieurs flèches entre les deux mêmes états peuvent être fusionnées en une
 
 ### Table de transition
 
-Quand au plus une flèche étiquetée $s$ quitte chaque état, on peut écrire le diagramme sous forme de table : une ligne par état, une colonne par symbole, plus une colonne **FIN** (fin du mot). Une flèche manquante s'écrit ERREUR. Dans FIN, un état final reçoit ACCEPTE et les autres ERREUR.
+Quand au plus une flèche étiquetée $s$ quitte chaque état, on peut écrire le diagramme sous forme de table. Elle a une ligne par état, une colonne par symbole et une colonne **FIN** (fin du mot). Une flèche manquante s'écrit ERREUR. Dans FIN, un état final reçoit ACCEPTE et les autres ERREUR.
 
 Exemple du cours : un **identificateur** est une lettre suivie de lettres ou de chiffres. États 1 (initial), 2 (erreur), 3 (final).
 
@@ -40,7 +40,7 @@ Exemple du cours : un **identificateur** est une lettre suivie de lettres ou de 
 | **Non ambigu** | **au plus une** transition étiquetée $s$ quitte $e$ |
 | **Déterministe** | complet **et** non ambigu : **exactement une** |
 
-Pour rendre complet un diagramme non ambigu, on ajoute un **état poubelle** : un état non final qui boucle sur lui-même pour chaque symbole, et on y envoie chaque transition manquante.
+Pour rendre complet un diagramme non ambigu, on ajoute un **état poubelle**. C'est un état non final qui boucle sur lui-même pour chaque symbole. On y envoie chaque transition manquante.
 
 <figure class="fig">
 <svg viewBox="0 0 340 362" role="img" aria-label="Automate avec un état poubelle 4">
@@ -89,7 +89,15 @@ Un **automate fini déterministe** (AFD) est un quintuplet $M = (S, \Sigma, \del
 - $\iota \in S$ : l'état initial ;
 - $F \subseteq S$ : les états finaux.
 
-Exemple du cours : $(\{A, B, C\}, \{a, b, c\}, \delta, A, \{A, B\})$ avec $\delta(A, a) = B$, $\delta(A, b) = C$, $\delta(A, c) = A$, $\delta(B, a) = A$, $\delta(B, b) = B$, $\delta(B, c) = C$, $\delta(C, a) = A$, $\delta(C, b) = B$, $\delta(C, c) = C$. On peut aussi écrire $\delta$ comme un ensemble de couples : $\{((A, a), B), ((A, b), C), \dots\}$.
+Exemple du cours : $(\{A, B, C\}, \{a, b, c\}, \delta, A, \{A, B\})$. Ses transitions sont dans cette table.
+
+| $\delta$ | a | b | c |
+| --- | --- | --- | --- |
+| A | B | C | A |
+| B | A | B | C |
+| C | A | B | C |
+
+On peut aussi écrire $\delta$ comme un ensemble de couples : $\{((A, a), B), ((A, b), C), \dots\}$.
 
 ### Accepter un mot
 
