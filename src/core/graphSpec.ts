@@ -6,7 +6,7 @@
  *   A - B 7                  an edge with the label 7
  *   A -> B 7                 an arc (one way)
  *   S1:F0/1 - S2:F0/2 19     a link with port names at both ends
- *   done A B A-B             marks: done, good, bad, dim, focus, plain (plain removes a mark)
+ *   done A B A-B             marks: done, seen, good, bad, dim, focus, plain (plain removes a mark)
  *   note A d=0               a small note next to a vertex (or on an edge: note A-B 3/5)
  *   port S1 S2 RP            a badge on the port of S1 that faces S2 (RP, DP, BLK...)
  *   step: Fix A.             starts a step; marks after it add to the steps before
@@ -14,7 +14,7 @@
  * Lines starting with # are comments.
  */
 
-export type Tone = 'done' | 'good' | 'bad' | 'dim' | 'focus';
+export type Tone = 'done' | 'seen' | 'good' | 'bad' | 'dim' | 'focus';
 export type Kind = 'vertex' | 'switch' | 'router' | 'pc' | 'hub' | 'server';
 
 export interface GNode { id: string; kind: Kind; x?: number; y?: number; sub?: string }
@@ -30,7 +30,7 @@ export interface Frame {
 export interface GraphSpec { nodes: GNode[]; edges: GEdge[]; frames: Frame[]; errors: string[] }
 
 const KINDS: Kind[] = ['switch', 'router', 'pc', 'hub', 'server'];
-const TONES = ['done', 'good', 'bad', 'dim', 'focus', 'plain'] as const;
+const TONES = ['done', 'seen', 'good', 'bad', 'dim', 'focus', 'plain'] as const;
 const ID = String.raw`[\p{L}\p{N}_']+`;
 const END = String.raw`(${ID})(?::(\S+))?`;
 const EDGE_RE = new RegExp(String.raw`^${END}\s*(->|<-|--|-)\s*${END}(?:\s+(.*))?$`, 'u');

@@ -301,6 +301,8 @@ code, pre { font-family: var(--font-code); }
 .g-sub { fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .g-node.t-done .g-shape { fill: var(--blue); stroke: var(--blue); }
 .g-node.t-good .g-shape { fill: var(--success); stroke: var(--success); }
+.g-node.t-seen .g-shape { fill: var(--rule); }
+.g-edge.t-seen .g-line { stroke-width: 3; opacity: 1; }
 .g-node.t-done .g-id, .g-node.t-good .g-id { fill: var(--on-accent); }
 .g-node.t-bad .g-shape { stroke: var(--danger); stroke-width: 3; stroke-dasharray: 5 4; }
 .g-node.t-bad .g-id { fill: var(--danger); }
