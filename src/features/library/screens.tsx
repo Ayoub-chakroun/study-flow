@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { kindOf } from '../../core/config';
 import { content, useLesson } from '../../core/content';
@@ -399,7 +399,19 @@ export function TopicScreen() {
   const t = id ? content.topics[id] : undefined;
   // The lesson text comes in its own file; the title, key points and buttons show while it loads.
   const { lesson, failed, retry } = useLesson(t?.id);
-  useEffect(() => { if (t) markOpened(t.id); }, [t]);
+  // A lesson counts as read once you reach its end and have spent 15 seconds on it, so opening it and leaving does not.
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = end.current;
+    if (!t || !lesson || !el) return;
+    const start = Date.now();
+    let timer: number | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && timer === undefined) timer = window.setTimeout(() => markOpened(t.id), Math.max(0, 15000 - (Date.now() - start)));
+    });
+    io.observe(el);
+    return () => { io.disconnect(); window.clearTimeout(timer); };
+  }, [t, lesson]);
   if (!t) return <NotFound />;
   // A lesson belongs to a course or to a roadmap; "back" and "next" follow that one.
   const owner = content.subjects.find((s) => s.topics.includes(t.id));
@@ -439,6 +451,7 @@ export function TopicScreen() {
           <div className="lesson"><RichText>{lesson.sections['Practice']}</RichText></div>
         </section>
       )}
+      {lesson && <div ref={end} aria-hidden="true" />}
       {(t.cards.length > 0 || t.quiz.length > 0 || t.keyPoints.length > 0) && (
         <section className="lesson-cta">
           <h2 className="section-title">{tr('Done reading?')}</h2>

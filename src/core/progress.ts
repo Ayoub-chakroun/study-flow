@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 export type Progress = {
   /** Flashcard memory state from the scheduler, by card key (see cardKey in srs.ts). Dates are ISO strings. */
   cards: Record<string, Record<string, unknown>>;
-  /** Topics you have opened, with the first time you opened each one. */
+  /** Lessons you have read (reached the end of), with when. Older versions saved every lesson you opened. */
   opened: Record<string, string>;
   /** Every answer you gave: card key, grade 1 to 4, time, and whether the card was new. */
   log: { k: string; g: number; t: string; n?: 1 }[];
