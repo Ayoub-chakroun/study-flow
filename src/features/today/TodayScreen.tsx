@@ -4,6 +4,7 @@ import { kindOf } from '../../core/config';
 import { content } from '../../core/content';
 import { examDateOf, localDay, useProgress, type Progress } from '../../core/progress';
 import { FocusTimer } from './FocusTimer';
+import { GoalCard } from './GoalCard';
 import { buildDeck, cardKey, weakCards } from '../../core/srs';
 import { useT, type T } from '../../core/i18n';
 import { dueExercises } from '../../core/exerciseReview';
@@ -183,6 +184,7 @@ export function TodayScreen() {
         </div>
 
         <div className="today-side">
+          <GoalCard p={p} />
           {dueExercises().length > 0 && (
             <section>
               <h2 className="section-title today-section">{t('Exercises to redo')}</h2>
