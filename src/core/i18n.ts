@@ -66,7 +66,6 @@ const fr: Record<string, string> = {
   'about {n} h in all': 'environ {n} h en tout',
   'Nothing to finish first': 'Rien à terminer avant',
   'The way to this job': 'Le chemin vers ce métier',
-  '{n} stages on this path': '{n} étapes sur ce parcours',
   'Do these first, in order': 'À faire avant, dans l’ordre',
   'Final challenge: {what}': 'Défi final : {what}',
   'Stage {n} of {total}': 'Étape {n} sur {total}',
