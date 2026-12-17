@@ -13,6 +13,8 @@ type Item = {
   comingSoon?: boolean; after?: string;
   /** Roadmaps only: hours for a first pass, skills ticked, and the moonshot stage's title if it has one. */
   hours?: number; skills?: { done: number; total: number }; moonshot?: string;
+  /** Roadmaps only: where you are, the first stage with skills left to tick (none once every stage is done). */
+  stage?: { n: number; total: number; title: string };
   /** Roadmaps only: the start of the summary, enough to say what it is in a line. */
   blurb?: string;
   /** Job paths only: the roadmaps to finish first, in order. */
@@ -38,10 +40,14 @@ function roadmapItems(progress: ReturnType<typeof useProgress>): Item[] {
     const own = r.stages.filter((st) => !st.done_in);
     const topics = own.flatMap((st) => st.topics ?? []);
     const checks = own.flatMap((st) => st.checks ?? []);
+    // The same "where you are" as the roadmap page and Today.
+    const done = (c: string) => !!progress.checks[checkKey(r.id, c)];
+    const cur = r.stages.findIndex((st) => !st.done_in && !(st.checks ?? []).every(done));
     return {
       key: r.id, to: `/roadmap/${r.id}`, kind: r.kind, title: r.title,
       hours: own.reduce((n, st) => n + (st.moonshot ? 0 : st.hours ?? 0), 0),
-      skills: { done: checks.filter((c) => progress.checks[checkKey(r.id, c)]).length, total: checks.length },
+      skills: { done: checks.filter(done).length, total: checks.length },
+      stage: cur >= 0 ? { n: cur + 1, total: r.stages.length, title: r.stages[cur].title } : undefined,
       moonshot: r.stages.find((st) => st.moonshot)?.title,
       blurb: blurbOf(r.meta.summary),
       read: 0, total: topics.length, papers: 0, stages: own.length, topics,
@@ -73,8 +79,13 @@ function roadmapItems(progress: ReturnType<typeof useProgress>): Item[] {
 function useItems(): Item[] {
   const progress = useProgress();
   const count = (ids: string[]) => ids.filter((t) => progress.opened[t]).length;
+  // A subject whose lessons all sit in the roadmap with the same id (Python) would show twice; keep the roadmap.
+  const inRoadmap = (s: (typeof content.subjects)[number]) => {
+    const r = content.roadmaps.find((x) => x.id === s.id);
+    return !!r && s.topics.length > 0 && s.topics.every((id) => r.stages.some((st) => st.topics?.includes(id)));
+  };
   // Courses with lessons come first; "coming soon" ones follow so they never push real ones down.
-  const subjects = [...content.subjects].sort((a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon));
+  const subjects = content.subjects.filter((s) => !inRoadmap(s)).sort((a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon));
   return [
     ...subjects.map((s) => ({
       key: s.id, to: `/subject/${s.id}`, kind: s.kind, semester: s.semester, title: s.title,
@@ -115,15 +126,20 @@ function Shelf({ items, showKind = false, hideExam = false }: { items: Item[]; s
   return <ul className="shelf">{items.map((it) => <Card key={it.key} it={it} showKind={showKind} hideExam={hideExam} />)}</ul>;
 }
 
-/** How far into a roadmap you are, or nothing if you have not started it. */
-function Progress({ it }: { it: Item }) {
+/** The current stage in words, like "Stage 2 of 8: React". */
+function stageText(t: ReturnType<typeof useT>, it: Item) {
+  return it.stage ? `${t('Stage {n} of {total}', { n: it.stage.n, total: it.stage.total })}: ${it.stage.title}` : t('Every stage is done.');
+}
+
+/** How far into a roadmap you are and the stage you are on, or nothing if you have not started it. */
+function Progress({ it, withStage = true }: { it: Item; withStage?: boolean }) {
   const t = useT();
   const sk = it.skills;
   if (!sk || sk.done === 0) return null;
   return (
     <span className="beyond-progress">
       <span className="meter" aria-hidden="true"><span style={{ width: `${(sk.done / sk.total) * 100}%` }} /></span>
-      <span>{t('{done} of {total} skills ticked', { done: sk.done, total: sk.total })}</span>
+      <span>{withStage && `${stageText(t, it).replace(/\.$/, '')}. `}{t('{done} of {total} skills ticked', { done: sk.done, total: sk.total })}</span>
     </span>
   );
 }
@@ -141,7 +157,7 @@ function JobLanes({ items }: { items: Item[] }) {
             <Link to={it.to} className="lane-job">
               <span className="lane-title">{it.title}</span>
               {total > 0 && <span className="lane-hours">{t(steps.length ? 'about {n} h in all' : 'about {n} h', { n: total })}</span>}
-              <Progress it={it} />
+              <Progress it={it} withStage={false} />
             </Link>
             <ol className="lane-path" aria-label={t('The way to this job')}>
               {steps.map((s, i) => (
@@ -152,7 +168,7 @@ function JobLanes({ items }: { items: Item[] }) {
               <li className="lane-step lane-goal">
                 <Link to={it.to}>
                   <span className="lane-n" aria-hidden="true">{steps.length + 1}</span>
-                  {t('{n} stages on this path', { n: it.stages ?? 0 })}
+                  {stageText(t, it)}
                 </Link>
               </li>
               {steps.length === 0 && <li className="lane-start">{t('Nothing to finish first')}</li>}
