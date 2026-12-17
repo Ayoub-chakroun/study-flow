@@ -10,6 +10,8 @@ sources:
     url: https://drive.google.com/file/d/1PKIg5JFTFPe2kzGAHFLGGhO0gueEYfTZ/view
   - title: TD 1, correction
     url: https://drive.google.com/file/d/12DYmTjY1CoU0xp3v_GDVJ_AKek5HwRfW/view
+  - title: DS Services des réseaux 2026, correction
+    url: https://drive.google.com/file/d/1wY3VmIT9QMg-4yZ_sNNOdurMYh7-iPw6/view
 ---
 
 ## Learn
@@ -146,12 +148,69 @@ Four collision domains: the hub segment and ports 2, 3, 4. One broadcast domain,
 
 **Check the result.** A broadcast from PC3 reaches PC1, PC2, PC4 and R's G0/0, but never PC5 or PC6.
 
+### Exam example: the November DS, a hub and two switches
+
+The 2026 DS (graded on 8 points) used this network. PC1 and PC2 sit on hub H1, which goes to port 1 of switch S1. Port 2 of S1 goes to port 1 of S2. PC3 is on port 2 of S2 and PC4 on port 3.
+
+<figure class="fig">
+<svg viewBox="0 0 340 222" role="img" aria-label="PC1 and PC2 on hub H1, H1 on port 1 of S1, S1 port 2 to S2 port 1, PC3 on S2 port 2, PC4 on S2 port 3">
+<path class="f-line" d="M120,26 L262,26 M120,26 L50,106 M50,106 L30,196 M50,106 L110,196 M262,26 L236,156 M262,26 L306,110"/>
+<rect class="f-a" x="88" y="12" width="64" height="28" rx="6"/>
+<text class="f-b" x="120" y="31.4">S1</text>
+<rect class="f-a" x="230" y="12" width="64" height="28" rx="6"/>
+<text class="f-b" x="262" y="31.4">S2</text>
+<rect class="f-g" x="24" y="92" width="52" height="28" rx="6"/>
+<text class="f-b" x="50" y="111.4">H1</text>
+<rect class="f-box" x="2" y="182" width="56" height="28" rx="6"/>
+<text class="f-b" x="30" y="201.4">PC1</text>
+<rect class="f-box" x="82" y="182" width="56" height="28" rx="6"/>
+<text class="f-b" x="110" y="201.4">PC2</text>
+<rect class="f-box" x="208" y="142" width="56" height="28" rx="6"/>
+<text class="f-b" x="236" y="161.4">PC3</text>
+<rect class="f-box" x="278" y="96" width="56" height="28" rx="6"/>
+<text class="f-b" x="306" y="115.4">PC4</text>
+<text class="f-s" x="74" y="56">p1</text>
+<text class="f-s" x="166" y="18">p2</text>
+<text class="f-s" x="216" y="18">p1</text>
+<text class="f-s" x="234" y="84">p2</text>
+<text class="f-s" x="300" y="62">p3</text>
+</svg>
+</figure><p class="caption">The DS network. Every answer below follows the frame one device at a time.</p>
+
+**1. Collision domains: 4.** The hub repeats everything, so PC1, PC2, H1 and port 1 of S1 share one domain. The link S1–S2 is a second one, and the links to PC3 and PC4 make two more.
+
+**2. Broadcast domains: 1.** There is no router, and hubs and switches pass broadcasts on.
+
+**3a. Tables empty, PC1 sends to PC2.** H1 repeats the frame to PC2 and to S1. S1 learns PC1 on port 1; PC2 is unknown, so S1 floods to port 2. S2 learns PC1 on port 1; PC2 is unknown, so S2 floods to PC3 and PC4.
+Receivers: **H1, PC2, S1, S2, PC3, PC4**.
+
+**3b. PC3 sends to PC1.** S2 learns PC3 on port 2. PC1 is known on port 1, so the frame goes to S1 only. S1 learns PC3 on port 2 and sends to port 1, where H1 repeats it to PC1 and PC2.
+Receivers: **S2, S1, H1, PC1, PC2**. PC4 gets nothing.
+
+**3c. The tables now.**
+
+| Switch | MAC | Port |
+| --- | --- | --- |
+| S1 | PC1 | 1 |
+| S1 | PC3 | 2 |
+| S2 | PC1 | 1 |
+| S2 | PC3 | 2 |
+
+**3d. PC1 sends to PC3.** H1 repeats the frame to PC2 and S1. Both switches know PC3, so S1 sends to port 2 and S2 to port 2.
+Receivers: **H1, PC2, S1, S2, PC3**. PC2 still gets a copy because of the hub, but PC4 gets nothing.
+
+**4. H1 replaced by a switch S3.** Every link is now its own collision domain: PC1–S3, PC2–S3, S3–S1, S1–S2, S2–PC3 and S2–PC4. That makes **6 collision domains**, and still **1 broadcast domain**.
+
+The teacher's notes say every answer needs its reason. So write the learning step and the reason for each forwarding decision, as above, not only the list of devices.
+
 ### Common mistakes
 
 - **Saying the switch learns the destination MAC.** It learns the **source** MAC, on the port the frame came in.
 - **Sending an unknown destination back out the incoming port.** Flooding goes to every port **except** the incoming one.
 - **Saying a switch splits broadcast domains.** Without VLANs, all its ports share one. Only a router or VLANs split them.
 - **Counting one collision domain per PC behind a hub.** All devices on a hub share one.
+- **Counting a link between two switches twice.** The two ports at its ends form one collision domain.
+- **Forgetting the hub and the switches in a "who receives" list.** List every device the frame passes through.
 - **Reading 0x0800 as a length.** 0x0800 is 2048, above 1500, so it is a type: IPv4 in an Ethernet II frame.
 - **Saying cut-through checks the FCS.** It starts sending before the end of the frame, so it cannot.
 
@@ -280,6 +339,13 @@ A **broadcast domain** is everywhere a broadcast is heard, like everyone who hea
 2. A hub linked to a switch port shares that port's domain: count it once.
 3. **Broadcast**: count router interfaces in use (and VLANs, if any). Hubs and switches add nothing.
 
+### Exam recipe: who receives the frame?
+
+1. Start at the sender and follow the frame one device at a time.
+2. **Hub**: it repeats the frame to every other port and learns nothing.
+3. **Switch**: first learn the source MAC on the incoming port. Then, if the destination is known, send to that port only (drop the frame if it is the incoming port). If it is unknown or a broadcast, send to every port except the incoming one.
+4. List every device the frame reaches, hubs and switches included. Update the tables before you answer the next question.
+
 ### Exam-style exercise, solved slowly
 
 **Exercise.** A switch has PC-A on port 1, PC-B on port 2, PC-C on port 3 and PC-D on port 4. Its MAC table is empty. These frames are sent in order: A → D, D → A, B → broadcast, C → B. For each one, give what the switch learns, where the frame goes, and the table after.
@@ -344,6 +410,18 @@ A: No. Only a router (or VLANs) does.
 Q: Three switch form factors?
 A: Fixed, modular, stackable.
 
+Q: Two switches are linked port to port. How many collision domains does that link make?
+A: One. Each link with no hub on it is one collision domain.
+
+Q: PC1 and PC2 share a hub on switch port 1. PC1 sends to PC2. Does the switch receive the frame?
+A: Yes. The hub repeats it to all its ports, so the switch gets it and learns PC1 on port 1.
+
+Q: A switch finds the destination MAC on the same port the frame came in. What does it do?
+A: It drops (filters) the frame. The destination already got it on that segment.
+
+Q: In the November DS, hub H1 is replaced by switch S3. How many collision and broadcast domains then?
+A: 6 collision domains, one per link, and still 1 broadcast domain.
+
 ## Quiz
 
 ### A frame's type/length field is 0x05DC (1500). What is it?
@@ -388,5 +466,37 @@ A: Fixed, modular, stackable.
    <details><summary>Solution</summary>
 
    Collision domains: hub segment, port 2, port 3, the link S–router, and the router's other link. That is 5. Broadcast domains: the switch side and the router's other side, so 2.
+
+   </details>
+
+3. Same network as the November DS, with the tables as in 3c (S1: PC1 port 1, PC3 port 2; S2: PC1 port 1, PC3 port 2). PC2 sends a frame to PC4. Who receives it, and what are the tables after?
+   <details><summary>Solution</summary>
+
+   H1 repeats the frame to PC1 and S1. S1 learns PC2 on port 1; PC4 is unknown, so it floods to port 2. S2 learns PC2 on port 1; PC4 is unknown, so it floods to ports 2 and 3.
+
+   Receivers: H1, PC1, S1, S2, PC3, PC4.
+
+   | Switch | Table after |
+   | --- | --- |
+   | S1 | PC1 port 1, PC3 port 2, PC2 port 1 |
+   | S2 | PC1 port 1, PC3 port 2, PC2 port 1 |
+
+   </details>
+
+4. Next, PC4 answers PC2. Who receives the frame, and what does each switch learn?
+   <details><summary>Solution</summary>
+
+   S2 learns PC4 on port 3. PC2 is known on port 1, so the frame goes to S1 only. S1 learns PC4 on port 2 and sends to port 1. H1 repeats it to PC1 and PC2.
+
+   Receivers: S2, S1, H1, PC1, PC2. PC3 gets nothing.
+
+   </details>
+
+5. Then PC2 sends a frame to PC1. Who receives it?
+   <details><summary>Solution</summary>
+
+   H1 repeats the frame to PC1 and S1. S1 already knows PC2 on port 1. It finds PC1 on port 1 too, which is the incoming port, so it drops (filters) the frame.
+
+   Receivers: H1, PC1, S1. S2, PC3 and PC4 get nothing.
 
    </details>
