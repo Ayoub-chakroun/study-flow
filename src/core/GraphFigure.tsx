@@ -237,9 +237,13 @@ function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame
   const badges = portBadges(spec, drawn, frame);
 
   // What changed since the step before gets the highlighter, so the eye goes there first.
+  // Only what was added or changed gets the highlighter; a mark that goes away does not.
   const moved = (key: string) =>
-    !!before && (before.tone[key] !== frame.tone[key] || before.note[key] !== frame.note[key]);
-  const portMoved = (key: string) => !!before && before.port[key]?.text !== frame.port[key]?.text;
+    !!before &&
+    ((frame.tone[key] !== undefined && before.tone[key] !== frame.tone[key]) ||
+      (frame.note[key] !== undefined && before.note[key] !== frame.note[key]));
+  const portMoved = (key: string) =>
+    !!before && frame.port[key] !== undefined && before.port[key]?.text !== frame.port[key]?.text;
 
   // The drawing is cut to what is in it: vertices, their notes and small lines, and loops.
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
