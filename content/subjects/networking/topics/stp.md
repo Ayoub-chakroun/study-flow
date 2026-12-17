@@ -112,39 +112,68 @@ The IEEE recommends a **diameter** of at most **7 switches** between two end sta
 
 The 2026 DS gave this network. Every switch has the default priority, so the MAC address decides: **SW1** (11-11-11-11-11-11) has the lowest Bridge ID and is root. The other MACs are 22-22-… for SW2 up to 88-88-… for SW8.
 
-<figure class="fig">
-<svg viewBox="0 0 340 306" role="img" aria-label="Eight switches, SW1 root, three blocked ports">
-<path class="f-line" d="M45,24 L170,24 M170,24 L295,24 M45,24 L150,114 M295,24 L150,114 M295,24 L295,114 M150,114 L295,114 M150,114 L45,204 M295,114 L295,204 M45,204 L295,284 M295,204 L295,284"/>
-<rect class="f-a" x="10" y="10" width="70" height="28" rx="6"/>
-<text class="f-b" x="45" y="29.4">SW1</text>
-<rect class="f-a" x="135" y="10" width="70" height="28" rx="6"/>
-<text class="f-b" x="170" y="29.4">SW2</text>
-<rect class="f-a" x="260" y="10" width="70" height="28" rx="6"/>
-<text class="f-b" x="295" y="29.4">SW3</text>
-<rect class="f-a" x="115" y="100" width="70" height="28" rx="6"/>
-<text class="f-b" x="150" y="119.4">SW4</text>
-<rect class="f-a" x="260" y="100" width="70" height="28" rx="6"/>
-<text class="f-b" x="295" y="119.4">SW5</text>
-<rect class="f-a" x="10" y="190" width="70" height="28" rx="6"/>
-<text class="f-b" x="45" y="209.4">SW6</text>
-<rect class="f-a" x="260" y="190" width="70" height="28" rx="6"/>
-<text class="f-b" x="295" y="209.4">SW7</text>
-<rect class="f-a" x="260" y="270" width="70" height="28" rx="6"/>
-<text class="f-b" x="295" y="289.4">SW8</text>
-<text class="f-s" x="107" y="16">4</text>
-<text class="f-s" x="232" y="16">4</text>
-<text class="f-s" x="84" y="72">19</text>
-<text class="f-s" x="236" y="78">19</text>
-<text class="f-s" x="312" y="72">19</text>
-<text class="f-s" x="222" y="106">4</text>
-<text class="f-s" x="110" y="164">19</text>
-<text class="f-s" x="312" y="162">19</text>
-<text class="f-s" x="160" y="256">4</text>
-<text class="f-s" x="312" y="248">4</text>
-<path class="f-line-r" d="M186,82 L198,94 M198,82 L186,94 M289,84 L301,96 M301,84 L289,96 M289,256 L301,268 M301,256 L289,268"/>
-</svg>
-</figure>
-<p class="caption">Numbers are link costs. Red crosses mark the three blocked ports.</p>
+```graph
+SW1 switch at 0 0 "11-11-…"
+SW2 switch at 1.7 0 "22-22-…"
+SW3 switch at 3.4 0 "33-33-…"
+SW4 switch at 1.7 1.5 "44-44-…"
+SW5 switch at 3.4 1.5 "55-55-…"
+SW6 switch at 0 3 "66-66-…"
+SW7 switch at 3.4 3 "77-77-…"
+SW8 switch at 1.7 4.2 "88-88-…"
+SW1 - SW2 4
+SW2 - SW3 4
+SW1 - SW4 19
+SW3 - SW4 19
+SW3 - SW5 19
+SW4 - SW5 4
+SW4 - SW6 19
+SW5 - SW7 19
+SW6 - SW8 4
+SW7 - SW8 4
+step: Every switch has the default priority, so the lowest MAC wins: **SW1 is root**. Numbers on the links are costs.
+good SW1
+note SW1 root
+step: Neighbours of the root: SW2 costs 4, SW4 costs 19. Both root ports face SW1.
+note SW2 4
+note SW4 19
+port SW2 SW1 RP
+port SW4 SW1 RP
+done SW1-SW2 SW1-SW4
+step: SW3: through SW2, $4 + 4 = 8$. Through SW4, $19 + 19 = 38$. Its root port faces SW2.
+note SW3 8
+port SW3 SW2 RP
+done SW2-SW3
+step: SW5: through SW4, $19 + 4 = 23$. Through SW3, $8 + 19 = 27$. Its root port faces SW4.
+note SW5 23
+port SW5 SW4 RP
+done SW4-SW5
+step: SW6 costs $19 + 19 = 38$ through SW4. SW7 costs $23 + 19 = 42$ through SW5.
+note SW6 38
+note SW7 42
+port SW6 SW4 RP
+port SW7 SW5 RP
+done SW4-SW6 SW5-SW7
+step: SW8: through SW6, $38 + 4 = 42$. Through SW7, $42 + 4 = 46$. Its root port faces SW6.
+note SW8 42
+port SW8 SW6 RP
+done SW6-SW8
+step: Three links have no root port: SW3–SW4, SW3–SW5, SW7–SW8. On SW3–SW4, SW3 is closer (8 against 19): **SW3's port is DP, SW4's is blocked**.
+port SW3 SW4 DP
+port SW4 SW3 BLK
+bad SW3-SW4
+step: SW3–SW5: SW3 costs 8, SW5 costs 23. **SW3's port is DP, SW5's is blocked**.
+port SW3 SW5 DP
+port SW5 SW3 BLK
+bad SW3-SW5
+step: SW7–SW8: both cost 42. Tie, so the lower Bridge ID wins: SW7 (77-…) beats SW8 (88-…). **SW8's port is blocked**.
+port SW7 SW8 DP
+port SW8 SW7 BLK
+bad SW7-SW8
+step: The root's ports are always DP. Done: 7 blue links form the tree, one fewer than the 8 switches, and 3 are blocked. Every other port is DP.
+port SW1 SW2 DP
+port SW1 SW4 DP
+```
 
 **Step 1: each switch's cost to the root.** Add the costs along the cheapest path. The other path is shown so you can see why it loses.
 

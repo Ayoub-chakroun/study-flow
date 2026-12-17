@@ -152,30 +152,52 @@ Four collision domains: the hub segment and ports 2, 3, 4. One broadcast domain,
 
 The 2026 DS (graded on 8 points) used this network. PC1 and PC2 sit on hub H1, which goes to port 1 of switch S1. Port 2 of S1 goes to port 1 of S2. PC3 is on port 2 of S2 and PC4 on port 3.
 
-<figure class="fig">
-<svg viewBox="0 0 340 222" role="img" aria-label="PC1 and PC2 on hub H1, H1 on port 1 of S1, S1 port 2 to S2 port 1, PC3 on S2 port 2, PC4 on S2 port 3">
-<path class="f-line" d="M120,26 L262,26 M120,26 L50,106 M50,106 L30,196 M50,106 L110,196 M262,26 L236,156 M262,26 L306,110"/>
-<rect class="f-a" x="88" y="12" width="64" height="28" rx="6"/>
-<text class="f-b" x="120" y="31.4">S1</text>
-<rect class="f-a" x="230" y="12" width="64" height="28" rx="6"/>
-<text class="f-b" x="262" y="31.4">S2</text>
-<rect class="f-g" x="24" y="92" width="52" height="28" rx="6"/>
-<text class="f-b" x="50" y="111.4">H1</text>
-<rect class="f-box" x="2" y="182" width="56" height="28" rx="6"/>
-<text class="f-b" x="30" y="201.4">PC1</text>
-<rect class="f-box" x="82" y="182" width="56" height="28" rx="6"/>
-<text class="f-b" x="110" y="201.4">PC2</text>
-<rect class="f-box" x="208" y="142" width="56" height="28" rx="6"/>
-<text class="f-b" x="236" y="161.4">PC3</text>
-<rect class="f-box" x="278" y="96" width="56" height="28" rx="6"/>
-<text class="f-b" x="306" y="115.4">PC4</text>
-<text class="f-s" x="74" y="56">p1</text>
-<text class="f-s" x="166" y="18">p2</text>
-<text class="f-s" x="216" y="18">p1</text>
-<text class="f-s" x="234" y="84">p2</text>
-<text class="f-s" x="300" y="62">p3</text>
-</svg>
-</figure><p class="caption">The DS network. Every answer below follows the frame one device at a time.</p>
+```graph
+H1 hub at 0 1
+S1 switch at 1.5 0
+S2 switch at 3.3 0
+PC1 pc at -0.4 2.3
+PC2 pc at 0.7 2.3
+PC3 pc at 2.7 1.6
+PC4 pc at 3.9 1.6
+PC1 - H1
+PC2 - H1
+H1 - S1:p1
+S1:p2 - S2:p1
+S2:p2 - PC3
+S2:p3 - PC4
+step: The DS network. Port numbers are written next to each switch.
+step: **Collision domains: 4.** Everything on the hub is one domain (1). Each other switch link is its own (2, 3, 4).
+note PC1-H1 1
+note PC2-H1 1
+note H1-S1 1
+note S1-S2 2
+note S2-PC3 3
+note S2-PC4 4
+focus PC1-H1 PC2-H1 H1-S1
+step: **3a. PC1 sends to PC2, tables empty.** H1 repeats to everyone. S1 and S2 learn PC1 on port 1, don't know PC2, so they flood.
+plain PC1-H1 PC2-H1 H1-S1 S1-S2 S2-PC3 S2-PC4
+note PC1-H1
+note PC2-H1
+note H1-S1
+note S1-S2
+note S2-PC3
+note S2-PC4
+focus PC1
+done PC1-H1 PC2-H1 H1-S1 S1-S2 S2-PC3 S2-PC4
+note S1 PC1: p1
+note S2 PC1: p1
+step: **3b. PC3 sends to PC1.** Both switches learn PC3 on port 2. They know PC1, so PC4 gets nothing. H1 still copies to PC2.
+plain PC1 PC1-H1 PC2-H1 H1-S1 S1-S2 S2-PC3 S2-PC4
+focus PC3
+done PC1-H1 PC2-H1 H1-S1 S1-S2 S2-PC3
+dim S2-PC4
+note S1 PC1: p1, PC3: p2
+note S2 PC1: p1, PC3: p2
+step: **3d. PC1 sends to PC3.** Tables are full, so S1 and S2 each send to port 2 only. PC2 still gets a copy from the hub.
+plain PC3
+focus PC1
+```
 
 **1. Collision domains: 4.** The hub repeats everything, so PC1, PC2, H1 and port 1 of S1 share one domain. The link S1–S2 is a second one, and the links to PC3 and PC4 make two more.
 
