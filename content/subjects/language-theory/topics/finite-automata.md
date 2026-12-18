@@ -591,3 +591,46 @@ A: Add a new initial state that copies the arrows of both starts, final if eithe
    The empty set is the sink. $\{p_2, q_1\}$ is final because the word $a$ is in $L_2$.
 
    </details>
+6. (Chapter 3 slides, example.) The DFA $M$ below reads numbers. Its alphabet is $\{0, 1, \dots, 9, .\}$, and the label C stands for any digit. Its final states are 1 and 3. Run $M$ on $123.45$ and on $88.0.$, and say which word it accepts. Then describe its language in words.
+   <details><summary>Solution</summary>
+
+   ```graph
+   N0 as "0" at 0 0
+   N1 as "1" at 1.5 0
+   N2 as "2" at 1.5 1.5
+   N3 as "3" at 3 1.5
+   N4 as "4" at 0 3
+   start N0
+   final N1 N3
+   N0 -> N1 C
+   N0 -> N4 .
+   N1 -> N1 C
+   N1 -> N2 .
+   N2 -> N3 C
+   N2 -> N4 .
+   N3 -> N3 C
+   N3 -> N4 .
+   N4 -> N4 C,.
+   step: Start in 0, before reading $123.45$.
+   focus N0
+   step: Read $1$, $2$, $3$: the arrow C goes to 1, then the loop C keeps M in 1.
+   done N0-N1 N1-N1
+   focus N1
+   step: Read the dot: 1 goes to 2.
+   done N1-N2
+   focus N2
+   step: Read $4$ and $5$: 2 goes to 3, then the loop keeps M in 3. The word ends in a final state, so $123.45$ is accepted.
+   done N2-N3 N3-N3
+   good N3
+   ```
+
+   | Word | States visited | Last state | Result |
+   | --- | --- | --- | --- |
+   | $123.45$ | 0, 1, 1, 1, 2, 3, 3 | 3 (final) | accepted |
+   | $88.0.$ | 0, 1, 1, 2, 3, 4 | 4 (not final) | rejected |
+
+   State 4 is a sink: every arrow from 4 comes back to 4. A dot at the start, or a second dot, leads there.
+
+   $M$ accepts one or more digits, then possibly a dot followed by one or more digits. So $42$ and $3.14$ are accepted. The words $12.$ (ends in 2) and $.5$ (ends in 4) are rejected.
+
+   </details>

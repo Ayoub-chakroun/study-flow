@@ -48,6 +48,8 @@ For example, $\{a^k b^2 \mid k \ge 1\}$ comes from $S \to aS \mid ABb$, $A \to A
 | 2 | Context-free | $A \to \beta$, $A \in N$ | Pushdown automaton |
 | 3 | Regular | $A \to wB$ or $A \to w$ (right), or $A \to Bw$ or $A \to w$ (left) | Finite automaton |
 
+The last column is not in this year's slides. The course only studies finite automata, the machines for type 3.
+
 Each type is included in the one below it: type 3 is inside type 2, which is inside type 1, which is inside type 0. In every type, the left side of a rule holds at least one non-terminal. Type 1 allows one exception to "never shrink": the rule $S \to \varepsilon$ on the axiom.
 
 <figure class="fig">
@@ -365,6 +367,8 @@ $$
 The rules are $S \to aSBC$, $S \to aBC$, $CB \to BC$, $aB \to ab$, $bB \to bb$, $bC \to bc$ and $cC \to cc$. The rule $CB \to BC$ moves every $B$ before every $C$. Then each capital turns into its letter, from left to right.
 
 **Check the result.** The hierarchy holds: type 3 $\subset$ type 2 $\subset$ type 1 $\subset$ type 0. The course also asks whether a regular language can have a type 2 grammar. Yes: $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular.
+
+The slide answers with $S \to aS \mid a$. That grammar is right regular, so it is type 3 and does not show the point. The rule $S \to SS$ is not regular, so $S \to SS \mid a$ is a true type 2 example.
 
 ### Common mistakes
 
@@ -735,7 +739,7 @@ dim N1 N2
 - $L(G) = \{w \in T^* \mid S \Rightarrow^* w\}$.
 - Chomsky types: 0 unrestricted, 1 monotone, 2 context-free ($A \to \beta$), 3 regular ($A \to wB$ or $A \to w$).
 - Type 3 is included in type 2, then 1, then 0.
-- Machines: 3 finite automaton, 2 pushdown automaton, 1 linear-bounded, 0 Turing machine.
+- Machines (beyond the slides): 3 finite automaton, 2 pushdown automaton, 1 linear-bounded, 0 Turing machine.
 - A grammar has one language, but a language can have many grammars.
 
 ## Cards
@@ -759,7 +763,7 @@ Q: Type 1 condition?
 A: $\lvert\alpha\rvert \le \lvert\beta\rvert$ (rules never shrink the string).
 
 Q: Which machine recognises type 2 languages?
-A: A pushdown automaton.
+A: A pushdown automaton. This is beyond this year's slides.
 
 Q: Which machine recognises type 3 languages?
 A: A finite automaton.
@@ -813,7 +817,7 @@ Q: Derive $aabbcc$ with $S \to aSBC \mid aBC$, $CB \to BC$, $aB \to ab$, $bB \to
 A: $S \Rightarrow aSBC \Rightarrow aaBCBC \Rightarrow aaBBCC \Rightarrow aabBCC \Rightarrow aabbCC \Rightarrow aabbcC \Rightarrow aabbcc$.
 
 Q: Can a regular language have a type 2 grammar?
-A: Yes. $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular. The type of a language is the highest type among its grammars.
+A: Yes. $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular. (The slide's $S \to aS \mid a$ is type 3, so it does not show this.) The type of a language is the highest type among its grammars.
 
 ## Quiz
 
@@ -839,7 +843,7 @@ A: Yes. $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular. The t
 - [x] Finite automaton
 - [ ] Pushdown automaton
 - [ ] Turing machine
-> Regular languages need no memory.
+> A finite automaton only remembers its current state. Its memory is finite, which is enough for regular languages.
 
 ### In $S \to aSbb \mid abb$, is $aabbb$ in $L(G)$?
 - [ ] Yes

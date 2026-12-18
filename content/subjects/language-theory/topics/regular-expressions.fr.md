@@ -92,9 +92,11 @@ Pour toutes ER $x, y, z$ :
 
 Le lemme ne prouve que la **non**-régularité. Pour prouver qu'un langage **est** régulier, on donne une ER ou un automate.
 
-### Plus tard dans le cours : d'un automate à une ER
+### Hors des diapos : d'un automate à une ER
 
-Le théorème de Kleene relie les deux descriptions : un langage est régulier si et seulement si un automate fini le reconnaît. Pour passer d'un automate à une ER, on écrit une équation par état : $L_i = aL_j + \dots$, plus $\varepsilon$ si l'état est final. Puis on résout avec le **lemme d'Arden** : la solution de $L = aL + b$ est $L = a^*b$.
+Les diapos annoncent le théorème de Kleene : un langage est régulier si et seulement si un automate fini le reconnaît. Elles ne montrent pas comment passer d'un automate à une ER.
+
+Une méthode courante, absente des diapos de cette année, écrit une équation par état : $L_i = aL_j + \dots$, plus $\varepsilon$ si l'état est final. Puis elle les résout avec le **lemme d'Arden** : la solution de $L = aL + b$ est $L = a^*b$.
 
 ### Compter avec les expressions
 
@@ -434,7 +436,7 @@ Q: Pourquoi $\{a^nb^n\}$ n'est-il pas régulier ?
 A: On prend $w = a^pb^p$ ; $y$ est dans le bloc des $a$, donc $xy^0z$ a moins de $a$ que de $b$ et sort du langage.
 
 Q: Lemme d'Arden ?
-A: La solution de $L = aL + b$ est $L = a^*b$.
+A: La solution de $L = aL + b$ est $L = a^*b$. Il n'est pas dans les diapos de cette année.
 
 Q: ER pour « au plus deux $b$ » sur $\{a,b\}$ ?
 A: $a^*(b+\varepsilon)a^*(b+\varepsilon)a^*$.
@@ -526,5 +528,26 @@ A: $ab$, $abb$, $abbb$. Le mot $abb$ vient de deux paires mais compte une seule 
    <details><summary>Solution</summary>
 
    $b(a+b)^*a$ : les mots qui commencent par $b$ et finissent par $a$, comme $ba$ et $bba$. Le mot $ab$ n'y est pas. $(a+b)^*bb(a+b)^*$ : les mots qui contiennent le facteur $bb$, comme $bb$ et $abba$. Le mot $bab$ n'y est pas.
+
+   </details>
+6. (Diapos du chapitre 2, exercice 2.) Sur $\{a, b\}$, donne une ER pour les mots qui : (1) commencent par $b$ ; (2) contiennent exactement trois $a$ ; (3) contiennent au moins trois $a$ ; (4) contiennent au plus trois $a$ ; (5) ne contiennent pas le facteur $ab$.
+   <details><summary>Solution</summary>
+
+   1. $b(a+b)^*$. La première lettre est fixée. Après, n'importe quel mot est permis.
+   2. $b^*ab^*ab^*ab^*$. Écris les trois $a$. Entre eux et autour, seuls des $b$ peuvent apparaître.
+   3. $(a+b)^*a(a+b)^*a(a+b)^*a(a+b)^*$. Écris trois $a$, et permets n'importe quoi autour, d'autres $a$ compris.
+   4. $b^*(a+\varepsilon)b^*(a+\varepsilon)b^*(a+\varepsilon)b^*$. Chaque $(a+\varepsilon)$ donne un $a$ ou rien, donc il y a de 0 à 3 $a$.
+   5. $b^*a^*$. Dès qu'un $a$ apparaît, aucun $b$ ne peut venir après, sinon $ab$ apparaîtrait quelque part. Donc tous les $b$ viennent d'abord.
+
+   Vérification de (5) : $ba$ et $bbaa$ y sont, $aba$ n'y est pas.
+
+   </details>
+7. (Diapos du chapitre 2, exercice 3.) Sur $\Sigma = \{a, b\}$, donne une représentation formelle : (1) des palindromes ; (2) des mots de longueur paire ; (3) des mots avec un nombre impair de $b$ ; (4) des mots de longueur inférieure à 8 avec un nombre pair de $a$.
+   <details><summary>Solution</summary>
+
+   1. $\{w \in \Sigma^* \mid w^R = w\}$. Aucune ER n'existe : ce langage n'est pas régulier. Prends $w = a^pba^p$ dans le lemme de pompage. Pomper $y$ dans le premier bloc donne $a^{p-k}ba^p$, qui n'est pas un palindrome.
+   2. $\{w \in \Sigma^* \mid \lvert w\rvert \% 2 = 0\}$, ou l'ER $((a+b)(a+b))^*$. Chaque bloc ajoute deux lettres.
+   3. $\{w \in \Sigma^* \mid \lvert w\rvert_b \% 2 = 1\}$, ou l'ER $a^*ba^*(ba^*ba^*)^*$. Un $b$ d'abord, puis les $b$ vont par deux.
+   4. $\{w \in \Sigma^* \mid \lvert w\rvert < 8 \text{ et } \lvert w\rvert_a \% 2 = 0\}$. Ce langage est fini (128 mots), donc il est régulier. Une ER devrait tous les lister avec $+$, donc la forme en compréhension est la réponse utile.
 
    </details>

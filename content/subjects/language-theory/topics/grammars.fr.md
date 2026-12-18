@@ -42,6 +42,8 @@ Par exemple, $\{a^k b^2 \mid k \ge 1\}$ vient de $S \to aS \mid ABb$, $A \to Aa 
 | 2 | Hors contexte (algébrique) | $A \to \beta$, $A \in N$ | Automate à pile |
 | 3 | Régulière | $A \to wB$ ou $A \to w$ (à droite), ou $A \to Bw$ ou $A \to w$ (à gauche) | Automate fini |
 
+La dernière colonne n'est pas dans les diapos de cette année. Le cours n'étudie que les automates finis, les machines du type 3.
+
 Chaque type est inclus dans celui du dessous : le type 3 est dans le type 2, qui est dans le type 1, qui est dans le type 0. Dans chaque type, la partie gauche d'une règle contient au moins un non-terminal. Le type 1 admet une exception à « ne jamais raccourcir » : la règle $S \to \varepsilon$ sur l'axiome.
 
 <figure class="fig">
@@ -360,6 +362,8 @@ $$
 Les règles utilisées sont $S \to aSBC$, $S \to aBC$, $CB \to BC$, $aB \to ab$, $bB \to bb$, $bC \to bc$ et $cC \to cc$. La règle $CB \to BC$ range chaque $B$ avant chaque $C$. Ensuite chaque majuscule devient sa lettre, de gauche à droite.
 
 **Vérifie le résultat.** La hiérarchie tient : type 3 $\subset$ type 2 $\subset$ type 1 $\subset$ type 0. Le cours demande aussi si un langage régulier peut avoir une grammaire de type 2. Oui : $S \to SS \mid a$ est de type 2 et engendre $a^+$, qui est régulier.
+
+La diapo répond avec $S \to aS \mid a$. Cette grammaire est régulière à droite, donc de type 3, et ne montre pas l'idée. La règle $S \to SS$ n'est pas régulière, donc $S \to SS \mid a$ est un vrai exemple de type 2.
 
 ### Erreurs fréquentes
 
@@ -730,7 +734,7 @@ dim N1 N2
 - $L(G) = \{w \in T^* \mid S \Rightarrow^* w\}$.
 - Types de Chomsky : 0 sans restriction, 1 monotone, 2 hors contexte ($A \to \beta$), 3 régulière ($A \to wB$ ou $A \to w$).
 - Le type 3 est inclus dans le type 2, puis 1, puis 0.
-- Machines : 3 automate fini, 2 automate à pile, 1 linéairement borné, 0 machine de Turing.
+- Machines (hors diapos) : 3 automate fini, 2 automate à pile, 1 linéairement borné, 0 machine de Turing.
 - Une grammaire a un seul langage, mais un langage peut avoir plusieurs grammaires.
 
 ## Cards
@@ -754,7 +758,7 @@ Q: Condition du type 1 ?
 A: $\lvert\alpha\rvert \le \lvert\beta\rvert$ (les règles ne raccourcissent jamais la chaîne).
 
 Q: Quelle machine reconnaît les langages de type 2 ?
-A: Un automate à pile.
+A: Un automate à pile. C'est hors des diapos de cette année.
 
 Q: Quelle machine reconnaît les langages de type 3 ?
 A: Un automate fini.
@@ -808,7 +812,7 @@ Q: Dériver $aabbcc$ avec $S \to aSBC \mid aBC$, $CB \to BC$, $aB \to ab$, $bB \
 A: $S \Rightarrow aSBC \Rightarrow aaBCBC \Rightarrow aaBBCC \Rightarrow aabBCC \Rightarrow aabbCC \Rightarrow aabbcC \Rightarrow aabbcc$.
 
 Q: Un langage régulier peut-il avoir une grammaire de type 2 ?
-A: Oui. $S \to SS \mid a$ est de type 2 et engendre $a^+$, qui est régulier. Le type d'un langage est le plus grand type parmi ses grammaires.
+A: Oui. $S \to SS \mid a$ est de type 2 et engendre $a^+$, qui est régulier. (Le $S \to aS \mid a$ de la diapo est de type 3, il ne montre donc pas cela.) Le type d'un langage est le plus grand type parmi ses grammaires.
 
 ## Quiz
 
@@ -834,7 +838,7 @@ A: Oui. $S \to SS \mid a$ est de type 2 et engendre $a^+$, qui est régulier. Le
 - [x] L'automate fini
 - [ ] L'automate à pile
 - [ ] La machine de Turing
-> Les langages réguliers n'ont besoin d'aucune mémoire.
+> Un automate fini ne retient que son état courant. Sa mémoire est finie, et cela suffit pour les langages réguliers.
 
 ### Dans $S \to aSbb \mid abb$, $aabbb$ est-il dans $L(G)$ ?
 - [ ] Oui

@@ -585,3 +585,46 @@ A: Ajoute un nouvel état initial qui recopie les flèches des deux départs, fi
    L'ensemble vide est la poubelle. $\{p_2, q_1\}$ est final car le mot $a$ est dans $L_2$.
 
    </details>
+6. (Diapos du chapitre 3, exemple.) L'AFD $M$ ci-dessous lit des nombres. Son alphabet est $\{0, 1, \dots, 9, .\}$, et l'étiquette C remplace n'importe quel chiffre. Ses états finaux sont 1 et 3. Fais tourner $M$ sur $123.45$ et sur $88.0.$, et dis quel mot il accepte. Puis décris son langage avec des mots.
+   <details><summary>Solution</summary>
+
+   ```graph
+   N0 as "0" at 0 0
+   N1 as "1" at 1.5 0
+   N2 as "2" at 1.5 1.5
+   N3 as "3" at 3 1.5
+   N4 as "4" at 0 3
+   start N0
+   final N1 N3
+   N0 -> N1 C
+   N0 -> N4 .
+   N1 -> N1 C
+   N1 -> N2 .
+   N2 -> N3 C
+   N2 -> N4 .
+   N3 -> N3 C
+   N3 -> N4 .
+   N4 -> N4 C,.
+   step: On part de 0, avant de lire $123.45$.
+   focus N0
+   step: On lit $1$, $2$, $3$ : la flèche C mène à 1, puis la boucle C garde M en 1.
+   done N0-N1 N1-N1
+   focus N1
+   step: On lit le point : 1 va en 2.
+   done N1-N2
+   focus N2
+   step: On lit $4$ et $5$ : 2 va en 3, puis la boucle garde M en 3. Le mot finit dans un état final, donc $123.45$ est accepté.
+   done N2-N3 N3-N3
+   good N3
+   ```
+
+   | Mot | États visités | Dernier état | Résultat |
+   | --- | --- | --- | --- |
+   | $123.45$ | 0, 1, 1, 1, 2, 3, 3 | 3 (final) | accepté |
+   | $88.0.$ | 0, 1, 1, 2, 3, 4 | 4 (non final) | rejeté |
+
+   L'état 4 est un état poubelle : chaque flèche qui part de 4 revient en 4. Un point au début, ou un deuxième point, y mène.
+
+   $M$ accepte un ou plusieurs chiffres, puis peut-être un point suivi d'un ou plusieurs chiffres. Donc $42$ et $3.14$ sont acceptés. Les mots $12.$ (finit en 2) et $.5$ (finit en 4) sont rejetés.
+
+   </details>
