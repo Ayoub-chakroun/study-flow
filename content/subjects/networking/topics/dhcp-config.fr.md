@@ -384,6 +384,33 @@ M, avec `ipv6 nd managed-config-flag`.
 
 **Réponse :** LAN1 est 192.168.20.0/25 (les PC reçoivent .11 à .126), LAN2 est 192.168.20.128/27 (les PC reçoivent .134 à .158), deux pools sur R1 et `ip helper-address 10.0.0.1` sur l'interface LAN de R2.
 
+Le dessin montre le plan, puis comment un PC du LAN2 obtient son adresse par le relais. Utilise Suivant.
+
+```graph
+R1 router at 0 0 "serveur DHCP"
+R2 router at 3 0
+PC1 pc at 0 1.8 "LAN1 · .0/25"
+PC2 pc at 3 1.8 "LAN2 · .128/27"
+R1:.1 - R2:.2 10.0.0.0/30
+R1 - PC1
+R2:G0/0/1 - PC2
+step: Le plan : LAN1 est 192.168.20.0/25 avec la passerelle .1 sur R1. LAN2 est 192.168.20.128/27 avec la passerelle .129 sur R2. R1 porte les deux pools.
+note PC1 gw .1
+note PC2 gw .129
+step: Un PC du LAN2 démarre et diffuse un DHCP Discover. Une diffusion s'arrête au premier routeur : R2.
+focus PC2
+seen R2-PC2
+step: Grâce à `ip helper-address 10.0.0.1` sur G0/0/1, R2 envoie le Discover à R1 en unicast normal. Il y ajoute son adresse du LAN2, .129, pour que R1 sache quel pool utiliser.
+plain PC2 R2-PC2
+port R2 PC2 helper
+good R1-R2
+step: R1 choisit le pool LAN2. .129 à .133 sont exclues, il propose donc .134. L'Offer revient par R2 jusqu'au PC : c'est pour ça que R1 a besoin d'une route vers LAN2.
+plain R1-R2
+done R1-R2 R2-PC2
+focus PC2
+note PC2 .134, gw .129
+```
+
 ### À retenir
 
 - DHCP donne adresse, masque, passerelle et DNS avec DORA sur UDP 67/68.

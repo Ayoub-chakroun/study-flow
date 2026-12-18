@@ -362,6 +362,41 @@ Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, com
 
 **Exercice.** Un switch a PC-A sur le port 1, PC-B sur le port 2, PC-C sur le port 3 et PC-D sur le port 4. Sa table MAC est vide. Ces trames sont envoyées dans l'ordre : A → D, D → A, B → broadcast, C → B. Pour chacune, donne ce que le switch apprend, où va la trame, et la table après.
 
+Suis les quatre trames avec Suivant. La note à côté du switch est sa table MAC. Les liens foncés et épais reçoivent une copie de la trame (inondation). Le vert est le seul port utilisé pour une destination connue.
+
+```graph
+SW switch at 1.5 1.2
+A pc at 0 0
+B pc at 3 0
+C pc at 0 2.4
+D pc at 3 2.4
+SW:1 - A
+SW:2 - B
+SW:3 - C
+SW:4 - D
+note SW vide
+step: La table MAC est vide. Quatre PC, un par port.
+step: **A → D.** Le switch apprend A sur le port 1. D est inconnu, la trame est donc inondée sur les ports 2, 3 et 4.
+focus A
+note SW A-1
+seen SW-B SW-C SW-D
+step: **D → A.** Il apprend D sur le port 4. A est connu : port 1 seulement.
+plain A SW-B SW-C SW-D
+focus D
+note SW A-1, D-4
+good SW-A
+step: **B → broadcast.** Il apprend B sur le port 2. Un broadcast est toujours inondé : ports 1, 3 et 4.
+plain D SW-A
+focus B
+note SW A-1, D-4, B-2
+seen SW-A SW-C SW-D
+step: **C → B.** Il apprend C sur le port 3. B est connu : port 2 seulement. La table contient maintenant les quatre PC.
+plain B SW-A SW-C SW-D
+focus C
+note SW A-1, D-4, B-2, C-3
+good SW-B
+```
+
 1. **A → D.** Apprend A sur le port 1. D est inconnu : inondation vers les ports 2, 3, 4. Table : A-1.
 2. **D → A.** Apprend D sur le port 4. A est connu : port 1 seulement. Table : A-1, D-4.
 3. **B → broadcast.** Apprend B sur le port 2. Un broadcast est toujours inondé : ports 1, 3, 4. Table : A-1, D-4, B-2.

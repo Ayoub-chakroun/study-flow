@@ -372,6 +372,41 @@ A **broadcast domain** is everywhere a broadcast is heard, like everyone who hea
 
 **Exercise.** A switch has PC-A on port 1, PC-B on port 2, PC-C on port 3 and PC-D on port 4. Its MAC table is empty. These frames are sent in order: A → D, D → A, B → broadcast, C → B. For each one, give what the switch learns, where the frame goes, and the table after.
 
+Follow the four frames with Next. The note next to the switch is its MAC table. Thick dark links get a copy of the frame (flooding). Green is the one port used for a known destination.
+
+```graph
+SW switch at 1.5 1.2
+A pc at 0 0
+B pc at 3 0
+C pc at 0 2.4
+D pc at 3 2.4
+SW:1 - A
+SW:2 - B
+SW:3 - C
+SW:4 - D
+note SW empty
+step: The MAC table is empty. Four PCs, one per port.
+step: **A → D.** Learn A on port 1. D is unknown, so the frame is flooded to ports 2, 3 and 4.
+focus A
+note SW A-1
+seen SW-B SW-C SW-D
+step: **D → A.** Learn D on port 4. A is known: port 1 only.
+plain A SW-B SW-C SW-D
+focus D
+note SW A-1, D-4
+good SW-A
+step: **B → broadcast.** Learn B on port 2. A broadcast is always flooded: ports 1, 3 and 4.
+plain D SW-A
+focus B
+note SW A-1, D-4, B-2
+seen SW-A SW-C SW-D
+step: **C → B.** Learn C on port 3. B is known: port 2 only. The table now holds all four PCs.
+plain B SW-A SW-C SW-D
+focus C
+note SW A-1, D-4, B-2, C-3
+good SW-B
+```
+
 1. **A → D.** Learn A on port 1. D is unknown: flood to ports 2, 3, 4. Table: A-1.
 2. **D → A.** Learn D on port 4. A is known: port 1 only. Table: A-1, D-4.
 3. **B → broadcast.** Learn B on port 2. A broadcast is always flooded: ports 1, 3, 4. Table: A-1, D-4, B-2.

@@ -421,6 +421,34 @@ ns2.club.tn.  A   197.0.5.2
 
 Sur 197.0.5.1 on crée la zone `club.tn`, avec les mêmes NS et A. Sur 197.0.5.2 on déclare `club.tn` en secondaire, avec le primaire 197.0.5.1.
 
+La même délégation en image. Utilise Suivant pour ajouter un morceau à la fois.
+
+```graph
+T server at 1.5 0 "tn · 197.0.0.1"
+P server at 0 1.4 "ns1 · 197.0.5.1"
+S server at 3 1.4 "ns2 · 197.0.5.2"
+W server at 0 2.8 "www · 197.0.5.10"
+T -> P
+T -> S
+P -> S
+P - W
+step: Le parent `tn` sur 197.0.0.1 ne sait encore rien de `club.tn`.
+focus T
+dim P S W T-P T-S P-S P-W
+step: **Délégation.** Le parent reçoit deux enregistrements NS et deux glue records (A). Ils pointent vers ns1 et ns2, et rien d'autre.
+plain P S
+seen T-P T-S
+note T NS + glue seulement
+step: **Primaire et secondaire.** ns1 tient la zone `club.tn`. ns2 la copie depuis ns1 par transfert de zone.
+good P-S
+note P primaire
+note S secondaire
+step: **Le nom web.** `www A 197.0.5.10` va sur le primaire ns1. Le secondaire le copie, et le parent ne change rien.
+plain W
+good P-W
+done P
+```
+
 **3. Le nom web.** Sur le primaire 197.0.5.1 on ajoute `www.club.tn. A 197.0.5.10`, TTL 12 heures. Le secondaire le copie. Le serveur de `tn` ne change rien.
 
 **4. Le déménagement.** La limite est de 1 heure, donc on choisit un nouveau TTL de 30 minutes. Au moins 12 heures avant, on met le TTL de `www` à 30 minutes. Après 12 heures, chaque cache a le TTL de 30 minutes.

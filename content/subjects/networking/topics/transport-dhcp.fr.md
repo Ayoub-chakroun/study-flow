@@ -329,6 +329,39 @@ Les plages se chevauchent de .100 à .150. Deux PC pourraient avoir la même adr
 
 **4. Deux serveurs.** Oui, avec des pools qui ne se chevauchent pas et qui sautent .1 à .4. Par exemple de 172.20.0.10 à 172.20.0.129 sur le premier, et de 172.20.0.130 à 172.20.0.249 sur le second.
 
+Suis les quatre messages DORA et le renouvellement avec Suivant. Les liens foncés portent un broadcast, le vert est un unicast.
+
+```graph
+C pc at 0 0.8 "client"
+SW switch at 1.6 0.8
+S3 server at 3.2 0 "172.20.0.3"
+S4 server at 3.2 1.6 "172.20.0.4"
+C - SW
+SW - S3
+SW - S4
+step: Le client démarre sans adresse IP. Chaque serveur a son propre pool.
+note C pas d'IP
+note S3 .10 à .129
+note S4 .130 à .249
+step: **Discover**, en broadcast : le client ne connaît aucun serveur, et il n'a pas d'adresse où recevoir la réponse.
+focus C
+seen C-SW SW-S3 SW-S4
+step: **Offer** : les deux serveurs répondent, chacun avec une adresse de son propre pool.
+plain C C-SW SW-S3 SW-S4
+note S3 propose .10
+note S4 propose .130
+step: **Request**, encore en broadcast : « je prends .10 de 172.20.0.3 ». Le broadcast dit aussi à 172.20.0.4 de garder .130 pour quelqu'un d'autre.
+focus C
+seen C-SW SW-S3 SW-S4
+step: **Ack** de 172.20.0.3. Le client a maintenant .10 pour 4 heures.
+plain C C-SW SW-S3 SW-S4
+note C 172.20.0.10
+note S4 .130 gardée
+done S3
+step: **Renouvellement** à T1 = 2 heures : le client a une IP et connaît son serveur, donc ce Request est en **unicast** vers 172.20.0.3 seulement.
+good C-SW SW-S3
+```
+
 **5. Request.** Il est en broadcast juste après les offres, pour dire à chaque serveur quelle offre est prise. Il est en unicast au renouvellement, à T1 = 2 heures, car le client a une IP et connaît son serveur.
 
 **Vérifie.** Les pools n'ont aucune adresse en commun. Chaque réponse donne la raison, pas seulement le fait.
