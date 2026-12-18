@@ -221,8 +221,8 @@ An activity diagram reads like a flowchart, with these nodes:
 | action | rounded box | one step, named with a verb |
 | decision | diamond, one way out per guard | "if": only one path is taken |
 | merge | diamond, several ways in | the paths meet again ("in all cases") |
-| fork | thick bar, one in, several out | steps that run at the same time |
-| join | thick bar, several in, one out | wait until all parallel steps end |
+| fork (the slides say *synchronisation disjonctive*) | thick bar, one in, several out | steps that run at the same time |
+| join (the slides say *synchronisation conjonctive*) | thick bar, several in, one out | wait until all parallel steps end |
 | swimlane | a column per actor | who does each step |
 
 A **loop** is just an arrow back to an earlier action. "If there are errors, go back to (a)" is a decision whose "yes" arrow returns to the editing step.

@@ -43,6 +43,10 @@ A fragment is a framed block with a keyword:
 - `break`: runs, then leaves the enclosing fragment.
 - `ref`: refers to another sequence diagram, like a function call.
 
+The course slides add three rules. An `opt` is the same as an `alt` with one part and no `else`. A part of an `alt` with no guard counts as true, and `else` is true when no other guard is. A single repeated message can be written without a frame as `*[condition] message()`, where the star means "repeat".
+
+An object that stops existing ends with a **cross** at the bottom of its lifeline: that is a destruction.
+
 ### Analysis level: actor and system
 
 At analysis level the system is a **black box**. The diagram has the actor and one lifeline for the system:
@@ -166,6 +170,40 @@ sequenceDiagram
 `Product`. The receiver does the work, so the operation belongs to the receiver's class.
 
 </details>
+
+### Interface, manager and data: the layout the teacher uses
+
+Every CSI and DS correction in this course draws a design sequence with the same four kinds of lifeline, from left to right:
+
+1. **The actor**, who types and clicks.
+2. **An interface** (`: Interface d'ajout`), the screen the actor sees. The actor only ever talks to the interface.
+3. **A manager** (`: Gestionnaire d'ajout`), the controller that checks and decides. The interface passes the request to it.
+4. **The data** (`: Médecin`, `: BDUsers`), the stored objects. Only the manager reads or writes them.
+
+```mermaid
+sequenceDiagram
+  actor A as : Administrateur
+  participant I as : Interface d'ajout
+  participant G as : Gestionnaire d'ajout
+  participant E as : Médecin
+  A->>I: 1 : saisir les informations()
+  A->>I: 2 : valider()
+  I->>G: 3 : demander ajout()
+  G->>E: 4 : select()
+  E-->>G: 5 : réponse
+  alt Non (médecin existe déjà ?)
+    G->>E: 6 : insert()
+    G->>I: 7 : afficher succès()
+  else oui
+    G->>I: 8 : afficher message d'erreur()
+  end
+```
+
+<p class="caption">The actor talks to the interface, the interface to the manager, the manager to the data.</p>
+
+- A new screen that opens (a home page after login) is **created**: its box starts at the arrow that makes it, lower down.
+- The CSI 2023 correction draws the same three objects with their UML symbols: a circle with a bar on its left for the interface (*boundary*), a circle with an arrow on top for the manager (*control*), a circle on a line for the data (*entity*). The course slides do not teach these symbols, so a box with the name is enough unless the statement asks for them.
+- The 2024 and 2025 corrections send the answer back through the manager and the interface. The 2023 one lets the database answer the actor directly once. Sending it back through the manager is the safer choice.
 
 ### Worked example: booking cinema seats
 

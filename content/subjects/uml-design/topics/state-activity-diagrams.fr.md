@@ -218,8 +218,8 @@ Un diagramme d'activités se lit comme un organigramme, avec ces nœuds :
 | action | boîte arrondie | une étape, nommée par un verbe |
 | décision | losange, une sortie par garde | « si » : un seul chemin est pris |
 | fusion | losange, plusieurs entrées | les chemins se rejoignent (« dans tous les cas ») |
-| fourche (fork) | barre épaisse, une entrée, plusieurs sorties | des étapes qui se font en même temps |
-| jonction (join) | barre épaisse, plusieurs entrées, une sortie | attendre que toutes les étapes parallèles finissent |
+| fourche (fork, *synchronisation disjonctive* dans les diapos) | barre épaisse, une entrée, plusieurs sorties | des étapes qui se font en même temps |
+| jonction (join, *synchronisation conjonctive* dans les diapos) | barre épaisse, plusieurs entrées, une sortie | attendre que toutes les étapes parallèles finissent |
 | couloir | une colonne par acteur | qui fait chaque étape |
 
 Une **boucle** est juste une flèche qui remonte vers une action précédente. « S'il y a des erreurs, on retourne en (a) » est une décision dont la sortie « oui » revient à l'étape d'édition.
