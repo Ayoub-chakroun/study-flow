@@ -24,6 +24,8 @@ Pour savoir combien on peut espérer gagner, on veut une borne **inférieure**. 
 
 L'optimum est entre 25 et 28. Le dual, c'est exactement cette recherche. Il trouve les multiplicateurs $y_1, y_2 \ge 0$ qui donnent la **meilleure** borne $10y_1 + 5y_2$, avec $2y_1 + y_2 \le 5$ et $3y_1 + y_2 \le 6$.
 
+Ici, la borne 25 est même atteinte. Le point $(5, 0)$ est réalisable ($10 \ge 10$ et $5 \ge 5$) et donne $Z = 25$, donc $Z^* = 25$. Les diapos du cours s'arrêtent à la borne, donc cette dernière vérification est en plus.
+
 <details><summary>Vérifie-toi : pourquoi chaque coefficient de la combinaison doit-il rester au plus égal à celui de Z ?</summary>
 
 Parce que $x_1, x_2 \ge 0$. Si $2y_1 + y_2 \le 5$, alors $(2y_1 + y_2)x_1 \le 5x_1$. En ajoutant les deux colonnes, la combinaison reste $\le Z$, donc son second membre aussi.

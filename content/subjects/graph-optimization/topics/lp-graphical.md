@@ -525,3 +525,26 @@ A: 600 boxes of type 1 and 3 600 of type 2, for 19 800 dollars. The assembly tim
    The best plan is 600 boxes of type 1 and 3 600 of type 2, for 19 800 dollars. The carton line never touches the region: at the optimum only $600 + 7200 = 7800$ m² are used.
 
    </details>
+
+7. TD 2, exercise 1. Solve graphically $\max Z = 20x_1 + 30x_2$ with $x_1 + 3x_2 \le 18$ (1), $x_1 + x_2 \le 8$ (2), $2x_1 + x_2 \le 14$ (3) and $x_1, x_2 \ge 0$.
+   <details><summary>Solution</summary>
+
+   **Lines.** (1) passes through $(0, 6)$ and $(18, 0)$. (2) passes through $(0, 8)$ and $(8, 0)$. (3) passes through $(0, 14)$ and $(7, 0)$. The origin gives $0 \le 18$, $0 \le 8$ and $0 \le 14$, all true, so keep the origin's side of each line.
+
+   **Corners.** On the axes, keep the axis point closest to the origin: $(0, 6)$ on line (1) and $(7, 0)$ on line (3). Then the crossings of neighbouring lines:
+
+   - (1) and (2): subtract to get $2x_2 = 10$, so $x_2 = 5$ and $x_1 = 3$.
+   - (2) and (3): subtract to get $x_1 = 6$, so $x_2 = 2$.
+   - (1) and (3) cross at $(4.8, 4.4)$, but $4.8 + 4.4 = 9.2 > 8$ breaks (2). It is not a corner.
+
+   | Corner | $Z = 20x_1 + 30x_2$ |
+   | --- | --- |
+   | $(0, 0)$ | 0 |
+   | $(7, 0)$ | 140 |
+   | $(6, 2)$ | 180 |
+   | $(3, 5)$ | **210** |
+   | $(0, 6)$ | 180 |
+
+   **Answer.** The optimum is $x_1 = 3$, $x_2 = 5$, with $Z = 210$. Check: (1) gives $3 + 15 = 18$ and (2) gives $3 + 5 = 8$, both tight. (3) gives $6 + 5 = 11 \le 14$, with 3 left over.
+
+   </details>

@@ -519,3 +519,26 @@ A: 600 boîtes de type 1 et 3 600 de type 2, pour 19 800 dollars. Le temps d'ass
    Le meilleur plan est 600 boîtes de type 1 et 3 600 de type 2, pour 19 800 dollars. La droite du carton ne touche jamais la région : à l'optimum, seuls $600 + 7200 = 7800$ m² sont utilisés.
 
    </details>
+
+7. TD 2, exercice 1. Résous graphiquement $\max Z = 20x_1 + 30x_2$ avec $x_1 + 3x_2 \le 18$ (1), $x_1 + x_2 \le 8$ (2), $2x_1 + x_2 \le 14$ (3) et $x_1, x_2 \ge 0$.
+   <details><summary>Solution</summary>
+
+   **Droites.** (1) passe par $(0, 6)$ et $(18, 0)$. (2) passe par $(0, 8)$ et $(8, 0)$. (3) passe par $(0, 14)$ et $(7, 0)$. L'origine donne $0 \le 18$, $0 \le 8$ et $0 \le 14$, tout est vrai, donc garde le côté de l'origine pour chaque droite.
+
+   **Sommets.** Sur les axes, garde le point le plus proche de l'origine : $(0, 6)$ sur la droite (1) et $(7, 0)$ sur la droite (3). Puis les intersections de droites voisines :
+
+   - (1) et (2) : en soustrayant, $2x_2 = 10$, donc $x_2 = 5$ et $x_1 = 3$.
+   - (2) et (3) : en soustrayant, $x_1 = 6$, donc $x_2 = 2$.
+   - (1) et (3) se coupent en $(4{,}8 ; 4{,}4)$, mais $4{,}8 + 4{,}4 = 9{,}2 > 8$ viole (2). Ce n'est pas un sommet.
+
+   | Sommet | $Z = 20x_1 + 30x_2$ |
+   | --- | --- |
+   | $(0, 0)$ | 0 |
+   | $(7, 0)$ | 140 |
+   | $(6, 2)$ | 180 |
+   | $(3, 5)$ | **210** |
+   | $(0, 6)$ | 180 |
+
+   **Réponse.** L'optimum est $x_1 = 3$, $x_2 = 5$, avec $Z = 210$. Vérification : (1) donne $3 + 15 = 18$ et (2) donne $3 + 5 = 8$, les deux sont saturées. (3) donne $6 + 5 = 11 \le 14$, il reste 3.
+
+   </details>

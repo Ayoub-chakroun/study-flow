@@ -65,6 +65,50 @@ Start basis: $s_1 = 5000$, $s_2 = 7300$, $a_3 = 2690$. In a maximisation we ente
 
 At iteration 3, all $C_i - Z_i \le 0$, so the solution is optimal. The artificial variable has left the basis for good.
 
+The full tables, one per iteration. Use Next to go from one to the next. The pivot and the entering $C_i - Z_i$ are highlighted.
+
+```steps
+step: **Table 0.** $3M$ is the largest $M$ part, so $x_1$ enters with $6 + 3M$. Ratios: $5000/4 = 1250$, $7300/5 = 1460$, $2690/3 \approx 896.7$. The smallest is $2690/3$, so $a_3$ leaves. Pivot 3.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 5000 | 4 | 5 | 1 | 0 | 0 | 0 |
+| 0 | $s_2$ | 7300 | 5 | 8 | 0 | 1 | 0 | 0 |
+| $-M$ | $a_3$ | 2690 | <mark>3</mark> | 2 | 0 | 0 | -1 | 1 |
+|  | $Z_i$ | $-2690M$ | $-3M$ | $-2M$ | 0 | 0 | $M$ | $-M$ |
+|  | $C_i - Z_i$ |  | <mark>$6 + 3M$</mark> | $8 + 2M$ | 0 | 0 | $-M$ | 0 |
+
+step: **Table 1.** Point $(2690/3, 0)$, $Z = 5380$. $x_2$ enters with 4. Ratios: $(4240/3)/(7/3) = 4240/7 \approx 605.7$, $(8450/3)/(14/3) = 4225/7 \approx 603.6$, $(2690/3)/(2/3) = 1345$. So $s_2$ leaves. Pivot $14/3$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 4240/3 | 0 | 7/3 | 1 | 0 | 4/3 | -4/3 |
+| 0 | $s_2$ | 8450/3 | 0 | <mark>14/3</mark> | 0 | 1 | 5/3 | -5/3 |
+| 6 | $x_1$ | 2690/3 | 1 | 2/3 | 0 | 0 | -1/3 | 1/3 |
+|  | $Z_i$ | 5380 | 6 | 4 | 0 | 0 | -2 | 2 |
+|  | $C_i - Z_i$ |  | 0 | <mark>4</mark> | 0 | 0 | 2 | $-2 - M$ |
+
+step: **Table 2.** Point $(3460/7, 4225/7) \approx (494.29, 603.57)$, $Z = 54560/7 \approx 7794.29$. $e_3$ enters with $4/7$. Ratios: $5/(1/2) = 10$ and $(4225/7)/(5/14) = 1690$. So $s_1$ leaves. Pivot $1/2$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $s_1$ | 5 | 0 | 0 | 1 | -1/2 | <mark>1/2</mark> | -1/2 |
+| 8 | $x_2$ | 4225/7 | 0 | 1 | 0 | 3/14 | 5/14 | -5/14 |
+| 6 | $x_1$ | 3460/7 | 1 | 0 | 0 | -1/7 | -4/7 | 4/7 |
+|  | $Z_i$ | 54560/7 | 6 | 8 | 0 | 6/7 | -4/7 | 4/7 |
+|  | $C_i - Z_i$ |  | 0 | 0 | 0 | -6/7 | <mark>4/7</mark> | $-4/7 - M$ |
+
+step: **Table 3.** No $C_i - Z_i$ is positive: optimal. $x_1 = 500$, $x_2 = 600$, $e_3 = 10$, $Z = 7800$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $e_3$ | 10 | 0 | 0 | 2 | -1 | 1 | -1 |
+| 8 | $x_2$ | 600 | 0 | 1 | -5/7 | 4/7 | 0 | 0 |
+| 6 | $x_1$ | 500 | 1 | 0 | 8/7 | -5/7 | 0 | 0 |
+|  | $Z_i$ | <mark>7800</mark> | 6 | 8 | 8/7 | 2/7 | 0 | 0 |
+|  | $C_i - Z_i$ |  | 0 | 0 | -8/7 | -2/7 | 0 | $-M$ |
+```
+
 **Optimal plan: $x_1 = 500$ and $x_2 = 600$, with $Z = 7800$.** Check: (1) $2000 + 3000 = 5000$ is tight. (2) $2500 + 4800 = 7300$ is tight. (3) $1500 + 1200 = 2700 \ge 2690$, with surplus $e_3 = 10$.
 
 **2. Dual.** First write every constraint as $\le$. Constraint (3) becomes $-3x_1 - 2x_2 \le -2690$. With dual variables $y_1, y_2, y_3 \ge 0$:
@@ -108,6 +152,42 @@ Soit le graphe non orienté $G = (V, E)$ avec $V = \{A, B, C, D, E, F, G, H\}$ e
 
 No edge joins the two groups.
 
+```graph
+A at 0 0
+B at 1.4 0
+C at 0.7 1.2
+D at 0.7 2.4
+E at 2.8 0
+F at 4.2 0
+G at 3.5 1.2
+H at 3.5 2.4
+A - B
+A - C
+B - C
+C - D
+E - F
+F - G
+G - E
+G - H
+step: The drawing: 8 vertices, 8 edges, in two separate groups.
+step: **BFS from A.** A is taken first. Its neighbours B and C are discovered.
+done A
+seen B C
+good A-B A-C
+step: **B** is taken: A and C are already seen, nothing new. **C** is taken: D is new.
+done B C
+seen D
+good C-D
+dim B-C
+step: **D** is taken: nothing new, and the queue is empty. The tree is AB, AC, CD. E, F, G and H were never reached.
+done D
+step: **BFS from E** gives the second component: E discovers F and G, then G discovers H.
+done E F G H
+good E-F G-E G-H
+dim F-G
+```
+<p class="caption">Two triangles with a hanging vertex each. The green edges are the two BFS trees.</p>
+
 **2. Connected?** **No.** There are 8 vertices and 8 edges, but no edge links $\{A,B,C,D\}$ to $\{E,F,G,H\}$. For example, there is no chain from A to E. A graph is connected only if there is a chain between every two vertices.
 
 **3. BFS from A.** BFS uses a queue. It visits the neighbours of a vertex before going deeper.
@@ -136,7 +216,7 @@ Montrer que dans un graphe non orienté (sans boucles), il y a toujours deux som
 
 <details><summary>Solution</summary>
 
-This is a pigeonhole argument. Take a graph with $n \ge 2$ vertices. Without loops (and without multiple edges), the degree of a vertex is between $0$ and $n - 1$. That gives $n$ possible values for $n$ vertices.
+This is a pigeonhole argument. Take a graph with $n \ge 2$ vertices. Without loops and without multiple edges (a **simple** graph), the degree of a vertex is between $0$ and $n - 1$. That gives $n$ possible values for $n$ vertices.
 
 But the values $0$ and $n - 1$ cannot both appear:
 
@@ -146,5 +226,7 @@ But the values $0$ and $n - 1$ cannot both appear:
 So the degrees use at most $n - 1$ different values, for $n$ vertices. By the pigeonhole principle, two vertices have the same degree. $\square$
 
 Example: a path A-B-C has degrees 1, 2, 1. A and C share the degree 1.
+
+Why "simple" matters: the paper only says "without loops", but the proof also needs no multiple edges. With a double edge A-B and one edge B-C, the degrees are 2, 3, 1, all different. Say in your answer that you take the graph simple.
 
 </details>

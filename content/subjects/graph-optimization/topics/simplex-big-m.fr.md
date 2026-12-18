@@ -78,8 +78,17 @@ Réponse : $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 | Une variable artificielle reste en base avec une valeur $> 0$ à la fin | **Pas de solution réalisable** |
 | Une colonne pourrait entrer, mais tous ses coefficients sont $\le 0$ (pas de rapport) | **Non borné** : $Z \to +\infty$ (max) |
 | À l'optimum, une variable **hors base** a $C_j - Z_j = 0$ | **Infinité de solutions optimales** |
+| À l'optimum, une variable **de base** vaut 0 | **Solution dégénérée** |
 
 **Solutions multiples (cours).** $\max Z = x_1 - x_2$ avec $-2x_1 + x_2 \le 4$, $x_1 - x_2 \le 4$, $x_1 + x_2 \le 10$. Le premier optimum est $(4, 0)$ avec $Z = 4$. La variable hors base $x_2$ a $C_j - Z_j = 0$. La faire entrer donne $(7, 3)$, aussi avec $Z = 4$. Tout point du segment entre les deux est optimal.
+
+**Pas de solution (cours).** $\min Z = -x_1 + x_2$ avec $2x_1 - x_2 \ge -2$, $x_1 - 2x_2 \le -8$, $x_1 + x_2 \le 5$. Rends d'abord chaque $b \ge 0$ : les deux premières lignes deviennent $-2x_1 + x_2 \le 2$ et $-x_1 + 2x_2 \ge 8$. Seule la deuxième a besoin d'une artificielle $t$, et c'est un min, donc $Z$ reçoit $+Mt$.
+
+- $x_2$ entre ($1 - 2M$). Rapports $2$, $4$ et $5$ : l'écart de la ligne 1 sort.
+- $x_1$ entre ($1 - 3M$). Rapports $4/3$ et $1$ : l'écart de la ligne 3 sort.
+- Plus aucun $C_j - Z_j$ n'est négatif, donc le tableau est final. Mais $t = 1$ est encore en base, donc le problème n'a pas de solution réalisable.
+
+Les diapos du cours ont deux petites coquilles. La forme standard est titrée « Max », mais c'est le même problème de min : les tableaux disent Min, et $+Mt$ est la pénalité d'un min. Dans le deuxième tableau, le $Z_j$ sous $b$ affiche encore $8M$. Il devrait valoir $2 + 4M$.
 
 **Non borné (cours).** $\max Z = 10x_1 + 14x_2$ avec $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Rien n'empêche $x_1$ de croître. Dans le tableau, la colonne de $C_j - Z_j = 10$ a les coefficients $(0, -1, -1)$ : pas de variable sortante, donc le maximum est $+\infty$.
 
@@ -477,6 +486,9 @@ A: La somme des variables artificielles. $W > 0$ veut dire qu'il n'y a pas de so
 Q: TD 3 exercice 2, modifié en classe : quel est le maximum, et pourquoi la solution n'est-elle pas unique ?
 A: $Z = 16$, en $(0, 1, 0, 1)$ et en $(0, 0, 0, 4)$. À l'optimum, la variable d'excédent hors base $e_2$ a $C_j - Z_j = 0$.
 
+Q: Qu'est-ce qu'une solution dégénérée ?
+A: Un tableau optimal où une variable de base vaut 0.
+
 ## Quiz
 
 ### Qu'ajoute-t-on à $x_1 + 2x_2 \ge 40$ ?
@@ -580,5 +592,41 @@ A: $Z = 16$, en $(0, 1, 0, 1)$ et en $(0, 0, 0, 4)$. À l'optimum, la variable d
    La variable hors base $e_2$ a $C_j - Z_j = 0$, donc il y a plusieurs solutions optimales. Fais entrer $e_2$ : seule la ligne $x_2$ a un coefficient positif, donc $x_2$ sort. On obtient $(0, 0, 0, 4)$, aussi avec $Z = 16$, et tout point entre les deux est optimal.
 
    Vérification sans tableau : 4 fois la première contrainte donne $4x_1 + 12x_2 + 20x_3 + 4x_4 \le 16$. Chaque coefficient de $Z$ est au plus égal au coefficient correspondant, et tous les $x_i \ge 0$, donc $Z \le 16$. Le point $(0, 1, 0, 1)$ donne $4$, $3$, $-2$ et $2$ dans les quatre contraintes, donc il est réalisable et atteint 16.
+
+   </details>
+
+7. TD 2, exercice 3. $\max Z = 12x_1 + 20x_2$ sous les contraintes $6x_1 + 10x_2 \ge 60$, $8x_1 + 25x_2 \ge 200$, $2x_1 + 8x_2 \le 80$ et $x_1, x_2 \ge 0$. (1) Écris la forme standard. (2) Peut-on en tirer une base de départ ? (3) Ajoute les variables artificielles, donne la première solution de base réalisable et le premier tableau. (4) Pivote jusqu'à l'optimum, avec la solution et $Z$ à chaque itération.
+   <details><summary>Solution</summary>
+
+   **1. Forme standard.** $6x_1 + 10x_2 - e_1 = 60$, $8x_1 + 25x_2 - e_2 = 200$, $2x_1 + 8x_2 + s_3 = 80$, toutes les variables $\ge 0$.
+
+   **2. Non.** À l'origine, $e_1 = -60$ et $e_2 = -200$, qui sont négatifs. Seul $s_3 = 80$ est utilisable, donc deux lignes n'ont pas de variable de départ.
+
+   **3. Grand M.** Ajoute $a_1$ et $a_2$ : $6x_1 + 10x_2 - e_1 + a_1 = 60$ et $8x_1 + 25x_2 - e_2 + a_2 = 200$. C'est un max, donc $\max Z = 12x_1 + 20x_2 - Ma_1 - Ma_2$. En base : $a_1 = 60$, $a_2 = 200$, $s_3 = 80$. Hors base : $x_1 = x_2 = e_1 = e_2 = 0$. $Z = -260M$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $s_3$ | $a_1$ | $a_2$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | $-M$ | $a_1$ | 60 | 6 | 10 | -1 | 0 | 0 | 1 | 0 |
+   | $-M$ | $a_2$ | 200 | 8 | 25 | 0 | -1 | 0 | 0 | 1 |
+   | 0 | $s_3$ | 80 | 2 | 8 | 0 | 0 | 1 | 0 | 0 |
+   | | $Z_j$ | $-260M$ | $-14M$ | $-35M$ | $M$ | $M$ | 0 | $-M$ | $-M$ |
+   | | $C_j - Z_j$ | | $12 + 14M$ | $20 + 35M$ | $-M$ | $-M$ | 0 | 0 | 0 |
+
+   **4. Itérations.**
+
+   - Itération 1 : $x_2$ entre ($35M$ est la plus grande partie en $M$). Rapports $60/10 = 6$, $200/25 = 8$, $80/8 = 10$ : $a_1$ sort, pivot 10. Point $(0, 6)$, $Z = 120 - 50M$. Pas encore réel : $a_2 = 50$.
+   - Itération 2 : $C_j - Z_j$ vaut $-7M$ sous $x_1$ et $2 + \frac{5}{2}M$ sous $e_1$. $e_1$ entre. Rapports $50/(5/2) = 20$ (ligne $a_2$) et $32/(4/5) = 40$ (ligne $s_3$) : $a_2$ sort. Point $(0, 8)$, $Z = 160$. Les deux artificielles sont sorties.
+   - Itération 3 : $x_1$ entre avec $28/5$. Sa colonne est $8/25$, $-14/5$, $-14/25$, donc seule la ligne $x_2$ donne un rapport, $8/(8/25) = 25$ : $x_2$ sort. Point $(25, 0)$, $Z = 300$.
+   - Itération 4 : $e_2$ entre avec $3/2$. Seule la ligne $s_3$ a un coefficient positif, $1/4$, rapport $30/(1/4) = 120$ : $s_3$ sort. Point $(40, 0)$, $Z = 480$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $s_3$ | $a_1$ | $a_2$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 12 | $x_1$ | 40 | 1 | 4 | 0 | 0 | 1/2 | 0 | 0 |
+   | 0 | $e_1$ | 180 | 0 | 14 | 1 | 0 | 3 | -1 | 0 |
+   | 0 | $e_2$ | 120 | 0 | 7 | 0 | 1 | 4 | 0 | -1 |
+   | | $Z_j$ | 480 | 12 | 48 | 0 | 0 | 6 | 0 | 0 |
+   | | $C_j - Z_j$ | | 0 | -28 | 0 | 0 | -6 | $-M$ | $-M$ |
+
+   Aucun $C_j - Z_j$ n'est positif, donc c'est l'optimum : $x_1 = 40$, $x_2 = 0$, $Z = 480$. Vérification : $240 \ge 60$ (excédent 180), $320 \ge 200$ (excédent 120), $80 \le 80$ (saturée). Sur un graphique, les sommets sont $(0, 8)$, $(0, 10)$, $(25, 0)$ et $(40, 0)$, avec $Z$ = 160, 200, 300 et 480.
 
    </details>

@@ -18,7 +18,7 @@ The **simplex algorithm** solves a linear program (LP) with any number of variab
 
 ### Step 0: standard form
 
-Add one **slack variable** (variable d'écart) to each $\le$ constraint. It is the unused amount of that resource, and it costs 0 in $Z$.
+Add one **slack variable** to each $\le$ constraint. It is the unused amount of that resource, and it costs 0 in $Z$.
 
 $$
 \max Z = 300x_1 + 500x_2 \quad \text{s.c.} \quad
@@ -50,8 +50,8 @@ The slack variables $x_3, x_4, x_5$ form the first **basis** (B). Setting $x_1 =
 ### One iteration (maximisation)
 
 1. **Stop test.** If no $C_j - Z_j$ is positive, the solution is optimal.
-2. **Entering variable** (variable entrante): the column with the **largest positive** $C_j - Z_j$.
-3. **Leaving variable** (variable sortante): divide each $b$ by the entry of the entering column, only where that entry is **strictly positive**. The **smallest** ratio gives the pivot row.
+2. **Entering variable**: the column with the **largest positive** $C_j - Z_j$.
+3. **Leaving variable**: divide each $b$ by the entry of the entering column, only where that entry is **strictly positive**. The **smallest** ratio gives the pivot row.
 4. **Pivot.** Divide the pivot row by the pivot. Update every other cell with the **rectangle rule**:
 
 $$
@@ -187,10 +187,14 @@ Same table, but the rules flip: the entering variable has the **most negative** 
 
 ### Common mistakes
 
-- Choosing the entering column from the $Z_j$ row instead of the $C_j - Z_j$ row.
-- Taking the largest ratio, or dividing by a 0 or negative entry.
-- Forgetting to change $C_B$ when a new variable enters the basis.
-- Reading the answer from the wrong column: a basic variable's value is in **b**, every other variable is 0.
+- **Choosing the entering column from the $Z_j$ row.** The choice is made on the $C_j - Z_j$ row.
+- **Taking the largest ratio, or dividing by a 0 or negative entry.** Only strictly positive entries give a ratio, and the smallest one wins.
+- **Forgetting to change $C_B$ when a new variable enters the basis.** The next $Z_j$ row would then be wrong.
+- **Reading the answer from the wrong column.** A basic variable's value is in **b**, and every other variable is 0.
+
+### In one sentence
+
+Add a slack per $\le$ row. Then the largest positive $C_j - Z_j$ enters, the smallest ratio leaves, and you stop when no $C_j - Z_j$ is positive.
 
 ## Learn (beginner)
 
@@ -468,5 +472,46 @@ A: $x_1 = 2$, $x_2 = 6$, $Z = 3600$.
    <details><summary>Solution</summary>
 
    Forcing one unit of $x_4$ (leaving one unit of the second resource unused) would lower $Z$ by 150. It is also the shadow price of that resource, which you will meet again in duality.
+
+   </details>
+
+4. TD 2, exercise 2. $\max Z = 6x_1 + 7x_2 + 8x_3$ subject to $x_1 + 2x_2 + x_3 \le 100$, $3x_1 + 4x_2 + 2x_3 \le 120$, $2x_1 + 6x_2 + 4x_3 \le 200$ and $x_1, x_2, x_3 \ge 0$. (1) Write the standard form. (2) Give the first basic feasible solution and the first table. (3) Pivot to the optimum, with the solution and $Z$ at each iteration.
+   <details><summary>Solution</summary>
+
+   **1. Standard form.** One slack per row, each with cost 0: $x_1 + 2x_2 + x_3 + s_1 = 100$, $3x_1 + 4x_2 + 2x_3 + s_2 = 120$, $2x_1 + 6x_2 + 4x_3 + s_3 = 200$, all variables $\ge 0$, and $\max Z = 6x_1 + 7x_2 + 8x_3 + 0s_1 + 0s_2 + 0s_3$.
+
+   **2. First solution.** Basic: $s_1 = 100$, $s_2 = 120$, $s_3 = 200$. Non-basic: $x_1 = x_2 = x_3 = 0$. $Z = 0$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 100 | 1 | 2 | 1 | 1 | 0 | 0 |
+   | 0 | $s_2$ | 120 | 3 | 4 | 2 | 0 | 1 | 0 |
+   | 0 | $s_3$ | 200 | 2 | 6 | 4 | 0 | 0 | 1 |
+   | | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+   | | $C_j - Z_j$ | | 6 | 7 | 8 | 0 | 0 | 0 |
+
+   **3. Iteration 1.** The largest $C_j - Z_j$ is 8, so $x_3$ enters. Ratios: $100/1 = 100$, $120/2 = 60$, $200/4 = 50$. The smallest is 50, so $s_3$ leaves, and the pivot is 4. Divide the $s_3$ row by 4, then use the rectangle rule. For example, $b$ of $s_2$: $120 - (2 \times 200)/4 = 20$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 50 | 1/2 | 1/2 | 0 | 1 | 0 | -1/4 |
+   | 0 | $s_2$ | 20 | 2 | 1 | 0 | 0 | 1 | -1/2 |
+   | 8 | $x_3$ | 50 | 1/2 | 3/2 | 1 | 0 | 0 | 1/4 |
+   | | $Z_j$ | 400 | 4 | 12 | 8 | 0 | 0 | 2 |
+   | | $C_j - Z_j$ | | 2 | -5 | 0 | 0 | 0 | -2 |
+
+   Solution: $(x_1, x_2, x_3) = (0, 0, 50)$, $Z = 400$.
+
+   **Iteration 2.** Only $x_1$ has a positive $C_j - Z_j$ (2), so it enters. Ratios: $50/(1/2) = 100$, $20/2 = 10$, $50/(1/2) = 100$. The smallest is 10, so $s_2$ leaves, and the pivot is 2.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 45 | 0 | 1/4 | 0 | 1 | -1/4 | -1/8 |
+   | 6 | $x_1$ | 10 | 1 | 1/2 | 0 | 0 | 1/2 | -1/4 |
+   | 8 | $x_3$ | 45 | 0 | 5/4 | 1 | 0 | -1/4 | 3/8 |
+   | | $Z_j$ | 420 | 6 | 13 | 8 | 0 | 1 | 3/2 |
+   | | $C_j - Z_j$ | | 0 | -6 | 0 | 0 | -1 | -3/2 |
+
+   No $C_j - Z_j$ is positive: stop. The optimum is $x_1 = 10$, $x_2 = 0$, $x_3 = 45$, with $Z = 60 + 360 = 420$. The slack $s_1 = 45$: the first resource has 45 units left. Check: $10 + 45 = 55 \le 100$, $30 + 90 = 120$ and $20 + 180 = 200$.
 
    </details>

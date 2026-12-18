@@ -36,7 +36,9 @@ We count graphs on n **labelled** vertices, without loops and without multiple e
 - **Directed:** each ordered pair (x, y) with x different from y can carry an arc or not. There are n(n-1) ordered pairs, so **2^(n(n-1))** graphs.
 - **Undirected:** each unordered pair {x, y} can carry an edge or not. There are n(n-1)/2 pairs, so **2^(n(n-1)/2)** graphs.
 
-If loops are allowed, a directed graph has n^2 possible arcs and gives 2^(n^2) graphs. For example for n = 3 there are 2^3 = 8 undirected graphs and 2^6 = 64 directed ones.
+For example, for n = 3 there are 2^3 = 8 undirected graphs and 2^6 = 64 directed ones.
+
+If loops are allowed, each vertex may also carry a loop. A directed graph then has n^2 possible arcs, so 2^(n^2) graphs. An undirected graph has n(n-1)/2 + n = n(n+1)/2 possible edges, so 2^(n(n+1)/2) graphs.
 
 </details>
 
@@ -62,15 +64,25 @@ On souhaite prélever 4 litres de liquide dans un tonneau, avec deux récipients
 
 Let the state be (liters in the 5-L container, liters in the 3-L container). Each pour is a move from one state to another, so this is a path search in a graph of states.
 
-```mermaid
-graph LR
-  A["(0,0)"] --> B["(5,0)"]
-  B --> C["(2,3)"]
-  C --> D["(2,0)"]
-  D --> E["(0,2)"]
-  E --> F["(5,2)"]
-  F --> G["(4,3)"]
+A breadth-first search from (0, 0) gives the fewest operations: (4, 3) is first reached at distance 6. The path it finds:
+
+```graph
+S0 as "(0,0)" at 0 0
+S1 as "(5,0)" at 1.5 0
+S2 as "(2,3)" at 3 0
+S3 as "(2,0)" at 4.5 0
+S4 as "(0,2)" at 4.5 1.5
+S5 as "(5,2)" at 3 1.5
+S6 as "(4,3)" at 1.5 1.5
+S0 -> S1 fill 5
+S1 -> S2 pour
+S2 -> S3 empty 3
+S3 -> S4 pour
+S4 -> S5 fill 5
+S5 -> S6 pour
+good S0 S6
 ```
+<p class="caption">Each arrow is one operation. Six arrows lead from the empty start to 4 litres in the 5-L container.</p>
 
 1. Fill the 5-L container from the barrel: (5, 0).
 2. Pour it into the 3-L container until full: (2, 3).
@@ -123,26 +135,42 @@ Soit G le graphe à 8 sommets donné par ses listes de successeurs : A : F ; B :
 
 **1. Drawing.**
 
-```mermaid
-graph LR
-  A --> F
-  B --> A
-  B --> C
-  B --> E
-  B --> F
-  B --> G
-  C --> E
-  D --> H
-  E --> A
-  E --> B
-  E --> F
-  E --> H
-  F --> H
-  G --> C
-  G --> D
-  G --> E
-  H --> D
+```graph
+B at 0 0
+G at 1.4 0
+C at 0 1.4
+E at 1.4 1.4
+A at 1.5 3
+F at 2.5 1
+H at 2.5 2.5
+D at 3.5 -0.5
+A -> F
+B -> A
+B -> C
+B -> E
+B -> F
+B -> G
+C -> E
+D -> H
+E -> A
+E -> B
+E -> F
+E -> H
+F -> H
+G -> C
+G -> D
+G -> E
+H -> D
+step: The 8 vertices and 17 arcs, drawn from the successor lists.
+step: **B, C, E, G** reach each other: B to G, G to C, C to E, E to B. One component.
+done B C E G B-G G-C C-E E-B B-C B-E G-E
+step: **D and H** reach each other (D to H, H to D), but neither reaches the others. A second component.
+good D H D-H H-D
+step: **A** and **F** are alone: from them you only go towards D and H, never back. The remaining arcs go from one component to another, one way only.
+seen A F
+dim A-F B-A B-F E-A E-F E-H F-H G-D
 ```
+<p class="caption">Four strongly connected components: {B, C, E, G} in blue, {D, H} in green, {A} and {F} alone.</p>
 
 **2.** A graph is strongly connected if there is a path from every vertex to every other one. Here it is **not**: from D we only reach H (D to H to D), so D cannot reach A for example.
 
