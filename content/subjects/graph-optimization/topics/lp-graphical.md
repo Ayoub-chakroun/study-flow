@@ -300,6 +300,52 @@ The origin passes every test, so keep the origin's side of each line.
 - (1) and (3): $x_2 = 35$ gives $x_1 = 80 - 70 = 10$.
 - $(0, 35)$, where line (3) meets the $x_2$ axis.
 
+<figure class="fig">
+<svg viewBox="0 0 340 340" role="img" aria-label="Allowed region of the artisan problem with its six corners; the best corner is (30, 20)">
+<polygon class="f-a" points="46.0,296.0 230.0,296.0 184.0,204.0 138.0,158.0 92.0,135.0 46.0,135.0"/>
+<path class="f-rule" d="M46.0,296.0 L328.0,296.0 M46.0,296.0 L46.0,14.0"/>
+<text class="f-xs" x="92.0" y="314.0">10</text>
+<text class="f-xs f-e" x="40.0" y="254.0">10</text>
+<text class="f-xs" x="138.0" y="314.0">20</text>
+<text class="f-xs f-e" x="40.0" y="208.0">20</text>
+<text class="f-xs" x="184.0" y="314.0">30</text>
+<text class="f-xs f-e" x="40.0" y="162.0">30</text>
+<text class="f-xs" x="230.0" y="314.0">40</text>
+<text class="f-xs f-e" x="40.0" y="116.0">40</text>
+<text class="f-xs" x="276.0" y="314.0">50</text>
+<text class="f-xs f-e" x="40.0" y="70.0">50</text>
+<text class="f-xs" x="322.0" y="314.0">60</text>
+<text class="f-xs f-e" x="40.0" y="24.0">60</text>
+<text class="f-xs" x="38.0" y="314.0">0</text>
+<text class="f-s f-e" x="330.0" y="288.0">x1</text>
+<text class="f-s f-l" x="54.0" y="24.0">x2</text>
+<path class="f-line" d="M46.0,112.0 L322.0,250.0"/>
+<text class="f-s f-halo" x="322.0" y="244.0">(1)</text>
+<path class="f-line" d="M46.0,66.0 L276.0,296.0"/>
+<text class="f-s f-halo" x="73.6" y="87.6">(2)</text>
+<path class="f-line" d="M46.0,135.0 L322.0,135.0"/>
+<text class="f-s f-halo" x="303.6" y="129.0">(3)</text>
+<path class="f-line" d="M92.0,20.0 L230.0,296.0"/>
+<text class="f-s f-halo" x="105.8" y="41.6">(4)</text>
+<path class="f-line-r f-dash" d="M46.0,38.4 L260.7,296.0"/>
+<text class="f-xs f-bad" x="260.8" y="332.0">Z = 1400</text>
+<circle cx="46.0" cy="296.0" r="4.5" class="f-ink"/>
+<text class="f-xs f-halo f-l" x="54.0" y="288.0">(0, 0)</text>
+<circle cx="230.0" cy="296.0" r="4.5" class="f-ink"/>
+<text class="f-xs f-halo " x="230.0" y="286.0">(40, 0)</text>
+<circle cx="184.0" cy="204.0" r="9" class="f-g"/>
+<circle cx="184.0" cy="204.0" r="4.5" class="f-ink"/>
+<text class="f-b f-halo f-l" x="194.0" y="208.0">(30, 20)</text>
+<circle cx="138.0" cy="158.0" r="4.5" class="f-ink"/>
+<text class="f-xs f-halo f-l" x="148.0" y="160.0">(20, 30)</text>
+<circle cx="92.0" cy="135.0" r="4.5" class="f-ink"/>
+<text class="f-xs f-halo f-l" x="98.0" y="125.0">(10, 35)</text>
+<circle cx="46.0" cy="135.0" r="4.5" class="f-ink"/>
+<text class="f-xs f-halo f-l" x="54.0" y="155.0">(0, 35)</text>
+</svg>
+</figure>
+<p class="caption">The blue region keeps the origin side of the four lines. The red dashed line is $Z = 1400$: it touches the region only at $(30, 20)$.</p>
+
 **3. Check.** Each corner passes all four lines. For example $(20, 30)$: $80 \le 80$, $150 \le 150$, $30 \le 35$ and $70 \le 80$.
 
 **4. Table.**
