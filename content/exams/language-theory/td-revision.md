@@ -39,6 +39,8 @@ Déterminer le langage décrit par chacune des expressions régulières suivante
 
 <details><summary>Solution</summary>
 
+This sheet writes the union with $|$. The course writes it with $+$, so $a(a|b)^*b$ is $a(a+b)^*b$. In item 5, the $+$ after a bracket is not a union: $(bb|aa)^+$ means one or more blocks.
+
 1. $L = \{ a\,w\,b \mid w \in \{a,b\}^* \}$. Words that start with a and end with b. Examples: ab, aab, abb. The minimum length is 2.
 2. $L = \{ x\,ab\,y \mid x, y \in \{a,b\}^* \}$. All words over $\{a,b\}$ that contain ab as a substring.
 3. $L = \{ a^{2k+1} \mid k \ge 0 \}$. Strings of a of odd length. It is the same as $a(aa)^*$.
