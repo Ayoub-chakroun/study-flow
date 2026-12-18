@@ -589,11 +589,11 @@ A: Ajoute un nouvel état initial qui recopie les flèches des deux départs, fi
    <details><summary>Solution</summary>
 
    ```graph
-   N0 as "0" at 0 2
-   N1 as "1" at 2 2
-   N2 as "2" at 4 2
-   N3 as "3" at 6 2
-   N4 as "4" at 3 0
+   N0 as "0" at 0 0
+   N1 as "1" at 1.5 0
+   N2 as "2" at 1.5 1.5
+   N3 as "3" at 3 1.5
+   N4 as "4" at 0 3
    start N0
    final N1 N3
    N0 -> N1 C
