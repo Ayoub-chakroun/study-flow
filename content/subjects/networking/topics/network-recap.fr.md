@@ -103,7 +103,7 @@ Un appel demande un délai régulier, ce que donne un circuit réservé. Un tran
 
 - **Confondre les techniques de commutation.** La commutation de circuits réserve un chemin pour tout l'appel. La commutation de paquets partage les liaisons. Seule la commutation de cellules (ATM) utilise des cellules fixes de 53 octets.
 - **Dire que le half duplex a « deux canaux ».** Le half duplex a un seul canal utilisé à tour de rôle. Le full duplex en a deux.
-- **Mettre DNS ou DHCP sur TCP.** Dans ce cours, les deux utilisent UDP. HTTP, FTP et Telnet utilisent TCP.
+- **Mettre DHCP sur TCP.** DHCP utilise UDP, tout comme les questions DNS ordinaires, comme le dit la diapo UDP du chapitre 0. HTTP, FTP et Telnet utilisent TCP. La diapo TCP cite aussi DNS, car les serveurs DNS se copient des zones entières en TCP.
 - **Dire que l'IEEE définit les 7 couches.** IEEE 802 ne couvre que les couches 1 et 2, et coupe la couche 2 en MAC et LLC.
 - **Appeler un hub un switch.** Un hub recopie chaque trame sur tous les ports. Un switch l'envoie seulement vers le port de la MAC de destination.
 - **Lire `100 Base TX` comme 100 mètres.** Le premier nombre est le débit en Mb/s.
@@ -306,6 +306,9 @@ A: Protocole, IP source, port source, IP destination, port destination.
 
 Q: Pourquoi DNS et DHCP utilisent-ils UDP ?
 A: Ils envoient de petits messages et n'ont pas besoin de la connexion fiable de TCP.
+
+Q: Deux connexions peuvent-elles aboutir à la même socket ?
+A: Oui. Deux onglets atteignent la même socket serveur (41.0.0.9:80). Leurs ports clients diffèrent, donc leurs quintuplets diffèrent.
 
 ## Quiz
 

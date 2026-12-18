@@ -466,6 +466,9 @@ A: `ipv6 unicast-routing`
 Q: Commande de relais DHCPv6 ?
 A: `ipv6 dhcp relay destination <adresse du serveur> <interface>`
 
+Q: Des clients DHCP n'obtiennent pas d'adresse alors que le serveur a encore des baux libres, et certains PC ont une adresse fixe. Cause probable ?
+A: Les adresses fixes n'ont pas été exclues du pool. Le serveur propose une adresse qu'un PC fixe utilise déjà, donc le client tombe sur un conflit et n'a pas d'adresse utilisable.
+
 ## Quiz
 
 ### Les PC derrière R2 ne reçoivent aucune adresse du serveur DHCP sur R1. Que manque-t-il sur R2 ?
@@ -520,5 +523,37 @@ A: `ipv6 dhcp relay destination <adresse du serveur> <interface>`
    ```
 
    Le drapeau M indique à PC-B d'utiliser DHCPv6 avec état. Le relais transmet sa demande à R1.
+
+   </details>
+
+3. Ancien examen (série de révision, exercice 2 A). Tu as le réseau de classe C 199.150.30.0/24. a) Il faut 4 sous-réseaux A, B, C, D d'une dizaine de machines chacun. Quel masque ? Combien de stations au plus par sous-réseau ? Dans quel sous-réseau est 199.150.30.19 ? b) Découpe maintenant le même réseau en trois sous-réseaux : un de 100 hôtes et deux de 50. Donne chaque masque, adresse de réseau et adresse de diffusion. c) Pourquoi le VLSM n'est-il pas utilisé partout ?
+   <details><summary>Solution</summary>
+
+   a) Une dizaine de machines demande 4 bits d'hôte : 2⁴ − 2 = 14 ≥ 10, alors que 3 bits n'en donnent que 6. Le masque est donc /28, **255.255.255.240**, avec au plus **14 stations** par sous-réseau. Les blocs font 16 adresses : 0, 16, 32… Comme 16 ≤ 19 < 32, 199.150.30.19 est dans le sous-réseau **199.150.30.16**.
+
+   Un /26 (4 sous-réseaux de 62 hôtes) donnerait aussi 4 sous-réseaux. La correction choisit /28 car il colle au nombre d'hôtes et laisse 12 sous-réseaux libres pour plus tard.
+
+   b) Le plus grand d'abord.
+
+   | Sous-réseau | Hôtes | Préfixe et masque | Réseau | Utilisables | Diffusion |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 | 100 | /25, 255.255.255.128 | 199.150.30.0 | .1 – .126 | .127 |
+   | 2 | 50 | /26, 255.255.255.192 | 199.150.30.128 | .129 – .190 | .191 |
+   | 3 | 50 | /26, 255.255.255.192 | 199.150.30.192 | .193 – .254 | .255 |
+
+   100 hôtes demandent 7 bits d'hôte (2⁷ − 2 = 126). 50 hôtes en demandent 6 (2⁶ − 2 = 62). Les trois blocs remplissent exactement le /24 : 128 + 64 + 64 = 256.
+
+   c) Chaque routeur doit comprendre des masques de longueurs différentes. RIPv1 n'envoie pas le masque dans ses mises à jour, donc il ne gère pas le VLSM. RIPv2 et OSPF le gèrent.
+
+   </details>
+
+4. Ancien examen (série de révision, exercices 1 et 3). a) Un réseau a des clients DHCP et des machines à adresse IP fixe. Des clients DHCP se plaignent de ne pas obtenir d'adresse, pourtant le serveur n'a pas attribué tous ses baux. Quel est le problème ? b) Quelles adresses IP utilise un DHCP Discover ? c) Quels réglages un serveur DHCP distribue-t-il ?
+   <details><summary>Solution</summary>
+
+   a) Les adresses fixes n'ont pas été exclues. Le serveur propose une adresse qu'une machine fixe utilise déjà, et le client la trouve prise. Correction : `ip dhcp excluded-address` pour chaque adresse fixe.
+
+   b) Source `0.0.0.0`, car le client n'a pas encore d'adresse. Destination `255.255.255.255`, car il ne connaît pas le serveur et doit demander à tout le monde. La correction de l'examen ne donne que 0.0.0.0, qui est la source. Donne les deux.
+
+   c) L'adresse IP et le masque, la passerelle par défaut et le serveur DNS. La correction cite aussi un serveur WINS, un ancien service de noms Windows.
 
    </details>

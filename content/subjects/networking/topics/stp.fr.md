@@ -26,13 +26,14 @@ Les switchs échangent des **BPDU** (Bridge Protocol Data Units). Les BPDU voyag
 
 ### Coûts des ports
 
-Chaque lien a un coût qui dépend de son débit. Les valeurs utilisées en TD :
+Chaque lien a un coût qui dépend de son débit. Les valeurs utilisées dans les exercices du cours et en TD :
 
 | Débit | Coût |
 | --- | --- |
 | 10 Mb/s | 100 |
 | 100 Mb/s | 19 |
 | 1 Gb/s | 4 |
+| 10 Gb/s | 2 |
 
 Le coût d'un chemin vers la racine est la **somme** des coûts des liens traversés.
 
@@ -349,14 +350,21 @@ Chaque lien a un **coût** qui dépend de son débit :
 | 10 Mb/s | 100 |
 | 100 Mb/s | 19 |
 | 1 Gb/s | 4 |
+| 10 Gb/s | 2 |
 
 Lien plus rapide, coût plus faible. Le coût d'un chemin est la **somme** de ses liens. Chaque switch sauf la racine choisit **un port racine (RP)** : le port du chemin le moins cher vers la racine. C'est comme prendre la route la plus rapide pour rentrer, pas celle qui a l'air la plus courte.
 
-Si deux chemins coûtent pareil, prends celui qui passe par le voisin de plus petit Bridge ID.
+Si deux chemins coûtent pareil, prends celui qui passe par le voisin de plus petit Bridge ID. Si les deux chemins mènent au même voisin (deux câbles entre les deux mêmes switchs), prends le câble branché sur le plus petit numéro de port du voisin.
 
 <details><summary>Essaie : S3 atteint la racine directement en 100 Mb/s, ou par S4 sur deux liens à 1 Gb/s. Quel est son port racine ?</summary>
 
 Le port vers S4. En direct, cela coûte 19. Par S4, cela coûte 4 + 4 = 8.
+
+</details>
+
+<details><summary>Essaie : B a deux câbles à 100 Mb/s vers la racine A. L'un va du port 1 de A au port 3 de B, l'autre du port 2 de A au port 4 de B. Quel est le port racine de B ?</summary>
+
+Le port 3. Les deux chemins coûtent 19 et mènent tous les deux à A, donc le Bridge ID ne peut pas décider. La règle suivante regarde le port du voisin : le port 1 de A est plus petit que son port 2, donc B garde le câble du port 1, qui arrive sur son port 3. Le port 4 de B est bloqué.
 
 </details>
 
@@ -413,7 +421,7 @@ PortFast, idéalement avec BPDU guard.
 ### Méthode pour l'examen : élire l'arbre recouvrant
 
 1. **Racine** : plus petite priorité, puis plus petite MAC. Écris-la.
-2. **Ports racines** : pour chaque autre switch, liste chaque chemin vers la racine et additionne les coûts. Le chemin le moins cher donne le RP. Égalité : voisin de plus petit Bridge ID.
+2. **Ports racines** : pour chaque autre switch, liste chaque chemin vers la racine et additionne les coûts. Le chemin le moins cher donne le RP. Égalité : voisin de plus petit Bridge ID, puis plus petit numéro de port du voisin.
 3. **Ports désignés** : pour chaque segment entre switchs, compare les coûts des deux switchs vers la racine. Le plus petit coût obtient le DP. Égalité : plus petit Bridge ID. Tous les ports de la racine sont DP.
 4. **Ports bloqués** : tout port switch-switch qui n'est ni RP ni DP.
 5. Vérifie : liens bloqués = liens entre switchs − (nombre de switchs − 1).
@@ -486,7 +494,7 @@ bad S4-S3
 
 - Les câbles en plus créent des boucles et des tempêtes de broadcast. STP bloque le secours.
 - Bridge ID = priorité (32768 par défaut) + MAC. Le plus petit est racine. La priorité d'abord.
-- Coûts 100, 19, 4 pour 10 Mb/s, 100 Mb/s, 1 Gb/s, additionnés le long du chemin.
+- Coûts 100, 19, 4, 2 pour 10 Mb/s, 100 Mb/s, 1 Gb/s, 10 Gb/s, additionnés le long du chemin.
 - Un RP par switch non racine, un DP par segment, on bloque le reste.
 - STP classique 50 s, RSTP au plus 21 s. PortFast pour les PC.
 
@@ -496,7 +504,7 @@ bad S4-S3
 - Bridge ID = priorité (32768 par défaut) + MAC. Le plus petit devient racine.
 - Étapes : racine, un RP par switch, un DP par segment, bloquer le reste.
 - Tous les ports racine et désignés transmettent. Tous les ports de la racine sont DP.
-- Coûts : 100 (10 Mb/s), 19 (100 Mb/s), 4 (1 Gb/s), additionnés le long du chemin.
+- Coûts : 100 (10 Mb/s), 19 (100 Mb/s), 4 (1 Gb/s), 2 (10 Gb/s), additionnés le long du chemin.
 - Temporisateurs : hello 2 s, forward delay 15 + 15 s, max age 20 s. Convergence STP 50 s.
 - RSTP : discarding/learning/forwarding, rôles alternatif et backup, environ 21 s.
 - PortFast et ports edge pour les utilisateurs, UplinkFast entre switchs, BPDU guard contre les switchs pirates.
@@ -615,6 +623,12 @@ A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
 - [ ] Port edge
 > Un port de backup est le secours d'un port désigné.
 
+### Dans quels états de port un switch apprend-il les adresses MAC ?
+- [ ] Blocking et listening
+- [x] Learning et forwarding
+- [ ] Listening et learning
+> Listening ne traite que les BPDU. Learning remplit la table MAC, et forwarding continue de le faire tout en envoyant des données.
+
 ## Practice
 
 1. Quatre switchs. S1 a la priorité 4096. S2, S3, S4 ont 32768, avec des MAC S2 < S3 < S4. Liens à 100 Mb/s (coût 19) : S1–S2, S1–S3, S2–S4, S3–S4. Un lien gigabit (coût 4) : S2–S3. Applique STP.
@@ -640,7 +654,16 @@ A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
 2. Ensuite, le lien S1–S2 tombe. Quel chemin prend le trafic de S2 vers S1 avec le STP classique, et combien de temps faut-il pour récupérer ?
    <details><summary>Solution</summary>
 
-   S2 atteint maintenant S1 via S3 pour 4 + 19 = 23, donc le lien S2–S3 doit transmettre. Le port de S3 vers S2 était bloqué. Il attend max age (20 s), puis listening (15 s) et learning (15 s) : environ 50 s. Avec RSTP, cela prendrait au plus environ 21 s.
+   S2 atteint maintenant S1 via S3 pour 4 + 19 = 23, donc le chemin est S2 → S3 → S1. Par S4, il coûterait 19 + 19 + 19 = 57, c'est pire.
+
+   Deux ports changent de rôle :
+
+   - Le port de S3 vers S2 était bloqué. Il porte maintenant le trafic de S2, donc il devient DP et doit se mettre à transmettre.
+   - S4 coûte maintenant 42 par S2 (23 + 19) mais 38 par S3 (19 + 19). Son port racine passe vers S3, donc son port vers S3, bloqué jusque-là, se met à transmettre. C'est son port vers S2 qui devient bloqué (S2 coûte 23, S4 coûte 38, donc le port de S2 est DP).
+
+   Chaque port qui se réveille attend max age (20 s), puis listening (15 s) et learning (15 s) : environ 50 s. Avec RSTP, cela prendrait au plus environ 21 s.
+
+   Vérification : il reste 4 liens pour 4 switchs, donc 4 − 3 = 1 lien bloqué, celui entre S2 et S4.
 
    </details>
 
@@ -669,7 +692,7 @@ A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
 
    **Transmettent** : B1, B2, A2, A1, A3, C2, C3, D1. **Bloqués** : C1 et D2.
 
-   La correction officielle met C3 parmi les ports bloqués dans sa dernière réponse. Sa propre étape 3 trouvait C3 désigné, et un port désigné transmet toujours, donc C3 transmet.
+   La dernière réponse de la correction officielle met A1 et C3 parmi les ports bloqués. Sa propre étape 3 les trouvait tous les deux désignés, et un port désigné transmet toujours (règle 3 du cours). Donc A1 et C3 transmettent, et seuls C1 et D2 sont bloqués. Vérification : 5 liens, 4 switchs, donc 5 − 3 = 2 liens bloqués.
 
    </details>
 
@@ -691,12 +714,16 @@ A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
 
    **Chemin M1 → M2** : M1 → S1 → S3 → S5 → S2 → M2. Le lien direct S4–S5 n'est jamais utilisé.
 
+   À son étape 2, la correction officielle écrit 119 à côté du port racine de S4. 119 est le coût de S5. Sa propre étape 3 utilise ensuite 200 pour S4, qui est la bonne valeur : 100 + 100 par S3.
+
    </details>
 
 6. TD 2, exercice 3. Six switchs Cisco, tous de priorité 32769. MAC : Sw1 000D.BDD2.A9E8, Sw2 0001.4218.1E43, Sw3 0090.0C39.3C69, Sw4 0001.C907.582B, Sw5 00D0.BA59.9E18, Sw6 0005.5E4E.C412. Liens : Sw1 G0/1–Sw4 G0/1 (coût 4). Tous les autres coûtent 19 : Sw1 F0/1–Sw2 F0/1, Sw1 F0/2–Sw3 F0/2, Sw2 F0/3–Sw3 F0/1, Sw2 F0/2–Sw5 F0/1, Sw3 F0/4–Sw4 F0/2, Sw3 F0/3–Sw5 F0/2, Sw4 F0/1–Sw5 F0/3, Sw4 F0/3–Sw6 F0/1, Sw5 F0/4–Sw6 F0/2. Trouve la racine, les ports racine, les ports désignés et les ports bloqués.
    <details><summary>Solution</summary>
 
    **Racine** : même priorité, donc on compare les MAC. 0001.4218… (Sw2) est plus petit que 0001.C907… (Sw4). **Sw2 est racine.**
+
+   Pourquoi 32769 et pas 32768 ? Les switchs Cisco ajoutent le numéro de VLAN à la priorité, ici le VLAN 1 : 32768 + 1. Le QCM de révision appelle cette partie l'ID système étendu. Chaque switch reçoit le même + 1, donc la comparaison ne change pas.
 
    | Switch | Coût jusqu'à la racine | Port racine |
    | --- | --- | --- |
@@ -716,5 +743,18 @@ A: Le port de SW8. Même coût, donc le plus grand Bridge ID perd.
    Vérification : 10 liens, 6 switchs, donc 10 − 5 = 5 liens bloqués. On en a 5.
 
    La correction du TD donne le DP à Sw4 sur Sw3–Sw4 et Sw4–Sw5. Elle compare le coût à travers chaque port (38 contre 38) au lieu du coût propre des switchs. Le chapitre 2 utilise le coût propre de chaque switch, donc écris tes coûts à l'examen pour montrer la méthode.
+
+   </details>
+
+7. Exemple du cours (chapitre 2). Le switch A est racine. Le switch B est relié à A par deux câbles à 100 Mb/s : port 1 de A vers port 3 de B, et port 2 de A vers port 4 de B. Trouve le port racine de B, les ports désignés et le port bloqué.
+   <details><summary>Solution</summary>
+
+   **Racine** : A, donnée.
+
+   **Port racine de B** : les deux câbles coûtent 19 et mènent au même voisin A. Même coût et même Bridge ID, donc le cours regarde le port d'envoi sur A. Le port 1 de A est plus petit que son port 2. **Le port 3 de B, face au port 1 de A, est le RP.**
+
+   **Ports désignés** : A est racine, donc ses ports 1 et 2 sont tous les deux DP (règle 2 du cours).
+
+   **Bloqué** : le port 4 de B n'est ni RP ni DP, donc il est bloqué. Vérification : 2 liens, 2 switchs, donc 2 − 1 = 1 lien bloqué.
 
    </details>

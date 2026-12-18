@@ -474,6 +474,9 @@ A: `ipv6 unicast-routing`
 Q: DHCPv6 relay command?
 A: `ipv6 dhcp relay destination <server address> <interface>`
 
+Q: Some DHCP clients get no address, but the server still has free leases, and some PCs have fixed addresses. Likely cause?
+A: The fixed addresses were not excluded from the pool. The server offers an address a fixed PC already uses, so the client gets a conflict and no working address.
+
 ## Quiz
 
 ### PCs behind R2 get no address from the DHCP server on R1. What is missing on R2?
@@ -528,5 +531,37 @@ A: `ipv6 dhcp relay destination <server address> <interface>`
    ```
 
    The M flag tells PC-B to use stateful DHCPv6. The relay forwards its request to R1.
+
+   </details>
+
+3. Past exam (revision set, exercise 2 A). You have the class C network 199.150.30.0/24. a) You need 4 subnets A, B, C, D of about ten machines each. Which mask? How many stations per subnet at most? In which subnet is 199.150.30.19? b) Now cut the same network into three subnets: one of 100 hosts and two of 50. Give each mask, network address and broadcast address. c) Why is VLSM not used everywhere?
+   <details><summary>Solution</summary>
+
+   a) About ten machines need 4 host bits: 2⁴ − 2 = 14 ≥ 10, while 3 bits give only 6. So the mask is /28, **255.255.255.240**, with at most **14 stations** per subnet. The blocks are 16 addresses wide: 0, 16, 32… Since 16 ≤ 19 < 32, 199.150.30.19 is in subnet **199.150.30.16**.
+
+   A /26 (4 subnets of 62 hosts) would also give 4 subnets. The correction picks /28 because it fits the hosts and leaves 12 more subnets free for later.
+
+   b) Biggest first.
+
+   | Subnet | Hosts | Prefix and mask | Network | Usable | Broadcast |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 | 100 | /25, 255.255.255.128 | 199.150.30.0 | .1 – .126 | .127 |
+   | 2 | 50 | /26, 255.255.255.192 | 199.150.30.128 | .129 – .190 | .191 |
+   | 3 | 50 | /26, 255.255.255.192 | 199.150.30.192 | .193 – .254 | .255 |
+
+   100 hosts need 7 host bits (2⁷ − 2 = 126). 50 hosts need 6 (2⁶ − 2 = 62). The three blocks fill the /24 exactly: 128 + 64 + 64 = 256.
+
+   c) Every router must understand masks of different lengths. RIPv1 does not send the mask in its updates, so it cannot handle VLSM. RIPv2 and OSPF can.
+
+   </details>
+
+4. Past exam (revision set, exercises 1 and 3). a) A network has DHCP clients and machines with fixed IP addresses. Some DHCP clients complain they get no address, yet the server has not given out all its leases. What is wrong? b) Which IP addresses does a DHCP Discover use? c) Which settings does a DHCP server hand out?
+   <details><summary>Solution</summary>
+
+   a) The fixed addresses were not excluded. The server offers an address that a fixed machine already uses, and the client finds it taken. Fix: `ip dhcp excluded-address` for every fixed address.
+
+   b) Source `0.0.0.0`, because the client has no address yet. Destination `255.255.255.255`, because it does not know the server and must ask everyone. The exam's correction gives only 0.0.0.0, which is the source. Give both.
+
+   c) The IP address and mask, the default gateway and the DNS server. The correction also lists a WINS server, an old Windows name service.
 
    </details>

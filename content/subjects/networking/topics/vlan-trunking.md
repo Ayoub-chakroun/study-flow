@@ -72,6 +72,8 @@ Good practice: move the native and management VLANs off VLAN 1, and give them di
 
 On a trunk, **IEEE 802.1Q** tags each frame with its VLAN number, so VLANs stay separate. Frames of the **native VLAN** travel untagged. Both ends of a trunk must use the same native VLAN.
 
+The course calls the native VLAN of a trunk port its **PVID** (port VLAN ID). An untagged frame that arrives on the trunk is put in that VLAN. With `switchport trunk native vlan 666`, the PVID is 666.
+
 <figure class="fig">
 <svg viewBox="0 0 340 402" role="img" aria-label="PC-A and PC-B in VLAN 10 across a trunk">
 <path class="f-line" style="stroke-width:7" d="M100,148 V238"/>
@@ -176,6 +178,14 @@ S1(config-if)# no shutdown
 ```
 
 `show ip interface brief` may then show `Vlan99 … up down`. The SVI is enabled, but no active port in VLAN 99 carries it yet.
+
+<details><summary>Check yourself (chapter 3 example)</summary>
+
+The switch's management address is on `interface vlan 1`. Your PC is plugged into an access port of VLAN 10, and pings that address. Does it work? And if the port were in VLAN 1?
+
+From VLAN 10 the ping fails. The SVI belongs to VLAN 1, and the switch keeps VLAN 10 frames inside VLAN 10. From a port in VLAN 1 the ping works, because the PC and the SVI share a VLAN.
+
+</details>
 
 ### Configuring a trunk
 
@@ -345,9 +355,11 @@ S1(config-if)# switchport trunk allowed vlan add 10
 
 **Check the result.** `show interfaces trunk` now lists 10,20,99 and the ping works.
 
-### Exam example: four VLANs on three switches (TD 3)
+### Exam example: four VLANs on three switches (TD 3, exercises 4 and 5)
 
 S1 sits in the middle. Its G0/1 goes to S2 G0/1 and its G0/2 goes to S3 G0/2. On S2 and S3, ports F0/1, F0/2 and F0/3 connect PCs of VLAN 11 (Etudiants), 12 (Enseignants) and 13 (Invites). VLAN 88 is Management. The task is to configure it all, with VLAN 88 as native VLAN on the trunks.
+
+The TD calls two of these PCs PC-A and PC-B, and its addressing table puts them in different VLANs. The labels Q1 to Q7 below are the TD's own question numbers.
 
 ```graph
 S1 switch at 2 0
@@ -367,25 +379,25 @@ S2 - PC3
 S3 - PC4
 S3 - PC5
 S3 - PC6
-step: **Q1.** Out of the box every port is in VLAN 1, so the six PCs share one broadcast domain.
+step: **Q1 and Q2.** Out of the box every port is in VLAN 1, so the six PCs share one broadcast domain.
 port PC1 S2 1
 port PC2 S2 1
 port PC3 S2 1
 port PC4 S3 1
 port PC5 S3 1
 port PC6 S3 1
-step: **Q2 and Q3.** Create VLANs 11, 12, 13 and 88 on all three switches. On S2 and S3, F0/1 goes to VLAN 11, F0/2 to 12, F0/3 to 13.
+step: **Q3 to Q6.** Create VLANs 11, 12, 13 and 88 on all three switches. On S2 and S3, F0/1 goes to VLAN 11, F0/2 to 12, F0/3 to 13.
 port PC1 S2 11
 port PC2 S2 12
 port PC3 S2 13
 port PC4 S3 11
 port PC5 S3 12
 port PC6 S3 13
-step: **Q4.** The links between switches are still access ports in VLAN 1. So PC1 and PC4, both in VLAN 11, can't reach each other yet.
+step: **Q7.** The links between switches are still access ports in VLAN 1. So PC1 and PC4, both in VLAN 11, can't reach each other yet.
 bad S1-S2 S1-S3
 note S1-S2 VLAN 1
 note S1-S3 VLAN 1
-step: **Q5.** G0/1 and G0/2 become trunks: native VLAN 88, allowed 11, 12, 13 and 88. PC1 reaches PC4 now. PC1 and PC2 still need a router.
+step: **Exercise 5.** G0/1 and G0/2 become trunks: native VLAN 88, allowed 11, 12, 13 and 88. PC1 reaches PC4 now. PC1 and PC2 still need a router.
 plain S1-S2 S1-S3
 good S2-PC1 S1-S2 S1-S3 S3-PC4
 note S1-S2 trunk
@@ -393,9 +405,9 @@ note S1-S3 trunk
 note S1 native 88
 ```
 
-**Q1. Default configuration?** Every port is in VLAN 1. So before any change, all PCs share one broadcast domain, and PC-A and PC-B can ping.
+**Q1 and Q2. Default configuration? Can PC-A and PC-B talk?** Every port is in VLAN 1, the default VLAN. So before any change, all PCs share one broadcast domain, and PC-A and PC-B can talk: they are both in VLAN 1.
 
-**Q2. Create the VLANs.** On all three switches, S1 included:
+**Q3 and Q4. Create the VLANs, then check them.** On all three switches, S1 included:
 
 ```
 S1(config)# vlan 11
@@ -410,7 +422,7 @@ S1(config-vlan)# name Management
 
 Why on S1 too? It has no PC, but frames of VLANs 11 to 13 pass through it. A switch drops frames of a VLAN it does not know. Check with `show vlan`.
 
-**Q3. Assign the access ports.** On S2, and the same on S3:
+**Q5 and Q6. Assign the access ports, then check them.** On S2, and the same on S3:
 
 ```
 S2(config)# interface fa0/1
@@ -426,9 +438,9 @@ S2(config-if)# switchport access vlan 13
 
 Check with `show vlan brief`: F0/1 is listed under VLAN 11, F0/2 under 12, F0/3 under 13.
 
-**Q4. Why can PC-A and PC-B no longer ping?** They are now in different VLANs, so in different broadcast domains, and there is no router. Also, the links between the switches are still access ports in VLAN 1. So even two PCs of VLAN 11, one on S2 and one on S3, cannot reach each other yet.
+**Q7. Why can PC-A and PC-B no longer ping?** They are now in different VLANs, so in different broadcast domains, and there is no router. Also, the links between the switches are still access ports in VLAN 1. So even two PCs of VLAN 11, one on S2 and one on S3, cannot reach each other yet.
 
-**Q5. Configure the trunks with native VLAN 88.**
+**Exercise 5. Configure the trunks with native VLAN 88.**
 
 ```
 S1(config)# interface range g0/1-2
@@ -835,6 +847,12 @@ A: No. A VLAN splits broadcast domains at layer 2, groups PCs wherever they plug
 Q: Name two real cases where VLANs are needed.
 A: A broadcast domain grown too big, and fixed cabling while the role of each desk changes.
 
+Q: What is the PVID of a trunk port?
+A: Its port VLAN ID: the native VLAN. Untagged frames that arrive on the trunk go into that VLAN.
+
+Q: A school has a teachers VLAN and a students VLAN. How can a student email a teacher?
+A: Through a router (or a layer 3 switch) between the two VLANs, as between two separate networks.
+
 ## Quiz
 
 ### What does a VLAN reduce?
@@ -1023,5 +1041,62 @@ A: A broadcast domain grown too big, and fixed cabling while the role of each de
    ```
 
    An SVI comes up when its VLAN exists and at least one port of that VLAN is up. Without `ip routing`, the switch would not route between the two SVIs.
+
+   </details>
+
+7. TD 3, exercise 1. Answer the eight questions, with a reason for each. 1) Why are VLANs useful? 2) Why do they matter for security? 3) Which devices make a VLAN network work? 4) What must you set on a workstation to put it in a VLAN? 5) How can two VLANs talk? 6) With one IP subnet per VLAN, is a VLAN just a subnet? 7) Which protocols make VLANs work? 8) Give real cases where VLANs are needed.
+   <details><summary>Solution</summary>
+
+   1. They group PCs into broadcast domains by function, wherever they plug in. Broadcasts then stay inside each group, so there is less useless traffic.
+   2. VLANs separate the groups. Traffic between them must cross a router, where the admin lets through only what the security policy allows.
+   3. Switches, plus a router (or a layer 3 switch) to link the VLANs.
+   4. Nothing. The PC does not know its VLAN: the switch port decides.
+   5. With a router, exactly as between two separate physical networks.
+   6. No. On one switch, VLANs save interfaces and switches. Across several switches, they free you from the cabling: a PC changes VLAN by a command, not by moving a cable.
+   7. A tagging protocol on the trunks: ISL (Cisco) or IEEE 802.1Q. The correction also names VTP, which copies the VLAN list from switch to switch. Chapter 3 does not detail VTP.
+   8. A broadcast domain that has grown too big and must be split. Users identified by their MAC address wherever they plug in. Fixed cabling while the role of each desk changes.
+
+   </details>
+
+8. TD 3, exercise 6, switch S2. VLANs 10, 20, 30, 88 and 99 exist, as on S1 in question 5. S2 is managed at 172.31.88.3/24 with gateway 172.31.88.1. G0/1 goes to S1. Ports F0/7 to F0/12 are for VLAN 10, F0/13 to F0/20 for VLAN 20, and F0/1 to F0/6 for VLAN 30. Write the configuration and justify it.
+   <details><summary>Solution</summary>
+
+   ```
+   S2(config)# interface vlan 88
+   S2(config-if)# ip address 172.31.88.3 255.255.255.0
+   S2(config-if)# no shutdown
+   S2(config-if)# exit
+   S2(config)# ip default-gateway 172.31.88.1
+   S2(config)# interface g0/1
+   S2(config-if)# switchport mode trunk
+   S2(config-if)# switchport trunk native vlan 99
+   S2(config-if)# switchport trunk allowed vlan 10,20,30,88,99
+   S2(config-if)# exit
+   S2(config)# interface range fa0/7 - 12
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 10
+   S2(config-if-range)# interface range fa0/13 - 20
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 20
+   S2(config-if-range)# interface range fa0/1 - 6
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 30
+   ```
+
+   - The VLANs must exist before this, created with the same commands and names as on S1 in question 5. A switch drops frames of a VLAN it does not know.
+   - The SVI gets the next free address of the management subnet: .2 is S1, so S2 takes .3.
+   - G0/1 has the same trunk settings as S1's G0/1, because both ends must agree on the native VLAN 99 and let the same VLANs cross.
+   - `interface range` puts a whole block of PC ports in one VLAN in three lines.
+
+   On S3, the correction adds a console password, `enable secret`, and port security on F0/6 (`switchport port-security maximum 2` with `mac-address sticky`). That port then accepts at most two MAC addresses and remembers them. Port security is not part of chapter 3.
+
+   </details>
+
+9. Past exam questions (revision set, exercise 1). a) Give three main advantages of VLANs in a large LAN. b) An engineering school has a "teachers" VLAN and a "students" VLAN. How can a student send an email to a teacher?
+   <details><summary>Solution</summary>
+
+   a) Each VLAN is its own broadcast domain, so fewer broadcasts and less traffic. Traffic between VLANs can be filtered (by the router or a firewall), which adds security. A user can move to another group by a command, without new cabling.
+
+   b) Two VLANs are two separate broadcast domains, like two separate networks. So the mail must go through a router (or a layer 3 switch) that routes between them. Each PC uses its own VLAN's router address as gateway.
 
    </details>
