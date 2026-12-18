@@ -331,6 +331,39 @@ The ranges overlap from .100 to .150. Two PCs could get the same address.
 
 **4. Two servers.** Yes, with pools that do not overlap and that skip .1 to .4. For example 172.20.0.10 to 172.20.0.129 on the first, and 172.20.0.130 to 172.20.0.249 on the second.
 
+Follow the four DORA messages and the renewal with Next. Dark links carry a broadcast, green is a unicast.
+
+```graph
+C pc at 0 0.8 "client"
+SW switch at 1.6 0.8
+S3 server at 3.2 0 "172.20.0.3"
+S4 server at 3.2 1.6 "172.20.0.4"
+C - SW
+SW - S3
+SW - S4
+step: The client starts with no IP address. Each server has its own pool.
+note C no IP
+note S3 .10 to .129
+note S4 .130 to .249
+step: **Discover**, broadcast: the client does not know any server, and it has no address to answer to.
+focus C
+seen C-SW SW-S3 SW-S4
+step: **Offer**: both servers answer, each with an address from its own pool.
+plain C C-SW SW-S3 SW-S4
+note S3 offers .10
+note S4 offers .130
+step: **Request**, broadcast again: "I take .10 from 172.20.0.3". The broadcast also tells 172.20.0.4 to keep .130 for someone else.
+focus C
+seen C-SW SW-S3 SW-S4
+step: **Ack** from 172.20.0.3. The client now has .10 for 4 hours.
+plain C C-SW SW-S3 SW-S4
+note C 172.20.0.10
+note S4 .130 kept
+done S3
+step: **Renewal** at T1 = 2 hours: the client has an IP and knows its server, so this Request is **unicast** to 172.20.0.3 only.
+good C-SW SW-S3
+```
+
 **5. Request.** It is broadcast right after the offers, to tell every server which offer was taken. It is unicast at renewal, at T1 = 2 hours, because the client has an IP and knows its server.
 
 **Check.** The pools share no address. Each answer gives the reason, not only the fact.

@@ -451,6 +451,41 @@ PortFast, ideally with BPDU guard.
 
 S2–S1 and S1–S4 are 1 Gb/s (cost 4). S3–S2 and S4–S3 are 100 Mb/s (cost 19). Find the root, the root ports, the designated ports and the blocked port.
 
+Follow the answer on the drawing with Next. The number on a link is its cost.
+
+```graph
+S2 switch at 0 0 "4096 · 00-0C"
+S1 switch at 3 0 "32768 · 00-0A"
+S3 switch at 0 2.4 "32768 · 00-01"
+S4 switch at 3 2.4 "32768 · 00-0B"
+S2 - S1 4
+S1 - S4 4
+S4 - S3 19
+S3 - S2 19
+step: The square: two links at cost 4 (1 Gb/s), two at cost 19 (100 Mb/s). One loop, so one port will be blocked.
+step: **Root.** S2 has the lowest priority (4096), so S2 is root, even though S3 has the lowest MAC.
+good S2
+note S2 root
+step: **S1 and S3.** S1 reaches S2 for 4, S3 for 19, both directly. Their root ports face S2.
+note S1 4
+note S3 19
+port S1 S2 RP
+port S3 S2 RP
+done S2-S1 S3-S2
+step: **S4.** Through S1: 4 + 4 = 8. Through S3: 19 + 19 = 38. Its root port faces S1.
+note S4 8
+port S4 S1 RP
+done S1-S4
+step: **Designated ports.** Both ports of the root are DP. On S1–S4, S1 is closer (4 against 8): S1's port is DP.
+port S2 S1 DP
+port S2 S3 DP
+port S1 S4 DP
+step: **S4–S3.** S4 costs 8, S3 costs 19, so S4's port is DP. S3's port is neither RP nor DP: **blocked**. The loop is cut.
+port S4 S3 DP
+port S3 S4 BLK
+bad S4-S3
+```
+
 1. **Root.** S2 has the lowest priority, 4096. S3 has the lowest MAC, but priority comes first. **S2 is root.**
 2. **S1's root port.** Directly to S2: 4. Through S4 and S3: 4 + 19 + 19 = 42. **RP: towards S2** (cost 4).
 3. **S3's root port.** Directly to S2: 19. Through S4 and S1: 19 + 4 + 4 = 27. **RP: towards S2** (cost 19).

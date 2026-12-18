@@ -422,6 +422,34 @@ ns2.club.tn.  A   197.0.5.2
 
 On 197.0.5.1 we create the zone `club.tn`, with the same NS and A records. On 197.0.5.2 we declare `club.tn` as secondary, with primary 197.0.5.1.
 
+The same delegation as a picture. Use Next to add one piece at a time.
+
+```graph
+T server at 1.5 0 "tn · 197.0.0.1"
+P server at 0 1.4 "ns1 · 197.0.5.1"
+S server at 3 1.4 "ns2 · 197.0.5.2"
+W server at 0 2.8 "www · 197.0.5.10"
+T -> P
+T -> S
+P -> S
+P - W
+step: The parent `tn` on 197.0.0.1 knows nothing about `club.tn` yet.
+focus T
+dim P S W T-P T-S P-S P-W
+step: **Delegation.** The parent gets two NS records and two glue A records. They point to ns1 and ns2, and nothing else.
+plain P S
+seen T-P T-S
+note T NS + glue only
+step: **Primary and secondary.** ns1 holds the zone `club.tn`. ns2 copies it from ns1 by zone transfer.
+good P-S
+note P primary
+note S secondary
+step: **The web name.** `www A 197.0.5.10` goes on the primary ns1. The secondary copies it, and the parent changes nothing.
+plain W
+good P-W
+done P
+```
+
 **3. The web name.** On the primary 197.0.5.1 we add `www.club.tn. A 197.0.5.10`, TTL 12 hours. The secondary copies it. The `tn` server changes nothing.
 
 **4. The move.** The limit is 1 hour, so we pick a new TTL of 30 minutes. At least 12 hours before the move, we set the TTL of `www` to 30 minutes. After 12 hours, every cache holds the 30 minute TTL.

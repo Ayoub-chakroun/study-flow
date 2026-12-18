@@ -437,6 +437,41 @@ PortFast, idéalement avec BPDU guard.
 
 S2–S1 et S1–S4 sont à 1 Gb/s (coût 4). S3–S2 et S4–S3 sont à 100 Mb/s (coût 19). Trouve la racine, les ports racines, les ports désignés et le port bloqué.
 
+Suis la réponse sur le dessin avec Suivant. Le nombre sur un lien est son coût.
+
+```graph
+S2 switch at 0 0 "4096 · 00-0C"
+S1 switch at 3 0 "32768 · 00-0A"
+S3 switch at 0 2.4 "32768 · 00-01"
+S4 switch at 3 2.4 "32768 · 00-0B"
+S2 - S1 4
+S1 - S4 4
+S4 - S3 19
+S3 - S2 19
+step: Le carré : deux liens de coût 4 (1 Gb/s), deux de coût 19 (100 Mb/s). Une boucle, donc un port sera bloqué.
+step: **Racine.** S2 a la plus petite priorité (4096), donc S2 est racine, même si S3 a la plus petite MAC.
+good S2
+note S2 racine
+step: **S1 et S3.** S1 atteint S2 pour 4, S3 pour 19, tous deux en direct. Leurs ports racines font face à S2.
+note S1 4
+note S3 19
+port S1 S2 RP
+port S3 S2 RP
+done S2-S1 S3-S2
+step: **S4.** Par S1 : 4 + 4 = 8. Par S3 : 19 + 19 = 38. Son port racine fait face à S1.
+note S4 8
+port S4 S1 RP
+done S1-S4
+step: **Ports désignés.** Les deux ports de la racine sont DP. Sur S1–S4, S1 est plus proche (4 contre 8) : le port de S1 est DP.
+port S2 S1 DP
+port S2 S3 DP
+port S1 S4 DP
+step: **S4–S3.** S4 coûte 8, S3 coûte 19, donc le port de S4 est DP. Le port de S3 n'est ni RP ni DP : **bloqué**. La boucle est coupée.
+port S4 S3 DP
+port S3 S4 BLK
+bad S4-S3
+```
+
 1. **Racine.** S2 a la plus petite priorité, 4096. S3 a la plus petite MAC, mais la priorité passe d'abord. **S2 est racine.**
 2. **Port racine de S1.** Directement vers S2 : 4. Par S4 et S3 : 4 + 19 + 19 = 42. **RP : vers S2** (coût 4).
 3. **Port racine de S3.** Directement vers S2 : 19. Par S4 et S1 : 19 + 4 + 4 = 27. **RP : vers S2** (coût 19).

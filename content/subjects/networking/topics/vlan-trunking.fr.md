@@ -623,6 +623,31 @@ Si on te demande la priorité : écris le premier chiffre hexa en binaire et gar
 
 **Exercice.** Sur le switch S1, le VLAN 10 (Ventes, 192.168.10.0/24) utilise les ports F0/2 et F0/3. Le VLAN 20 (Info, 192.168.20.0/24) utilise le port F0/4. Le port G0/0/1 du routeur R1 est relié à F0/1 de S1. Écris la configuration pour que les deux VLAN communiquent, et donne la passerelle de chaque PC.
 
+Voici le réseau, et ce qui se passe quand un PC Ventes pingue le PC Info une fois la configuration en place. Utilise Suivant.
+
+```graph
+R1 router at 1.5 0
+S1 switch at 1.5 1.6
+A pc at 0 3.2 "F0/2 · VLAN 10"
+B pc at 1.5 3.2 "F0/3 · VLAN 10"
+C pc at 3 3.2 "F0/4 · VLAN 20"
+R1:G0/0/1 - S1:F0/1
+S1 - A
+S1 - B
+S1 - C
+port S1 R1 trunk
+step: S1 et ses ports : F0/2 et F0/3 dans le VLAN 10 (Ventes), F0/4 dans le VLAN 20 (Info), et F0/1 en trunk vers R1. Sans R1, A et C ne peuvent pas se parler.
+step: A pingue C. C est dans un autre sous-réseau, donc A envoie à sa passerelle 192.168.10.1. La trame monte par le trunk avec **l'étiquette 10** et arrive sur la sous-interface G0/0/1.10.
+focus A
+good S1-A R1-S1
+note R1 .10.1 et .20.1
+step: R1 route le paquet vers 192.168.20.0/24 et le renvoie par le **même trunk** avec **l'étiquette 20** (sous-interface G0/0/1.20). S1 le livre sur F0/4 seulement.
+plain A S1-A
+focus C
+good S1-C
+done R1-S1
+```
+
 1. **Créer les VLAN sur S1.**
 
    ```

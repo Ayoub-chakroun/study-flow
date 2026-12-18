@@ -635,6 +635,31 @@ If they ask for the priority: write the first hex digit in binary and keep its f
 
 **Exercise.** On switch S1, VLAN 10 (Sales, 192.168.10.0/24) uses ports F0/2 and F0/3. VLAN 20 (IT, 192.168.20.0/24) uses port F0/4. Router R1's G0/0/1 is linked to S1's F0/1. Write the configuration so the two VLANs can talk, and give each PC's gateway.
 
+Here is the network, and what happens when a Sales PC pings the IT PC once the configuration is in place. Use Next.
+
+```graph
+R1 router at 1.5 0
+S1 switch at 1.5 1.6
+A pc at 0 3.2 "F0/2 · VLAN 10"
+B pc at 1.5 3.2 "F0/3 · VLAN 10"
+C pc at 3 3.2 "F0/4 · VLAN 20"
+R1:G0/0/1 - S1:F0/1
+S1 - A
+S1 - B
+S1 - C
+port S1 R1 trunk
+step: S1 with its ports: F0/2 and F0/3 in VLAN 10 (Sales), F0/4 in VLAN 20 (IT), and F0/1 a trunk to R1. Without R1, A and C cannot talk.
+step: A pings C. C is in another subnet, so A sends to its gateway 192.168.10.1. The frame goes up the trunk with **tag 10** and reaches sub-interface G0/0/1.10.
+focus A
+good S1-A R1-S1
+note R1 .10.1 and .20.1
+step: R1 routes the packet to 192.168.20.0/24 and sends it back down the **same trunk** with **tag 20** (sub-interface G0/0/1.20). S1 delivers it on F0/4 only.
+plain A S1-A
+focus C
+good S1-C
+done R1-S1
+```
+
 1. **Create the VLANs on S1.**
 
    ```
