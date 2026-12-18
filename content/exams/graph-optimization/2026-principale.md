@@ -135,7 +135,7 @@ Meaning: one more unit of resource (1) is worth about 1.14, and one more unit of
 ### Exercice 2 : Graphe non orienté, parcours en largeur
 topics: [graph-basics]
 
-Soit le graphe non orienté $G = (V, E)$ avec $V = \{A, B, C, D, E, F, G, H\}$ et les arêtes $E = \{(A,B), (A,C), (B,C), (C,D), (E,F), (F,G), (G,E), (G,H)\}$.
+Soit le graphe non orienté $G = (V, E)$ avec $V = \{A, B, C, D, E, F, G, H\}$ et les arêtes $E = \{(A,B), (A,C), (B,C), (C,D),$ $(E,F), (F,G), (G,E), (G,H)\}$.
 
 1. Représenter graphiquement le graphe $G$ en respectant les relations entre les sommets.
 2. Vérifier si le graphe $G$ est connexe. Expliquer en analysant les sommets et les arêtes.
