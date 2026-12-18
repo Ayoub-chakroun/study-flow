@@ -4,7 +4,7 @@ title_fr: "Conception des systèmes d'information (UML)"
 kind: course
 lang: en
 semester: L2 S1
-exam_date: 2027-01-03   # exam week starts (approximate)
+exam_date: 2027-01-04   # official timetable, Mon 4 Jan, 10:30 to 12:00
 source: ISIMM L2 Info course "Conception des Systèmes d'Information" 2026/2027. Use case, class and object diagrams checked against this year's chapters; sequence follows TD 3; state and activity diagrams come from last year's notes.
 sources:
   - title: Chapitre 1, introduction
