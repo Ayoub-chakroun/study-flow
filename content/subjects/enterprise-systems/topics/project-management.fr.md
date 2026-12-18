@@ -90,6 +90,8 @@ Une **équipe projet** est constituée **spécifiquement** pour le projet et dir
 5. **Accompagnement et transfert** : accompagner les utilisateurs et transmettre le résultat.
 6. **Bilan** : évaluation finale.
 
+La diapo numérote six étapes, avec avant-projet et programmation dans une seule case. Le résumé questions-réponses du prof sépare cette case et donne sept étapes. Les deux viennent du prof, donc les deux comptes sont acceptés.
+
 <figure class="fig">
 <svg viewBox="0 0 340 387" role="img" aria-label="Les phases d'un projet">
 <rect class="f-a" x="50" y="4" width="240" height="54" rx="6"/>
