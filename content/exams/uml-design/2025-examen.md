@@ -55,6 +55,8 @@ La rubrique d'enchaînement nominal du cas d'utilisation « retrait d'espèces �
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 There are three participants: the actor Guichetier, the system Guichet (the application), and the Système central, which is a secondary actor called by the system. Each numbered step becomes one or more messages.
 
 ```mermaid
@@ -94,6 +96,8 @@ Considérons une classe **Partie** dont la responsabilité est de gérer le dér
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 The game starts with white's turn. A move by the current player gives the turn to the other player. A validated checkmate or a stalemate ends the game and runs an activity.
 
 ```mermaid
@@ -127,6 +131,8 @@ Des interviews d'experts métier ont permis de mettre en évidence les élément
 **Question 1** : Proposer un diagramme de classe qui contient une classe association.
 
 <details><summary>Solution</summary>
+
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
 
 A stopover links one flight and one airport, and it has its own data (arrival time, departure time, order). So `Escale` is an **association class** between `Vol` and `Aeroport`.
 
@@ -172,6 +178,8 @@ Pour créer une fiche de réparation, le chef d'atelier saisit les critères de 
 **Question** : Créer un diagramme d'activité pour le use case « Créer une fiche de réparation ».
 
 <details><summary>Solution</summary>
+
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
 
 Follow the text from top to bottom. Each "if" becomes a decision diamond. "In all cases" means the branches meet again before the next step.
 
@@ -223,6 +231,8 @@ On s'intéresse au cas d'utilisation **Emprunter** qui utilise les cas **Vérifi
 **Question 2** : Faire les diagrammes de séquence pour le cas d'utilisation Emprunter.
 
 <details><summary>Solution</summary>
+
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
 
 This is a **design-level** diagram: the messages inside the system are operations of the classes `Adherent`, `Livre` and `Pret`. A message to an object is an operation of the class of that object.
 

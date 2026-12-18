@@ -88,6 +88,8 @@ L'entreprise MBA de meubles en bois et acier veut un logiciel de gestion commerc
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 **Actors:** commercial agent, service head (who inherits everything the agent can do), director, and the external systems production software and accounting.
 
 **Use cases:** authenticate, register a customer order, establish a contract, create a manufacturing order, import the production state and create the payment order, edit monthly statistics.
@@ -153,6 +155,8 @@ Un site e-commerce permet de commander des produits. Cas d'utilisation « Passer
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 ```mermaid
 sequenceDiagram
   actor C as Client
@@ -193,6 +197,8 @@ topics: [sequence-diagram]
 Un lecteur emprunte un livre : il se connecte avec son identifiant, parcourt et choisit un livre, le système vérifie la disponibilité, le bibliothécaire valide l'emprunt qui est enregistré. Au retour, le bibliothécaire valide le retour et met à jour l'inventaire. Modéliser aussi la vérification des prêts en retard : si le lecteur a des livres en retard, le système refuse l'emprunt et informe le bibliothécaire.
 
 <details><summary>Solution</summary>
+
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
 
 ```mermaid
 sequenceDiagram
