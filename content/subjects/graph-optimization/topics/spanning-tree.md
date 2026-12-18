@@ -9,6 +9,10 @@ prereqs: [graph-basics]
 
 ## Learn
 
+You must link every site of a network, and each possible link has a cost. The cheapest way never contains a cycle, so the answer is a tree. This lesson defines trees, then finds the cheapest spanning tree with two algorithms, Kruskal and Prim.
+
+The course plan puts this in Part II, chapter 2 ("arbres, Kruskal"). The slides of that chapter were not among the course files used for this app. So the lesson follows the standard versions of both algorithms: check the details with your class notes.
+
 ### Trees
 
 A **tree** is a connected graph with no cycle. For a tree with $n$ vertices:
@@ -34,6 +38,12 @@ In a weighted graph, the MST is a spanning tree with the smallest total weight. 
 1. Start from any vertex.
 2. Repeatedly add the cheapest edge that joins the tree to a vertex outside it.
 3. Stop when all vertices are in the tree.
+
+<details><summary>Check yourself: Kruskal has taken 4 edges on a graph with 5 vertices. What does it do next?</summary>
+
+It stops. A spanning tree on 5 vertices has $5 - 1 = 4$ edges, so the tree is complete, even if edges remain in the list.
+
+</details>
 
 ### Worked example
 
@@ -130,10 +140,22 @@ dim C-D B-D
 
 When several edges have the same weight, the MST may not be unique, but its weight is.
 
+<details><summary>Check yourself: in Prim from A, why is B-C (10) never taken?</summary>
+
+When C joins the tree, B is already in it. B-C then has both ends inside the tree, so it would close a cycle.
+
+</details>
+
 ### Common mistakes
 
-- Taking an edge that closes a cycle.
-- Confusing the MST with the shortest path tree. The MST minimises total weight, not distances from a source.
+- **Taking an edge that closes a cycle.** Before taking an edge, check that its two ends are in different groups.
+- **Forgetting to sort the edges first.** Kruskal only works if you go through the edges from the cheapest.
+- **Going on after $n - 1$ edges.** The tree is complete at $n - 1$ edges. Any further edge closes a cycle.
+- **Confusing the MST with the shortest path tree.** The MST minimises the total weight, not the distances from a source.
+
+### In one sentence
+
+Kruskal adds the cheapest edges that close no cycle, and Prim grows one tree by its cheapest leaving edge, until $n - 1$ edges link the $n$ vertices.
 
 ## Learn (beginner)
 
@@ -336,6 +358,9 @@ A: No, ties can give several MSTs, but they all have the same weight.
 Q: MST weight of the example graph?
 A: 33.
 
+Q: In Kruskal, how do you see that an edge would close a cycle?
+A: Its two ends are already in the same group.
+
 ## Quiz
 
 ### How many edges does a spanning tree of 6 vertices have?
@@ -371,9 +396,50 @@ A: 33.
 
    </details>
 
-2. A connected graph has 10 vertices. How many edges must you remove from a cycle-rich version to get a spanning tree?
+2. A connected graph has 10 vertices and $m$ edges. How many edges must you remove to get a spanning tree?
    <details><summary>Solution</summary>
 
-   Remove edges until 9 remain, as long as the graph stays connected. If it has $m$ edges, remove $m - 9$.
+   A spanning tree on 10 vertices has 9 edges, so remove $m - 9$ edges. Remove only edges that lie on a cycle, so the graph stays connected.
+
+   </details>
+
+3. Exam style. Seven sites A to G must be linked. The possible cables and their costs are A-B 4, A-C 2, B-C 5, B-D 10, C-D 3, C-E 8, D-E 6, D-F 7, E-F 1, E-G 9, F-G 5. (1) How many cables does the cheapest network use? (2) Find it with Kruskal and give its cost. (3) Check with Prim from A.
+   <details><summary>Solution</summary>
+
+   **1.** 7 sites, so a spanning tree has $7 - 1 = 6$ cables.
+
+   **2. Kruskal.** Sorted: E-F 1, A-C 2, C-D 3, A-B 4, B-C 5, F-G 5, D-E 6, D-F 7, C-E 8, E-G 9, B-D 10.
+
+   | Edge | Weight | Decision |
+   | --- | --- | --- |
+   | E-F | 1 | take, {E, F} |
+   | A-C | 2 | take, {A, C} |
+   | C-D | 3 | take, {A, C, D} |
+   | A-B | 4 | take, {A, B, C, D} |
+   | B-C | 5 | skip, B and C are in the same group |
+   | F-G | 5 | take, {E, F, G} |
+   | D-E | 6 | take, all 7 sites: 6 edges, stop |
+
+   B-C and F-G tie at 5, and the order between them does not matter: B-C is skipped either way. Cost: $1 + 2 + 3 + 4 + 5 + 6 = 21$.
+
+   **3. Prim from A.**
+
+   | In the tree | Cheapest leaving edge |
+   | --- | --- |
+   | A | A-C 2 (beats A-B 4) |
+   | A, C | C-D 3 (beats A-B 4, B-C 5, C-E 8) |
+   | A, C, D | A-B 4 (beats D-E 6, D-F 7, C-E 8, B-D 10) |
+   | A, B, C, D | D-E 6 (beats D-F 7, C-E 8) |
+   | A, B, C, D, E | E-F 1 (beats D-F 7, E-G 9) |
+   | A to F | F-G 5 (beats E-G 9) |
+
+   Same 6 edges, same cost 21. All other spanning trees cost more, so here the MST is unique.
+
+   </details>
+
+4. Four vertices form a square: A-B 1, B-C 1, C-D 1, D-A 1. How many minimum spanning trees are there, and what is their weight?
+   <details><summary>Solution</summary>
+
+   A spanning tree has 3 edges. Any 3 of the 4 sides form a chain through all four vertices, with no cycle. So there are 4 minimum spanning trees, one per side left out. They all weigh $1 + 1 + 1 = 3$. Ties can change the tree, never its weight.
 
    </details>

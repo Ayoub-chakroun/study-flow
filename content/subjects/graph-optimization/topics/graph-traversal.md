@@ -12,9 +12,9 @@ sources:
 
 ## Learn
 
-A **traversal** (parcours) visits every vertex reachable from a start vertex $s$, each exactly once. There are two strategies, and almost every graph algorithm in the next chapters is built on one of them.
+A **traversal** visits every vertex reachable from a start vertex $s$, each exactly once. There are two strategies, and almost every graph algorithm in the next chapters is built on one of them.
 
-| | BFS (largeur) | DFS (profondeur) |
+| | BFS (breadth-first) | DFS (depth-first) |
 | --- | --- | --- |
 | Idea | Level by level, like a wave | Go as deep as possible, then back up |
 | Structure | **Queue** (FIFO) | **Stack** (LIFO) or recursion |
@@ -245,17 +245,21 @@ A **topological order** numbers the vertices so that every arc goes from an earl
 1. Run DFS on $G$ and note the $fin$ dates.
 2. Build the transposed graph $G^t$ (reverse every arc).
 3. Run DFS on $G^t$, taking the start vertices by **decreasing $fin$**.
-4. Each tree of this second DFS is one CFC.
+4. Each tree of this second DFS is one **strongly connected component** (SCC).
 
-Course example: order $a, b, c, e, f, d$ (fins 12 to 7). In $G^t$, DFS from $a$ reaches $c$ and $b$: CFC $\{a, b, c\}$. The next white vertex is $e$: CFC $\{d, e, f\}$.
+Course example: order $a, b, c, e, f, d$ (fins 12 to 7). In $G^t$, DFS from $a$ reaches $c$ and $b$: SCC $\{a, b, c\}$. The next white vertex is $e$: SCC $\{d, e, f\}$.
 
 ### Common mistakes
 
-- Using a stack for BFS or a queue for DFS.
-- Discovering a vertex twice: only **white** vertices are discovered.
-- Forgetting to increase $t$ at the end of a visit, which shifts every $fin$.
-- Topological order by increasing $fin$ instead of decreasing.
-- In Kosaraju, running the second DFS on $G$ instead of $G^t$.
+- **Using a stack for BFS or a queue for DFS.** BFS takes the oldest vertex (queue), DFS the newest (stack).
+- **Discovering a vertex twice.** Only **white** vertices are discovered.
+- **Forgetting to increase $t$ at the end of a visit.** It shifts every $fin$.
+- **Topological order by increasing $fin$.** Sort by decreasing $fin$.
+- **In Kosaraju, running the second DFS on $G$.** The second DFS runs on $G^t$.
+
+### In one sentence
+
+BFS (queue) explores level by level and gives unweighted distances; DFS (stack) dates each vertex, and its back arcs reveal circuits.
 
 ## Learn (beginner)
 
@@ -454,7 +458,7 @@ Tree arcs: a → b, b → d, d → f, a → c, c → e. Cross arcs: c → d and 
 - Colours: white = not discovered, grey = in progress, black = finished.
 - Circuit $\iff$ DFS finds a back arc (to a grey vertex).
 - Topological order exists $\iff$ no circuit; sort by decreasing $fin$.
-- Kosaraju: DFS on $G$, then DFS on $G^t$ by decreasing $fin$; each tree is a CFC.
+- Kosaraju: DFS on $G$, then DFS on $G^t$ by decreasing $fin$; each tree is an SCC.
 
 ## Cards
 
@@ -538,13 +542,33 @@ A: Restart BFS from each white vertex; the number of restarts is the number of c
 2. Run DFS from 1 on the same graph. Is there a circuit? Is the graph strongly connected?
    <details><summary>Solution</summary>
 
-   The visit goes $1 \to 2 \to 3 \to 6 \to 5 \to 4$. Dates: $dec = (1, 2, 3, 6, 5, 4)$ and $fin = (12, 11, 10, 7, 8, 9)$ for vertices 1 to 6. The arc $4 \to 1$ reaches a grey vertex: circuit $1 \to 2 \to 3 \to 6 \to 5 \to 4 \to 1$. This circuit goes through all six vertices, so the graph is strongly connected (one CFC).
+   The visit goes $1 \to 2 \to 3 \to 6 \to 5 \to 4$. Dates: $dec = (1, 2, 3, 6, 5, 4)$ and $fin = (12, 11, 10, 7, 8, 9)$ for vertices 1 to 6. The arc $4 \to 1$ reaches a grey vertex: circuit $1 \to 2 \to 3 \to 6 \to 5 \to 4 \to 1$. This circuit goes through all six vertices, so the graph is strongly connected (one SCC).
 
    </details>
 
-3. Give a topological order of: Maths → PL, Maths → Graphes, Algo 1 → Algo 2, Algo 2 → Graphes, PL → Optim, Graphes → Optim.
+3. Give a topological order of: Maths → LP, Maths → Graphs, Algo 1 → Algo 2, Algo 2 → Graphs, LP → Optim, Graphs → Optim.
    <details><summary>Solution</summary>
 
-   One valid order: Algo 1, Algo 2, Maths, Graphes, PL, Optim. Check: every arrow goes to the right. (Other orders work too, for example Maths, Algo 1, Algo 2, PL, Graphes, Optim.)
+   One valid order: Algo 1, Algo 2, Maths, Graphs, LP, Optim. Check: every arrow goes to the right. (Other orders work too, for example Maths, Algo 1, Algo 2, LP, Graphs, Optim.)
+
+   </details>
+
+4. Exam style. Find the strongly connected components with Kosaraju. $\Gamma^+(1) = \{2\}$, $\Gamma^+(2) = \{3, 4\}$, $\Gamma^+(3) = \{1\}$, $\Gamma^+(4) = \{5\}$, $\Gamma^+(5) = \{6\}$, $\Gamma^+(6) = \{4, 7\}$, $\Gamma^+(7) = \emptyset$. Start the first DFS at 1 and take neighbours in increasing order.
+   <details><summary>Solution</summary>
+
+   **Step 1: DFS on $G$.** The visit goes 1, 2, 3, then back to 2, then 4, 5, 6, 7.
+
+   | Vertex | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | $dec$ | 1 | 2 | 3 | 5 | 6 | 7 | 8 |
+   | $fin$ | 14 | 13 | 4 | 12 | 11 | 10 | 9 |
+
+   3 finishes at 4, because its only arc goes to 1, which is grey. By decreasing $fin$, the order is 1, 2, 4, 5, 6, 7, 3.
+
+   **Step 2: reverse every arc.** $G^t$ has $\Gamma^+(1) = \{3\}$, $\Gamma^+(2) = \{1\}$, $\Gamma^+(3) = \{2\}$, $\Gamma^+(4) = \{2, 6\}$, $\Gamma^+(5) = \{4\}$, $\Gamma^+(6) = \{5\}$, $\Gamma^+(7) = \{6\}$.
+
+   **Step 3: DFS on $G^t$ in that order.** From 1: 1, 3, 2. Tree $\{1, 2, 3\}$. Next white vertex is 4: 4 sees 2 (black), then 6, then 5. Tree $\{4, 5, 6\}$. Next white vertex is 7: 7 sees 6 (black). Tree $\{7\}$.
+
+   **Answer:** three SCCs, $\{1, 2, 3\}$, $\{4, 5, 6\}$ and $\{7\}$.
 
    </details>

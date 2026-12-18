@@ -46,6 +46,8 @@ Départ en A.
 | 5 | D (20) | aucun changement |
 | 6 | E (20) | aucun changement |
 
+À l'étape 5, D et E sont à égalité à 20. On peut fixer l'un ou l'autre en premier : le résultat est le même.
+
 Les distances depuis A sont : B = 7, C = 9, F = 11, D = 20, E = 20. Le chemin vers E est A, C, F, E, avec $9 + 2 + 9 = 20$. L'arête directe A-F (14) est moins bonne que A, C, F (11).
 
 ```graph
@@ -97,14 +99,50 @@ done E E-F
 
 Avec un simple tableau, Dijkstra prend un temps $O(n^2)$. Avec une file de priorité, il prend $O((n + m)\log n)$.
 
-### Poids négatifs
+### Poids négatifs : Bellman-Ford
 
-Dijkstra échoue avec des poids négatifs, car un sommet fixé pourrait être amélioré plus tard. On utilise alors l'algorithme de Bellman-Ford.
+Dijkstra échoue avec des poids négatifs, car un sommet fixé pourrait être amélioré plus tard. On utilise alors l'algorithme de Bellman-Ford. Il marche sur un graphe orienté avec des arcs négatifs, tant qu'aucun circuit n'a un total négatif.
+
+Le plan du cours place Dijkstra et Bellman-Ford en partie II, chapitre 3. Ces diapos ne faisaient pas partie des fichiers du cours utilisés pour l'appli. Cette leçon utilise donc le Bellman-Ford classique : vérifie les détails avec tes notes de cours.
+
+1. Poser $d(s) = 0$ et $d(v) = \infty$ pour les autres.
+2. Un **tour** : parcourir tous les arcs $(u, v)$. Si $d(u) + w(u,v) < d(v)$, poser $d(v) = d(u) + w(u,v)$ et noter $u$ comme prédécesseur.
+3. Recommencer les tours jusqu'à un tour qui ne change rien. Avec $n$ sommets, il faut au plus $n - 1$ tours.
+4. Si le tour $n$ change encore une valeur, le graphe a un **circuit négatif** : il n'y a pas de plus court chemin.
+
+À la main, calcule chaque tour avec les valeurs de la ligne précédente. Après le tour $k$, $d(v)$ est alors le meilleur chemin d'au plus $k$ arcs.
+
+**Exemple.** Arcs s→a 2, s→b 5, b→a −4, a→c 3, b→c 6, c→t 1, a→t 7. Source s.
+
+| Tour | a | b | c | t |
+| --- | --- | --- | --- | --- |
+| 0 | ∞ | ∞ | ∞ | ∞ |
+| 1 | 2 (s) | 5 (s) | ∞ | ∞ |
+| 2 | 1 (b) | 5 (s) | 5 (a) | 9 (a) |
+| 3 | 1 (b) | 5 (s) | 4 (a) | 6 (c) |
+| 4 | 1 (b) | 5 (s) | 4 (a) | 5 (c) |
+| 5 | 1 (b) | 5 (s) | 4 (a) | 5 (c) |
+
+Tour 2 : $d(a) = 5 - 4 = 1$ par b bat 2. Le tour 5 ne change rien, donc les valeurs sont définitives. Le chemin vers t est s, b, a, c, t, avec $5 - 4 + 3 + 1 = 5$.
+
+Dijkstra fixerait a à 2 avant de regarder b. Il finirait avec $d(a) = 2$, $d(c) = 5$, $d(t) = 6$, qui sont tous faux.
+
+<details><summary>Vérifie-toi : un graphe a 6 sommets. Bellman-Ford change encore une valeur au tour 6. Que conclus-tu ?</summary>
+
+Il y a un circuit négatif. Sans circuit négatif, 5 tours suffisent toujours.
+
+</details>
 
 ### Erreurs fréquentes
 
-- Fixer un sommet qui n'est pas le plus petit non fixé.
-- Oublier de mettre à jour un voisin qui a déjà une distance plus grande.
+- **Fixer un sommet qui n'est pas le plus petit non fixé.** Compare toujours toutes les distances non fixées avant de fixer.
+- **Oublier de mettre à jour un voisin qui a déjà une distance finie.** Compare et garde la plus petite valeur.
+- **Mettre à jour un sommet déjà fixé.** Dans Dijkstra, une distance fixée ne change plus.
+- **Utiliser Dijkstra avec un poids négatif.** Vérifie d'abord les signes. Avec un arc négatif, utilise Bellman-Ford.
+
+### En une phrase
+
+Dijkstra fixe le sommet non fixé le plus proche et relâche ses voisins, seulement sans poids négatif ; Bellman-Ford relâche tous les arcs par tours et accepte les arcs négatifs.
 
 ## Learn (beginner)
 
@@ -317,6 +355,9 @@ A: Bellman-Ford.
 Q: Plus courte distance de A à E dans l'exemple ?
 A: 20, par A, C, F, E.
 
+Q: Que conclut Bellman-Ford si le tour n change encore une distance ?
+A: Le graphe a un circuit négatif, donc il n'y a pas de plus court chemin.
+
 ## Quiz
 
 ### Quelles sont les distances initiales dans Dijkstra ?
@@ -356,5 +397,44 @@ A: 20, par A, C, F, E.
    <details><summary>Solution</summary>
 
    Elle trouve le plus petit sommet non fixé plus vite qu'en parcourant tout le tableau, ce qui donne un temps $O((n + m)\log n)$.
+
+   </details>
+
+3. Type examen. Un graphe orienté a les arcs A→B 3, A→C 8, B→C 4, B→D 9, C→D 2, C→E 7, D→E 1, D→F 6, E→F 2. (1) Peut-on utiliser Dijkstra ? (2) Applique-le depuis A. (3) Donne le plus court chemin de A à F.
+   <details><summary>Solution</summary>
+
+   **1.** Tous les poids sont $\ge 0$, donc Dijkstra s'applique.
+
+   **2.** Chaque case est « distance (prédécesseur) ». Une étoile marque le sommet fixé sur cette ligne.
+
+   | Fixé | B | C | D | E | F |
+   | --- | --- | --- | --- | --- | --- |
+   | A (0) | 3 (A) | 8 (A) | ∞ | ∞ | ∞ |
+   | B (3) | 3* | 7 (B) | 12 (B) | ∞ | ∞ |
+   | C (7) | | 7* | 9 (C) | 14 (C) | ∞ |
+   | D (9) | | | 9* | 10 (D) | 15 (D) |
+   | E (10) | | | | 10* | 12 (E) |
+   | F (12) | | | | | 12* |
+
+   En fixant B : C reçoit $3 + 4 = 7$, mieux que 8. En fixant C : D reçoit $7 + 2 = 9$, mieux que 12. En fixant D : E reçoit $9 + 1 = 10$, mieux que 14. En fixant E : F reçoit $10 + 2 = 12$, mieux que 15.
+
+   **3.** On remonte depuis F : F ← E ← D ← C ← B ← A. Le chemin est A, B, C, D, E, F, de longueur $3 + 4 + 2 + 1 + 2 = 12$.
+
+   </details>
+
+4. Type examen. Arcs s→x 4, s→y 2, y→x −1, x→z 2, y→z 5. Trouve les plus courtes distances depuis s avec Bellman-Ford.
+   <details><summary>Solution</summary>
+
+   Il y a un arc négatif, donc on utilise Bellman-Ford. Chaque tour utilise la ligne précédente.
+
+   | Tour | x | y | z |
+   | --- | --- | --- | --- |
+   | 0 | ∞ | ∞ | ∞ |
+   | 1 | 4 (s) | 2 (s) | ∞ |
+   | 2 | 1 (y) | 2 (s) | 6 (x) |
+   | 3 | 1 (y) | 2 (s) | 3 (x) |
+   | 4 | 1 (y) | 2 (s) | 3 (x) |
+
+   Tour 2 : $x = 2 - 1 = 1$ par y. Pour z, $4 + 2 = 6$ par x bat $2 + 5 = 7$ par y. Tour 3 : $z = 1 + 2 = 3$. Le tour 4 ne change rien : stop. Le chemin vers z est s, y, x, z, de longueur $2 - 1 + 2 = 3$.
 
    </details>
