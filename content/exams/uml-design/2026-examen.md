@@ -72,6 +72,8 @@ Donner un diagramme de classes pour chaque énoncé, en se limitant aux informat
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 **Q1.** A circle is built from a centre (a `Point`) and a radius. The centre is part of the circle, so it is a composition, or at least a plain association with multiplicity 1.
 
 ```mermaid
@@ -266,6 +268,8 @@ Représenter le diagramme d'états-transitions d'un objet personnel suivant les 
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 The key idea: the four end-of-career events can happen from three different states. Instead of drawing 12 arrows, we put the three states inside one composite state `EnCarriere`, and draw each end event once, from the composite state.
 
 ```mermaid
@@ -301,6 +305,8 @@ Le processus est confié à plusieurs acteurs : développeur, testeur. Dessiner 
 
 <details><summary>Solution</summary>
 
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
+
 Each swimlane is one actor. The developer edits, compiles, links and builds the component. The tester runs the tests and writes the report. Every "errors" decision loops back to the editing step.
 
 ```mermaid
@@ -332,6 +338,8 @@ topics: [sequence-diagram]
 Dessiner un diagramme de séquence pour préparer un sandwich au thon, à l'olive et aux œufs. Objets : couteau, boîte de thon, pain, olive et œufs. N'oubliez pas d'ouvrir et de fermer la boîte de thon, ni de ranger et nettoyer le couteau. Vous avez l'option entre mettre 1 ou 2 œufs. Vous mettez un œuf à la fois. Vous mettez exactement 5 olives, une olive à la fois.
 
 <details><summary>Solution</summary>
+
+*No teacher's correction was found for this exercise, so this answer follows only what the course slides teach.*
 
 The new ideas compared with a normal sequence diagram are the fragments. `alt` is the choice (1 or 2 eggs), `loop` repeats a block (exactly 5 olives). The diagram below uses `Moi` for the person making the sandwich.
 

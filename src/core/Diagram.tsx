@@ -1,6 +1,17 @@
 import { useEffect, useId, useState } from 'react';
 
 /**
+ * A wide diagram shrunk to a phone's width has text too small to read.
+ * Keep it at 60% of its natural size or more, and let it scroll sideways.
+ */
+function keepReadable(svg: string) {
+  const m = svg.match(/max-width:\s*([\d.]+)px/);
+  if (!m) return svg;
+  const w = parseFloat(m[1]);
+  return svg.replace(m[0], `max-width: none; width: min(${w}px, max(100%, ${Math.round(w * 0.6)}px))`);
+}
+
+/**
  * Renders a Mermaid diagram written in a lesson as a ```mermaid code block.
  * Mermaid is loaded only when a lesson has a diagram, so the app starts fast.
  */
@@ -53,7 +64,7 @@ export function Diagram({ code }: { code: string }) {
       });
       try {
         const { svg } = await mermaid.render(id, code);
-        if (!cancelled) setSvg(svg);
+        if (!cancelled) setSvg(keepReadable(svg));
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }

@@ -7,9 +7,9 @@ year: 2026
 session: March (2ème CPI, same teacher)
 duration_min: 60
 lang: fr
-source: ISIMM, DS Conception Orientée Objet of 11/03/2026. Given to the 2nd year CPI class, but it is your teacher's style. Questions from the file, solutions written for this app.
+source: ISIMM, DS Conception Orientée Objet of 11/03/2026. Given to the 2nd year CPI class, but it is your teacher's style. Questions from the file. Solutions checked against the teacher's correction.
 sources:
-  - title: DS UML 2026 (énoncé)
+  - title: DS COO 2026 (énoncé et correction)
     url: https://drive.google.com/file/d/1b4iR-c3-RwBaZefxICR2rNPyCIVbtdBW/view
 ---
 
@@ -50,36 +50,40 @@ Pour utiliser l'application, le Collaborateur et le Gestionnaire de Stock doiven
 
 <details><summary>Solution</summary>
 
+This solution follows the teacher's correction of this DS.
+
 **1. Actors.**
 
-- **Collaborateur** and **Gestionnaire de Stock**: primary actors (they start the use cases). Both are users who must log in, so you can generalise them into an abstract actor **Utilisateur**.
-- **Annuaire LDAP**: a secondary actor, an external system that validates new accounts.
+- **Collaborateur** and **Gestionnaire de Stock**: primary actors. They start the use cases.
+- **Annuaire LDAP**: a secondary actor. It is an outside system that validates new accounts.
+
+The correction draws no abstract actor Utilisateur. Each of the two actors is linked to its own cases.
 
 **2. Use cases.** Decide each relation from the key words:
 
-- "doivent obligatoirement s'authentifier": every use case **includes** S'authentifier.
-- "S'ils ne possèdent pas de compte": S'inscrire **extends** S'authentifier (condition: no account).
-- "ajouter, retirer, modifier": special cases of Gérer le catalogue (generalisation or extend).
-- "consulte la liste ... et peut les valider ou les refuser": Traiter les demandes **includes** Consulter les demandes en attente; Valider and Refuser **extend** it.
+- "doivent obligatoirement s'authentifier": every main use case **includes** S'authentifier.
+- "S'ils ne possèdent pas de compte, ils doivent remplir un formulaire d'inscription": S'inscrire is a use case of its own, linked to both actors.
+- "La validation finale ... par l'Annuaire LDAP": LDAP is linked to S'inscrire. The correction writes "valide" on that line.
+- "ajouter, retirer, modifier": Ajouter, Retirer and Modifier are **generalisations** of Gérer le catalogue (kinds of managing).
+- "il consulte la liste des demandes en attente et peut les valider ou les refuser": Valider and Refuser are **generalisations** of Traiter les demandes. Each of them **includes** Consulter les demandes en attente, because you must see the list before you decide.
 
 ```mermaid
 flowchart LR
-  U([Utilisateur])
-  C([Collaborateur]) -- generalisation --> U
-  G([Gestionnaire de Stock]) -- generalisation --> U
+  C([Collaborateur])
+  G([Gestionnaire de Stock])
   L([Annuaire LDAP])
-  subgraph Système de gestion des emprunts
+  subgraph Système
     AUTH(S'authentifier)
     INS(S'inscrire)
     CAT(Consulter le catalogue)
     DEM(Effectuer une demande d'emprunt)
-    HIS(Consulter l'historique)
+    HIS(Consulter l'historique des emprunts)
     ANN(Annuler une demande)
     GCAT(Gérer le catalogue)
     ADD(Ajouter un équipement)
     DEL(Retirer du matériel)
     MOD(Modifier une fiche technique)
-    TRT(Traiter les demandes d'emprunt)
+    TRT(Traiter les demandes)
     LIST(Consulter les demandes en attente)
     VAL(Valider une demande)
     REF(Refuser une demande)
@@ -88,10 +92,11 @@ flowchart LR
   C --- DEM
   C --- HIS
   C --- ANN
+  C --- INS
   G --- GCAT
   G --- TRT
-  INS -. extend .-> AUTH
-  INS --- L
+  G --- INS
+  INS -- valide --- L
   CAT -. include .-> AUTH
   DEM -. include .-> AUTH
   HIS -. include .-> AUTH
@@ -101,12 +106,17 @@ flowchart LR
   ADD -- generalisation --> GCAT
   DEL -- generalisation --> GCAT
   MOD -- generalisation --> GCAT
-  TRT -. include .-> LIST
-  VAL -. extend .-> TRT
-  REF -. extend .-> TRT
+  VAL -- generalisation --> TRT
+  REF -- generalisation --> TRT
+  VAL -. include .-> LIST
+  REF -. include .-> LIST
 ```
 
-On paper, put a condition note on Annuler une demande ("demande non validée") and on Refuser ("matériel indisponible ou quota dépassé"). The LDAP actor is drawn on the right, linked to S'inscrire.
+Points to know about the teacher's correction:
+
+- Only Gérer le catalogue and Traiter les demandes include S'authentifier. The correction notes that the parent includes authentication, so its children do too.
+- In the correction, the include arrows are drawn from S'authentifier to each case. The slides draw an include arrow from the base case to the case it needs, so draw them the way shown here.
+- The correction also draws Consulter les demandes en attente as a third child of Traiter les demandes. If you copy the correction exactly, add that generalisation too.
 
 </details>
 
@@ -125,7 +135,7 @@ Créez le diagramme de classes UML.
 
 <details><summary>Solution</summary>
 
-The shared attributes go up into an abstract class **Utilisateur**. Collaborateur and Gestionnaire inherit from it and keep only their own attributes.
+This solution follows the teacher's correction of this DS. The shared attributes go up into an abstract class **Utilisateur**. Collaborateur and Gestionnaire inherit from it and keep only their own attributes.
 
 ```mermaid
 classDiagram
@@ -139,7 +149,7 @@ classDiagram
   }
   class Collaborateur {
     -fonction : String
-    -numBureau : int
+    -numeroBureau : String
   }
   class Gestionnaire {
     -niveauAcces : int
@@ -150,10 +160,10 @@ classDiagram
     -libelle : String
   }
   class Materiel {
-    -numSerie : String
+    -numeroSerie : String
     -marque : String
     -modele : String
-    -etat : Etat
+    -etat : String
   }
   class Categorie {
     -id : String
@@ -163,22 +173,23 @@ classDiagram
     -dateDebut : Date
     -dateFinPrevue : Date
     -dateRetourEffective : Date
-    -statut : Statut
+    -statut : String
   }
   Utilisateur <|-- Collaborateur
   Utilisateur <|-- Gestionnaire
-  Service "1" o-- "1..*" Collaborateur : est composé de
-  Categorie "1" -- "0..*" Materiel : regroupe
+  Collaborateur "0..*" -- "1" Service : travaille dans
   Collaborateur "1" -- "0..*" Emprunt : effectue
+  Gestionnaire "1" -- "0..*" Emprunt : valide
   Emprunt "0..*" -- "1" Materiel : concerne
-  Gestionnaire "0..1" -- "0..*" Emprunt : valide
+  Materiel "0..*" -- "1" Categorie : appartient à
 ```
 
-Notes on the choices:
+How to read the multiplicities:
 
-- "Un Service est composé de plusieurs Collaborateurs": an **aggregation** (hollow diamond on Service). Not a composition: a collaborator still exists if the service is closed.
-- Gestionnaire is `0..1` on "valide", because a loan that is still "en attente" has no validator yet.
-- Etat (neuf, bon, usé) and Statut (en attente, validé, clôturé) can be `<<enumeration>>` classes.
+- "un Collaborateur ne travaille que dans un seul Service": `1` on the Service side. A service has many collaborators, so `0..*` on the other side.
+- "Un Emprunt concerne un seul Matériel": `1` on Materiel. One piece of equipment can be borrowed many times, so `0..*` on Emprunt.
+- "Le Gestionnaire valide l'Emprunt": the correction puts `1` on Gestionnaire.
+- The correction uses plain associations everywhere. It draws no aggregation between Service and Collaborateur.
 
 </details>
 
@@ -195,23 +206,25 @@ Construisez le diagramme d'objets UML correspondant.
 
 <details><summary>Solution</summary>
 
-Every name is `instance : Class`, underlined on paper. No methods, no multiplicities, no inheritance arrow.
+This solution follows the structure of the teacher's correction. Every name is `instance : Class`, underlined on paper. There are no methods, no multiplicities and no inheritance arrow.
 
 ```mermaid
-flowchart LR
-  M["<u>medsaid : Collaborateur</u><br/>identifiant = medsaid<br/>nom = Ben Said<br/>prenom = Mohamed<br/>email = mohamed.bensaid@entreprise.com<br/>motDePasse = ***<br/>fonction = Ingénieur<br/>numBureau = 101"]
+flowchart TD
+  M["<u>medsaid : Collaborateur</u><br/>identifiant = medsaid<br/>nom = Ben Said<br/>prenom = Mohamed<br/>email = mohamed.bensaid@entreprise.com<br/>motDePasse = ***<br/>fonction = Ingénieur<br/>numeroBureau = 101"]
   S["<u>srd : Service</u><br/>codeService = SRD<br/>libelle = Recherche et Développement"]
-  E["<u>e1 : Emprunt</u><br/>dateDebut = 10/02/2026<br/>dateFinPrevue = 17/03/2026<br/>statut = validé"]
-  D["<u>dell : Materiel</u><br/>numSerie = DELL-XPS-001<br/>marque = Dell<br/>modele = XPS 13<br/>etat = neuf"]
+  E["<u>e1 : Emprunt</u><br/>dateDebut = 10/02/2026<br/>dateFinPrevue = 17/03/2026<br/>dateRetourEffective = null<br/>statut = validé"]
+  A["<u>ahmed : Gestionnaire</u><br/>nom = Ben Salah<br/>prenom = Ahmed<br/>niveauAcces = 2<br/>matriculeTechnique = G123"]
+  D["<u>dell : Materiel</u><br/>numeroSerie = DELL-XPS-001<br/>marque = Dell<br/>modele = XPS 13<br/>etat = neuf"]
   C["<u>cat1 : Categorie</u><br/>id = CAT1<br/>designation = Ordinateur portable"]
-  A["<u>ahmed : Gestionnaire</u><br/>nom = Ben Salah<br/>prenom = Ahmed<br/>matriculeTechnique = G123<br/>niveauAcces = 2"]
-  S --- M
-  M --- E
-  E --- D
-  D --- C
-  A --- E
+  M -- travaille dans --> S
+  M -- effectue --> E
+  E -- validé par --> A
+  E -- concerne --> D
+  D -- appartient à --> C
 ```
 
-`dateRetourEffective` is left out: the object is partially defined, which is allowed. Each link matches an association of Partie 2.
+Each link matches an association of Partie 2, and carries its name. "Pas encore de date de retour effective" becomes `dateRetourEffective = null`, as in the correction.
+
+The correction itself uses other values (a collaborator named Jean Dupont, dates in March 2026, an identifiant and an email for the manager). Those are not in the statement, so this solution keeps the statement's values.
 
 </details>

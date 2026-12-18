@@ -218,8 +218,8 @@ Un diagramme d'activités se lit comme un organigramme, avec ces nœuds :
 | action | boîte arrondie | une étape, nommée par un verbe |
 | décision | losange, une sortie par garde | « si » : un seul chemin est pris |
 | fusion | losange, plusieurs entrées | les chemins se rejoignent (« dans tous les cas ») |
-| fourche (fork) | barre épaisse, une entrée, plusieurs sorties | des étapes qui se font en même temps |
-| jonction (join) | barre épaisse, plusieurs entrées, une sortie | attendre que toutes les étapes parallèles finissent |
+| fourche (fork, *synchronisation disjonctive* dans les diapos) | barre épaisse, une entrée, plusieurs sorties | des étapes qui se font en même temps |
+| jonction (join, *synchronisation conjonctive* dans les diapos) | barre épaisse, plusieurs entrées, une sortie | attendre que toutes les étapes parallèles finissent |
 | couloir | une colonne par acteur | qui fait chaque étape |
 
 Une **boucle** est juste une flèche qui remonte vers une action précédente. « S'il y a des erreurs, on retourne en (a) » est une décision dont la sortie « oui » revient à l'étape d'édition.
@@ -309,6 +309,185 @@ flowchart TD
 <p class="caption">Mermaid n'a pas de barre noire, donc les nœuds fourche et jonction remplacent les deux barres épaisses.</p>
 
 **Vérifie le résultat.** Chaque action est dans le couloir de l'acteur qui la fait. Une seule branche de la décision s'exécute. La jonction attend les deux actions parallèles.
+
+### Exemple résolu : une fiche de réparation (examen 2025)
+
+**Énoncé.** Pour créer une fiche de réparation, le chef d'atelier saisit des critères de recherche. Le logiciel donne la liste des voitures correspondantes. Si la voiture existe, le chef la sélectionne et le logiciel affiche ses informations. Si la voiture est sous garantie, le chef saisit la date de demande de réparation. Si la voiture n'existe pas, le chef saisit les informations du nouveau véhicule. Dans tous les cas, il saisit les dates de réception et de restitution. Si l'assurance paie le dommage, le logiciel affiche les assurances et le chef en choisit une. Enfin, le logiciel enregistre la fiche. Dessine le diagramme d'activités.
+
+**Étape 1 : les actions dans l'ordre.** Chaque verbe devient une boîte arrondie : saisir les critères, afficher les voitures, sélectionner la voiture, afficher les infos, etc. Garde l'ordre du texte.
+
+**Étape 2 : le premier « si ».** « Si la voiture existe » donne une décision avec deux gardes. La branche `[non]` a une seule action : saisir le nouveau véhicule.
+
+**Étape 3 : le « si » dans une branche.** « Si sous garantie » est une deuxième décision du côté `[oui]`. Sa branche `[non]` n'a aucune action : elle continue tout droit.
+
+**Étape 4 : « dans tous les cas ».** Les trois chemins doivent se rejoindre avant les dates de réception. C'est une **fusion** : un petit losange avec trois flèches qui entrent et une qui sort.
+
+**Étape 5 : l'assurance.** Une troisième décision. La branche `[oui]` a deux actions, puis une deuxième fusion rejoint la branche `[non]` avant « Enregistrer ».
+
+<figure class="fig">
+<svg viewBox="0 0 350 874" role="img" aria-label="Diagramme d’activité : créer une fiche de réparation">
+<path class="f-line" d="M130,21 L130,29"/>
+<polygon class="f-head" points="130,39 124.5,29 135.5,29"/>
+<path class="f-line" d="M130,77 L130,91"/>
+<polygon class="f-head" points="130,101 124.5,91 135.5,91"/>
+<path class="f-line" d="M130,139 L130,146"/>
+<polygon class="f-head" points="130,156 124.5,146 135.5,146"/>
+<path class="f-line" d="M130,196 L130,207"/>
+<polygon class="f-head" points="130,217 124.5,207 135.5,207"/>
+<path class="f-line" d="M130,255 L130,269"/>
+<polygon class="f-head" points="130,279 124.5,269 135.5,269"/>
+<path class="f-line" d="M130,317 L130,326"/>
+<polygon class="f-head" points="130,336 124.5,326 135.5,326"/>
+<path class="f-line" d="M130,376 L130,385"/>
+<polygon class="f-head" points="130,395 124.5,385 135.5,385"/>
+<path class="f-line" d="M130,433 L130,446"/>
+<polygon class="f-head" points="130,456 124.5,446 135.5,446"/>
+<path class="f-line" d="M32,356 L14,356 L14,470 L106,470"/>
+<polygon class="f-head" points="116,470 106,475.5 106,464.5"/>
+<path class="f-line" d="M210,176 L292,176 L292,199"/>
+<polygon class="f-head" points="292,209 286.5,199 297.5,199"/>
+<path class="f-line" d="M292,263 L292,470 L154,470"/>
+<polygon class="f-head" points="144,470 154,464.5 154,475.5"/>
+<path class="f-line" d="M130,484 L130,495"/>
+<polygon class="f-head" points="130,505 124.5,495 135.5,495"/>
+<path class="f-line" d="M130,559 L130,560"/>
+<polygon class="f-head" points="130,570 124.5,560 135.5,560"/>
+<path class="f-line" d="M130,610 L130,619"/>
+<polygon class="f-head" points="130,629 124.5,619 135.5,619"/>
+<path class="f-line" d="M130,667 L130,681"/>
+<polygon class="f-head" points="130,691 124.5,681 135.5,681"/>
+<path class="f-line" d="M130,729 L130,734"/>
+<polygon class="f-head" points="130,744 124.5,734 135.5,734"/>
+<path class="f-line" d="M228,590 L254,590 L254,758 L154,758"/>
+<polygon class="f-head" points="144,758 154,752.5 154,763.5"/>
+<path class="f-line" d="M130,772 L130,779"/>
+<polygon class="f-head" points="130,789 124.5,779 135.5,779"/>
+<path class="f-line" d="M130,827 L130,836"/>
+<polygon class="f-head" points="130,846 124.5,836 135.5,836"/>
+<circle class="f-ink" cx="130" cy="12" r="9"/>
+<circle class="f-ring" cx="130" cy="859" r="12"/><circle class="f-ink" cx="130" cy="859" r="7"/>
+<rect class="f-a" x="25" y="39" width="210" height="38" rx="14"/>
+<text class="f-m" x="130" y="62.9">Saisir les critères</text>
+<rect class="f-a" x="25" y="101" width="210" height="38" rx="14"/>
+<text class="f-m" x="130" y="124.9">Afficher les voitures</text>
+<rect class="f-a" x="30" y="217" width="200" height="38" rx="14"/>
+<text class="f-m" x="130" y="240.9">Sélectionner la voiture</text>
+<rect class="f-a" x="30" y="279" width="200" height="38" rx="14"/>
+<text class="f-m" x="130" y="302.9">Afficher les infos</text>
+<rect class="f-a" x="30" y="395" width="200" height="38" rx="14"/>
+<text class="f-m" x="130" y="418.9">Saisir la date de demande</text>
+<rect class="f-a" x="236" y="209" width="112" height="54" rx="14"/>
+<text class="f-m" x="292" y="231.9">Saisir le</text>
+<text class="f-m" x="292" y="249.9">véhicule</text>
+<rect class="f-a" x="25" y="505" width="210" height="54" rx="14"/>
+<text class="f-m" x="130" y="527.9">Saisir les dates de</text>
+<text class="f-m" x="130" y="545.9">réception et restitution</text>
+<rect class="f-a" x="30" y="629" width="200" height="38" rx="14"/>
+<text class="f-m" x="130" y="652.9">Afficher les assurances</text>
+<rect class="f-a" x="30" y="691" width="200" height="38" rx="14"/>
+<text class="f-m" x="130" y="714.9">Choisir l’assurance</text>
+<rect class="f-a" x="35" y="789" width="190" height="38" rx="14"/>
+<text class="f-m" x="130" y="812.9">Enregistrer la fiche</text>
+<path class="f-hol" d="M130,154 L210,176 L130,198 L50,176 Z"/>
+<text class="f-s" x="130" y="180.6">Voiture existe ?</text>
+<path class="f-hol" d="M130,334 L228,356 L130,378 L32,356 Z"/>
+<text class="f-s" x="130" y="360.6">Sous garantie ?</text>
+<path class="f-hol" d="M130,456 L144,470 L130,484 L116,470 Z"/>
+<path class="f-hol" d="M130,568 L228,590 L130,612 L32,590 Z"/>
+<text class="f-s" x="130" y="594.6">Payé par l’assurance ?</text>
+<path class="f-hol" d="M130,744 L144,758 L130,772 L116,758 Z"/>
+<text class="f-c f-l" x="138" y="211">[oui]</text>
+<text class="f-c f-l" x="212" y="170">[non]</text>
+<text class="f-c f-l" x="138" y="391">[oui]</text>
+<text class="f-c f-l" x="20" y="380">[non]</text>
+<text class="f-c f-l" x="138" y="625">[oui]</text>
+<text class="f-c f-l" x="262" y="620">[non]</text>
+</svg>
+</figure>
+<p class="caption">Les trois entrées du petit losange sont le « dans tous les cas » du texte. La deuxième fusion rejoint la branche assurance.</p>
+
+**Vérifie le résultat.** Chaque « si » a un losange avec deux gardes. Chaque branche revient par une fusion. Un seul début, une seule fin.
+
+### Exemple résolu : compiler, lier, tester (examen 2026)
+
+**Énoncé.** Développer un composant : (a) éditer le code source ; (b) compiler ; (c) s'il y a des erreurs, retourner en (a) ; (d) sinon faire l'édition de liens ; (e) s'il y a des erreurs, retourner en (a) ; (f) sinon générer le composant ; (g) réaliser les tests unitaires ; (h) générer un rapport de tests ; (i) si les tests ne sont pas concluants, retourner en (a) ; (j) sinon le processus est terminé. Un développeur et un testeur se partagent le travail. Dessine le diagramme d'activités avec leurs couloirs.
+
+**Étape 1 : les couloirs.** Deux colonnes : Développeur et Testeur. Les étapes (a) à (f) sont au développeur. Les étapes (g) à (i) sont au testeur.
+
+**Étape 2 : les boucles.** « Retourner en (a) » apparaît trois fois. Les trois flèches doivent arriver au même point avant « Éditer le code source ». Place une fusion juste au-dessus : la flèche du début et les trois boucles y entrent.
+
+**Étape 3 : les décisions.** Chaque « s'il y a des erreurs » est un losange : `[oui]` revient en arrière, `[non]` continue.
+
+**Étape 4 : le passage de main.** La flèche de « Générer le composant » vers « Tests unitaires » passe dans le couloir du testeur.
+
+<figure class="fig">
+<svg viewBox="0 0 350 644" role="img" aria-label="Diagramme d’activité à deux couloirs : développer un composant">
+<rect class="f-box" x="4" y="2" width="210" height="640" rx="6"/>
+<text class="f-s f-b" x="109" y="22.9">Développeur</text>
+<rect class="f-box" x="218" y="2" width="128" height="640" rx="6"/>
+<text class="f-s f-b" x="282" y="22.9">Testeur</text>
+<path class="f-line" d="M110,53 L110,60"/>
+<polygon class="f-head" points="110,70 104.5,60 115.5,60"/>
+<path class="f-line" d="M110,94 L110,99"/>
+<polygon class="f-head" points="110,109 104.5,99 115.5,99"/>
+<path class="f-line" d="M110,147 L110,161"/>
+<polygon class="f-head" points="110,171 104.5,161 115.5,161"/>
+<path class="f-line" d="M110,209 L110,220"/>
+<polygon class="f-head" points="110,230 104.5,220 115.5,220"/>
+<path class="f-line" d="M110,270 L110,281"/>
+<polygon class="f-head" points="110,291 104.5,281 115.5,281"/>
+<path class="f-line" d="M110,329 L110,340"/>
+<polygon class="f-head" points="110,350 104.5,340 115.5,340"/>
+<path class="f-line" d="M110,390 L110,397"/>
+<polygon class="f-head" points="110,407 104.5,397 115.5,397"/>
+<path class="f-line" d="M54,370 L16,370 L16,82 L88,82"/>
+<polygon class="f-head" points="98,82 88,87.5 88,76.5"/>
+<path class="f-line" d="M195,434 L218,434"/>
+<polygon class="f-head" points="228,434 218,439.5 218,428.5"/>
+<path class="f-line" d="M280,461 L280,473"/>
+<polygon class="f-head" points="280,483 274.5,473 285.5,473"/>
+<path class="f-line" d="M280,537 L280,552"/>
+<polygon class="f-head" points="280,562 274.5,552 285.5,552"/>
+<path class="f-line" d="M280,602 L280,608"/>
+<polygon class="f-head" points="280,618 274.5,608 285.5,608"/>
+<path class="f-line" d="M338,582 L342,582 L342,82 L132,82"/>
+<polygon class="f-head" points="122,82 132,76.5 132,87.5"/>
+<path class="f-line" d="M54,250 L16,250"/>
+<circle class="f-ink" cx="110" cy="44" r="9"/>
+<circle class="f-ring" cx="280" cy="630" r="12"/><circle class="f-ink" cx="280" cy="630" r="7"/>
+<rect class="f-a" x="25" y="109" width="170" height="38" rx="14"/>
+<text class="f-m" x="110" y="132.9">Éditer le code source</text>
+<rect class="f-a" x="25" y="171" width="170" height="38" rx="14"/>
+<text class="f-m" x="110" y="194.9">Compiler</text>
+<rect class="f-a" x="25" y="291" width="170" height="38" rx="14"/>
+<text class="f-m" x="110" y="314.9">Édition de liens</text>
+<rect class="f-a" x="25" y="407" width="170" height="54" rx="14"/>
+<text class="f-m" x="110" y="429.9">Générer le</text>
+<text class="f-m" x="110" y="447.9">composant</text>
+<rect class="f-a" x="228" y="407" width="104" height="54" rx="14"/>
+<text class="f-m" x="280" y="429.9">Tests</text>
+<text class="f-m" x="280" y="447.9">unitaires</text>
+<rect class="f-a" x="228" y="483" width="104" height="54" rx="14"/>
+<text class="f-m" x="280" y="505.9">Rapport</text>
+<text class="f-m" x="280" y="523.9">de tests</text>
+<path class="f-hol" d="M110,70 L122,82 L110,94 L98,82 Z"/>
+<path class="f-hol" d="M110,230 L166,250 L110,270 L54,250 Z"/>
+<text class="f-s" x="110" y="254.6">Erreurs ?</text>
+<path class="f-hol" d="M110,350 L166,370 L110,390 L54,370 Z"/>
+<text class="f-s" x="110" y="374.6">Erreurs ?</text>
+<path class="f-hol" d="M280,562 L338,582 L280,602 L222,582 Z"/>
+<text class="f-s" x="280" y="586.6">Réussis ?</text>
+<text class="f-c f-l" x="22" y="240">[oui]</text>
+<text class="f-c f-l" x="22" y="360">[oui]</text>
+<text class="f-c f-l" x="118" y="286">[non]</text>
+<text class="f-c f-l" x="118" y="404">[non]</text>
+<text class="f-c f-l" x="288" y="614">[oui]</text>
+<text class="f-c f-e" x="336" y="552">[non]</text>
+</svg>
+</figure>
+<p class="caption">Chaque échec revient au même petit losange, juste au-dessus d’Éditer le code source. La flèche de Générer vers les tests traverse la ligne des couloirs : le travail change de mains.</p>
+
+**Vérifie le résultat.** Chaque action est dans le couloir de qui la fait. Trois boucles, une fusion. La seule fin arrive après des tests réussis.
 
 ### Erreurs fréquentes
 

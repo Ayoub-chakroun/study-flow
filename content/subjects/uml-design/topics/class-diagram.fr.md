@@ -304,6 +304,8 @@ classDiagram
 - **Utiliser la composition quand les parties vivent seules.** Un stand loué par une librairie existe sans elle, donc ce lien est une simple association.
 - **Répéter les attributs de la mère dans la fille.** La sous-classe les hérite. Écris-les une fois, dans la mère.
 - **Ajouter des classes que le texte ne cite pas.** Modélise l'énoncé, pas ton idée du système.
+- **Écrire un objet lié comme un attribut.** « Le client de la commande » ou « l'avion du vol » est une association, pas un attribut. Les corrections du TD de classes du prof le dessinent toujours comme un trait.
+- **Mettre une chaîne pour une liste fixe de valeurs.** Le sexe, ou un rôle « pilote ou agent de bord », devient une classe `<<enumeration>>` avec ses valeurs, utilisée comme type de l'attribut.
 
 ### En une phrase
 

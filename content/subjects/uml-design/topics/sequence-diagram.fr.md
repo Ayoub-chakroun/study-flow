@@ -37,6 +37,10 @@ Un fragment est un bloc encadré avec un mot-clé :
 - `break` : s'exécute, puis quitte le fragment englobant.
 - `ref` : renvoie à un autre diagramme de séquence, comme un appel de fonction.
 
+Les diapos du cours ajoutent trois règles. Un `opt` équivaut à un `alt` à une seule branche et sans `else`. Une partie d'un `alt` sans garde compte comme vraie, et `else` est vrai quand aucune autre garde ne l'est. Un seul message répété peut s'écrire sans cadre : `*[condition] message()`, l'étoile veut dire « répéter ».
+
+Un objet qui disparaît se termine par une **croix** en bas de sa ligne de vie : c'est une destruction.
+
 ### Niveau analyse : acteur et système
 
 Au niveau analyse, le système est une **boîte noire**. Le diagramme contient l'acteur et une seule ligne de vie pour le système :
@@ -160,6 +164,40 @@ sequenceDiagram
 `Produit`. C'est le receveur qui fait le travail, donc l'opération appartient à la classe du receveur.
 
 </details>
+
+### Interface, gestionnaire et données : la disposition du prof
+
+Toutes les corrections de CSI et de DS de ce cours dessinent une séquence de conception avec les mêmes quatre sortes de lignes de vie, de gauche à droite :
+
+1. **L'acteur**, qui saisit et clique.
+2. **Une interface** (`: Interface d'ajout`), l'écran que voit l'acteur. L'acteur ne parle qu'à l'interface.
+3. **Un gestionnaire** (`: Gestionnaire d'ajout`), le contrôleur qui vérifie et décide. L'interface lui transmet la demande.
+4. **Les données** (`: Médecin`, `: BDUsers`), les objets stockés. Seul le gestionnaire les lit ou les écrit.
+
+```mermaid
+sequenceDiagram
+  actor A as : Administrateur
+  participant I as : Interface d'ajout
+  participant G as : Gestionnaire d'ajout
+  participant E as : Médecin
+  A->>I: 1 : saisir les informations()
+  A->>I: 2 : valider()
+  I->>G: 3 : demander ajout()
+  G->>E: 4 : select()
+  E-->>G: 5 : réponse
+  alt Non (médecin existe déjà ?)
+    G->>E: 6 : insert()
+    G->>I: 7 : afficher succès()
+  else oui
+    G->>I: 8 : afficher message d'erreur()
+  end
+```
+
+<p class="caption">L'acteur parle à l'interface, l'interface au gestionnaire, le gestionnaire aux données.</p>
+
+- Un nouvel écran qui s'ouvre (la page d'accueil après la connexion) est **créé** : sa boîte commence à la flèche qui le crée, plus bas.
+- La correction de CSI 2023 dessine ces trois objets avec leurs symboles UML : un cercle avec une barre à gauche pour l'interface (*boundary*), un cercle avec une flèche en haut pour le gestionnaire (*control*), un cercle posé sur un trait pour les données (*entity*). Les diapos du cours n'enseignent pas ces symboles, donc une boîte avec le nom suffit, sauf si l'énoncé les demande.
+- Les corrections de 2024 et 2025 renvoient la réponse par le gestionnaire et l'interface. Celle de 2023 laisse une fois la base répondre directement à l'acteur. Repasser par le gestionnaire est le choix le plus sûr.
 
 ### Exemple résolu : réserver des places de cinéma
 

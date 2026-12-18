@@ -312,6 +312,8 @@ classDiagram
 - **Using composition when parts live alone.** A stand rented by a bookshop survives without it, so that link is a plain association.
 - **Repeating parent attributes in the child.** A subclass inherits them. Write them once, in the parent.
 - **Adding classes the text never names.** Model the statement, not your idea of the system.
+- **Writing a linked object as an attribute.** "The client of the order" or "the plane of the flight" is an association, not an attribute. The teacher's class TD corrections always draw it as a line.
+- **Using a string for a fixed list of values.** Sex, or a role that is "pilot or flight attendant", becomes an `<<enumeration>>` class with its values, used as the type of the attribute.
 
 ### In one sentence
 
