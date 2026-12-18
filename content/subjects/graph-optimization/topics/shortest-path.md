@@ -111,95 +111,178 @@ Dijkstra fails with negative weights, because a fixed vertex could later be impr
 
 ## Learn (beginner)
 
-### The problem
+### What you will be able to do
 
-You are in town A and want to reach every other town as cheaply as possible. Roads have lengths. Which route is shortest to each town?
+- Run Dijkstra by hand and fill the exam table without mistakes.
+- Read the shortest path back from the predecessors.
+- Say why a fixed vertex never changes again.
+- Spot when Dijkstra must not be used: a negative weight.
 
-### The idea: spreading ripples
+### Step 1: what "shortest" means
 
-Throw a stone in a pond at A. The ripple reaches the nearest town first, then the next nearest, and so on. Dijkstra copies that order.
+Each edge carries a number, its **weight**: a distance, a cost or a time. The length of a path is the sum of its weights, not its number of edges.
 
-### How to do it by hand
+Example: A-B weighs 4, B-C weighs 1, A-C weighs 6. The path A, B, C has two edges but costs $4 + 1 = 5$. The direct edge costs 6. So the shortest path from A to C is A, B, C.
 
-Keep a list with every town and a number: the best distance found so far. At the start A is 0 and all others are $\infty$.
+<details><summary>Try it: A-B 3, B-C 3, A-C 5. Which path from A to C is shortest?</summary>
 
-1. Pick the unfinished town with the smallest number. Circle it. Its number is now final.
-2. Look at its neighbours. For each one, try the route through the circled town: circled distance plus road length.
-3. If this is smaller than the neighbour's number, replace it.
-4. Repeat until every town is circled.
-
-```graph
-A at 0 1
-B at 1 0
-C at 1.2 1.3
-D at 2.6 0.3
-E at 3.2 1.4
-F at 2 2.2
-A - B 7
-A - C 9
-A - F 14
-B - C 10
-B - D 15
-C - D 11
-C - F 2
-D - E 6
-E - F 9
-note A 0
-note B ∞
-note C ∞
-note D ∞
-note E ∞
-note F ∞
-step: Start from A: $d(A) = 0$, every other vertex is at $\infty$. The number next to a vertex is its best distance so far.
-focus A
-step: **Fix A** (0). Its neighbours get B = 0 + 7 = 7, C = 9, F = 14.
-done A
-note B 7
-note C 9
-note F 14
-step: **Fix B** (7), the smallest unfixed. Through B, D = 7 + 15 = 22. C would get 17, worse than 9: no change.
-done B A-B
-note D 22
-step: **Fix C** (9). D = 9 + 11 = 20 beats 22, and F = 9 + 2 = 11 beats 14.
-done C A-C
-note D 20
-note F 11
-step: **Fix F** (11). E = 11 + 9 = 20.
-done F C-F
-note E 20
-step: **Fix D** (20). E would get 26, worse than 20: no change.
-done D C-D
-step: **Fix E** (20). Every vertex is fixed. The blue lines are the shortest paths from A; to E it's A, C, F, E.
-done E E-F
-```
-
-
-### A small check
-
-After circling A, the neighbours show B = 7, C = 9 and F = 14. The smallest unfinished is B, so we circle B next. Later, circling C gives F = 9 + 2 = 11, which beats 14, so we replace it.
-
-### Why circled means final
-
-No other route can be shorter. Every other unfinished town is already at least as far away, and all roads have non-negative lengths. A detour cannot make things shorter.
-
-### Mistakes students make
-
-- Adding up the road lengths wrongly.
-- Using the algorithm with a negative road length.
-
-### Check yourself
-
-What condition does Dijkstra need?
-
-<details><summary>Answer</summary>
-
-All weights must be non-negative.
+The direct edge A-C, with 5. The path A, B, C costs $3 + 3 = 6$.
 
 </details>
 
-### In one sentence
+### Step 2: the two numbers you keep
 
-Always finish the closest unfinished town, then update its neighbours, until every town is finished.
+For each vertex $v$, keep two things:
+
+- $d(v)$: the best distance from the source found so far.
+- $pred(v)$: the vertex you came from on that best route.
+
+At the start you only know the source: $d(s) = 0$. Every other vertex gets $d(v) = \infty$, which means "no route found yet".
+
+<details><summary>Try it: with source A and vertices A, B, C, D, what is the first row of the table?</summary>
+
+A: 0. B: $\infty$. C: $\infty$. D: $\infty$. No predecessor yet.
+
+</details>
+
+### Step 3: fix the smallest
+
+Among the vertices not fixed yet, take the one with the **smallest** $d$. Fix it: its distance is now final. In the exam table, circle it or put a star.
+
+At the very first step this is always the source, with 0.
+
+<details><summary>Try it: unfixed vertices have B = 7, C = 9, F = 14. Which one is fixed next?</summary>
+
+B, with 7, the smallest.
+
+</details>
+
+### Step 4: update the neighbours
+
+Take the vertex $u$ you just fixed. For each neighbour $v$ that is not fixed, try the route through $u$:
+
+$$d(u) + w(u, v)$$
+
+If it is **smaller** than the current $d(v)$, replace $d(v)$ and set $pred(v) = u$. If it is equal or bigger, change nothing. This is called **relaxing** the edge.
+
+<details><summary>Try it: C is fixed with d(C) = 9. Edge C-F weighs 2, and d(F) = 14 for now. What happens?</summary>
+
+$9 + 2 = 11 < 14$. So $d(F)$ becomes 11 and $pred(F) = C$.
+
+</details>
+
+### Step 5: read the path backwards
+
+When every vertex is fixed, $d(v)$ is the shortest distance. For the path itself, start at the target and follow $pred$ back to the source, then read the list the other way round.
+
+<details><summary>Try it: pred(E) = F, pred(F) = C, pred(C) = A. What is the path from A to E?</summary>
+
+Backwards: E, F, C, A. So the path is A, C, F, E.
+
+</details>
+
+### Step 6: why a fixed vertex is final
+
+When you fix $u$, every other unfixed vertex is already at least as far as $u$. Any other route to $u$ must pass through one of them, then add more edges. With weights $\ge 0$, adding edges never makes a route shorter. So no later route can beat $d(u)$.
+
+That argument breaks with a **negative** weight. Arcs A → B 2, A → C 3, C → B −2: Dijkstra fixes B at 2, but A, C, B costs $3 - 2 = 1$. So with a negative weight, Dijkstra is not allowed. The course uses Bellman-Ford then.
+
+<details><summary>Try it: every weight is a travel time in minutes. Can you use Dijkstra?</summary>
+
+Yes. A time is never negative.
+
+</details>
+
+### Exam recipe: Dijkstra by hand
+
+1. Check that every weight is $\ge 0$. Write it in one line.
+2. Draw a table: one column per vertex, one row per step.
+3. Row 0: 0 for the source, $\infty$ for the others.
+4. Each row: fix the unfixed vertex with the smallest $d$ (star it). Relax its unfixed neighbours. Write each value as "distance (predecessor)", for example 11 (C).
+5. Copy unchanged values to the next row, so nobody has to look back.
+6. Stop when every vertex is fixed.
+7. Answer: give each distance, then each path read back from the predecessors.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Directed graph with arcs s → a 4, s → b 2, b → a 1, a → c 5, b → c 8, b → d 10, c → d 2, c → t 6, d → t 2.
+
+1. Can Dijkstra be used?
+2. Run Dijkstra from $s$ and give the table.
+3. Give the shortest path from $s$ to $t$ and its length.
+
+**1. Allowed?** Yes. Every weight is positive.
+
+**2. The table.** Use Next to follow each row on the drawing.
+
+```graph
+s at 0 1
+a at 1.3 0
+b at 1.3 2
+c at 2.7 0
+d at 2.7 2
+t at 4 1
+s -> a 4
+s -> b 2
+b -> a 1
+a -> c 5
+b -> c 8
+b -> d 10
+c -> d 2
+c -> t 6
+d -> t 2
+note s 0
+note a ∞
+note b ∞
+note c ∞
+note d ∞
+note t ∞
+step: Row 0: $d(s) = 0$, the others are at $\infty$.
+focus s
+step: **Fix s** (0). a gets 0 + 4 = 4, b gets 0 + 2 = 2.
+done s
+note a 4 (s)
+note b 2 (s)
+step: **Fix b** (2), the smallest. a: 2 + 1 = 3 beats 4, so a changes. c gets 10, d gets 12.
+done b s-b
+note a 3 (b)
+note c 10 (b)
+note d 12 (b)
+step: **Fix a** (3). c: 3 + 5 = 8 beats 10.
+done a b-a
+note c 8 (a)
+step: **Fix c** (8). d: 8 + 2 = 10 beats 12. t gets 8 + 6 = 14.
+done c a-c
+note d 10 (c)
+note t 14 (c)
+step: **Fix d** (10). t: 10 + 2 = 12 beats 14.
+done d c-d
+note t 12 (d)
+step: **Fix t** (12). All fixed. The blue arcs are the shortest paths from $s$.
+done t d-t
+```
+
+| Row | Fixed | s | a | b | c | d | t |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | | 0 | $\infty$ | $\infty$ | $\infty$ | $\infty$ | $\infty$ |
+| 1 | s | 0* | 4 (s) | 2 (s) | $\infty$ | $\infty$ | $\infty$ |
+| 2 | b | | 3 (b) | 2* | 10 (b) | 12 (b) | $\infty$ |
+| 3 | a | | 3* | | 8 (a) | 12 (b) | $\infty$ |
+| 4 | c | | | | 8* | 10 (c) | 14 (c) |
+| 5 | d | | | | | 10* | 12 (d) |
+| 6 | t | | | | | | 12* |
+
+Why b before a in row 2: after row 1, b has 2 and a has 4, and 2 is smaller. The direct arc s → a (4) looked good, but going through b gives 3.
+
+**3. Path to t.** Follow the predecessors back: $t \leftarrow d \leftarrow c \leftarrow a \leftarrow b \leftarrow s$. So the path is s, b, a, c, d, t, with length $2 + 1 + 5 + 2 + 2 = 12$. Check: it matches $d(t) = 12$.
+
+### Remember this
+
+- Start: 0 for the source, $\infty$ for the others.
+- Always fix the unfixed vertex with the smallest distance.
+- Relax: replace $d(v)$ only if $d(u) + w(u,v)$ is strictly smaller, and note the predecessor.
+- The path is read backwards from the target.
+- Negative weight: Dijkstra is not allowed.
 
 ## Key points
 

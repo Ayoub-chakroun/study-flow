@@ -159,51 +159,50 @@ $Z_1 = M + M = 2M$, so $C_1 - Z_1 = 24 - 2M$. It is negative, so $x_1$ is a cand
 
 **Step 2: why an artificial variable.** At the origin, row (3) without $a_3$ gives $e_3 = -8$, which is negative. So $e_3$ cannot start the basis, and $a_3$ does that job.
 
-**Step 3: first table.** Basic: $s_1 = 10$, $s_2 = 18$, $a_3 = 8$. Non-basic: $x_1 = x_2 = e_3 = 0$. $Z = -8M$.
+**Steps 3 to 6: the tables.** Use Next to go from one table to the next. The pivot and the entering $C_j - Z_j$ are highlighted.
+
+```steps
+step: **Iteration 0.** $s_1 = 10$, $s_2 = 18$, $a_3 = 8$ start the basis, and $Z = -8M$. $3 + 2M$ is the largest, because $2M > M$, so $x_1$ enters. Ratios: $10/1 = 10$, $18/1 = 18$, $8/2 = 4$. The smallest is 4, so $a_3$ leaves. Pivot 2.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $s_1$ | 10 | 1 | 1 | 1 | 0 | 0 | 0 |
 | 0 | $s_2$ | 18 | 1 | 3 | 0 | 1 | 0 | 0 |
-| $-M$ | $a_3$ | 8 | 2 | 1 | 0 | 0 | -1 | 1 |
-| | $Z_j$ | $-8M$ | $-2M$ | $-M$ | 0 | 0 | $M$ | $-M$ |
-| | $C_j - Z_j$ | | $3 + 2M$ | $4 + M$ | 0 | 0 | $-M$ | 0 |
+| $-M$ | $a_3$ | 8 | <mark>2</mark> | 1 | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | $-8M$ | $-2M$ | $-M$ | 0 | 0 | $M$ | $-M$ |
+|  | $C_j - Z_j$ |  | <mark>$3 + 2M$</mark> | $4 + M$ | 0 | 0 | $-M$ | 0 |
 
-$3 + 2M$ is the largest, because $2M > M$. So $x_1$ enters. Ratios: $10/1 = 10$, $18/1 = 18$, $8/2 = 4$. The smallest is 4, so $a_3$ leaves, and the pivot is 2.
-
-**Step 4: iteration 1.** The point is $(4, 0)$ with $Z = 12$. The artificial variable is gone, so this point is feasible.
+step: **Iteration 1.** The point is $(4, 0)$ with $Z = 12$. $a_3$ is gone, so this point is feasible. $x_2$ enters ($5/2$). Ratios: $6/(1/2) = 12$, $14/(5/2) = 5.6$, $4/(1/2) = 8$. So $s_2$ leaves. Pivot $5/2$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $s_1$ | 6 | 0 | 1/2 | 1 | 0 | 1/2 | -1/2 |
-| 0 | $s_2$ | 14 | 0 | 5/2 | 0 | 1 | 1/2 | -1/2 |
+| 0 | $s_2$ | 14 | 0 | <mark>5/2</mark> | 0 | 1 | 1/2 | -1/2 |
 | 3 | $x_1$ | 4 | 1 | 1/2 | 0 | 0 | -1/2 | 1/2 |
-| | $Z_j$ | 12 | 3 | 3/2 | 0 | 0 | -3/2 | 3/2 |
-| | $C_j - Z_j$ | | 0 | 5/2 | 0 | 0 | 3/2 | $-3/2 - M$ |
+|  | $Z_j$ | 12 | 3 | 3/2 | 0 | 0 | -3/2 | 3/2 |
+|  | $C_j - Z_j$ |  | 0 | <mark>5/2</mark> | 0 | 0 | 3/2 | $-3/2 - M$ |
 
-$x_2$ enters, since $5/2$ is the largest. Ratios: $6/(1/2) = 12$, $14/(5/2) = 5.6$, $4/(1/2) = 8$. So $s_2$ leaves, and the pivot is $5/2$.
-
-**Step 5: iteration 2.** The point is $(1.2, 5.6)$ with $Z = 26$.
+step: **Iteration 2.** The point is $(1.2, 5.6)$ with $Z = 26$. $e_3$ enters ($C_j - Z_j = 1$). Its positive entries give $(16/5)/(2/5) = 8$ and $(28/5)/(1/5) = 28$. So $s_1$ leaves. Pivot $2/5$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | $s_1$ | 16/5 | 0 | 0 | 1 | -1/5 | 2/5 | -2/5 |
+| 0 | $s_1$ | 16/5 | 0 | 0 | 1 | -1/5 | <mark>2/5</mark> | -2/5 |
 | 4 | $x_2$ | 28/5 | 0 | 1 | 0 | 2/5 | 1/5 | -1/5 |
 | 3 | $x_1$ | 6/5 | 1 | 0 | 0 | -1/5 | -3/5 | 3/5 |
-| | $Z_j$ | 26 | 3 | 4 | 0 | 1 | -1 | 1 |
-| | $C_j - Z_j$ | | 0 | 0 | 0 | -1 | 1 | $-1 - M$ |
+|  | $Z_j$ | 26 | 3 | 4 | 0 | 1 | -1 | 1 |
+|  | $C_j - Z_j$ |  | 0 | 0 | 0 | -1 | <mark>1</mark> | $-1 - M$ |
 
-$e_3$ enters with $C_j - Z_j = 1$. Its positive entries are $2/5$ and $1/5$. Ratios: $(16/5)/(2/5) = 8$ and $(28/5)/(1/5) = 28$. So $s_1$ leaves.
-
-**Step 6: iteration 3.** Every $C_j - Z_j$ is $\le 0$, so this table is optimal.
+step: **Iteration 3.** Every $C_j - Z_j$ is $\le 0$: optimal. $x_1 = 6$, $x_2 = 4$, $Z = 34$, and the surplus $e_3 = 8$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $e_3$ | 8 | 0 | 0 | 5/2 | -1/2 | 1 | -1 |
 | 4 | $x_2$ | 4 | 0 | 1 | -1/2 | 1/2 | 0 | 0 |
 | 3 | $x_1$ | 6 | 1 | 0 | 3/2 | -1/2 | 0 | 0 |
-| | $Z_j$ | 34 | 3 | 4 | 5/2 | 1/2 | 0 | 0 |
-| | $C_j - Z_j$ | | 0 | 0 | -5/2 | -1/2 | 0 | $-M$ |
+|  | $Z_j$ | 34 | 3 | 4 | 5/2 | 1/2 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 0 | 0 | -5/2 | -1/2 | 0 | $-M$ |
+
+```
 
 | Iteration | Enters / leaves | Point $(x_1, x_2)$ | $Z$ |
 | --- | --- | --- | --- |

@@ -137,117 +137,169 @@ When several edges have the same weight, the MST may not be unique, but its weig
 
 ## Learn (beginner)
 
-### What is a tree?
+### What you will be able to do
 
-Picture a family tree or a folder structure. Everything is connected, and there are no loops. If you could walk in a circle, it would not be a tree.
+- Say what a tree is and how many edges it has.
+- Run Kruskal with a clear table: take, or skip because of a cycle.
+- Run Prim from a given vertex.
+- Give the weight of the minimum spanning tree and check it.
 
-Because there are no loops, six towns need exactly five roads to be connected. One less would leave a town alone. One more would make a loop.
+### Step 1: what is a tree?
 
-### The cable problem
+A **tree** is a graph in one piece (connected) with **no cycle**. Think of a family tree, or of roads where you can never drive in a loop.
 
-You must link six villages with the cheapest cables. You do not need every road. You need just enough roads to connect everyone, at the lowest total cost. That is the minimum spanning tree.
+A tree with $n$ vertices always has $n - 1$ edges. Remove one edge and it falls into two pieces. Add one edge and a cycle appears. Between two vertices there is exactly one chain.
 
-### Kruskal: shop for the cheapest first
+<details><summary>Try it: a tree has 8 vertices. How many edges does it have?</summary>
 
-Sort all roads from cheapest to most expensive. Walk down the list. Build a road if it joins two places that are not yet connected. Skip it if the two places are already connected, because it would only make a loop.
-
-```graph
-A at 0 1
-B at 1 0
-C at 1.2 1.3
-D at 2.6 0.3
-E at 3.2 1.4
-F at 2 2.2
-A - B 7
-A - C 9
-A - F 14
-B - C 10
-B - D 15
-C - D 11
-C - F 2
-D - E 6
-E - F 9
-step: Sort the edges: C-F 2, D-E 6, A-B 7, A-C 9, E-F 9, B-C 10, C-D 11, A-F 14, B-D 15. Nothing is taken yet.
-step: **C-F (2)**: C and F are in different groups. Take it.
-done C-F C F
-step: **D-E (6)**: take it. Two groups now: {C, F} and {D, E}.
-done D-E D E
-step: **A-B (7)**: take it. A third group {A, B}.
-done A-B A B
-step: **A-C (9)**: A and C are in different groups. Take it: {A, B, C, F}.
-done A-C
-step: **E-F (9)**: joins {A, B, C, F} and {D, E}. Take it. That's 5 edges for 6 vertices ($n - 1$): stop.
-done E-F
-step: The other edges would close a cycle: both ends are already in the tree. Total $2 + 6 + 7 + 9 + 9 = 33$.
-bad B-C C-D A-F B-D
-```
-
-
-### Prim: grow from one village
-
-Start at one village. Look at all roads leaving your connected group. Build the cheapest one. Your group grows by one village. Repeat.
-
-```graph
-A at 0 1
-B at 1 0
-C at 1.2 1.3
-D at 2.6 0.3
-E at 3.2 1.4
-F at 2 2.2
-A - B 7
-A - C 9
-A - F 14
-B - C 10
-B - D 15
-C - D 11
-C - F 2
-D - E 6
-E - F 9
-step: **Prim from A.** A is in the tree. The grey edges leave the tree: A-B 7, A-C 9, A-F 14.
-done A
-seen A-B A-C A-F
-step: Take the cheapest grey edge, **A-B (7)**. B joins, and B-C, B-D become candidates.
-done B A-B
-seen B-C B-D
-step: Cheapest leaving edge: **A-C (9)**. C joins. B-C now has both ends inside: it's out.
-done C A-C
-dim B-C
-seen C-D C-F
-step: **C-F (2)**. F joins. A-F is out, E-F becomes a candidate.
-done F C-F
-dim A-F
-seen E-F
-step: **E-F (9)**, cheaper than C-D (11) and B-D (15). E joins.
-done E E-F
-seen D-E
-step: **D-E (6)**. D joins: every vertex is in. Same tree as Kruskal, total 33.
-done D D-E
-dim C-D B-D
-```
-
-
-### Do they agree?
-
-Yes. Both give a tree of total weight 33 in the example. They may pick edges in a different order, and they may choose different edges when two weights tie. The total is the same.
-
-### Mistakes students make
-
-- Counting edges wrongly. A tree on $n$ vertices has $n - 1$ edges.
-- Taking C-D (11) after the cheaper roads already connect C and D.
-
-### Check yourself
-
-How many edges does a tree with $n$ vertices have?
-
-<details><summary>Answer</summary>
-
-$n - 1$.
+$8 - 1 = 7$ edges.
 
 </details>
 
-### In one sentence
+### Step 2: the cable problem
 
-Build the cheapest roads that do not make a loop until everything is connected.
+Some villages must all be linked by cable. Each possible cable has a price. You want every village reached, for the smallest total price.
+
+You never need a cycle: in a cycle you can drop the most expensive cable and everyone stays linked. So the answer is a tree that touches every village. This is a **minimum spanning tree** (MST).
+
+<details><summary>Try it: 5 villages must be linked. How many cables does the cheapest network use?</summary>
+
+4. The network is a tree on 5 vertices, so it has $5 - 1 = 4$ edges.
+
+</details>
+
+### Step 3: Kruskal, cheapest edge first
+
+1. Sort all edges from the cheapest to the most expensive.
+2. Go down the list. Take an edge if its two ends are in **different groups**. If they are already in the same group, the edge would close a cycle: skip it.
+3. Stop when you have $n - 1$ edges.
+
+To see the groups, write each vertex with a group name. At the start every vertex is its own group. Taking an edge merges two groups.
+
+<details><summary>Try it: groups are {A, B, C} and {D, E}. Can you take B-C? And C-D?</summary>
+
+B-C: no, B and C are already in the same group, so it would close a cycle. C-D: yes, it joins the two groups.
+
+</details>
+
+### Step 4: Prim, grow from one vertex
+
+1. Start from the given vertex. It is the tree.
+2. Look at every edge with **one end in the tree and one end outside**. Take the cheapest.
+3. The new vertex joins the tree. Repeat until every vertex is in.
+
+Kruskal builds several pieces that meet at the end. Prim grows one piece. Both give a tree of the same, smallest weight.
+
+<details><summary>Try it: the tree is {A}. Edges A-B 7, A-C 9, A-F 14. Which edge does Prim take?</summary>
+
+A-B, with 7, the cheapest edge leaving the tree.
+
+</details>
+
+### Step 5: two traps
+
+- **Ties.** When two edges have the same weight, take either one. The tree may change, but its total weight does not.
+- **MST is not shortest paths.** The MST makes the total cheap. It does not give the shortest route from one vertex to another. For that, use Dijkstra.
+
+<details><summary>Try it: in an MST, is the chain from A to E always the shortest path from A to E?</summary>
+
+No. The MST only minimises the sum of all its edges. A route outside the tree can be shorter between two given vertices.
+
+</details>
+
+### Exam recipe: Kruskal
+
+1. List the edges sorted by weight in a table: edge, weight, decision.
+2. For each edge write "take" or "skip (cycle)". Next to "take", write the new group.
+3. Stop at $n - 1$ edges, even if edges remain.
+4. Give the tree edges and the total weight.
+
+### Exam recipe: Prim
+
+1. Start from the vertex the question gives.
+2. Each line: vertices in the tree, candidate edges, the one you take.
+3. An edge with both ends in the tree is no longer a candidate.
+4. Stop when every vertex is in. Give the edges and the total, and check you have $n - 1$ edges.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Graph on vertices 1 to 6 with edges 1-2 (4), 1-3 (3), 2-3 (2), 2-4 (5), 3-4 (7), 3-5 (6), 4-5 (1), 4-6 (8), 5-6 (9).
+
+1. How many edges does a spanning tree have?
+2. Find a minimum spanning tree with Kruskal. Give its weight.
+3. Run Prim from vertex 1 and check that you get the same weight.
+
+**1. Number of edges.** 6 vertices, so $6 - 1 = 5$ edges.
+
+**2. Kruskal.** Sorted: 4-5 (1), 2-3 (2), 1-3 (3), 1-2 (4), 2-4 (5), 3-5 (6), 3-4 (7), 4-6 (8), 5-6 (9). Use Next to follow each decision.
+
+```graph
+1 at 0 1
+2 at 1.2 0
+3 at 1.2 2
+4 at 2.6 0
+5 at 2.6 2
+6 at 3.9 1
+1 - 2 4
+1 - 3 3
+2 - 3 2
+2 - 4 5
+3 - 4 7
+3 - 5 6
+4 - 5 1
+4 - 6 8
+5 - 6 9
+step: Every vertex starts in its own group. Nothing is taken yet.
+step: **4-5 (1)**: different groups. Take it. Group {4, 5}.
+done 4-5 4 5
+step: **2-3 (2)**: take it. Group {2, 3}.
+done 2-3 2 3
+step: **1-3 (3)**: 1 is alone, 3 is in {2, 3}. Take it. Group {1, 2, 3}.
+done 1-3 1
+step: **1-2 (4)**: 1 and 2 are both in {1, 2, 3}. It would close the cycle 1, 2, 3. Skip.
+bad 1-2
+step: **2-4 (5)**: joins {1, 2, 3} and {4, 5}. Take it. Group {1, 2, 3, 4, 5}.
+done 2-4
+step: **3-5 (6)** and **3-4 (7)**: both ends already in the same group. Skip both.
+bad 3-5 3-4
+step: **4-6 (8)**: 6 is still alone. Take it. That makes 5 edges: stop. 5-6 (9) is never needed.
+done 4-6 6
+```
+
+| Edge | Weight | Decision |
+| --- | --- | --- |
+| 4-5 | 1 | take, {4, 5} |
+| 2-3 | 2 | take, {2, 3} |
+| 1-3 | 3 | take, {1, 2, 3} |
+| 1-2 | 4 | skip (cycle 1, 2, 3) |
+| 2-4 | 5 | take, {1, 2, 3, 4, 5} |
+| 3-5 | 6 | skip (cycle) |
+| 3-4 | 7 | skip (cycle) |
+| 4-6 | 8 | take, all 6 vertices: stop |
+
+Tree: 4-5, 2-3, 1-3, 2-4, 4-6. Weight $1 + 2 + 3 + 5 + 8 = 19$.
+
+**3. Prim from 1.**
+
+| In the tree | Candidate edges | Taken |
+| --- | --- | --- |
+| 1 | 1-2 (4), 1-3 (3) | 1-3 (3) |
+| 1, 3 | 1-2 (4), 2-3 (2), 3-4 (7), 3-5 (6) | 2-3 (2) |
+| 1, 2, 3 | 2-4 (5), 3-4 (7), 3-5 (6) | 2-4 (5) |
+| 1, 2, 3, 4 | 3-5 (6), 4-5 (1), 4-6 (8) | 4-5 (1) |
+| 1, 2, 3, 4, 5 | 4-6 (8), 5-6 (9) | 4-6 (8) |
+
+Why 1-2 disappears in line 3: once 2 is in the tree, both its ends are inside, so it would close a cycle. Same for 3-4 and 3-5 later.
+
+Weight $3 + 2 + 5 + 1 + 8 = 19$, the same as Kruskal. Here the two trees are even identical.
+
+### Remember this
+
+- A tree on $n$ vertices has $n - 1$ edges and no cycle.
+- Kruskal: cheapest edge first, skip any edge whose ends are in the same group.
+- Prim: from one vertex, always the cheapest edge leaving the tree.
+- Stop at $n - 1$ edges.
+- Ties can change the tree, never its weight. The MST does not give shortest paths.
 
 ## Key points
 

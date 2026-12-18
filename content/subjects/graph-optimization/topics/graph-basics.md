@@ -116,16 +116,30 @@ For a directed graph, take a vertex $v$. List the vertices $v$ can reach by foll
 
 Example: successors $1: 2$; $2: 3, 4$; $3: 1$; $4: 5$; $5: 6$; $6: 4, 7$; $7$: none.
 
-```mermaid
-graph LR
-  1 --> 2
-  2 --> 3
-  3 --> 1
-  2 --> 4
-  4 --> 5
-  5 --> 6
-  6 --> 4
-  6 --> 7
+```graph
+1 at 0 0
+2 at 1.4 0
+3 at 0.7 1.2
+4 at 2.8 0
+5 at 4.2 0
+6 at 3.5 1.2
+7 at 4.9 1.2
+1 -> 2
+2 -> 3
+3 -> 1
+2 -> 4
+4 -> 5
+5 -> 6
+6 -> 4
+6 -> 7
+step: The graph. Find who can reach whom.
+step: **From 1** you reach every vertex, but only 2 and 3 come back to 1. Component $\{1, 2, 3\}$.
+done 1 2 3 1-2 2-3 3-1
+step: **From 4** you reach 5, 6 and 7, but 7 never comes back. Component $\{4, 5, 6\}$.
+good 4 5 6 4-5 5-6 6-4
+step: **7** has no successor, so it is alone: $\{7\}$. The arcs 2 → 4 and 6 → 7 join components without a way back.
+seen 7
+dim 2-4 6-7
 ```
 <p class="caption">Two circuits, 1-2-3 and 4-5-6, joined by the one-way arc 2 → 4.</p>
 
@@ -182,17 +196,38 @@ An arc joins two states when one crossing goes from one to the other. A BFS from
 
 **Step 1: draw it.** Draw each vertex once, then each edge. I has no edge, but it is still a vertex.
 
-```mermaid
-graph LR
-  A --- B
-  A --- D
-  B --- D
-  B --- E
-  C --- F
-  F --- G
-  C --- G
-  G --- H
-  I
+```graph
+A at 0 0
+B at 1.2 0
+D at 0.6 1
+E at 1.8 1
+C at 2.8 0
+F at 4 0
+G at 3.4 1
+H at 4.6 1
+I at 2.3 1.8
+A - B
+A - D
+B - D
+B - E
+C - F
+F - G
+C - G
+G - H
+step: The drawing: 9 vertices, 8 edges. I has no edge.
+step: **BFS from A.** A is taken first. Its neighbours B and D are discovered.
+done A
+seen B D
+good A-B A-D
+step: **B** is taken. E is new. A and D are already seen.
+done B
+seen E
+good B-E
+step: **D, then E**: nothing new. The edge B-D stays out of the tree. The queue is empty.
+done D E
+dim B-D
+step: C, F, G, H and I were never reached, so the graph is **not connected**. Its components: $\{A, B, D, E\}$, $\{C, F, G, H\}$, $\{I\}$.
+seen C F G H I
 ```
 <p class="caption">Two triangles, A-B-D and C-F-G, each with a hanging vertex, plus the isolated vertex I.</p>
 
@@ -383,15 +418,31 @@ $\{2, 3\}$. Row 1 of the adjacency matrix would be $(0, 1, 1)$.
 
 **1. Drawing.**
 
-```mermaid
-graph LR
-  1 --- 2
-  1 --- 5
-  2 --- 5
-  3 --- 4
-  3 --- 6
-  4 --- 6
-  6 --- 7
+```graph
+1 at 0 0
+2 at 1.4 0
+5 at 0.7 1.2
+3 at 2.8 0
+4 at 4.2 0
+6 at 3.5 1.2
+7 at 4.9 1.2
+1 - 2
+1 - 5
+2 - 5
+3 - 4
+3 - 6
+4 - 6
+6 - 7
+step: The drawing: a triangle 1-2-5, and a triangle 3-4-6 with 7 hanging from 6.
+step: **BFS from 1.** 1 is taken first. Its neighbours 2 and 5 are discovered.
+done 1
+seen 2 5
+good 1-2 1-5
+step: **2, then 5**: nothing new. The edge (2,5) stays out of the tree.
+done 2 5
+dim 2-5
+step: 3, 4, 6 and 7 were never reached: two components, $\{1, 2, 5\}$ and $\{3, 4, 6, 7\}$.
+seen 3 4 6 7
 ```
 <p class="caption">A triangle 1-2-5, and a triangle 3-4-6 with 7 hanging from 6.</p>
 

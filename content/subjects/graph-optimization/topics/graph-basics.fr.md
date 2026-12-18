@@ -111,16 +111,30 @@ Pour un graphe orienté, prends un sommet $v$. Liste les sommets que $v$ atteint
 
 Exemple : successeurs $1 : 2$ ; $2 : 3, 4$ ; $3 : 1$ ; $4 : 5$ ; $5 : 6$ ; $6 : 4, 7$ ; $7$ : aucun.
 
-```mermaid
-graph LR
-  1 --> 2
-  2 --> 3
-  3 --> 1
-  2 --> 4
-  4 --> 5
-  5 --> 6
-  6 --> 4
-  6 --> 7
+```graph
+1 at 0 0
+2 at 1.4 0
+3 at 0.7 1.2
+4 at 2.8 0
+5 at 4.2 0
+6 at 3.5 1.2
+7 at 4.9 1.2
+1 -> 2
+2 -> 3
+3 -> 1
+2 -> 4
+4 -> 5
+5 -> 6
+6 -> 4
+6 -> 7
+step: Le graphe. Cherche qui atteint qui.
+step: **Depuis 1** on atteint tous les sommets, mais seuls 2 et 3 reviennent à 1. Composante $\{1, 2, 3\}$.
+done 1 2 3 1-2 2-3 3-1
+step: **Depuis 4** on atteint 5, 6 et 7, mais 7 ne revient jamais. Composante $\{4, 5, 6\}$.
+good 4 5 6 4-5 5-6 6-4
+step: **7** n'a aucun successeur, il est seul : $\{7\}$. Les arcs 2 → 4 et 6 → 7 relient des composantes sans chemin retour.
+seen 7
+dim 2-4 6-7
 ```
 <p class="caption">Deux circuits, 1-2-3 et 4-5-6, reliés par l'arc à sens unique 2 → 4.</p>
 
@@ -177,17 +191,38 @@ Un arc relie deux états quand une traversée mène de l'un à l'autre. Un BFS d
 
 **Étape 1 : le dessiner.** Dessine chaque sommet une fois, puis chaque arête. I n'a aucune arête, mais c'est quand même un sommet.
 
-```mermaid
-graph LR
-  A --- B
-  A --- D
-  B --- D
-  B --- E
-  C --- F
-  F --- G
-  C --- G
-  G --- H
-  I
+```graph
+A at 0 0
+B at 1.2 0
+D at 0.6 1
+E at 1.8 1
+C at 2.8 0
+F at 4 0
+G at 3.4 1
+H at 4.6 1
+I at 2.3 1.8
+A - B
+A - D
+B - D
+B - E
+C - F
+F - G
+C - G
+G - H
+step: Le dessin : 9 sommets, 8 arêtes. I n'a aucune arête.
+step: **BFS depuis A.** On prend A en premier. Ses voisins B et D sont découverts.
+done A
+seen B D
+good A-B A-D
+step: On prend **B**. E est nouveau. A et D sont déjà vus.
+done B
+seen E
+good B-E
+step: **D, puis E** : rien de nouveau. L'arête B-D reste hors de l'arbre. La file est vide.
+done D E
+dim B-D
+step: C, F, G, H et I ne sont jamais atteints, donc le graphe **n'est pas connexe**. Ses composantes : $\{A, B, D, E\}$, $\{C, F, G, H\}$, $\{I\}$.
+seen C F G H I
 ```
 <p class="caption">Deux triangles, A-B-D et C-F-G, chacun avec un sommet pendant, plus le sommet isolé I.</p>
 
@@ -378,15 +413,31 @@ $\{2, 3\}$. La ligne 1 de la matrice d'adjacence serait $(0, 1, 1)$.
 
 **1. Dessin.**
 
-```mermaid
-graph LR
-  1 --- 2
-  1 --- 5
-  2 --- 5
-  3 --- 4
-  3 --- 6
-  4 --- 6
-  6 --- 7
+```graph
+1 at 0 0
+2 at 1.4 0
+5 at 0.7 1.2
+3 at 2.8 0
+4 at 4.2 0
+6 at 3.5 1.2
+7 at 4.9 1.2
+1 - 2
+1 - 5
+2 - 5
+3 - 4
+3 - 6
+4 - 6
+6 - 7
+step: Le dessin : un triangle 1-2-5, et un triangle 3-4-6 avec 7 accroché à 6.
+step: **BFS depuis 1.** On prend 1 en premier. Ses voisins 2 et 5 sont découverts.
+done 1
+seen 2 5
+good 1-2 1-5
+step: **2, puis 5** : rien de nouveau. L'arête (2,5) reste hors de l'arbre.
+done 2 5
+dim 2-5
+step: 3, 4, 6 et 7 ne sont jamais atteints : deux composantes, $\{1, 2, 5\}$ et $\{3, 4, 6, 7\}$.
+seen 3 4 6 7
 ```
 <p class="caption">Un triangle 1-2-5, et un triangle 3-4-6 avec 7 accroché à 6.</p>
 

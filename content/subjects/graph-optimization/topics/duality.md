@@ -170,6 +170,77 @@ $$
 - $y_1 + 3y_2 - y_3 \ge 3$ (column of $x_2$)
 - $y_1, y_2, y_3 \ge 0$
 
+Follow steps 3 and 4 on the table below, one move at a time.
+
+```steps
+Primal optimum: $x_1 = 6$, $x_2 = 8$, $Z = 48$.
+
+step: Pair each primal row with its dual variable, and each primal variable with its dual row.
+
+| Primal row | Value at $(6, 8)$ | Gap | Dual variable |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | ? | ? | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | ? | ? | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | ? | ? | $y_3$ |
+
+| Primal variable | Value | Dual row |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: Put $(6, 8)$ into each row. (1) and (2) are tight. (3) gives 14, a surplus of 8.
+
+| Primal row | Value at $(6, 8)$ | Gap | Dual variable |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, tight | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, tight | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | <mark>8</mark> | $y_3$ |
+
+| Primal variable | Value | Dual row |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: A row with a gap has a dual value of 0. So $y_3 = 0$.
+
+| Primal row | Value at $(6, 8)$ | Gap | Dual variable |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, tight | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, tight | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | <mark>$y_3 = 0$</mark> |
+
+| Primal variable | Value | Dual row |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: $x_1 > 0$ and $x_2 > 0$, so both dual rows become equalities. With $y_3 = 0$ they lose their last term.
+
+| Primal row | Value at $(6, 8)$ | Gap | Dual variable |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, tight | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, tight | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | $y_3 = 0$ |
+
+| Primal variable | Value | Dual row |
+| --- | --- | --- |
+| $x_1$ | 6 | <mark>$2y_1 + y_2 = 4$</mark> |
+| $x_2$ | 8 | <mark>$y_1 + 3y_2 = 3$</mark> |
+
+step: Solve: $y_2 = 4 - 2y_1$, so $y_1 + 12 - 6y_1 = 3$ and $y_1 = 9/5$. Then $y_2 = 2/5$. Check: $W = 36 + 12 = 48 = Z$.
+
+| Primal row | Value at $(6, 8)$ | Gap | Dual variable |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, tight | <mark>$y_1 = 9/5$</mark> |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, tight | <mark>$y_2 = 2/5$</mark> |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | $y_3 = 0$ |
+
+| Primal variable | Value | Dual row |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 = 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 = 3$ |
+```
+
 **Step 3: which constraints are tight?** (1): $12 + 8 = 20$, tight. (2): $6 + 24 = 30$, tight. (3): $6 + 8 = 14 \ge 6$, surplus 8. So $y_3 = 0$.
 
 **Step 4: the positive variables.** $x_1 = 6 > 0$ and $x_2 = 8 > 0$, so both dual constraints are equalities:
