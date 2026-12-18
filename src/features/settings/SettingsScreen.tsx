@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { prefOptions, setPref, usePrefs } from '../../core/prefs';
+import { prefOptions, setPref, usePrefs, type Prefs } from '../../core/prefs';
 import { config } from '../../core/config';
 import { DateBadge } from '../../core/DateBadge';
 import { useT } from '../../core/i18n';
@@ -46,7 +46,7 @@ export function SettingsScreen() {
           <h1 className="page-title">{t('Settings')}</h1>
           <ul className="menu-list">
             {[
-              ['look', 'Appearance', 'Language, theme, font and text size'],
+              ['look', 'Appearance', 'Language, theme, font, text size and reading comfort'],
               ['study', 'Flashcards', 'New cards per day'],
               ['exams', 'Exam dates', 'Countdown and reading pace'],
               ['data', 'Data and install', 'Backup, restore and install the app'],
@@ -105,15 +105,23 @@ export function SettingsScreen() {
         ))}
       </div>
       <h2 className="section-title">{t('Text size')}</h2>
-      <div className="seg">
-        {prefOptions.size.map((o) => (
-          <button key={o.id} type="button" className={prefs.size === o.id ? 'chip chip-on' : 'chip'} onClick={() => setPref('size', o.id)} aria-pressed={prefs.size === o.id}>{t(o.label)}</button>
-        ))}
-      </div>
+      <Choice name="size" />
+      <h2 className="section-title">{t('Line spacing')}</h2>
+      <Choice name="leading" />
+      <h2 className="section-title">{t('Line length')}</h2>
+      <Choice name="width" />
+      <p className="settings-help">{t('Changes lessons on a computer or tablet. On a phone the text already fills the screen.')}</p>
+      <h2 className="section-title">{t('Contrast')}</h2>
+      <Choice name="contrast" />
+      <p className="settings-help">{t('High makes grey text and lines stand out more, underlines links and makes bold words bolder.')}</p>
       <div className="preview">
         <h3>{t('Preview')}</h3>
-        <p>{t('Binary search halves the list at every step, so 1 000 items need about 10 steps.')}</p>
+        <p>{t('Binary search halves the list at every step, so 1 000 items need about 10 steps. Each step throws away the half that cannot hold the answer.')}</p>
+        <small>{t('A grey note looks like this.')}</small>
       </div>
+      <h2 className="section-title">{t('Motion')}</h2>
+      <Choice name="motion" />
+      <p className="settings-help">{t('Less motion turns off slides, fades and moving highlights in the app, even if your phone allows them.')}</p>
         </>
       )}
       {section === 'study' && (
@@ -201,5 +209,21 @@ export function SettingsScreen() {
         </>
       )}
     </main>
+  );
+}
+
+type ChoiceKey = 'size' | 'leading' | 'width' | 'contrast' | 'motion';
+
+/** One row of chips for a look-and-feel choice that has a few named options. */
+function Choice({ name }: { name: ChoiceKey }) {
+  const prefs = usePrefs();
+  const t = useT();
+  return (
+    <div className="seg">
+      {prefOptions[name].map((o) => (
+        <button key={o.id} type="button" className={prefs[name] === o.id ? 'chip chip-on' : 'chip'}
+          onClick={() => setPref(name, o.id as Prefs[typeof name])} aria-pressed={prefs[name] === o.id}>{t(o.label)}</button>
+      ))}
+    </div>
   );
 }

@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
 /** Look and feel choices, saved on this device and applied to the whole page. */
-export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono' | 'cahier'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr' };
+export type Prefs = { theme: 'system' | 'light' | 'dark' | 'mono' | 'cahier'; font: 'readable' | 'system' | 'serif' | 'space'; size: 'small' | 'normal' | 'large' | 'xlarge'; lang: 'en' | 'fr';
+  /** Reading comfort: space between lines, how long a line of lesson text gets, contrast and motion. */
+  leading: 'snug' | 'normal' | 'loose'; width: 'narrow' | 'normal' | 'wide'; contrast: 'normal' | 'high'; motion: 'system' | 'reduce';
+};
 
 export const prefOptions = {
   theme: [
@@ -27,19 +30,41 @@ export const prefOptions = {
     { id: 'large', label: 'Large' },
     { id: 'xlarge', label: 'Extra large' },
   ],
+  leading: [
+    { id: 'snug', label: 'Tight' },
+    { id: 'normal', label: 'Normal' },
+    { id: 'loose', label: 'Airy' },
+  ],
+  width: [
+    { id: 'narrow', label: 'Short' },
+    { id: 'normal', label: 'Normal' },
+    { id: 'wide', label: 'Long' },
+  ],
+  contrast: [
+    { id: 'normal', label: 'Normal' },
+    { id: 'high', label: 'High' },
+  ],
+  motion: [
+    { id: 'system', label: 'Match my phone' },
+    { id: 'reduce', label: 'Less motion' },
+  ],
 } as const;
 
 const KEY = 'study-flow-prefs';
 // Base text size in px for each choice, in even 2px steps. Lesson text is 1.125 times this
 // (about 14.6, 16.9, 19.1 and 21.4px). Saved choices keep their name, so they need no change.
 const sizes: Record<Prefs['size'], number> = { small: 13, normal: 15, large: 17, xlarge: 19 };
-const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal', lang: 'en' };
+const defaults: Prefs = { theme: 'system', font: 'readable', size: 'normal', lang: 'en', leading: 'normal', width: 'normal', contrast: 'normal', motion: 'system' };
 
 function load(): Prefs {
   try {
     const saved: Prefs = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
     // A size saved under a name the app no longer knows falls back to Normal.
     if (!(saved.size in sizes)) saved.size = defaults.size;
+    // Same for the reading choices, so an old or broken value never hides the lesson text.
+    for (const key of ['leading', 'width', 'contrast', 'motion'] as const) {
+      if (!prefOptions[key].some((o) => o.id === saved[key])) (saved as Record<string, string>)[key] = defaults[key];
+    }
     return saved;
   } catch {
     return defaults;
@@ -56,6 +81,11 @@ export function applyPrefs() {
   root.lang = current.lang;
   root.dataset.font = current.font;
   root.style.fontSize = `${sizes[current.size]}px`;
+  // index.css reads these to set line spacing and line length in lessons, contrast and motion.
+  root.dataset.leading = current.leading;
+  root.dataset.width = current.width;
+  root.dataset.contrast = current.contrast;
+  root.dataset.motion = current.motion;
   const dark = current.theme === 'dark' || current.theme === 'mono' || (current.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', current.theme === 'mono' ? '#000000' : current.theme === 'cahier' ? '#FCFCFF' : dark ? '#1C1C1E' : '#F3F5F8'));
 }

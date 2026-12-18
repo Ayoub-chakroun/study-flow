@@ -134,7 +134,7 @@ const fr: Record<string, string> = {
   '{lessons} left: about 1 lesson every {n} days.': '{lessons} restantes : environ 1 leçon tous les {n} jours.',
   // Settings
   Appearance: 'Apparence',
-  'Language, theme, font and text size': 'Langue, thème, police et taille du texte',
+  'Language, theme, font, text size and reading comfort': 'Langue, thème, police, taille du texte et confort de lecture',
   Flashcards: 'Cartes mémoire',
   'New cards per day': 'Nouvelles cartes par jour',
   'Exam dates': "Dates d'examen",
@@ -163,8 +163,25 @@ const fr: Record<string, string> = {
   Large: 'Grand',
   'Extra large': 'Très grand',
   Preview: 'Aperçu',
-  'Binary search halves the list at every step, so 1 000 items need about 10 steps.':
-    'La recherche dichotomique coupe la liste en deux à chaque étape : 1 000 éléments demandent environ 10 étapes.',
+  'Binary search halves the list at every step, so 1 000 items need about 10 steps. Each step throws away the half that cannot hold the answer.':
+    'La recherche dichotomique coupe la liste en deux à chaque étape : 1 000 éléments demandent environ 10 étapes. Chaque étape écarte la moitié qui ne peut pas contenir la réponse.',
+  'A grey note looks like this.': 'Une note grise ressemble à ceci.',
+  'Line spacing': 'Interligne',
+  Tight: 'Serré',
+  Airy: 'Aéré',
+  'Line length': 'Longueur des lignes',
+  Short: 'Courtes',
+  Long: 'Longues',
+  'Changes lessons on a computer or tablet. On a phone the text already fills the screen.':
+    "Change les leçons sur ordinateur ou tablette. Sur téléphone, le texte remplit déjà l'écran.",
+  Contrast: 'Contraste',
+  High: 'Élevé',
+  'High makes grey text and lines stand out more, underlines links and makes bold words bolder.':
+    'Élevé fait mieux ressortir le texte gris et les traits, souligne les liens et renforce les mots en gras.',
+  Motion: 'Animations',
+  'Less motion': "Moins d'animations",
+  'Less motion turns off slides, fades and moving highlights in the app, even if your phone allows them.':
+    "Moins d'animations coupe les glissements, fondus et surlignages animés de l'appli, même si ton téléphone les autorise.",
   'Fewer new cards keeps your daily reviews short. 10 to 20 works well for most people.':
     'Moins de nouvelles cartes garde tes révisions courtes. 10 à 20 convient à la plupart des gens.',
   'Set the day each exam starts. Today uses these for the countdown and your reading pace.':
