@@ -356,6 +356,32 @@ Non. Il prouve seulement qu'un langage n'est **pas** régulier. Pour prouver que
 
 **Vérification.** Pour 3, $1011$ est dedans et $0110$ est dehors, car le dernier 0 n'a rien après lui. Pour 4, $001$ est dedans, et $111$ est dehors car il n'a pas de 0.
 
+```steps
+step: Vérifie la réponse 3 sur $1011$ : coupe-le en blocs de $(1+01)^*$. Le premier bloc est $1$.
+
+| Mot | Blocs | Reste |
+| --- | --- | --- |
+| $1011$ | <mark>$1$</mark> | $011$ |
+
+step: Un 0 doit commencer le bloc $01$. La lettre suivante est 1, donc ça convient.
+
+| Mot | Blocs | Reste |
+| --- | --- | --- |
+| $1011$ | $1 \mid$ <mark>$01$</mark> | $1$ |
+
+step: Le dernier $1$ est un bloc. Il ne reste rien, donc $1011$ est dans le langage.
+
+| Mot | Blocs | Reste |
+| --- | --- | --- |
+| $1011$ | $1 \mid 01 \mid$ <mark>$1$</mark> | $\varepsilon$ |
+
+step: Maintenant $0110$ : $01$, puis $1$, puis un $0$ seul sans rien après. Aucun bloc ne convient, donc $0110$ est dehors.
+
+| Mot | Blocs | Reste |
+| --- | --- | --- |
+| $0110$ | $01 \mid 1 \mid$ | <mark>$0$</mark> |
+```
+
 ### À retenir
 
 - Priorité : l'étoile, puis le collage, puis $+$.
