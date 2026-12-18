@@ -13,4 +13,4 @@ sources:
     url: https://drive.google.com/file/d/1t7UQ_384WQn22qa2NjrQu4E2Sjlokqug/view
   - title: THL chapitre 3, automates finis (partie 1)
     url: https://drive.google.com/file/d/1ZYr-yF56X-V6oN4CTdPRGSGg0I1h9KfS/view
-topics: [words-and-languages, regular-expressions, finite-automata, dfa-minimization, grammars]
+topics: [words-and-languages, regular-expressions, finite-automata, nfa-determinization, dfa-minimization, grammars]
