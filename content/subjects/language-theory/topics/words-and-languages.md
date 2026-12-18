@@ -28,7 +28,9 @@ A **set** is a collection of objects with no repetition. There are three ways to
 | Comprehension | Give a property | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ |
 | Induction | Base elements plus a rule | $\mathbb{N} = \{0;\ x \in \mathbb{N} \Rightarrow x + 1 \in \mathbb{N}\}$ |
 
-Take $A = \{a, b\}$, $B = \{a, c\}$ and $\Omega = \{a, b, c\}$. Then $A \cap B = \{a\}$, $A - B = \{b\}$ and $\overline{A} = \{c\}$. Also $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. The **power set** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ is the set of all subsets.
+Take $A = \{a, b\}$, $B = \{a, c\}$ and $\Omega = \{a, b, c\}$. Then $A \cup B = \{a, b, c\}$, $A \cap B = \{a\}$, $A - B = \{b\}$ and $\overline{A} = \{c\}$.
+
+Also $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. The **power set** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ is the set of all subsets.
 
 Cardinality: $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ and $\text{card}(2^A) = 2^{\text{card}(A)}$. Languages can be defined in the same three ways.
 
@@ -42,7 +44,9 @@ Cardinality: $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ and
 | Power $w^n$ | $w$ repeated $n$ times, $w^0 = \varepsilon$ | $w^2 = abbabb$ |
 | Mirror $w^R$ | Reversed word | $bba$ |
 
-A word $u$ is a **prefix** of $w$ if $w = uv$, and a **suffix** if $w = vu$. A prefix or suffix is **proper** if $v$ is not empty. A **palindrome** satisfies $w^R = w$.
+A word $u$ is a **prefix** of $w$ if $w = uv$, and a **suffix** if $w = vu$. A prefix or suffix is **proper** if $v$ is not empty. So $\varepsilon$ and $w$ are always prefixes of $w$, and $\varepsilon$ is a proper one. For $babb$, the proper prefixes are $\varepsilon$, $b$, $ba$, $bab$.
+
+A **palindrome** satisfies $w^R = w$.
 
 ### Operations on languages
 
@@ -103,88 +107,149 @@ Three: $aa$, $aaa$ and $aaaa$. Both $a.aa$ and $aa.a$ give $aaa$, so the count i
 - Taking $\text{card}(L_1 . L_2) = \text{card}(L_1) \times \text{card}(L_2)$ every time. Two pairs can glue to the same word.
 - Writing $\emptyset^* = \emptyset$. In fact $\emptyset^* = \{\varepsilon\}$.
 
-## Learn (beginner)
-
-### Why study languages?
-
-Compilers read your program. They must decide: is this text a valid program? To answer, we need a precise way to describe sets of valid texts. That is what language theory gives us.
-
-It only cares about the **shape** of the text. "if x then y" is valid because of its form, not because it makes sense.
-
-### The alphabet: the symbols you may use
-
-An **alphabet** is a finite set of symbols. It is like the keys on a keyboard.
-
-- Binary alphabet: $\{0, 1\}$.
-- Letters: $\{a, b, c\}$.
-- A programming alphabet could even use whole words: $\{if, then, else, a, b\}$.
-
-### A word: a row of symbols
-
-A **word** is a finite row of symbols from the alphabet. With $\{a,b,c\}$, the rows $abbac$ and $ba$ are words.
-
-There is one special word, the **empty word** $\varepsilon$. It has no symbols at all, like an empty line.
-
-$X^*$ is the set of all words you can build, including $\varepsilon$. It is infinite. $X^+$ is the same without $\varepsilon$.
-
-### Playing with words
-
-- **Length** counts symbols: $\lvert abbac\rvert = 5$, $\lvert \varepsilon\rvert = 0$.
-- **Occurrences**: $\lvert ababac\rvert_a = 3$.
-- **Concatenation** glues two words: $10 \cdot 00 = 1000$. But $00 \cdot 10 = 0010$. The order matters.
-- **Power**: $(aba)^2 = abaaba$ and $w^0 = \varepsilon$.
-- **Mirror**: $(abbc)^R = cbba$. A **palindrome** equals its mirror, like $aba$.
-
-For $w = babb$:
-
-| Kind | Words |
-| --- | --- |
-| Prefixes | b, ba, bab, babb |
-| Suffixes | b, bb, abb, babb |
-| Proper prefixes | b, ba, bab |
-| Proper suffixes | b, bb, abb |
-
-A prefix is the start of the word. A suffix is the end. "Proper" means: not the whole word.
-
-### A language: a set of words
-
-A **language** is just a set of words over one alphabet. It can be small or infinite.
-
-- $\{aa, ab, ba, bb\}$: all words of length 2 over $\{a,b\}$.
-- $\{a^n \mid n > 0\}$: $a, aa, aaa, \dots$
-- $\emptyset$: the empty language, with no word.
-- $\{\varepsilon\}$: a language with exactly one word, the empty word. It is **not** the same as $\emptyset$.
-
-Think of a language as a club. The alphabet gives the possible members. The language lists who is actually in.
-
-### Building new languages
-
-Languages are sets, so you can take unions and intersections. Two new tools exist:
-
-1. **Product** $L_1 . L_2$: take a word from the first and glue a word from the second, in all possible ways.
-2. **Kleene star** $L^*$: glue any number of words of $L$ together, even zero.
-
-**Worked example.** $L_1 = \{00, 11, 01\}$, $L_2 = \{01, 10\}$.
-
-1. Pair each word of $L_1$ with each word of $L_2$.
-2. $00 . 01 = 0001$, $00 . 10 = 0010$, $11 . 01 = 1101$, and so on.
-3. $L_1 . L_2 = \{0001, 0010, 1101, 1110, 0101, 0110\}$.
-
-<details><summary>Check yourself: is the product of languages commutative?</summary>
-
-No. For example $\{a\}.\{b\} = \{ab\}$ but $\{b\}.\{a\} = \{ba\}$.
-
-</details>
-
-### Mistakes students make
-
-- Mixing up $\varepsilon$ and $\emptyset$.
-- Forgetting that concatenation is not commutative.
-- Forgetting that $L^*$ always contains $\varepsilon$.
-
 ### In one sentence
 
 An alphabet gives symbols, a word is a finite row of them, and a language is a set of words. Languages combine by union, product and star.
+
+## Learn (beginner)
+
+### What you will be able to do
+
+- Compute the union, intersection, difference, complement, product and power set of two small sets.
+- Give the length, the prefixes, the suffixes and the mirror of a word.
+- Compute the product, the power and the star of small languages.
+- Prove that a word is in $L^*$, or that it is not.
+
+### Step 1: sets
+
+A **set** is a collection of objects with no repetition, like a bag of different stickers. If $x$ is in the set $A$, we write $x \in A$. The **empty set** $\emptyset$ has nothing in it.
+
+There are three ways to write a set down:
+
+| Way | How | Example |
+| --- | --- | --- |
+| Extension | List every element | $\{0, 1, 2, 3, 4\}$ |
+| Comprehension | Give a property, $\{x \mid P(x)\}$ | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$, the even numbers |
+| Induction | Give the first elements and a rule that builds more | $0 \in \mathbb{N}$, and if $x \in \mathbb{N}$ then $x + 1 \in \mathbb{N}$ |
+
+The bar $\mid$ reads "such that". So $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ reads "the numbers $n$ such that $n$ divided by 2 leaves 0".
+
+<details><summary>Try it: write the set {0, 2, 4, 6, ...} by comprehension.</summary>
+
+$\{n \in \mathbb{N} \mid n \% 2 = 0\}$. Listing every element is impossible here, because the set is infinite. A property describes all of them at once.
+
+</details>
+
+### Step 2: operations on sets
+
+Take $A = \{a, b\}$ and $B = \{a, c\}$, inside the **universe** $\Omega = \{a, b, c\}$, the set of everything we talk about.
+
+| Operation | Meaning | Result |
+| --- | --- | --- |
+| Union $A \cup B$ | in $A$ or in $B$ | $\{a, b, c\}$ |
+| Intersection $A \cap B$ | in $A$ and in $B$ | $\{a\}$ |
+| Difference $A - B$ | in $A$ but not in $B$ | $\{b\}$ |
+| Complement $\overline{A}$ | in $\Omega$ but not in $A$ | $\{c\}$ |
+| Product $A \times B$ | every pair (one of $A$, one of $B$) | $\{(a,a), (a,c), (b,a), (b,c)\}$ |
+| Power set $2^A$ | every subset of $A$ | $\{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ |
+
+The **cardinality** $\text{card}(A)$ is the number of elements. Two rules follow from the table: $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$, here $2 \times 2 = 4$. And $\text{card}(2^A) = 2^{\text{card}(A)}$, here $2^2 = 4$, because each element is either in a subset or not.
+
+<details><summary>Try it: how many subsets does {a, b, c} have? List them.</summary>
+
+$2^3 = 8$: $\emptyset$, $\{a\}$, $\{b\}$, $\{c\}$, $\{a, b\}$, $\{a, c\}$, $\{b, c\}$, $\{a, b, c\}$. Do not forget $\emptyset$ and the whole set.
+
+</details>
+
+### Step 3: the alphabet and the words
+
+An **alphabet** is a finite set of symbols. It is like the keys on a keyboard: $\{0, 1\}$, or $\{a, b, c\}$. A symbol can even be a whole word, as in $\{if, then, else, a, b\}$.
+
+A **word** is a finite row of symbols of the alphabet. With $\{a, b, c\}$, $abbac$ and $ba$ are words. The **empty word** $\varepsilon$ has no symbol at all, like an empty line.
+
+$X^*$ is the set of all words over the alphabet $X$, including $\varepsilon$. It is infinite. $X^+$ is the same set without $\varepsilon$.
+
+Counting words: over an alphabet of $k$ symbols, each position of a word of length $n$ has $k$ choices. So there are $k^n$ words of length $n$.
+
+<details><summary>Try it: how many words of length 2 are there over {a, b}? List them.</summary>
+
+$2^2 = 4$: $aa$, $ab$, $ba$, $bb$. The first position has 2 choices, and so does the second.
+
+</details>
+
+### Step 4: measuring and gluing words
+
+- **Length** $\lvert w\rvert$ counts the symbols: $\lvert abbac\rvert = 5$ and $\lvert \varepsilon\rvert = 0$.
+- **Occurrences** $\lvert w\rvert_a$ counts one symbol: $\lvert ababac\rvert_a = 3$.
+- **Concatenation** glues two words: $10 \cdot 00 = 1000$, but $00 \cdot 10 = 0010$. The order matters.
+- **Power** repeats a word: $(aba)^2 = abaaba$, and $w^0 = \varepsilon$ for every $w$.
+- **Mirror** $w^R$ reads the word backwards: $(abbc)^R = cbba$.
+
+A **palindrome** is a word equal to its mirror, like $aba$ or $abba$.
+
+<details><summary>Try it: what are |abba|, |abba|_b, (ab)^3 and the mirror of abba?</summary>
+
+$\lvert abba\rvert = 4$ and $\lvert abba\rvert_b = 2$. $(ab)^3 = ababab$. The mirror of $abba$ is $abba$ itself, so $abba$ is a palindrome.
+
+</details>
+
+### Step 5: prefixes and suffixes
+
+A **prefix** of $w$ is a beginning of $w$: $u$ is a prefix if $w = uv$ for some word $v$. A **suffix** is an end: $w = vu$. The course counts $\varepsilon$ and $w$ itself as prefixes, because $v$ may be $\varepsilon$ or $w$.
+
+A prefix is **proper** when $v$ is not empty, so the whole word is left out. The same holds for suffixes. For $w = babb$:
+
+| Kind | Words |
+| --- | --- |
+| Prefixes | $\varepsilon$, b, ba, bab, babb |
+| Proper prefixes | $\varepsilon$, b, ba, bab |
+| Suffixes | $\varepsilon$, b, bb, abb, babb |
+| Proper suffixes | $\varepsilon$, b, bb, abb |
+
+A word of length $n$ has $n + 1$ prefixes: one for each length from 0 to $n$. Here $babb$ has 4 letters and 5 prefixes.
+
+<details><summary>Try it: list the prefixes of abc. How many are proper?</summary>
+
+$\varepsilon$, $a$, $ab$, $abc$: four prefixes, since $\lvert abc\rvert = 3$. Three are proper: all of them except $abc$.
+
+</details>
+
+### Step 6: a language is a set of words
+
+A **language** is any set of words over one alphabet. It can be finite or infinite.
+
+- $\{aa, ab, ba, bb\}$: all the words of length 2 over $\{a, b\}$.
+- $\{a^n \mid n > 0\}$: $a$, $aa$, $aaa$, and so on.
+- $\emptyset$: the empty language, with no word.
+- $\{\varepsilon\}$: a language with exactly one word, the empty word. It is **not** the same as $\emptyset$.
+
+Think of a language as a club. The alphabet gives the people who could join. The language lists who is actually in.
+
+<details><summary>Try it: how many words do the languages ∅ and {ε} have?</summary>
+
+$\emptyset$ has none. $\{\varepsilon\}$ has one, the empty word. An empty bag and a bag holding one empty envelope are different.
+
+</details>
+
+### Step 7: building new languages
+
+Languages are sets, so union, intersection and complement work as in Step 2. The course writes the union with $+$: $L_1 + L_2 = L_1 \cup L_2$. Three new tools glue words:
+
+1. **Product** $L_1 . L_2$: glue a word of $L_1$, then a word of $L_2$, in every possible way.
+2. **Power** $L^n$: the product of $n$ copies of $L$, with $L^0 = \{\varepsilon\}$.
+3. **Star** $L^*$: glue any number of words of $L$, even zero. So $L^* = L^0 \cup L^1 \cup L^2 \cup \dots$ always holds $\varepsilon$. The **positive closure** $L^+$ starts at $L^1$.
+
+**Worked example.** $L_1 = \{00, 11, 01\}$ and $L_2 = \{01, 10\}$.
+
+1. Pair each word of $L_1$ with each word of $L_2$: 3 times 2 gives 6 pairs.
+2. $00 . 01 = 0001$, $00 . 10 = 0010$, $11 . 01 = 1101$, $11 . 10 = 1110$, $01 . 01 = 0101$, $01 . 10 = 0110$.
+3. So $L_1 . L_2 = \{0001, 0010, 1101, 1110, 0101, 0110\}$. Also $L_1 + L_2 = \{00, 11, 01, 10\}$ and $L_1 \cap L_2 = \{01\}$.
+
+<details><summary>Try it: is the product of languages commutative?</summary>
+
+No. For example $\{a\}.\{b\} = \{ab\}$ but $\{b\}.\{a\} = \{ba\}$. The left word always comes first.
+
+</details>
 
 ### Exam recipe: compute a product, a power or a star
 
@@ -294,7 +359,7 @@ Q: $\emptyset$ versus $\{\varepsilon\}$?
 A: $\emptyset$ has no word. $\{\varepsilon\}$ has exactly one word, the empty word.
 
 Q: Proper prefixes of $babb$?
-A: b, ba, bab (every prefix except the whole word).
+A: $\varepsilon$, b, ba, bab (every prefix except the whole word; the course counts $\varepsilon$).
 
 Q: What is $\emptyset^*$?
 A: $\{\varepsilon\}$, because $L^0 = \{\varepsilon\}$ is always in the star.
@@ -348,7 +413,9 @@ A: $aaa$, $aba$, $bab$, $bbb$.
 2. Find the prefixes, suffixes and mirror of $w = abc$.
    <details><summary>Solution</summary>
 
-   Prefixes: a, ab, abc. Suffixes: c, bc, abc. Mirror: $cba$.
+   Prefixes: $\varepsilon$, a, ab, abc. Suffixes: $\varepsilon$, c, bc, abc. Mirror: $cba$.
+
+   A word of length 3 has 4 prefixes. Do not forget $\varepsilon$ and the word itself.
 
    </details>
 3. Let $L = \{a, bb\}$. List the words of $L^*$ of length at most 4.
@@ -385,5 +452,33 @@ A: $aaa$, $aba$, $bab$, $bbb$.
    $L = \{w \in \{a, b\}^* \mid \lvert w\rvert_a = \lvert w\rvert_b\}$.
 
    Four words: $\varepsilon$, $ab$, $ba$, $aabb$. Note that $\varepsilon$ belongs to $L$: it has zero $a$ and zero $b$.
+
+   </details>
+7. (Chapter 2 slides, exercise 4.) Take three alphabets. $\Sigma_1 = \{a, b, \dots, z\}$. $\Sigma_2 = \{no, tu, me, ta, ne, lo, am\}$. $\Sigma_3 = \{coop, op, opera, ion, creat\}$. A symbol can be several letters long. The words are $w_1 = ali$, $w_2 = bali$, $w_3 = creation$, $w_4 = taam$, $w_5 = cooperation$, $w_6 = operation$.
+   (a) Over which alphabets is each word defined? (b) Give the length of each word. (c) What must be added to $\Sigma_3$ so that $w_5$ and $w_6$ are defined? (d) Show that $ali$ is a suffix of $w_2$ over $\Sigma_1$. (e) Show that $ta$ is a prefix of $w_4$ over $\Sigma_1$ and over $\Sigma_2$.
+   <details><summary>Solution</summary>
+
+   (a) Every word is written with letters, so all six are defined over $\Sigma_1$. A word is defined over $\Sigma_2$ or $\Sigma_3$ only if it cuts into symbols of that alphabet.
+
+   - $w_4 = ta \cdot am$, so $w_4$ is also defined over $\Sigma_2$. The others are not: $ali$, $bali$ and the rest do not start with a symbol of $\Sigma_2$.
+   - $w_3 = creat \cdot ion$, so $w_3$ is also defined over $\Sigma_3$.
+   - $w_5$ and $w_6$ are not defined over $\Sigma_3$. After $coop$ or $op$, the rest $eration$ starts with no symbol. After $opera$, the rest $tion$ starts with no symbol either.
+
+   (b) The length counts symbols, so it depends on the alphabet.
+
+   | Word | Over $\Sigma_1$ | Other alphabet |
+   | --- | --- | --- |
+   | $ali$ | 3 | none |
+   | $bali$ | 4 | none |
+   | $creation$ | 8 | 2 over $\Sigma_3$ |
+   | $taam$ | 4 | 2 over $\Sigma_2$ |
+   | $cooperation$ | 11 | none |
+   | $operation$ | 9 | none |
+
+   (c) Add the symbol $erat$. Then $w_5 = coop \cdot erat \cdot ion$ and $w_6 = op \cdot erat \cdot ion$, both of length 3. Other answers work too, such as adding $co$ and $tion$.
+
+   (d) $w_2 = b \cdot ali$ and $b \in \Sigma_1^*$. So $ali$ is a suffix of $w_2$. It is even a proper suffix, since $b$ is not empty.
+
+   (e) Over $\Sigma_1$: $taam = ta \cdot am$, with $ta = t \cdot a$ two letters. Over $\Sigma_2$: $taam = ta \cdot am$, where $ta$ is one symbol. In both cases $ta$ starts $w_4$, so it is a prefix.
 
    </details>

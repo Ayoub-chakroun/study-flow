@@ -23,7 +23,9 @@ Un **ensemble** est une collection d'objets sans répétition. Il y a trois faç
 | Compréhension | Donner une propriété | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ |
 | Induction | Éléments de base plus une règle | $\mathbb{N} = \{0;\ x \in \mathbb{N} \Rightarrow x + 1 \in \mathbb{N}\}$ |
 
-Prenons $A = \{a, b\}$, $B = \{a, c\}$ et $\Omega = \{a, b, c\}$. Alors $A \cap B = \{a\}$, $A - B = \{b\}$ et $\overline{A} = \{c\}$. Aussi $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. L'**ensemble des parties** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ est l'ensemble de tous les sous-ensembles.
+Prenons $A = \{a, b\}$, $B = \{a, c\}$ et $\Omega = \{a, b, c\}$. Alors $A \cup B = \{a, b, c\}$, $A \cap B = \{a\}$, $A - B = \{b\}$ et $\overline{A} = \{c\}$.
+
+Aussi $A \times B = \{(a,a), (a,c), (b,a), (b,c)\}$. L'**ensemble des parties** $2^A = \{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ est l'ensemble de tous les sous-ensembles.
 
 Cardinalité : $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ et $\text{card}(2^A) = 2^{\text{card}(A)}$. Les langages peuvent se définir des trois mêmes façons.
 
@@ -37,7 +39,9 @@ Cardinalité : $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$ e
 | Puissance $w^n$ | $w$ répété $n$ fois, $w^0 = \varepsilon$ | $w^2 = abbabb$ |
 | Miroir $w^R$ | Mot inversé | $bba$ |
 
-Un mot $u$ est un **préfixe** de $w$ si $w = uv$, et un **suffixe** si $w = vu$. Un préfixe ou suffixe est **propre** si $v$ n'est pas vide. Un **palindrome** vérifie $w^R = w$.
+Un mot $u$ est un **préfixe** de $w$ si $w = uv$, et un **suffixe** si $w = vu$. Un préfixe ou suffixe est **propre** si $v$ n'est pas vide. Donc $\varepsilon$ et $w$ sont toujours des préfixes de $w$, et $\varepsilon$ en est un propre. Pour $babb$, les préfixes propres sont $\varepsilon$, $b$, $ba$, $bab$.
+
+Un **palindrome** vérifie $w^R = w$.
 
 ### Opérations sur les langages
 
@@ -98,88 +102,149 @@ Trois : $aa$, $aaa$ et $aaaa$. $a.aa$ et $aa.a$ donnent tous deux $aaa$, donc le
 - Prendre $\text{card}(L_1 . L_2) = \text{card}(L_1) \times \text{card}(L_2)$ à chaque fois. Deux couples peuvent donner le même mot.
 - Écrire $\emptyset^* = \emptyset$. En fait $\emptyset^* = \{\varepsilon\}$.
 
-## Learn (beginner)
-
-### Pourquoi étudier les langages ?
-
-Les compilateurs lisent ton programme. Ils doivent décider : ce texte est-il un programme valide ? Pour répondre, il faut une façon précise de décrire des ensembles de textes valides. C'est ce que nous donne la théorie des langages.
-
-Elle ne s'intéresse qu'à la **forme** du texte. « if x then y » est valide à cause de sa forme, pas parce qu'il a un sens.
-
-### L'alphabet : les symboles autorisés
-
-Un **alphabet** est un ensemble fini de symboles. C'est comme les touches d'un clavier.
-
-- Alphabet binaire : $\{0, 1\}$.
-- Des lettres : $\{a, b, c\}$.
-- Un alphabet de programmation peut même utiliser des mots entiers : $\{if, then, else, a, b\}$.
-
-### Un mot : une rangée de symboles
-
-Un **mot** est une rangée finie de symboles de l'alphabet. Avec $\{a,b,c\}$, les rangées $abbac$ et $ba$ sont des mots.
-
-Il existe un mot spécial, le **mot vide** $\varepsilon$. Il n'a aucun symbole, comme une ligne vide.
-
-$X^*$ est l'ensemble de tous les mots qu'on peut construire, y compris $\varepsilon$. Il est infini. $X^+$ est le même sans $\varepsilon$.
-
-### Jouer avec les mots
-
-- La **longueur** compte les symboles : $\lvert abbac\rvert = 5$, $\lvert \varepsilon\rvert = 0$.
-- Les **occurrences** : $\lvert ababac\rvert_a = 3$.
-- La **concaténation** colle deux mots : $10 \cdot 00 = 1000$. Mais $00 \cdot 10 = 0010$. L'ordre compte.
-- La **puissance** : $(aba)^2 = abaaba$ et $w^0 = \varepsilon$.
-- Le **miroir** : $(abbc)^R = cbba$. Un **palindrome** est égal à son miroir, comme $aba$.
-
-Pour $w = babb$ :
-
-| Type | Mots |
-| --- | --- |
-| Préfixes | b, ba, bab, babb |
-| Suffixes | b, bb, abb, babb |
-| Préfixes propres | b, ba, bab |
-| Suffixes propres | b, bb, abb |
-
-Un préfixe est le début du mot. Un suffixe est la fin. « Propre » veut dire : pas le mot entier.
-
-### Un langage : un ensemble de mots
-
-Un **langage** est simplement un ensemble de mots sur un alphabet. Il peut être petit ou infini.
-
-- $\{aa, ab, ba, bb\}$ : tous les mots de longueur 2 sur $\{a,b\}$.
-- $\{a^n \mid n > 0\}$ : $a, aa, aaa, \dots$
-- $\emptyset$ : le langage vide, sans aucun mot.
-- $\{\varepsilon\}$ : un langage avec exactement un mot, le mot vide. Ce n'est **pas** la même chose que $\emptyset$.
-
-Pense à un langage comme à un club. L'alphabet donne les membres possibles. Le langage liste ceux qui sont vraiment dedans.
-
-### Construire de nouveaux langages
-
-Les langages sont des ensembles, donc on peut prendre des unions et des intersections. Deux nouveaux outils existent :
-
-1. Le **produit** $L_1 . L_2$ : prendre un mot du premier et y coller un mot du second, de toutes les façons possibles.
-2. L'**étoile de Kleene** $L^*$ : coller ensemble un nombre quelconque de mots de $L$, même zéro.
-
-**Exemple corrigé.** $L_1 = \{00, 11, 01\}$, $L_2 = \{01, 10\}$.
-
-1. Associer chaque mot de $L_1$ à chaque mot de $L_2$.
-2. $00 . 01 = 0001$, $00 . 10 = 0010$, $11 . 01 = 1101$, etc.
-3. $L_1 . L_2 = \{0001, 0010, 1101, 1110, 0101, 0110\}$.
-
-<details><summary>Vérifie-toi : le produit de langages est-il commutatif ?</summary>
-
-Non. Par exemple $\{a\}.\{b\} = \{ab\}$ mais $\{b\}.\{a\} = \{ba\}$.
-
-</details>
-
-### Erreurs des étudiants
-
-- Confondre $\varepsilon$ et $\emptyset$.
-- Oublier que la concaténation n'est pas commutative.
-- Oublier que $L^*$ contient toujours $\varepsilon$.
-
 ### En une phrase
 
 Un alphabet donne des symboles, un mot en est une rangée finie, et un langage est un ensemble de mots. Les langages se combinent par union, produit et étoile.
+
+## Learn (beginner)
+
+### Ce que tu sauras faire
+
+- Calculer l'union, l'intersection, la différence, le complémentaire, le produit et l'ensemble des parties de deux petits ensembles.
+- Donner la longueur, les préfixes, les suffixes et le miroir d'un mot.
+- Calculer le produit, la puissance et l'étoile de petits langages.
+- Prouver qu'un mot est dans $L^*$, ou qu'il n'y est pas.
+
+### Étape 1 : les ensembles
+
+Un **ensemble** est une collection d'objets sans répétition, comme un sac d'autocollants tous différents. Si $x$ est dans l'ensemble $A$, on écrit $x \in A$. L'**ensemble vide** $\emptyset$ ne contient rien.
+
+Il y a trois façons d'écrire un ensemble :
+
+| Façon | Comment | Exemple |
+| --- | --- | --- |
+| Extension | Lister chaque élément | $\{0, 1, 2, 3, 4\}$ |
+| Compréhension | Donner une propriété, $\{x \mid P(x)\}$ | $\{n \in \mathbb{N} \mid n \% 2 = 0\}$, les nombres pairs |
+| Induction | Donner les premiers éléments et une règle qui en fabrique d'autres | $0 \in \mathbb{N}$, et si $x \in \mathbb{N}$ alors $x + 1 \in \mathbb{N}$ |
+
+La barre $\mid$ se lit « tel que ». Donc $\{n \in \mathbb{N} \mid n \% 2 = 0\}$ se lit « les nombres $n$ tels que $n$ divisé par 2 donne un reste 0 ».
+
+<details><summary>Essaie : écris l'ensemble {0, 2, 4, 6, ...} par compréhension.</summary>
+
+$\{n \in \mathbb{N} \mid n \% 2 = 0\}$. Lister chaque élément est impossible ici, car l'ensemble est infini. Une propriété les décrit tous d'un coup.
+
+</details>
+
+### Étape 2 : les opérations sur les ensembles
+
+Prends $A = \{a, b\}$ et $B = \{a, c\}$, dans l'**univers** $\Omega = \{a, b, c\}$, l'ensemble de tout ce dont on parle.
+
+| Opération | Sens | Résultat |
+| --- | --- | --- |
+| Union $A \cup B$ | dans $A$ ou dans $B$ | $\{a, b, c\}$ |
+| Intersection $A \cap B$ | dans $A$ et dans $B$ | $\{a\}$ |
+| Différence $A - B$ | dans $A$ mais pas dans $B$ | $\{b\}$ |
+| Complémentaire $\overline{A}$ | dans $\Omega$ mais pas dans $A$ | $\{c\}$ |
+| Produit $A \times B$ | chaque couple (un de $A$, un de $B$) | $\{(a,a), (a,c), (b,a), (b,c)\}$ |
+| Ensemble des parties $2^A$ | chaque sous-ensemble de $A$ | $\{\emptyset, \{a\}, \{b\}, \{a, b\}\}$ |
+
+La **cardinalité** $\text{card}(A)$ est le nombre d'éléments. Deux règles découlent du tableau : $\text{card}(A \times B) = \text{card}(A) \cdot \text{card}(B)$, ici $2 \times 2 = 4$. Et $\text{card}(2^A) = 2^{\text{card}(A)}$, ici $2^2 = 4$, car chaque élément est dans un sous-ensemble ou pas.
+
+<details><summary>Essaie : combien de sous-ensembles a {a, b, c} ? Liste-les.</summary>
+
+$2^3 = 8$ : $\emptyset$, $\{a\}$, $\{b\}$, $\{c\}$, $\{a, b\}$, $\{a, c\}$, $\{b, c\}$, $\{a, b, c\}$. N'oublie ni $\emptyset$ ni l'ensemble entier.
+
+</details>
+
+### Étape 3 : l'alphabet et les mots
+
+Un **alphabet** est un ensemble fini de symboles. C'est comme les touches d'un clavier : $\{0, 1\}$, ou $\{a, b, c\}$. Un symbole peut même être un mot entier, comme dans $\{if, then, else, a, b\}$.
+
+Un **mot** est une rangée finie de symboles de l'alphabet. Avec $\{a, b, c\}$, $abbac$ et $ba$ sont des mots. Le **mot vide** $\varepsilon$ n'a aucun symbole, comme une ligne vide.
+
+$X^*$ est l'ensemble de tous les mots sur l'alphabet $X$, y compris $\varepsilon$. Il est infini. $X^+$ est le même ensemble sans $\varepsilon$.
+
+Compter les mots : sur un alphabet de $k$ symboles, chaque position d'un mot de longueur $n$ a $k$ choix. Il y a donc $k^n$ mots de longueur $n$.
+
+<details><summary>Essaie : combien de mots de longueur 2 y a-t-il sur {a, b} ? Liste-les.</summary>
+
+$2^2 = 4$ : $aa$, $ab$, $ba$, $bb$. La première position a 2 choix, la deuxième aussi.
+
+</details>
+
+### Étape 4 : mesurer et coller des mots
+
+- La **longueur** $\lvert w\rvert$ compte les symboles : $\lvert abbac\rvert = 5$ et $\lvert \varepsilon\rvert = 0$.
+- Les **occurrences** $\lvert w\rvert_a$ comptent un symbole : $\lvert ababac\rvert_a = 3$.
+- La **concaténation** colle deux mots : $10 \cdot 00 = 1000$, mais $00 \cdot 10 = 0010$. L'ordre compte.
+- La **puissance** répète un mot : $(aba)^2 = abaaba$, et $w^0 = \varepsilon$ pour tout $w$.
+- Le **miroir** $w^R$ lit le mot à l'envers : $(abbc)^R = cbba$.
+
+Un **palindrome** est un mot égal à son miroir, comme $aba$ ou $abba$.
+
+<details><summary>Essaie : que valent |abba|, |abba|_b, (ab)^3 et le miroir de abba ?</summary>
+
+$\lvert abba\rvert = 4$ et $\lvert abba\rvert_b = 2$. $(ab)^3 = ababab$. Le miroir de $abba$ est $abba$ lui-même, donc $abba$ est un palindrome.
+
+</details>
+
+### Étape 5 : préfixes et suffixes
+
+Un **préfixe** de $w$ est un début de $w$ : $u$ est un préfixe si $w = uv$ pour un mot $v$. Un **suffixe** est une fin : $w = vu$. Le cours compte $\varepsilon$ et $w$ lui-même comme préfixes, car $v$ peut être $\varepsilon$ ou $w$.
+
+Un préfixe est **propre** quand $v$ n'est pas vide : on enlève donc le mot entier. C'est pareil pour les suffixes. Pour $w = babb$ :
+
+| Sorte | Mots |
+| --- | --- |
+| Préfixes | $\varepsilon$, b, ba, bab, babb |
+| Préfixes propres | $\varepsilon$, b, ba, bab |
+| Suffixes | $\varepsilon$, b, bb, abb, babb |
+| Suffixes propres | $\varepsilon$, b, bb, abb |
+
+Un mot de longueur $n$ a $n + 1$ préfixes : un pour chaque longueur de 0 à $n$. Ici $babb$ a 4 lettres et 5 préfixes.
+
+<details><summary>Essaie : liste les préfixes de abc. Combien sont propres ?</summary>
+
+$\varepsilon$, $a$, $ab$, $abc$ : quatre préfixes, car $\lvert abc\rvert = 3$. Trois sont propres : tous sauf $abc$.
+
+</details>
+
+### Étape 6 : un langage est un ensemble de mots
+
+Un **langage** est un ensemble quelconque de mots sur un même alphabet. Il peut être fini ou infini.
+
+- $\{aa, ab, ba, bb\}$ : tous les mots de longueur 2 sur $\{a, b\}$.
+- $\{a^n \mid n > 0\}$ : $a$, $aa$, $aaa$, et ainsi de suite.
+- $\emptyset$ : le langage vide, sans aucun mot.
+- $\{\varepsilon\}$ : un langage avec exactement un mot, le mot vide. Ce n'est **pas** la même chose que $\emptyset$.
+
+Vois un langage comme un club. L'alphabet donne les personnes qui pourraient entrer. Le langage dit qui est vraiment dedans.
+
+<details><summary>Essaie : combien de mots ont les langages ∅ et {ε} ?</summary>
+
+$\emptyset$ n'en a aucun. $\{\varepsilon\}$ en a un, le mot vide. Un sac vide et un sac qui contient une enveloppe vide sont différents.
+
+</details>
+
+### Étape 7 : construire de nouveaux langages
+
+Les langages sont des ensembles, donc l'union, l'intersection et le complémentaire marchent comme à l'étape 2. Le cours écrit l'union avec $+$ : $L_1 + L_2 = L_1 \cup L_2$. Trois nouveaux outils collent des mots :
+
+1. **Produit** $L_1 . L_2$ : coller un mot de $L_1$, puis un mot de $L_2$, de toutes les façons possibles.
+2. **Puissance** $L^n$ : le produit de $n$ copies de $L$, avec $L^0 = \{\varepsilon\}$.
+3. **Étoile** $L^*$ : coller un nombre quelconque de mots de $L$, même zéro. Donc $L^* = L^0 \cup L^1 \cup L^2 \cup \dots$ contient toujours $\varepsilon$. La **fermeture positive** $L^+$ commence à $L^1$.
+
+**Exemple résolu.** $L_1 = \{00, 11, 01\}$ et $L_2 = \{01, 10\}$.
+
+1. Associe chaque mot de $L_1$ à chaque mot de $L_2$ : 3 fois 2 donne 6 couples.
+2. $00 . 01 = 0001$, $00 . 10 = 0010$, $11 . 01 = 1101$, $11 . 10 = 1110$, $01 . 01 = 0101$, $01 . 10 = 0110$.
+3. Donc $L_1 . L_2 = \{0001, 0010, 1101, 1110, 0101, 0110\}$. Aussi $L_1 + L_2 = \{00, 11, 01, 10\}$ et $L_1 \cap L_2 = \{01\}$.
+
+<details><summary>Essaie : le produit de langages est-il commutatif ?</summary>
+
+Non. Par exemple $\{a\}.\{b\} = \{ab\}$ mais $\{b\}.\{a\} = \{ba\}$. Le mot de gauche vient toujours en premier.
+
+</details>
 
 ### Méthode pour l'examen : calculer un produit, une puissance ou une étoile
 
@@ -289,7 +354,7 @@ Q: $\emptyset$ ou $\{\varepsilon\}$ ?
 A: $\emptyset$ n'a aucun mot. $\{\varepsilon\}$ a exactement un mot, le mot vide.
 
 Q: Préfixes propres de $babb$ ?
-A: b, ba, bab (tous les préfixes sauf le mot entier).
+A: $\varepsilon$, b, ba, bab (tous les préfixes sauf le mot entier ; le cours compte $\varepsilon$).
 
 Q: Que vaut $\emptyset^*$ ?
 A: $\{\varepsilon\}$, car $L^0 = \{\varepsilon\}$ est toujours dans l'étoile.
@@ -343,7 +408,9 @@ A: $aaa$, $aba$, $bab$, $bbb$.
 2. Trouve les préfixes, suffixes et le miroir de $w = abc$.
    <details><summary>Solution</summary>
 
-   Préfixes : a, ab, abc. Suffixes : c, bc, abc. Miroir : $cba$.
+   Préfixes : $\varepsilon$, a, ab, abc. Suffixes : $\varepsilon$, c, bc, abc. Miroir : $cba$.
+
+   Un mot de longueur 3 a 4 préfixes. N'oublie ni $\varepsilon$ ni le mot lui-même.
 
    </details>
 3. Soit $L = \{a, bb\}$. Liste les mots de $L^*$ de longueur au plus 4.
@@ -380,5 +447,33 @@ A: $aaa$, $aba$, $bab$, $bbb$.
    $L = \{w \in \{a, b\}^* \mid \lvert w\rvert_a = \lvert w\rvert_b\}$.
 
    Quatre mots : $\varepsilon$, $ab$, $ba$, $aabb$. Note que $\varepsilon$ appartient à $L$ : il a zéro $a$ et zéro $b$.
+
+   </details>
+7. (Diapos du chapitre 2, exercice 4.) Prends trois alphabets. $\Sigma_1 = \{a, b, \dots, z\}$. $\Sigma_2 = \{no, tu, me, ta, ne, lo, am\}$. $\Sigma_3 = \{coop, op, opera, ion, creat\}$. Un symbole peut faire plusieurs lettres. Les mots sont $w_1 = ali$, $w_2 = bali$, $w_3 = creation$, $w_4 = taam$, $w_5 = cooperation$, $w_6 = operation$.
+   (a) Sur quels alphabets chaque mot est-il défini ? (b) Donne la longueur de chaque mot. (c) Que faut-il ajouter à $\Sigma_3$ pour que $w_5$ et $w_6$ soient définis ? (d) Montre que $ali$ est un suffixe de $w_2$ sur $\Sigma_1$. (e) Montre que $ta$ est un préfixe de $w_4$ sur $\Sigma_1$ et sur $\Sigma_2$.
+   <details><summary>Solution</summary>
+
+   (a) Chaque mot s'écrit avec des lettres, donc les six sont définis sur $\Sigma_1$. Un mot est défini sur $\Sigma_2$ ou $\Sigma_3$ seulement s'il se découpe en symboles de cet alphabet.
+
+   - $w_4 = ta \cdot am$, donc $w_4$ est aussi défini sur $\Sigma_2$. Les autres non : $ali$, $bali$ et les autres ne commencent par aucun symbole de $\Sigma_2$.
+   - $w_3 = creat \cdot ion$, donc $w_3$ est aussi défini sur $\Sigma_3$.
+   - $w_5$ et $w_6$ ne sont pas définis sur $\Sigma_3$. Après $coop$ ou $op$, le reste $eration$ ne commence par aucun symbole. Après $opera$, le reste $tion$ non plus.
+
+   (b) La longueur compte les symboles, donc elle dépend de l'alphabet.
+
+   | Mot | Sur $\Sigma_1$ | Autre alphabet |
+   | --- | --- | --- |
+   | $ali$ | 3 | aucun |
+   | $bali$ | 4 | aucun |
+   | $creation$ | 8 | 2 sur $\Sigma_3$ |
+   | $taam$ | 4 | 2 sur $\Sigma_2$ |
+   | $cooperation$ | 11 | aucun |
+   | $operation$ | 9 | aucun |
+
+   (c) Ajoute le symbole $erat$. Alors $w_5 = coop \cdot erat \cdot ion$ et $w_6 = op \cdot erat \cdot ion$, tous deux de longueur 3. D'autres réponses marchent aussi, comme ajouter $co$ et $tion$.
+
+   (d) $w_2 = b \cdot ali$ et $b \in \Sigma_1^*$. Donc $ali$ est un suffixe de $w_2$. C'est même un suffixe propre, car $b$ n'est pas vide.
+
+   (e) Sur $\Sigma_1$ : $taam = ta \cdot am$, avec $ta = t \cdot a$ deux lettres. Sur $\Sigma_2$ : $taam = ta \cdot am$, où $ta$ est un seul symbole. Dans les deux cas $ta$ commence $w_4$, donc c'est un préfixe.
 
    </details>
