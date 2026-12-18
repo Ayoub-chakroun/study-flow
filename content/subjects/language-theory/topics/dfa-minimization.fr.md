@@ -107,7 +107,7 @@ Oui. Ils sont tous deux finaux et se comportent de la même façon sur chaque sy
 
 </details>
 
-### Exemple d'examen : un état inaccessible, puis deux tours
+### Exemple d'examen : un état inaccessible, puis deux itérations
 
 **Énoncé.** Minimise cet AFD sur $\{a, b\}$. L'état initial est 0 et les états finaux sont $\{3, 4\}$. Justifie chaque étape.
 
@@ -122,9 +122,9 @@ Oui. Ils sont tous deux finaux et se comportent de la même façon sur chaque sy
 
 **Étape 0, états accessibles.** Depuis 0 on atteint 1 et 2. Depuis 1 on atteint 3, et depuis 2 on atteint 4. Aucune flèche n'entre dans 5, donc 5 est inaccessible et on le supprime.
 
-**Tour 0.** $F = \{3, 4\}$ et $N = \{0, 1, 2\}$. Un état final et un état non final ne fusionnent jamais, car $\varepsilon$ n'est accepté que depuis l'un des deux.
+**Départ.** $F = \{3, 4\}$ et $N = \{0, 1, 2\}$. Un état final et un état non final ne fusionnent jamais, car $\varepsilon$ n'est accepté que depuis l'un des deux.
 
-**Tour 1.** On écrit la classe de chaque transition.
+**1re itération.** On écrit la classe de chaque transition.
 
 | État | classe sur a | classe sur b |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Oui. Ils sont tous deux finaux et se comportent de la même façon sur chaque sy
 
 Dans $F$, les états 3 et 4 donnent le même couple $(N, F)$, donc $F$ reste. Dans $N$, l'état 0 donne $(N, N)$ mais 1 et 2 donnent $(N, F)$. On coupe $N$ en $P = \{0\}$ et $Q = \{1, 2\}$.
 
-**Tour 2.** L'état 1 va vers $(Q, F)$ et l'état 2 vers $(Q, F)$. Les états 3 et 4 vont tous deux vers $(Q, F)$. Aucune classe ne se coupe, on s'arrête.
+**2e itération.** L'état 1 va vers $(Q, F)$ et l'état 2 vers $(Q, F)$. Les états 3 et 4 vont tous deux vers $(Q, F)$. Aucune classe ne se coupe, on s'arrête.
 
 | État | a | b |
 | --- | --- | --- |
@@ -377,7 +377,7 @@ $A \xrightarrow{b} C \xrightarrow{b} B \xrightarrow{b} A$. Il finit en $A$, qui 
 
 1. Vérifie que la table est complète. Si une case est vide, ajoute un état poubelle et remplis les trous avec lui.
 2. Barre les états que tu ne peux pas atteindre depuis le départ, et dis pourquoi.
-3. 1re itération : une classe d'états finaux, une classe pour les autres.
+3. Départ : une classe d'états finaux, une classe pour les autres.
 4. Pour chaque état, écris la classe de sa transition sur chaque lettre, comme $2 \in A$.
 5. Éclate une classe quand ses états donnent des réponses différentes. Reprends l'étape 4 avec les nouvelles classes.
 6. Arrête quand une itération ne coupe rien. Chaque classe est un état de la nouvelle table.
@@ -410,13 +410,13 @@ final 3
 
 **Étape 2, états accessibles.** Depuis 1 on atteint 2 et P. Depuis 2 on atteint 3. Tous les états sont accessibles, on les garde tous.
 
-**1re itération.** Finaux : $F = \{3\}$. Autres : $N = \{1, 2, P\}$.
+**Départ.** Finaux : $F = \{3\}$. Autres : $N = \{1, 2, P\}$.
 
-**2e itération.** L'état 1 va vers $(N, N)$. L'état 2 va vers $(N, F)$. L'état P va vers $(N, N)$. L'état 2 n'est pas d'accord, donc on coupe : $\{1, P\}$ et $\{2\}$.
+**1re itération.** L'état 1 va vers $(N, N)$. L'état 2 va vers $(N, F)$. L'état P va vers $(N, N)$. L'état 2 n'est pas d'accord, donc on coupe : $\{1, P\}$ et $\{2\}$.
 
-**3e itération.** Sur $a$, l'état 1 va en 2, qui est dans $\{2\}$. Sur $a$, l'état P va en P, qui est dans $\{1, P\}$. Ils ne sont pas d'accord, donc on coupe : $\{1\}$ et $\{P\}$.
+**2e itération.** Sur $a$, l'état 1 va en 2, qui est dans $\{2\}$. Sur $a$, l'état P va en P, qui est dans $\{1, P\}$. Ils ne sont pas d'accord, donc on coupe : $\{1\}$ et $\{P\}$.
 
-**4e itération.** Chaque classe a un seul état, donc rien ne peut se couper. On s'arrête.
+**3e itération.** Chaque classe a un seul état, donc rien ne peut se couper. On s'arrête.
 
 **Réponse.** L'AFD complet, avec sa poubelle, est déjà minimal : 4 états. C'est une réponse correcte. Écris-la avec la raison : aucun couple d'états ne se comporte pareil. Le langage est $(ab)^+$, donc $ab$ et $abab$ sont acceptés, alors que $a$ et $aba$ ne le sont pas.
 
@@ -466,7 +466,7 @@ Q: Comment prouver que deux états ne sont pas équivalents ?
 A: Donner un mot qui mène à un état final depuis l'un et à un état non final depuis l'autre.
 
 Q: Après un tour, chaque classe a un seul état. Que conclure ?
-A: L'AFD est déjà minimal. L'écrire, avec les tours qui le montrent.
+A: L'AFD est déjà minimal. L'écrire, avec les itérations qui le montrent.
 
 Q: AFD minimal des mots de longueur au moins 2 qui finissent par $b$ ?
 A: 3 états. P (départ) va vers Q sur a et b. Depuis Q et depuis l'état final F, a va vers Q et b va vers F.
@@ -510,11 +510,11 @@ A: $A=\{1,2\}$ initial et final : $a \to A$, $b \to C$. $B=\{3,6\}$ : $a \to B$,
 
    Départ : $A = \{2, 3\}$ et $B = \{0, 1\}$.
 
-   Les états 2 et 3 vont tous deux dans $A$ sur a et sur b. Donc $A$ reste groupée.
+   1re itération : les états 2 et 3 vont tous deux dans $A$ sur a et sur b. Donc $A$ reste groupée. L'état 0 va vers $(B, B)$ et l'état 1 vers $(B, A)$. Ils diffèrent, on coupe : $\{0\}$ et $\{1\}$.
 
-   L'état 0 va vers $(B, B)$ et l'état 1 vers $(B, A)$. Ils diffèrent, on coupe : $\{0\}$ et $\{1\}$.
+   2e itération : les états 2 et 3 vont toujours tous deux dans $\{2, 3\}$ sur a et sur b. Les autres classes ont un seul état. Rien ne se coupe, on s'arrête.
 
-   L'AFD minimal a 3 états : $\{0\}$, $\{1\}$ et $\{2,3\}$. Les états 2 et 3 sont fusionnés.
+   L'AFD minimal a 3 états : $\{0\}$ (initial), $\{1\}$ et $\{2,3\}$ (final). Les états 2 et 3 sont fusionnés. Il reconnaît les mots qui contiennent $ab$.
 
    </details>
 2. Un AFD sur $\{a, b\}$ a les états 0 à 5, l'état initial 0 et les finaux $\{0, 3\}$. Depuis l'état $i$, $a$ et $b$ mènent tous deux à l'état $i + 1$, et l'état 5 revient à 0. Minimise-le et donne le langage.
@@ -522,11 +522,11 @@ A: $A=\{1,2\}$ initial et final : $a \to A$, $b \to C$. $B=\{3,6\}$ : $a \to B$,
 
    Tous les états sont accessibles, car les transitions forment un cycle $0 \to 1 \to \dots \to 5 \to 0$.
 
-   Tour 0 : $F = \{0, 3\}$ et $N = \{1, 2, 4, 5\}$.
+   Départ : $F = \{0, 3\}$ et $N = \{1, 2, 4, 5\}$.
 
-   Tour 1 : les états 1 et 4 vont vers 2 et 5, tous deux dans $N$. Les états 2 et 5 vont vers 3 et 0, tous deux dans $F$. On coupe donc $N$ en $\{1, 4\}$ et $\{2, 5\}$. Les états 0 et 3 vont vers 1 et 4, tous deux dans $N$, donc $F$ reste.
+   1re itération : les états 1 et 4 vont vers 2 et 5, tous deux dans $N$. Les états 2 et 5 vont vers 3 et 0, tous deux dans $F$. On coupe donc $N$ en $\{1, 4\}$ et $\{2, 5\}$. Les états 0 et 3 vont vers 1 et 4, tous deux dans $N$, donc $F$ reste.
 
-   Tour 2 : 0 et 3 vont vers $\{1, 4\}$. 1 et 4 vont vers $\{2, 5\}$. 2 et 5 vont vers $\{0, 3\}$. Rien ne se coupe.
+   2e itération : 0 et 3 vont vers $\{1, 4\}$. 1 et 4 vont vers $\{2, 5\}$. 2 et 5 vont vers $\{0, 3\}$. Rien ne se coupe.
 
    L'AFD minimal a 3 états en cycle : $\{0, 3\} \to \{1, 4\} \to \{2, 5\} \to \{0, 3\}$, sur les deux lettres. Le langage est celui des mots dont la longueur est un multiple de 3.
 
@@ -536,11 +536,11 @@ A: $A=\{1,2\}$ initial et final : $a \to A$, $b \to C$. $B=\{3,6\}$ : $a \to B$,
 
    Accessibles : A atteint B, B atteint C et E, C atteint D. Les cinq états restent.
 
-   Tour 0 : $F = \{C, D\}$ et $N = \{A, B, E\}$.
+   Départ : $F = \{C, D\}$ et $N = \{A, B, E\}$.
 
-   Tour 1 : A va vers $(N, N)$, B vers $(F, N)$, E vers $(N, N)$. On coupe $N$ en $\{A, E\}$ et $\{B\}$. C va vers $(F, F)$ et D vers $(F, F)$, donc $F$ reste.
+   1re itération : A va vers $(N, N)$, B vers $(F, N)$, E vers $(N, N)$. On coupe $N$ en $\{A, E\}$ et $\{B\}$. C va vers $(F, F)$ et D vers $(F, F)$, donc $F$ reste.
 
-   Tour 2 : A et E vont tous deux vers $\{B\}$ sur $a$ et vers $\{A, E\}$ sur $b$. Rien ne se coupe.
+   2e itération : A et E vont tous deux vers $\{B\}$ sur $a$ et vers $\{A, E\}$ sur $b$. Rien ne se coupe.
 
    L'AFD minimal a 3 états : $\{A, E\}$ (départ), $\{B\}$ et $\{C, D\}$ (final). Il reconnaît les mots qui contiennent $aa$.
 

@@ -113,7 +113,7 @@ Yes. They are both final and behave the same on every symbol, so they are equiva
 
 </details>
 
-### Exam example: an unreachable state, then two rounds
+### Exam example: an unreachable state, then two iterations
 
 **Task.** Minimise this DFA over $\{a, b\}$. The initial state is 0 and the final states are $\{3, 4\}$. Justify each step.
 
@@ -128,9 +128,9 @@ Yes. They are both final and behave the same on every symbol, so they are equiva
 
 **Step 0, reachable states.** From 0 we reach 1 and 2. From 1 we reach 3, and from 2 we reach 4. No arrow enters 5, so 5 is unreachable and we delete it.
 
-**Round 0.** $F = \{3, 4\}$ and $N = \{0, 1, 2\}$. A final state and a non-final state can never be merged, because $\varepsilon$ is accepted from one only.
+**Start.** $F = \{3, 4\}$ and $N = \{0, 1, 2\}$. A final state and a non-final state can never be merged, because $\varepsilon$ is accepted from one only.
 
-**Round 1.** Write the class of each move.
+**Iteration 1.** Write the class of each move.
 
 | State | class on a | class on b |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ Yes. They are both final and behave the same on every symbol, so they are equiva
 
 In $F$, states 3 and 4 give the same pair $(N, F)$, so $F$ stays. In $N$, state 0 gives $(N, N)$ but 1 and 2 give $(N, F)$. Split $N$ into $P = \{0\}$ and $Q = \{1, 2\}$.
 
-**Round 2.** State 1 goes to $(Q, F)$ and state 2 goes to $(Q, F)$. States 3 and 4 both go to $(Q, F)$. No class splits, so we stop.
+**Iteration 2.** State 1 goes to $(Q, F)$ and state 2 goes to $(Q, F)$. States 3 and 4 both go to $(Q, F)$. No class splits, so we stop.
 
 | State | a | b |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Remove the unreachable states, split finals from non-finals, then keep splitting
 ### What you will be able to do
 
 - Remove the unreachable states of a DFA, and say why each one goes.
-- Sort the states into classes, round by round, and justify each split.
+- Sort the states into classes, iteration by iteration, and justify each split.
 - Build the table and the drawing of the minimal DFA.
 - Complete a DFA with a sink before you minimise it.
 
@@ -278,7 +278,7 @@ On $a$, all of 3, 4, 5, 6 stay in $B$, so $B$ looks fine. The disagreement only 
 
 A class that is not consistent is cut into smaller classes, one per answer. Here $B$ becomes $B = \{3, 6\}$, which answered $(B, A)$, and $C = \{4, 5\}$, which answered $(B, B)$.
 
-Splitting changes the class names in the table, so check **every** class again. Follow the rounds on the picture.
+Splitting changes the class names in the table, so check **every** class again. Follow the iterations on the picture.
 
 ```graph
 1 at 1 0
@@ -341,7 +341,7 @@ Inside each class, every state gives the same answer. So the algorithm stops wit
 
 <details><summary>Try it: in iteration 2, state 1 goes to 5 on b. Why do we now write C and not B?</summary>
 
-Because 5 moved to the new class $C = \{4, 5\}$ at the split. Each round uses the classes of the round before.
+Because 5 moved to the new class $C = \{4, 5\}$ at the split. Each iteration uses the classes of the iteration before.
 
 </details>
 
@@ -383,7 +383,7 @@ $A \xrightarrow{b} C \xrightarrow{b} B \xrightarrow{b} A$. It ends in $A$, which
 
 1. Check the table is complete. If a cell is empty, add a sink state and fill the holes with it.
 2. Cross out the states you cannot reach from the start, and say why.
-3. Iteration 1: one class of final states, one class of the others.
+3. Start: one class of final states, one class of the others.
 4. For each state, write the class of its move on every letter, like $2 \in A$.
 5. Split a class when its states give different answers. Repeat step 4 with the new classes.
 6. Stop when an iteration splits nothing. Each class is one state of the new table.
@@ -416,13 +416,13 @@ final 3
 
 **Step 2, reachable states.** From 1 we reach 2 and P. From 2 we reach 3. Every state is reachable, so we keep them all.
 
-**Iteration 1.** Finals: $F = \{3\}$. Others: $N = \{1, 2, P\}$.
+**Start.** Finals: $F = \{3\}$. Others: $N = \{1, 2, P\}$.
 
-**Iteration 2.** State 1 goes to $(N, N)$. State 2 goes to $(N, F)$. State P goes to $(N, N)$. State 2 disagrees, so split: $\{1, P\}$ and $\{2\}$.
+**Iteration 1.** State 1 goes to $(N, N)$. State 2 goes to $(N, F)$. State P goes to $(N, N)$. State 2 disagrees, so split: $\{1, P\}$ and $\{2\}$.
 
-**Iteration 3.** On $a$, state 1 goes to 2, which is in $\{2\}$. On $a$, state P goes to P, which is in $\{1, P\}$. They disagree, so split: $\{1\}$ and $\{P\}$.
+**Iteration 2.** On $a$, state 1 goes to 2, which is in $\{2\}$. On $a$, state P goes to P, which is in $\{1, P\}$. They disagree, so split: $\{1\}$ and $\{P\}$.
 
-**Iteration 4.** Every class has one state, so nothing can split. Stop.
+**Iteration 3.** Every class has one state, so nothing can split. Stop.
 
 **Answer.** The complete DFA, with its sink, is already minimal: 4 states. That is a correct answer. Write it with the reason: no two states behave the same. The language is $(ab)^+$, so $ab$ and $abab$ are accepted, while $a$ and $aba$ are not.
 
@@ -472,7 +472,7 @@ Q: How do you prove two states are not equivalent?
 A: Give one word that leads to a final state from one of them and to a non-final state from the other.
 
 Q: After a round, every class has one state. What do you conclude?
-A: The DFA is already minimal. Write that, with the rounds that show it.
+A: The DFA is already minimal. Write that, with the iterations that show it.
 
 Q: Minimal DFA for the words of length at least 2 that end with $b$?
 A: 3 states. P (start) goes to Q on a and b. From Q and from the final state F, a goes to Q and b goes to F.
@@ -516,11 +516,11 @@ A: $A=\{1,2\}$ initial and final: $a \to A$, $b \to C$. $B=\{3,6\}$: $a \to B$, 
 
    Start: $A = \{2, 3\}$ and $B = \{0, 1\}$.
 
-   States 2 and 3 both go to $A$ on a and on b. So $A$ stays together.
+   Iteration 1: states 2 and 3 both go to $A$ on a and on b. So $A$ stays together. State 0 goes to $(B, B)$ and state 1 goes to $(B, A)$. They differ, so split: $\{0\}$ and $\{1\}$.
 
-   State 0 goes to $(B, B)$ and state 1 goes to $(B, A)$. They differ, so split: $\{0\}$ and $\{1\}$.
+   Iteration 2: states 2 and 3 still both go to $\{2, 3\}$ on a and on b. The other classes have one state each. Nothing splits, so stop.
 
-   The minimal DFA has 3 states: $\{0\}$, $\{1\}$ and $\{2,3\}$. States 2 and 3 are merged.
+   The minimal DFA has 3 states: $\{0\}$ (start), $\{1\}$ and $\{2,3\}$ (final). States 2 and 3 are merged. It recognises the words that contain $ab$.
 
    </details>
 2. A DFA over $\{a, b\}$ has states 0 to 5, initial 0 and finals $\{0, 3\}$. From state $i$, both $a$ and $b$ go to state $i + 1$, and state 5 goes back to 0. Minimise it and give the language.
@@ -528,11 +528,11 @@ A: $A=\{1,2\}$ initial and final: $a \to A$, $b \to C$. $B=\{3,6\}$: $a \to B$, 
 
    Every state is reachable, since the moves form a cycle $0 \to 1 \to \dots \to 5 \to 0$.
 
-   Round 0: $F = \{0, 3\}$ and $N = \{1, 2, 4, 5\}$.
+   Start: $F = \{0, 3\}$ and $N = \{1, 2, 4, 5\}$.
 
-   Round 1: states 1 and 4 move to 2 and 5, both in $N$. States 2 and 5 move to 3 and 0, both in $F$. So split $N$ into $\{1, 4\}$ and $\{2, 5\}$. States 0 and 3 move to 1 and 4, both in $N$, so $F$ stays.
+   Iteration 1: states 1 and 4 move to 2 and 5, both in $N$. States 2 and 5 move to 3 and 0, both in $F$. So split $N$ into $\{1, 4\}$ and $\{2, 5\}$. States 0 and 3 move to 1 and 4, both in $N$, so $F$ stays.
 
-   Round 2: 0 and 3 go to $\{1, 4\}$. 1 and 4 go to $\{2, 5\}$. 2 and 5 go to $\{0, 3\}$. Nothing splits.
+   Iteration 2: 0 and 3 go to $\{1, 4\}$. 1 and 4 go to $\{2, 5\}$. 2 and 5 go to $\{0, 3\}$. Nothing splits.
 
    The minimal DFA has 3 states in a cycle: $\{0, 3\} \to \{1, 4\} \to \{2, 5\} \to \{0, 3\}$, on both letters. The language is the words whose length is a multiple of 3.
 
@@ -542,11 +542,11 @@ A: $A=\{1,2\}$ initial and final: $a \to A$, $b \to C$. $B=\{3,6\}$: $a \to B$, 
 
    Reachable: A reaches B, B reaches C and E, C reaches D. All five states stay.
 
-   Round 0: $F = \{C, D\}$ and $N = \{A, B, E\}$.
+   Start: $F = \{C, D\}$ and $N = \{A, B, E\}$.
 
-   Round 1: A goes to $(N, N)$, B goes to $(F, N)$, E goes to $(N, N)$. Split $N$ into $\{A, E\}$ and $\{B\}$. C goes to $(F, F)$ and D goes to $(F, F)$, so $F$ stays.
+   Iteration 1: A goes to $(N, N)$, B goes to $(F, N)$, E goes to $(N, N)$. Split $N$ into $\{A, E\}$ and $\{B\}$. C goes to $(F, F)$ and D goes to $(F, F)$, so $F$ stays.
 
-   Round 2: A and E both go to $\{B\}$ on $a$ and to $\{A, E\}$ on $b$. Nothing splits.
+   Iteration 2: A and E both go to $\{B\}$ on $a$ and to $\{A, E\}$ on $b$. Nothing splits.
 
    The minimal DFA has 3 states: $\{A, E\}$ (start), $\{B\}$ and $\{C, D\}$ (final). It recognises the words that contain $aa$.
 
