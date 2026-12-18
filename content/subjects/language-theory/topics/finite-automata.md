@@ -388,6 +388,46 @@ Test: $abba$ goes $0 \to 1 \to 1 \to 1 \to 2$, accepted. $ab$ stops in 1, which 
 
 One automaton for the union: states 0, 1, 2 and 3 from above, with 2 and 3 final. From the shared start 0, $a$ goes to 1 and $b$ goes to 3. Both arrows come from different letters, so the result is still deterministic.
 
+```graph
+Q0 as "0" at 0 1
+Q1 as "1" at 2 0
+Q2 as "2" at 4 0
+Q3 as "3" at 2 2
+P as "sink" at 4 2
+start Q0
+final Q2 Q3
+Q0 -> Q1 a
+Q0 -> Q3 b
+Q1 -> Q1 b
+Q1 -> Q2 a
+Q2 -> P a,b
+Q3 -> Q3 b
+Q3 -> P a
+P -> P a,b
+step: $abba$ starts in 0.
+focus Q0
+step: $a$: from 0 to 1.
+plain Q0
+done Q0-Q1
+focus Q1
+step: $b$, $b$: the loop keeps the automaton in 1.
+done Q1-Q1
+focus Q1
+step: $a$: from 1 to 2, which is final. $abba$ is **accepted**.
+plain Q1
+done Q1-Q2
+good Q2
+step: $bb$: 0 goes to 3, then the loop stays in 3, which is final. **Accepted**.
+plain Q0-Q1 Q1-Q1 Q1-Q2 Q2 Q1
+done Q0-Q3 Q3-Q3
+good Q3
+step: $abbab$: after $abba$ in 2, one more $b$ goes to the sink, and nothing leaves it. **Rejected**.
+plain Q0-Q3 Q3-Q3 Q3
+done Q2-P
+bad P
+```
+<p class="caption">The union automaton. States 2 and 3 are final, and the sink catches every word that breaks both patterns.</p>
+
 ### Remember this
 
 - Accept only if the last state is final; $\varepsilon$ is accepted when the start is final.

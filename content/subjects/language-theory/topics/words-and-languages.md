@@ -224,6 +224,26 @@ They are not equal: $baa$ is in the first, $aba$ in the second. The product is n
 - $aab$: both words of $L_1$ end with $a$, so every non-empty word of $L_1^*$ ends with $a$. $aab$ ends with $b$, so no.
 - $bba$: in $L_1$, each $b$ is directly followed by $a$. Here the first $b$ is followed by $b$, so no.
 
+```steps
+step: $baa$: a piece of $L_1$ must start the word. $ba$ fits, so cut it off.
+
+| Word | Pieces so far | Left to cut |
+| --- | --- | --- |
+| $baa$ | <mark>$ba$</mark> | $a$ |
+
+step: The rest, $a$, is in $L_1$ too. Nothing is left, so $baa \in L_1^*$.
+
+| Word | Pieces so far | Left to cut |
+| --- | --- | --- |
+| $baa$ | $ba \mid$ <mark>$a$</mark> | $\varepsilon$ |
+
+step: $bba$: a piece starting with $b$ can only be $ba$, but the second letter is $b$. No piece fits, so $bba \notin L_1^*$.
+
+| Word | Pieces so far | Left to cut |
+| --- | --- | --- |
+| $bba$ | none fits <mark>$bb$</mark> | $bba$ |
+```
+
 ### Remember this
 
 - A language is a set: no repeats, order of listing does not matter.

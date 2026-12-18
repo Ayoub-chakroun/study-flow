@@ -362,6 +362,32 @@ No. It only proves that a language is **not** regular. To prove $a^*b^*$ is regu
 
 **Check.** For 3, $1011$ is in and $0110$ is out, because the last 0 has nothing after it. For 4, $001$ is in, and $111$ is out because it has no 0.
 
+```steps
+step: Check answer 3 on $1011$: cut it into blocks of $(1+01)^*$. The first block is $1$.
+
+| Word | Blocks | Left |
+| --- | --- | --- |
+| $1011$ | <mark>$1$</mark> | $011$ |
+
+step: A 0 must start the block $01$. The next letter is 1, so it fits.
+
+| Word | Blocks | Left |
+| --- | --- | --- |
+| $1011$ | $1 \mid$ <mark>$01$</mark> | $1$ |
+
+step: The last $1$ is a block. Nothing is left, so $1011$ is in the language.
+
+| Word | Blocks | Left |
+| --- | --- | --- |
+| $1011$ | $1 \mid 01 \mid$ <mark>$1$</mark> | $\varepsilon$ |
+
+step: Now $0110$: $01$, then $1$, then a lone $0$ with nothing after it. No block fits, so $0110$ is out.
+
+| Word | Blocks | Left |
+| --- | --- | --- |
+| $0110$ | $01 \mid 1 \mid$ | <mark>$0$</mark> |
+```
+
 ### Remember this
 
 - Priority: star, then gluing, then $+$.

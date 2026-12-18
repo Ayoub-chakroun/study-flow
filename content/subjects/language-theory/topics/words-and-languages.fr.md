@@ -219,6 +219,26 @@ Ils ne sont pas égaux : $baa$ est dans le premier, $aba$ dans le second. Le pro
 - $aab$ : les deux mots de $L_1$ finissent par $a$, donc chaque mot non vide de $L_1^*$ finit par $a$. $aab$ finit par $b$, donc non.
 - $bba$ : dans $L_1$, chaque $b$ est suivi directement d'un $a$. Ici le premier $b$ est suivi d'un $b$, donc non.
 
+```steps
+step: $baa$ : un morceau de $L_1$ doit commencer le mot. $ba$ convient, donc on le coupe.
+
+| Mot | Morceaux trouvés | Reste à couper |
+| --- | --- | --- |
+| $baa$ | <mark>$ba$</mark> | $a$ |
+
+step: Le reste, $a$, est aussi dans $L_1$. Il ne reste rien, donc $baa \in L_1^*$.
+
+| Mot | Morceaux trouvés | Reste à couper |
+| --- | --- | --- |
+| $baa$ | $ba \mid$ <mark>$a$</mark> | $\varepsilon$ |
+
+step: $bba$ : un morceau qui commence par $b$ ne peut être que $ba$, mais la deuxième lettre est $b$. Aucun morceau ne convient, donc $bba \notin L_1^*$.
+
+| Mot | Morceaux trouvés | Reste à couper |
+| --- | --- | --- |
+| $bba$ | aucun ne convient <mark>$bb$</mark> | $bba$ |
+```
+
 ### À retenir
 
 - Un langage est un ensemble : pas de répétition, l'ordre de la liste ne compte pas.
