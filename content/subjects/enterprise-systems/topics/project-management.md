@@ -98,6 +98,8 @@ A **project team** is built **specifically** for the project and led by the proj
 5. **Support and handover**: accompany users and transfer the result.
 6. **Review** (bilan): final evaluation.
 
+The slide numbers six steps, with pre-project and programming in one box. The teacher's question-and-answer summary splits that box and lists seven steps. Both come from the teacher, so either count is accepted.
+
 <figure class="fig">
 <svg viewBox="0 0 340 368" role="img" aria-label="The phases of a project">
 <rect class="f-a" x="50" y="4" width="240" height="35" rx="6"/>

@@ -7,7 +7,7 @@ year: 2026
 session: First semester
 duration_min: 90
 lang: fr
-source: ISIMM L2 GLSI, exam 2025/2026 (read from a scan, answers written from the course)
+source: ISIMM L2 GLSI, exam 2025/2026 (read from a scan). No teacher's correction was found. Answers 1, 2, 15 and 16 follow this year's teacher's question-and-answer summary, the others follow the course.
 ---
 
 ## Terms
@@ -34,15 +34,17 @@ topics: [erp-basics]
 
 <details><summary>Solution</summary>
 
-**1.** An ERP (Enterprise Resource Planning, in French PGI) is a package made of several modules that cover the operational management of a company (HR, accounting, CRM, purchases, sales, stock, supply chain) around one single database. It is predefined but configurable.
+*This exam is from last year's course. Answers 1, 2, 15 and 16 follow this year's teacher's question-and-answer summary, so they match what this year's correction expects.*
 
-**2.** Four goals (any four):
+**1.** An ERP (Enterprise Resource Planning, in French PGI, Progiciel de Gestion Intégré) is a group of functional modules linked to one single database. It manages all the operational processes of a company by bringing several management functions into one system: orders, stock, payroll, accounting. The teacher calls it the backbone (colonne vertébrale) of the company.
 
-- centralise all the company's information;
-- avoid double entry and duplicates;
-- give a unified view and cross-department integration;
-- update data in real time;
-- improve transparency, traceability and security.
+**2.** Four goals, taken from the teacher's list of advantages (any four):
+
+- **integrity and uniqueness** of the IS: no redundant information;
+- **consistency**: all users work with the same information;
+- **real-time updates**: a change spreads to the modules concerned;
+- **better coordination** between departments;
+- lower costs, stock control, financial follow-up, centralised security.
 
 **3.** All modules read and write the same database, instead of each application owning its own. Data is entered once, there is no redundancy and no inconsistency between departments. Users see the data according to their access rights.
 
@@ -130,8 +132,18 @@ topics: [erp-architecture]
 
 <details><summary>Solution</summary>
 
-**15.** Odoo is: open source (Community edition), modular, built on three tiers (PostgreSQL database, Odoo application server with ORM, web client in JavaScript), available resident (Community) or hosted (Online), and suited to SMEs with a fast, standard-oriented implementation (OIM).
+**15.** The teacher's summary gives these characteristics (any four):
 
-**16.** An Odoo module is a folder with a manifest (`__manifest__.py`: name, version, dependencies, list of data files), Python `models` that define the data and business logic through the ORM, XML `views` for forms, lists and menus, `security` files for access rights, and optional `data` files. This detail comes from general Odoo practice, since the slides only give the three-component architecture.
+- operational and management data integrated in **one single database**;
+- access to the data through a **web interface**;
+- a **modular** architecture;
+- management of the company's **cross-department processes**;
+- **modules can be added** as the organisation needs them.
+
+You can add that Odoo is open source, founded in 2005 in Belgium by Fabien Pinckaers, and was first called Tiny ERP, then OpenERP.
+
+**16.** In the teacher's words, an Odoo module is a **folder with a predefined structure** that contains Python code, XML files, the data structure, the forms, the reports, the menus, the procedures and the dashboards. Modules can be added or removed easily.
+
+If you have time, you can add the technical side, which comes from general Odoo practice and not from the slides: a manifest file `__manifest__.py` (name, version, dependencies), Python models, XML views and access rights files.
 
 </details>
