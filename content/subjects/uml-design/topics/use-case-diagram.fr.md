@@ -102,7 +102,7 @@ Inclusion. « Doit » veut dire que chaque paiement a besoin du code. La flèche
 
 Deux acteurs qui partagent des cas peuvent avoir un parent commun. L'enfant hérite de tous les liens du parent et ajoute les siens.
 
-Dans le DS 2026, le collaborateur et le gestionnaire de stock doivent tous les deux s'authentifier. Tu peux dessiner un acteur abstrait Utilisateur, dont les deux sont des sortes. La flèche est pleine, à triangle vide, vers le parent.
+Dans la correction de l'examen 2024 sur la vie scolaire, un parent peut faire tout ce que fait un élève, et plus. Le prof dessine donc Parent comme une sorte d'Élève. La flèche est pleine, à triangle vide, vers l'acteur parent (ici Élève).
 
 Utilise-la seulement si elle enlève des traits répétés. Avec deux acteurs et un seul cas commun, des traits simples sont plus clairs.
 
@@ -152,101 +152,86 @@ Voici « Réserver une voiture en ligne » du DS 2025.
 
 **Étape 1 : les acteurs.** Les personnes hors de l'application qui l'utilisent : Collaborateur et Gestionnaire de stock. Les deux déclenchent des cas, donc ils sont principaux. L'annuaire LDAP est un système extérieur appelé par l'application : c'est un acteur secondaire.
 
-**Étape 2 : un parent commun.** Le collaborateur et le gestionnaire s'authentifient tous les deux. Tu peux dessiner un acteur abstrait Utilisateur, dont les deux sont des sortes. C'est facultatif mais compte pour la lisibilité.
+**Étape 2 : s'inscrire est un objectif des deux.** Quelqu'un sans compte ouvre l'application pour s'inscrire. S'inscrire est donc un cas à part, relié aux deux acteurs. La correction du professeur le dessine ainsi.
 
 **Étape 3 : une ellipse par objectif.** Collaborateur : Consulter le catalogue, Demander un emprunt, Consulter l'historique, Annuler une demande. Gestionnaire : Gérer le catalogue, Traiter les demandes. Communs : S'authentifier, S'inscrire.
 
 **Étape 4 : « doivent obligatoirement s'authentifier ».** « Obligatoirement » veut dire toujours : chaque cas **inclut** S'authentifier.
 
-**Étape 5 : « sans compte ».** C'est une condition, donc S'inscrire **étend** S'authentifier. L'annuaire LDAP est relié à S'inscrire par un trait simple.
+**Étape 5 : « validée par l'annuaire LDAP ».** Un système extérieur termine l'inscription, donc l'annuaire LDAP est un acteur secondaire. Il est relié à S'inscrire par un trait simple.
 
 **Étape 6 : « ajouter, retirer, modifier ».** Trois façons particulières de gérer le catalogue. Chacune est une **généralisation** vers Gérer le catalogue.
 
-**Étape 7 : « consulte ... et peut valider ou refuser ».** Consulter la liste arrive toujours, donc Traiter **inclut** Consulter les demandes en attente. Valider et refuser sont des choix, donc les deux **étendent** Traiter.
+**Étape 7 : « consulte ... et peut valider ou refuser ».** Valider et refuser sont deux sortes de traitement, donc chacun est une **généralisation** vers Traiter les demandes. Les deux ont d'abord besoin de la liste, donc chacun **inclut** Consulter les demandes en attente.
 
 <figure class="fig">
-<svg viewBox="0 0 410 530" role="img" aria-label="Cas d’utilisation du collaborateur">
-<rect class="f-box" x="90" y="4" width="316" height="404" rx="6"/>
+<svg viewBox="0 0 410 346" role="img" aria-label="Cas d’utilisation du collaborateur">
+<rect class="f-box" x="90" y="4" width="316" height="338" rx="6"/>
 <text class="f-s f-b f-l" x="100" y="26.9">Gestion des emprunts</text>
-<path class="f-line" d="M47,165 L139,89.4"/>
-<path class="f-line" d="M47,165 L102.5,155.5"/>
-<path class="f-line" d="M47,165 L124.2,202"/>
-<path class="f-line" d="M47,165 L146.5,277.4"/>
-<path class="f-line f-dash" d="M203.7,88.9 L296.5,157.7"/>
-<polygon class="f-head" points="305.4,164.3 293,162.6 300.1,152.9"/>
-<path class="f-line f-dash" d="M232,159.3 L271.6,169.1"/>
-<polygon class="f-head" points="282.2,171.7 270.1,174.9 273,163.2"/>
-<path class="f-line f-dash" d="M232,208.7 L271.6,198.9"/>
-<polygon class="f-head" points="282.2,196.3 273,204.8 270.1,193.1"/>
-<path class="f-line f-dash" d="M203.7,279.1 L296.5,210.3"/>
-<polygon class="f-head" points="305.4,203.7 300.1,215.1 293,205.4"/>
-<path class="f-line f-dash" d="M332,302 L332,217"/>
-<polygon class="f-head" points="332,206 338,217 326,217"/>
-<path class="f-line" d="M34,216 L34,304"/>
-<polygon class="f-hol" points="34,318 26,304 42,304"/>
-<path class="f-line" d="M332,428 L332,352"/>
-<ellipse class="f-a" cx="170" cy="64" rx="74" ry="28"/>
-<text class="f-m" x="170" y="60.4">Consulter le</text>
-<text class="f-m" x="170" y="77.4">catalogue</text>
-<ellipse class="f-a" cx="170" cy="144" rx="74" ry="28"/>
-<text class="f-m" x="170" y="140.4">Demander</text>
-<text class="f-m" x="170" y="157.4">un emprunt</text>
-<ellipse class="f-a" cx="170" cy="224" rx="74" ry="28"/>
-<text class="f-m" x="170" y="220.4">Consulter</text>
-<text class="f-m" x="170" y="237.4">l’historique</text>
-<ellipse class="f-a" cx="170" cy="304" rx="74" ry="28"/>
-<text class="f-m" x="170" y="300.4">Annuler une</text>
-<text class="f-m" x="170" y="317.4">demande</text>
-<ellipse class="f-a" cx="332" cy="184" rx="60" ry="22"/>
-<text class="f-m" x="332" y="188.9">S’authentifier</text>
-<ellipse class="f-a" cx="332" cy="324" rx="60" ry="22"/>
-<text class="f-m" x="332" y="328.9">S’inscrire</text>
-<circle class="f-ring" cx="34" cy="150" r="7"/>
-<path class="f-rule" d="M34,157 V175 M22,164 H46 M24,189 L34,175 L44,189"/>
-<text class="f-s" x="34" y="207.9">Collaborateur</text>
-<circle class="f-ring" cx="34" cy="330" r="7"/>
-<path class="f-rule" d="M34,337 V355 M22,344 H46 M24,369 L34,355 L44,369"/>
-<text class="f-s" x="34" y="387.9">Utilisateur</text>
-<circle class="f-ring" cx="332" cy="440" r="7"/>
-<path class="f-rule" d="M332,447 V465 M320,454 H344 M322,479 L332,465 L342,479"/>
-<text class="f-s" x="332" y="497.9">Annuaire</text>
-<text class="f-s" x="332" y="514.9">LDAP</text>
-<text class="f-xs f-halo" x="259.6" y="126.9">«include»</text>
-<text class="f-xs f-halo" x="257.1" y="162">«include»</text>
-<text class="f-xs f-halo" x="257.1" y="219">«include»</text>
-<text class="f-xs f-halo" x="259.6" y="254.1">«include»</text>
-<text class="f-xs f-halo" x="366" y="258.5">«extend»</text>
+<path class="f-line" d="M47,179 L153.7,89.4"/>
+<path class="f-line" d="M47,179 L123.8,159.4"/>
+<path class="f-line" d="M47,179 L129,205.9"/>
+<path class="f-line" d="M47,179 L155.8,278.2"/>
+<path class="f-line f-dash" d="M216.8,88.9 L307.3,157.7"/>
+<polygon class="f-head" points="316.1,164.3 303.7,162.4 311,152.9"/>
+<path class="f-line f-dash" d="M244.3,159.3 L283.1,169.1"/>
+<polygon class="f-head" points="293.8,171.8 281.6,174.9 284.6,163.3"/>
+<path class="f-line f-dash" d="M244.3,208.7 L283.1,198.9"/>
+<polygon class="f-head" points="293.8,196.2 284.6,204.7 281.6,193.1"/>
+<path class="f-line f-dash" d="M216.8,279.1 L307.3,210.3"/>
+<polygon class="f-head" points="316.1,203.7 311,215.1 303.7,205.6"/>
+<ellipse class="f-a" cx="184" cy="64" rx="72" ry="28"/>
+<text class="f-m" x="184" y="60.4">Consulter le</text>
+<text class="f-m" x="184" y="77.4">catalogue</text>
+<ellipse class="f-a" cx="184" cy="144" rx="72" ry="28"/>
+<text class="f-m" x="184" y="140.4">Demander</text>
+<text class="f-m" x="184" y="157.4">un emprunt</text>
+<ellipse class="f-a" cx="184" cy="224" rx="72" ry="28"/>
+<text class="f-m" x="184" y="220.4">Consulter</text>
+<text class="f-m" x="184" y="237.4">l’historique</text>
+<ellipse class="f-a" cx="184" cy="304" rx="72" ry="28"/>
+<text class="f-m" x="184" y="300.4">Annuler une</text>
+<text class="f-m" x="184" y="317.4">demande</text>
+<ellipse class="f-a" cx="342" cy="184" rx="58" ry="22"/>
+<text class="f-m" x="342" y="188.9">S’authentifier</text>
+<circle class="f-ring" cx="34" cy="164" r="7"/>
+<path class="f-rule" d="M34,171 V189 M22,178 H46 M24,203 L34,189 L44,203"/>
+<text class="f-s" x="34" y="221.9">Collaborateur</text>
+<text class="f-xs f-halo" x="271.4" y="126.9">«include»</text>
+<text class="f-xs f-halo" x="269" y="162">«include»</text>
+<text class="f-xs f-halo" x="269" y="219">«include»</text>
+<text class="f-xs f-halo" x="271.4" y="254.1">«include»</text>
 </svg>
 </figure>
-<p class="caption">Partie 1 du dessin. Le collaborateur est une sorte d’utilisateur. Chaque cas inclut S’authentifier, et S’inscrire l’étend.</p>
+<p class="caption">Partie 1 du dessin, le collaborateur. Chaque cas inclut S’authentifier.</p>
 
 <figure class="fig">
-<svg viewBox="0 0 410 560" role="img" aria-label="Cas d’utilisation du gestionnaire de stock">
-<rect class="f-box" x="90" y="4" width="316" height="548" rx="6"/>
+<svg viewBox="0 0 410 620" role="img" aria-label="Cas d’utilisation du gestionnaire de stock">
+<rect class="f-box" x="90" y="4" width="316" height="612" rx="6"/>
 <text class="f-s f-b f-l" x="100" y="26.9">Gestion des emprunts</text>
-<path class="f-line" d="M47,245 L144.2,146.2"/>
-<path class="f-line" d="M47,245 L149.9,383.1"/>
-<path class="f-line" d="M286,72.8 L233.3,94.2"/>
-<polygon class="f-hol" points="220.4,99.5 230.3,86.8 236.3,101.6"/>
-<path class="f-line" d="M270.1,122.5 L257.8,122.2"/>
-<polygon class="f-hol" points="243.8,121.8 258,114.2 257.6,130.2"/>
-<path class="f-line" d="M288.4,174.1 L229.9,147.4"/>
-<polygon class="f-hol" points="217.2,141.6 233.3,140.1 226.6,154.7"/>
-<path class="f-line f-dash" d="M199.3,145.7 L300.7,234.6"/>
-<polygon class="f-head" points="309,241.8 296.7,239.1 304.6,230"/>
-<path class="f-line f-dash" d="M198.3,384.1 L301.6,289.7"/>
-<polygon class="f-head" points="309.8,282.3 305.7,294.2 297.6,285.3"/>
-<path class="f-line f-dash" d="M218.8,388.9 L272.2,365.9"/>
-<polygon class="f-head" points="282.3,361.5 274.5,371.4 269.8,360.3"/>
-<path class="f-line f-dash" d="M270.6,416.2 L254,415.2"/>
-<polygon class="f-head" points="243,414.5 254.4,409.2 253.6,421.2"/>
-<path class="f-line f-dash" d="M292.9,478.3 L221.3,438.5"/>
-<polygon class="f-head" points="211.7,433.1 224.2,433.2 218.4,443.7"/>
-<path class="f-line" d="M34,313 L34,394"/>
-<polygon class="f-hol" points="34,408 26,394 42,394"/>
-<ellipse class="f-a" cx="170" cy="120" rx="74" ry="28"/>
-<text class="f-m" x="170" y="116.4">Gérer le</text>
-<text class="f-m" x="170" y="133.4">catalogue</text>
+<path class="f-line" d="M47,235 L144.2,136.2"/>
+<path class="f-line" d="M47,235 L180.9,344.6"/>
+<path class="f-line" d="M282.8,71 L237.9,86.5"/>
+<polygon class="f-hol" points="224.6,91.1 235.3,79 240.5,94.1"/>
+<path class="f-line" d="M271.1,118.7 L256.1,117.4"/>
+<polygon class="f-hol" points="242.1,116.2 256.8,109.5 255.4,125.4"/>
+<path class="f-line" d="M291.3,172.9 L226,139.1"/>
+<polygon class="f-hol" points="213.6,132.6 229.7,132 222.4,146.2"/>
+<path class="f-line f-dash" d="M196.2,136.2 L307.7,247.7"/>
+<polygon class="f-head" points="315.4,255.4 303.4,251.9 311.9,243.4"/>
+<path class="f-line f-dash" d="M245,344.9 L301.3,302.3"/>
+<polygon class="f-head" points="310,295.7 304.9,307.1 297.7,297.5"/>
+<path class="f-line" d="M167.5,437.5 L186.4,408.9"/>
+<polygon class="f-hol" points="194.1,397.2 193.1,413.3 179.7,404.4"/>
+<path class="f-line" d="M258,437.6 L238.3,408.7"/>
+<polygon class="f-hol" points="230.5,397.1 245,404.2 231.7,413.2"/>
+<path class="f-line f-dash" d="M166.2,490.7 L185.2,521.9"/>
+<polygon class="f-head" points="190.9,531.3 180.1,525.1 190.3,518.8"/>
+<path class="f-line f-dash" d="M259.3,490.6 L239.5,522.1"/>
+<polygon class="f-head" points="233.7,531.4 234.5,518.9 244.6,525.3"/>
+<ellipse class="f-a" cx="170" cy="110" rx="74" ry="28"/>
+<text class="f-m" x="170" y="106.4">Gérer le</text>
+<text class="f-m" x="170" y="123.4">catalogue</text>
 <ellipse class="f-a" cx="332" cy="54" rx="62" ry="28"/>
 <text class="f-m" x="332" y="50.4">Ajouter un</text>
 <text class="f-m" x="332" y="67.4">équipement</text>
@@ -256,36 +241,59 @@ Voici « Réserver une voiture en ligne » du DS 2025.
 <ellipse class="f-a" cx="332" cy="194" rx="62" ry="28"/>
 <text class="f-m" x="332" y="190.4">Modifier une</text>
 <text class="f-m" x="332" y="207.4">fiche</text>
-<ellipse class="f-a" cx="332" cy="262" rx="58" ry="22"/>
-<text class="f-m" x="332" y="266.9">S’authentifier</text>
-<ellipse class="f-a" cx="170" cy="410" rx="74" ry="28"/>
-<text class="f-m" x="170" y="406.4">Traiter les</text>
-<text class="f-m" x="170" y="423.4">demandes</text>
-<ellipse class="f-a" cx="332" cy="340" rx="62" ry="36"/>
-<text class="f-m" x="332" y="327.9">Consulter les</text>
-<text class="f-m" x="332" y="344.9">demandes</text>
-<text class="f-m" x="332" y="361.9">en attente</text>
-<ellipse class="f-a" cx="332" cy="420" rx="62" ry="28"/>
-<text class="f-m" x="332" y="416.4">Valider une</text>
-<text class="f-m" x="332" y="433.4">demande</text>
-<ellipse class="f-a" cx="332" cy="500" rx="62" ry="28"/>
-<text class="f-m" x="332" y="496.4">Refuser une</text>
-<text class="f-m" x="332" y="513.4">demande</text>
-<circle class="f-ring" cx="34" cy="230" r="7"/>
-<path class="f-rule" d="M34,237 V255 M22,244 H46 M24,269 L34,255 L44,269"/>
-<text class="f-s" x="34" y="287.9">Gestionnaire</text>
-<text class="f-s" x="34" y="304.9">de stock</text>
-<circle class="f-ring" cx="34" cy="420" r="7"/>
-<path class="f-rule" d="M34,427 V445 M22,434 H46 M24,459 L34,445 L44,459"/>
-<text class="f-s" x="34" y="477.9">Utilisateur</text>
-<text class="f-xs f-halo" x="251.6" y="217.1">«include»</text>
-<text class="f-xs f-halo" x="218.5" y="342.8">«include»</text>
-<text class="f-xs f-halo" x="253.7" y="368.3">«include»</text>
-<text class="f-xs f-halo" x="256.8" y="411.9">«extend»</text>
-<text class="f-xs f-halo" x="236.3" y="478.2">«extend»</text>
+<ellipse class="f-a" cx="336" cy="276" rx="58" ry="22"/>
+<text class="f-m" x="336" y="280.9">S’authentifier</text>
+<ellipse class="f-a" cx="212" cy="370" rx="74" ry="28"/>
+<text class="f-m" x="212" y="366.4">Traiter les</text>
+<text class="f-m" x="212" y="383.4">demandes</text>
+<ellipse class="f-a" cx="150" cy="464" rx="54" ry="28"/>
+<text class="f-m" x="150" y="460.4">Valider une</text>
+<text class="f-m" x="150" y="477.4">demande</text>
+<ellipse class="f-a" cx="276" cy="464" rx="54" ry="28"/>
+<text class="f-m" x="276" y="460.4">Refuser une</text>
+<text class="f-m" x="276" y="477.4">demande</text>
+<ellipse class="f-a" cx="212" cy="566" rx="78" ry="36"/>
+<text class="f-m" x="212" y="553.9">Consulter les</text>
+<text class="f-m" x="212" y="570.9">demandes</text>
+<text class="f-m" x="212" y="587.9">en attente</text>
+<circle class="f-ring" cx="34" cy="220" r="7"/>
+<path class="f-rule" d="M34,227 V245 M22,234 H46 M24,259 L34,245 L44,259"/>
+<text class="f-s" x="34" y="277.9">Gestionnaire</text>
+<text class="f-s" x="34" y="294.9">de stock</text>
+<text class="f-xs f-halo" x="253.8" y="220.3">«include»</text>
+<text class="f-xs f-halo" x="243.5" y="320.8">«include»</text>
+<text class="f-xs f-halo" x="144.6" y="515.5">«include»</text>
+<text class="f-xs f-halo" x="280.5" y="515.5">«include»</text>
 </svg>
 </figure>
-<p class="caption">Partie 2 du même dessin. Les trois façons de gérer le catalogue sont des cas particuliers. Valider et Refuser étendent le traitement, au choix. Les deux cas incluent S’authentifier.</p>
+<p class="caption">Partie 2 du même dessin. Ajouter, Retirer et Modifier sont des cas particuliers de Gérer le catalogue. Valider et Refuser sont des cas particuliers de Traiter, et chacun inclut Consulter les demandes en attente.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 410 200" role="img" aria-label="S’inscrire, commun aux deux acteurs et validé par l’annuaire LDAP">
+<rect class="f-box" x="90" y="4" width="230" height="190" rx="6"/>
+<text class="f-s f-b f-l" x="100" y="26.9">Gestion des emprunts</text>
+<path class="f-line" d="M47,31 L162.5,78.5"/>
+<path class="f-line" d="M47,127 L145.6,107.7"/>
+<path class="f-line" d="M357,85 L273.2,91.1"/>
+<ellipse class="f-a" cx="205" cy="96" rx="70" ry="22"/>
+<text class="f-m" x="205" y="100.9">S’inscrire</text>
+<circle class="f-ring" cx="34" cy="16" r="7"/>
+<path class="f-rule" d="M34,23 V41 M22,30 H46 M24,55 L34,41 L44,55"/>
+<text class="f-s" x="34" y="73.9">Collaborateur</text>
+<circle class="f-ring" cx="34" cy="112" r="7"/>
+<path class="f-rule" d="M34,119 V137 M22,126 H46 M24,151 L34,137 L44,151"/>
+<text class="f-s" x="34" y="169.9">Gestionnaire</text>
+<text class="f-s" x="34" y="186.9">de stock</text>
+<circle class="f-ring" cx="370" cy="70" r="7"/>
+<path class="f-rule" d="M370,77 V95 M358,84 H382 M360,109 L370,95 L380,109"/>
+<text class="f-s" x="370" y="127.9">Annuaire</text>
+<text class="f-s" x="370" y="144.9">LDAP</text>
+</svg>
+</figure>
+<p class="caption">Partie 3 du même dessin. Les deux acteurs peuvent s’inscrire, et l’annuaire LDAP valide le nouveau compte.</p>
+
+
+Dans ce DS, la correction dessine les flèches d'inclusion de S'authentifier vers les cas. Toutes les autres corrections et le cours les dessinent du cas vers S'authentifier. Dessine-les ainsi.
 
 **Vérifie le résultat.** Chaque phrase du texte a donné un élément. Aucune flèche entre deux cas n'est sans stéréotype. L'acteur secondaire est à droite, les acteurs principaux à gauche.
 
@@ -409,135 +417,136 @@ Numérote chaque étape et commence-la par qui agit. « Le client choisit une vo
 
 **Décision 1 : les acteurs.** Trois personnes utilisent l'application : Gérant, Employé, Client. Les trois déclenchent des cas, donc tous sont principaux. Aucun système extérieur n'est cité, donc pas d'acteur secondaire.
 
-**Décision 2 : les objectifs du gérant.** Gérer les voitures, avec deux façons particulières : Ajouter une voiture et Modifier une voiture. C'est une généralisation. Consulter les statistiques est un objectif à part.
+**Décision 2 : les objectifs du gérant.** La correction les met tous sous un seul cas, Gérer les voitures. Ajouter une voiture, Modifier une voiture et Consulter les statistiques sont ses cas particuliers, dessinés en généralisation.
 
 **Décision 3 : « peut de manière optionnelle générer des rapports ».** « Optionnelle » donne une extension. Générer un rapport financier étend Consulter les statistiques.
 
 <figure class="fig">
-<svg viewBox="0 0 410 384" role="img" aria-label="Cas d’utilisation du gérant">
-<rect class="f-box" x="90" y="4" width="316" height="376" rx="6"/>
+<svg viewBox="0 0 410 390" role="img" aria-label="Cas d’utilisation du gérant">
+<rect class="f-box" x="90" y="4" width="316" height="382" rx="6"/>
 <text class="f-s f-b f-l" x="100" y="26.9">Location de voitures</text>
-<path class="f-line" d="M47,145 L137.3,88.3"/>
-<path class="f-line" d="M47,145 L143,218.6"/>
-<path class="f-line" d="M152.3,126.7 L160.6,104.8"/>
-<polygon class="f-hol" points="165.5,91.7 168.1,107.7 153.1,102"/>
-<path class="f-line" d="M223.1,128.3 L204.1,102.4"/>
-<polygon class="f-hol" points="195.9,91.1 210.6,97.6 197.7,107.1"/>
-<path class="f-line f-dash" d="M176,306 L176,283"/>
-<polygon class="f-head" points="176,272 182,283 170,283"/>
-<path class="f-line f-dash" d="M220.5,87 L306.8,131.7"/>
-<polygon class="f-head" points="316.6,136.7 304.1,137 309.6,126.3"/>
-<path class="f-line f-dash" d="M220.5,221 L306.8,176.3"/>
-<polygon class="f-head" points="316.6,171.3 309.6,181.7 304.1,171"/>
+<path class="f-line" d="M47,55 L99.4,58.7"/>
+<path class="f-line" d="M147.2,133.1 L159.1,104.6"/>
+<polygon class="f-hol" points="164.5,91.7 166.5,107.7 151.7,101.5"/>
+<path class="f-line" d="M219.8,134.2 L200.5,103.2"/>
+<polygon class="f-hol" points="193.1,91.3 207.3,99 193.7,107.4"/>
+<path class="f-line" d="M176,222 L176,106"/>
+<polygon class="f-hol" points="176,92 184,106 168,106"/>
+<path class="f-line f-dash" d="M176,312 L176,289"/>
+<polygon class="f-head" points="176,278 182,289 170,289"/>
+<path class="f-line f-dash" d="M218.9,87.4 L311,137.6"/>
+<polygon class="f-head" points="320.6,142.9 308.1,142.9 313.8,132.3"/>
 <ellipse class="f-a" cx="176" cy="64" rx="78" ry="28"/>
 <text class="f-m" x="176" y="60.4">Gérer les</text>
 <text class="f-m" x="176" y="77.4">voitures</text>
-<ellipse class="f-a" cx="142" cy="154" rx="48" ry="28"/>
-<text class="f-m" x="142" y="150.4">Ajouter</text>
-<text class="f-m" x="142" y="167.4">une voiture</text>
-<ellipse class="f-a" cx="242" cy="154" rx="48" ry="28"/>
-<text class="f-m" x="242" y="150.4">Modifier</text>
-<text class="f-m" x="242" y="167.4">une voiture</text>
-<ellipse class="f-a" cx="176" cy="244" rx="78" ry="28"/>
-<text class="f-m" x="176" y="240.4">Consulter les</text>
-<text class="f-m" x="176" y="257.4">statistiques</text>
-<ellipse class="f-a" cx="176" cy="334" rx="78" ry="28"/>
-<text class="f-m" x="176" y="330.4">Générer un</text>
-<text class="f-m" x="176" y="347.4">rapport financier</text>
-<ellipse class="f-a" cx="350" cy="154" rx="54" ry="22"/>
-<text class="f-m" x="350" y="158.9">S’authentifier</text>
-<circle class="f-ring" cx="34" cy="130" r="7"/>
-<path class="f-rule" d="M34,137 V155 M22,144 H46 M24,169 L34,155 L44,169"/>
-<text class="f-s" x="34" y="187.9">Gérant</text>
-<text class="f-xs f-halo" x="210" y="293.5">«extend»</text>
-<text class="f-xs f-halo" x="294.1" y="109.3">«include»</text>
-<text class="f-xs f-halo" x="294.1" y="209.7">«include»</text>
+<ellipse class="f-a" cx="136" cy="160" rx="40" ry="28"/>
+<text class="f-m" x="136" y="156.4">Ajouter</text>
+<text class="f-m" x="136" y="173.4">voiture</text>
+<ellipse class="f-a" cx="236" cy="160" rx="42" ry="28"/>
+<text class="f-m" x="236" y="156.4">Modifier</text>
+<text class="f-m" x="236" y="173.4">infos</text>
+<ellipse class="f-a" cx="176" cy="250" rx="78" ry="28"/>
+<text class="f-m" x="176" y="246.4">Consulter les</text>
+<text class="f-m" x="176" y="263.4">statistiques</text>
+<ellipse class="f-a" cx="176" cy="340" rx="78" ry="28"/>
+<text class="f-m" x="176" y="336.4">Générer un</text>
+<text class="f-m" x="176" y="353.4">rapport financier</text>
+<ellipse class="f-a" cx="352" cy="160" rx="50" ry="22"/>
+<text class="f-m" x="352" y="164.9">S’authentifier</text>
+<circle class="f-ring" cx="34" cy="40" r="7"/>
+<path class="f-rule" d="M34,47 V65 M22,54 H46 M24,79 L34,65 L44,79"/>
+<text class="f-s" x="34" y="97.9">Gérant</text>
+<text class="f-xs f-halo" x="210" y="299.5">«extend»</text>
+<text class="f-xs f-halo" x="301.9" y="115.2">«include»</text>
 </svg>
 </figure>
-<p class="caption">Le gérant. Ajouter et Modifier sont des cas particuliers de Gérer les voitures. Le rapport est facultatif après les statistiques.</p>
+<p class="caption">Le gérant. Ajouter, Modifier et Consulter les statistiques sont des cas particuliers de Gérer les voitures. Le rapport est facultatif après les statistiques.</p>
 
-**Décision 4 : les objectifs de l'employé.** Quatre objectifs simples : Enregistrer une location, Enregistrer un retour, Facturer le client, Consulter la disponibilité. Aucun mot-clé ne les relie, donc pas de flèche entre eux.
+**Décision 4 : les objectifs de l'employé.** « Enregistrer des informations telles qu'une location ou un retour » donne un cas, Enregistrer les infos, avec deux cas particuliers : Location et Retour. Facturer le client et Consulter la disponibilité sont des objectifs simples.
 
 <figure class="fig">
-<svg viewBox="0 0 410 356" role="img" aria-label="Cas d’utilisation de l’employé">
-<rect class="f-box" x="90" y="4" width="316" height="348" rx="6"/>
+<svg viewBox="0 0 410 376" role="img" aria-label="Cas d’utilisation de l’employé">
+<rect class="f-box" x="90" y="4" width="316" height="368" rx="6"/>
 <text class="f-s f-b f-l" x="100" y="26.9">Location de voitures</text>
-<path class="f-line" d="M47,171 L144.5,91.6"/>
-<path class="f-line" d="M47,171 L107.4,159.3"/>
-<path class="f-line" d="M47,171 L125.8,204.6"/>
-<path class="f-line" d="M47,171 L150.7,279.5"/>
-<path class="f-line f-dash" d="M211.4,91 L309.8,160.4"/>
-<polygon class="f-head" points="318.8,166.8 306.3,165.3 313.2,155.5"/>
-<path class="f-line f-dash" d="M241.2,161.3 L287.3,172.2"/>
-<polygon class="f-head" points="298,174.7 285.9,178 288.6,166.3"/>
-<path class="f-line f-dash" d="M241.2,210.7 L287.3,199.8"/>
-<polygon class="f-head" points="298,197.3 288.6,205.7 285.9,194"/>
-<path class="f-line f-dash" d="M211.4,281 L309.8,211.6"/>
-<polygon class="f-head" points="318.8,205.2 313.2,216.5 306.3,206.7"/>
-<ellipse class="f-a" cx="176" cy="66" rx="78" ry="28"/>
-<text class="f-m" x="176" y="62.4">Enregistrer</text>
-<text class="f-m" x="176" y="79.4">une location</text>
-<ellipse class="f-a" cx="176" cy="146" rx="78" ry="28"/>
-<text class="f-m" x="176" y="142.4">Enregistrer</text>
-<text class="f-m" x="176" y="159.4">un retour</text>
-<ellipse class="f-a" cx="176" cy="226" rx="78" ry="28"/>
-<text class="f-m" x="176" y="222.4">Facturer</text>
-<text class="f-m" x="176" y="239.4">le client</text>
-<ellipse class="f-a" cx="176" cy="306" rx="78" ry="28"/>
-<text class="f-m" x="176" y="302.4">Consulter la</text>
-<text class="f-m" x="176" y="319.4">disponibilité</text>
-<ellipse class="f-a" cx="346" cy="186" rx="56" ry="22"/>
-<text class="f-m" x="346" y="190.9">S’authentifier</text>
-<circle class="f-ring" cx="34" cy="156" r="7"/>
-<path class="f-rule" d="M34,163 V181 M22,170 H46 M24,195 L34,181 L44,195"/>
-<text class="f-s" x="34" y="213.9">Employé</text>
-<text class="f-xs f-halo" x="270.4" y="129.2">«include»</text>
-<text class="f-xs f-halo" x="269.6" y="164.5">«include»</text>
-<text class="f-xs f-halo" x="269.6" y="220.5">«include»</text>
-<text class="f-xs f-halo" x="270.4" y="255.8">«include»</text>
+<path class="f-line" d="M47,229 L159.5,135.4"/>
+<path class="f-line" d="M47,229 L122.6,240.1"/>
+<path class="f-line" d="M47,229 L155.3,305.5"/>
+<path class="f-line" d="M300.4,70.3 L256,86.2"/>
+<polygon class="f-hol" points="242.8,91 253.3,78.7 258.7,93.8"/>
+<path class="f-line" d="M296,138.3 L262.9,129.4"/>
+<polygon class="f-hol" points="249.4,125.8 265,121.7 260.8,137.2"/>
+<path class="f-line f-dash" d="M212.5,136.6 L317.3,260.7"/>
+<polygon class="f-head" points="324.4,269.1 312.7,264.6 321.9,256.8"/>
+<path class="f-line f-dash" d="M249.6,265.7 L284.8,275"/>
+<polygon class="f-head" points="295.5,277.8 283.3,280.8 286.4,269.2"/>
+<path class="f-line f-dash" d="M249.6,314.3 L284.8,305"/>
+<polygon class="f-head" points="295.5,302.2 286.4,310.8 283.3,299.2"/>
+<ellipse class="f-a" cx="190" cy="110" rx="72" ry="28"/>
+<text class="f-m" x="190" y="106.4">Enregistrer</text>
+<text class="f-m" x="190" y="123.4">les infos</text>
+<ellipse class="f-a" cx="340" cy="56" rx="52" ry="22"/>
+<text class="f-m" x="340" y="60.9">Location</text>
+<ellipse class="f-a" cx="340" cy="150" rx="52" ry="22"/>
+<text class="f-m" x="340" y="154.9">Retour</text>
+<ellipse class="f-a" cx="190" cy="250" rx="72" ry="28"/>
+<text class="f-m" x="190" y="246.4">Facturer</text>
+<text class="f-m" x="190" y="263.4">le client</text>
+<ellipse class="f-a" cx="190" cy="330" rx="72" ry="28"/>
+<text class="f-m" x="190" y="326.4">Consulter la</text>
+<text class="f-m" x="190" y="343.4">disponibilité</text>
+<ellipse class="f-a" cx="342" cy="290" rx="56" ry="22"/>
+<text class="f-m" x="342" y="294.9">S’authentifier</text>
+<circle class="f-ring" cx="34" cy="214" r="7"/>
+<path class="f-rule" d="M34,221 V239 M22,228 H46 M24,253 L34,239 L44,253"/>
+<text class="f-s" x="34" y="271.9">Employé</text>
+<text class="f-xs f-halo" x="251.8" y="223.3">«include»</text>
+<text class="f-xs f-halo" x="272.6" y="266.2">«include»</text>
+<text class="f-xs f-halo" x="272.6" y="326.8">«include»</text>
 </svg>
 </figure>
-<p class="caption">L’employé. Quatre cas simples, chacun inclut S’authentifier.</p>
+<p class="caption">L’employé. Location et Retour sont des cas particuliers de Enregistrer les infos. Chaque cas relié à l’employé inclut S’authentifier.</p>
 
 **Décision 5 : « réserve après avoir vérifié la disponibilité ».** Réserver a toujours besoin de la vérification, donc Réserver une voiture en ligne inclut Vérifier la disponibilité. « Peut optionnellement imprimer » donne Imprimer le reçu étend Réserver.
 
-**Décision 6 : « doivent obligatoirement s'authentifier ».** « Obligatoirement » donne une inclusion. Chaque cas déclenché par un acteur inclut S'authentifier. Sur une seule page, ça fait trop de flèches, donc on fait un diagramme par acteur. C'est permis, et la correction du professeur fait pareil.
+**Décision 6 : « doivent obligatoirement s'authentifier avec un identifiant et mot de passe ».** « Obligatoirement » donne une inclusion : chaque cas relié à un acteur inclut S'authentifier. La correction donne aussi à S'authentifier deux cas inclus, Identifiant et Mot de passe.
+
+La correction est un seul diagramme. Ici il est découpé en une image par acteur pour tenir sur un écran de téléphone.
 
 <figure class="fig">
 <svg viewBox="0 0 410 396" role="img" aria-label="Cas d’utilisation du client">
 <rect class="f-box" x="90" y="4" width="316" height="388" rx="6"/>
 <text class="f-s f-b f-l" x="100" y="26.9">Location de voitures</text>
-<path class="f-line" d="M47,205 L152.3,86.7"/>
-<path class="f-line" d="M47,205 L101.8,198.6"/>
-<path class="f-line" d="M47,205 L130.7,247.2"/>
-<path class="f-line" d="M47,205 L152.3,323.3"/>
-<path class="f-line f-dash" d="M307.5,129.6 L229.5,88.3"/>
-<polygon class="f-head" points="219.8,83.2 232.3,83 226.7,93.6"/>
-<path class="f-line f-dash" d="M254,60 L279,60"/>
+<path class="f-line" d="M47,205 L167.6,86"/>
+<path class="f-line" d="M47,205 L124.4,197.1"/>
+<path class="f-line" d="M47,205 L146.5,249"/>
+<path class="f-line" d="M47,205 L167.6,324"/>
+<path class="f-line f-dash" d="M309.9,128.6 L243,89"/>
+<polygon class="f-head" points="233.5,83.4 246,83.8 239.9,94.2"/>
+<path class="f-line f-dash" d="M266,60 L279,60"/>
 <polygon class="f-head" points="290,60 279,66 279,54"/>
-<path class="f-line f-dash" d="M197.8,86.9 L322.1,240.5"/>
-<polygon class="f-head" points="329,249 317.4,244.3 326.8,236.7"/>
-<path class="f-line f-dash" d="M223.3,212.3 L300.2,248.4"/>
-<polygon class="f-head" points="310.1,253.1 297.6,253.9 302.7,243"/>
-<path class="f-line f-dash" d="M254,270 L279,270"/>
+<path class="f-line f-dash" d="M213.5,87 L324.2,239.9"/>
+<polygon class="f-head" points="330.7,248.8 319.4,243.4 329.1,236.4"/>
+<path class="f-line f-dash" d="M236.8,212.5 L302.8,247.2"/>
+<polygon class="f-head" points="312.5,252.4 300,252.6 305.6,241.9"/>
+<path class="f-line f-dash" d="M266,270 L279,270"/>
 <polygon class="f-head" points="290,270 279,276 279,264"/>
-<path class="f-line f-dash" d="M223.3,327.7 L300.2,291.6"/>
-<polygon class="f-head" points="310.1,286.9 302.7,297 297.6,286.1"/>
-<ellipse class="f-a" cx="176" cy="60" rx="78" ry="28"/>
-<text class="f-m" x="176" y="56.4">Réserver une</text>
-<text class="f-m" x="176" y="73.4">voiture en ligne</text>
+<path class="f-line f-dash" d="M236.8,327.5 L302.8,292.8"/>
+<polygon class="f-head" points="312.5,287.6 305.6,298.1 300,287.4"/>
+<ellipse class="f-a" cx="194" cy="60" rx="72" ry="28"/>
+<text class="f-m" x="194" y="56.4">Réserver une</text>
+<text class="f-m" x="194" y="73.4">voiture en ligne</text>
 <ellipse class="f-a" cx="346" cy="150" rx="56" ry="28"/>
 <text class="f-m" x="346" y="146.4">Imprimer</text>
 <text class="f-m" x="346" y="163.4">le reçu</text>
-<ellipse class="f-a" cx="176" cy="190" rx="78" ry="28"/>
-<text class="f-m" x="176" y="186.4">Consulter</text>
-<text class="f-m" x="176" y="203.4">les tarifs</text>
-<ellipse class="f-a" cx="176" cy="270" rx="78" ry="28"/>
-<text class="f-m" x="176" y="266.4">Annuler une</text>
-<text class="f-m" x="176" y="283.4">réservation</text>
-<ellipse class="f-a" cx="176" cy="350" rx="78" ry="28"/>
-<text class="f-m" x="176" y="346.4">Consulter</text>
-<text class="f-m" x="176" y="363.4">l’historique</text>
+<ellipse class="f-a" cx="194" cy="190" rx="72" ry="28"/>
+<text class="f-m" x="194" y="186.4">Consulter</text>
+<text class="f-m" x="194" y="203.4">les tarifs</text>
+<ellipse class="f-a" cx="194" cy="270" rx="72" ry="28"/>
+<text class="f-m" x="194" y="266.4">Annuler une</text>
+<text class="f-m" x="194" y="283.4">réservation</text>
+<ellipse class="f-a" cx="194" cy="350" rx="72" ry="28"/>
+<text class="f-m" x="194" y="346.4">Consulter</text>
+<text class="f-m" x="194" y="363.4">l’historique</text>
 <ellipse class="f-a" cx="346" cy="60" rx="56" ry="28"/>
 <text class="f-m" x="346" y="56.4">Vérifier la</text>
 <text class="f-m" x="346" y="73.4">disponibilité</text>
@@ -546,15 +555,35 @@ Numérote chaque étape et commence-la par qui agit. « Le client choisit une vo
 <circle class="f-ring" cx="34" cy="190" r="7"/>
 <path class="f-rule" d="M34,197 V215 M22,204 H46 M24,229 L34,215 L44,229"/>
 <text class="f-s" x="34" y="247.9">Client</text>
-<text class="f-xs f-halo" x="277.7" y="98.9">«extend»</text>
-<text class="f-xs f-halo" x="272" y="44.5">«include»</text>
-<text class="f-xs f-halo" x="207" y="147.8">«include»</text>
-<text class="f-xs f-halo" x="266.7" y="229.2">«include»</text>
-<text class="f-xs f-halo" x="272" y="286.5">«include»</text>
-<text class="f-xs f-halo" x="271" y="321.8">«include»</text>
+<text class="f-xs f-halo" x="285.7" y="98.5">«extend»</text>
+<text class="f-xs f-halo" x="278" y="44.5">«include»</text>
+<text class="f-xs f-halo" x="217.7" y="147.7">«include»</text>
+<text class="f-xs f-halo" x="274.6" y="228.9">«include»</text>
+<text class="f-xs f-halo" x="278" y="286.5">«include»</text>
+<text class="f-xs f-halo" x="278.4" y="322.1">«include»</text>
 </svg>
 </figure>
 <p class="caption">Le client. Réserver vérifie toujours la disponibilité d’abord. Imprimer le reçu est facultatif.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 410 140" role="img" aria-label="S’authentifier et ses deux cas inclus">
+<rect class="f-box" x="4" y="4" width="402" height="132" rx="6"/>
+<text class="f-s f-b f-l" x="14" y="26.9">Location de voitures</text>
+<path class="f-line f-dash" d="M210,56.7 L264.5,46.4"/>
+<polygon class="f-head" points="275.3,44.3 265.6,52.3 263.3,40.5"/>
+<path class="f-line f-dash" d="M209.1,79.8 L265.2,91"/>
+<polygon class="f-head" points="276,93.2 264,96.9 266.4,85.2"/>
+<ellipse class="f-a" cx="150" cy="68" rx="70" ry="22"/>
+<text class="f-m" x="150" y="72.9">S’authentifier</text>
+<ellipse class="f-a" cx="330" cy="34" rx="62" ry="22"/>
+<text class="f-m" x="330" y="38.9">Identifiant</text>
+<ellipse class="f-a" cx="330" cy="104" rx="62" ry="22"/>
+<text class="f-m" x="330" y="108.9">Mot de passe</text>
+<text class="f-xs f-halo" x="242.6" y="45">«include»</text>
+<text class="f-xs f-halo" x="242.5" y="107">«include»</text>
+</svg>
+</figure>
+<p class="caption">S’authentifier, partagé par les trois acteurs. Il inclut toujours la saisie de l’identifiant et du mot de passe.</p>
 
 **Vérification.** Chaque verbe du texte a son ellipse. « Optionnellement » a donné deux extensions. « Après avoir vérifié » et « obligatoirement » ont donné des inclusions. Aucun cas inventé, et aucun trait simple entre deux ellipses.
 
