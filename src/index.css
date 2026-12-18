@@ -296,6 +296,10 @@ code, pre { font-family: var(--font-code); }
 .g-edge .g-mark { fill: none; stroke: var(--highlight); stroke-width: 16; stroke-linecap: round; opacity: 0.55; }
 .g-node .g-mark { fill: var(--highlight); opacity: 0.6; }
 .g-shape { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.g-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.g-node.t-done .g-ring { stroke: var(--blue); }
+.g-node.t-good .g-ring { stroke: var(--success); }
+.g-node.t-bad .g-ring { stroke: var(--danger); stroke-dasharray: 5 4; }
 .g-stand { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .g-id { fill: var(--ink); font-weight: 700; }
 .g-sub { fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }

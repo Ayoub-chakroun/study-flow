@@ -18,6 +18,20 @@ const SIZE: Record<Kind, [number, number]> = {
   vertex: [17, 17], router: [21, 21], switch: [27, 16], hub: [25, 13], pc: [20, 15], server: [15, 21],
 };
 
+const nodeName = (n: GNode) => n.text ?? n.id.replace(/_/g, ' ');
+const idSize = (text: string) => ([...text].length > 3 ? 12 : 15);
+
+/** Half width and half height of a node. A vertex with a long name becomes a pill, so the name fits. */
+function dims(n: GNode): [number, number] {
+  const [w, h] = SIZE[n.kind];
+  if (n.kind !== 'vertex') return [w, h];
+  const text = nodeName(n);
+  return [Math.max(w, textWidth(text, idSize(text)) / 2 + 2), h];
+}
+
+/** Final states get a second ring, so lines stop at the outer one. */
+const RING = 4;
+
 function place(nodes: GNode[]): Map<string, P> {
   const at = new Map<string, P>();
   const placed = nodes.filter((n) => n.x !== undefined);
@@ -39,11 +53,19 @@ function place(nodes: GNode[]): Map<string, P> {
   return at;
 }
 
+interface Box { kind: Kind; w: number; h: number; ring: number }
+
+const box = (n: GNode): Box => {
+  const [w, h] = dims(n);
+  return { kind: n.kind, w, h, ring: n.final ? RING : 0 };
+};
+
 /** Where a line coming from direction (dx, dy) meets the shape around a node. */
-function rim(kind: Kind, dx: number, dy: number, extra = 0): number {
-  const [w, h] = SIZE[kind];
+function rim(b: Box, dx: number, dy: number, extra = 0): number {
   const len = Math.hypot(dx, dy) || 1;
-  if (kind === 'vertex' || kind === 'router') return w + extra;
+  const w = b.w + b.ring;
+  const h = b.h + b.ring;
+  if ((b.kind === 'vertex' && b.w === b.h) || b.kind === 'router') return w + extra;
   const t = Math.min(w / Math.abs(dx / len || 1e-9), h / Math.abs(dy / len || 1e-9));
   return t + extra;
 }
@@ -66,8 +88,8 @@ function Pill({ x, y, text, className, size = 13 }: { x: number; y: number; text
   );
 }
 
-function Shape({ kind }: { kind: Kind }) {
-  const [w, h] = SIZE[kind];
+function Shape({ b }: { b: Box }) {
+  const { kind, w, h } = b;
   switch (kind) {
     case 'switch':
       return <rect className="g-shape" x={-w} y={-h} width={2 * w} height={2 * h} rx={7} />;
@@ -85,15 +107,54 @@ function Shape({ kind }: { kind: Kind }) {
     case 'server':
       return <rect className="g-shape" x={-w} y={-h} width={2 * w} height={2 * h} rx={4} />;
     default:
+      if (w > h) return <rect className="g-shape" x={-w} y={-h} width={2 * w} height={2 * h} rx={h} />;
       return <circle className="g-shape" r={w} />;
   }
 }
 
+/** The second ring of a final state, drawn around the shape. */
+function Ring({ b }: { b: Box }) {
+  const w = b.w + RING;
+  const h = b.h + RING;
+  if (b.w > b.h) return <rect className="g-ring" x={-w} y={-h} width={2 * w} height={2 * h} rx={h} />;
+  return <circle className="g-ring" r={w} />;
+}
+
+const SIDE_ANGLES = [-Math.PI / 2, Math.PI, 0, Math.PI / 2];
+
+/**
+ * Picks the side of a node with the most room from its edges: used for loops (top first)
+ * and for the start arrow (left first), so they don't sit on another line.
+ */
+function freeSide(id: string, spec: GraphSpec, at: Map<string, P>, order: number[], taken: number[] = []): number {
+  const p = at.get(id)!;
+  const dirs = spec.edges
+    .filter((e) => (e.a === id) !== (e.b === id))
+    .map((e) => {
+      const q = at.get(e.a === id ? e.b : e.a)!;
+      return Math.atan2(q.y - p.y, q.x - p.x);
+    })
+    .concat(taken);
+  const gap = (a: number) => Math.min(Math.PI, ...dirs.map((d) => Math.abs(Math.atan2(Math.sin(a - d), Math.cos(a - d)))));
+  // The first side in the order that is clear of lines wins, else the clearest one.
+  const clear = order.find((a) => gap(a) >= Math.PI / 3);
+  if (clear !== undefined) return clear;
+  return order.reduce((best, a) => (gap(a) > gap(best) ? a : best), order[0]);
+}
+
+const START_SIDES = [Math.PI, -Math.PI / 2, Math.PI / 2, 0];
+
+/** Which side each start arrow comes from, so loops can keep away from it. */
+function startSides(spec: GraphSpec, at: Map<string, P>): Map<string, number> {
+  return new Map(spec.nodes.filter((n) => n.start).map((n) => [n.id, freeSide(n.id, spec, at, START_SIDES)]));
+}
+
 interface Drawn { key: string; d: string; arrow?: string; mid: P; ends: [P, P] }
 
-function drawEdges(spec: GraphSpec, at: Map<string, P>, kinds: Map<string, Kind>): Drawn[] {
+function drawEdges(spec: GraphSpec, at: Map<string, P>, boxes: Map<string, Box>): Drawn[] {
   // Edges between the same two vertices bend apart so each one stays visible.
   const groups = new Map<string, GEdge[]>();
+  const startAt = startSides(spec, at);
   for (const e of spec.edges) {
     const k = edgeKey(e.a, e.b);
     groups.set(k, [...(groups.get(k) ?? []), e]);
@@ -103,11 +164,22 @@ function drawEdges(spec: GraphSpec, at: Map<string, P>, kinds: Map<string, Kind>
     const p = at.get(e.a)!;
     const q = at.get(e.b)!;
     if (e.a === e.b) {
-      const r = SIZE[kinds.get(e.a)!][1];
-      const s = { x: p.x - 9, y: p.y - r + 2 };
-      const t = { x: p.x + 9, y: p.y - r + 2 };
-      const d = `M ${s.x} ${s.y} C ${p.x - 34} ${p.y - r - 46}, ${p.x + 34} ${p.y - r - 46}, ${t.x} ${t.y}`;
-      return { key: key + '#' + idx, d, arrow: e.arc ? arrowHead({ x: p.x + 24, y: p.y - r - 26 }, t) : undefined, mid: { x: p.x, y: p.y - r - 40 }, ends: [s, t] };
+      // A loop sits on the side with the most room, top first.
+      const b = boxes.get(e.a)!;
+      const ang = freeSide(e.a, spec, at, SIDE_ANGLES, startAt.has(e.a) ? [startAt.get(e.a)!] : []);
+      const ux = Math.cos(ang);
+      const uy = Math.sin(ang);
+      const r = Math.abs(ux) * (b.w + b.ring) + Math.abs(uy) * (b.h + b.ring) - 2;
+      // (ux, uy) points out of the node, (vx, vy) along its side.
+      const vx = -uy;
+      const vy = ux;
+      const at2 = (out: number, side: number) => ({ x: p.x + ux * out + vx * side, y: p.y + uy * out + vy * side });
+      const s = at2(r, -9);
+      const t = at2(r, 9);
+      const c1 = at2(r + 46, -34);
+      const c2 = at2(r + 46, 34);
+      const d = `M ${s.x} ${s.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${t.x} ${t.y}`;
+      return { key: key + '#' + idx, d, arrow: e.arc ? arrowHead(at2(r + 26, 24), t) : undefined, mid: at2(r + 40, 0), ends: [s, t] };
     }
     const group = groups.get(key)!;
     const n = group.indexOf(e);
@@ -119,9 +191,9 @@ function drawEdges(spec: GraphSpec, at: Map<string, P>, kinds: Map<string, Kind>
     const ny = (q.x - p.x) / len;
     const c = { x: (p.x + q.x) / 2 + nx * bend, y: (p.y + q.y) / 2 + ny * bend };
     const aim = bend === 0 ? q : c;
-    const s = towards(p, aim, rim(kinds.get(e.a)!, aim.x - p.x, aim.y - p.y, 2));
+    const s = towards(p, aim, rim(boxes.get(e.a)!, aim.x - p.x, aim.y - p.y, 2));
     const back = bend === 0 ? p : c;
-    const t = towards(q, back, rim(kinds.get(e.b)!, back.x - q.x, back.y - q.y, e.arc ? 3 : 2));
+    const t = towards(q, back, rim(boxes.get(e.b)!, back.x - q.x, back.y - q.y, e.arc ? 3 : 2));
     const d = bend === 0 ? `M ${s.x} ${s.y} L ${t.x} ${t.y}` : `M ${s.x} ${s.y} Q ${c.x} ${c.y} ${t.x} ${t.y}`;
     const mid = bend === 0 ? { x: (s.x + t.x) / 2, y: (s.y + t.y) / 2 } : { x: (s.x + 2 * c.x + t.x) / 4, y: (s.y + 2 * c.y + t.y) / 4 };
     return { key: key + '#' + idx, d, arrow: e.arc ? arrowHead(back, t) : undefined, mid, ends: [s, t] };
@@ -164,10 +236,10 @@ const segDist = (p: P, a: P, b: P) => {
 
 const SIDES = [-90, -45, -135, 0, 180, 45, 135, 90].map((d) => (d * Math.PI) / 180);
 
-function besideNode(kind: Kind, angle: number, halfW: number, halfH: number): P {
+function besideNode(b: Box, angle: number, halfW: number, halfH: number): P {
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
-  const d = rim(kind, dx, dy) + Math.abs(dx) * halfW + Math.abs(dy) * halfH + 4;
+  const d = rim(b, dx, dy) + Math.abs(dx) * halfW + Math.abs(dy) * halfH + 4;
   return { x: dx * d, y: dy * d };
 }
 
@@ -175,12 +247,13 @@ function besideNode(kind: Kind, angle: number, halfW: number, halfH: number): P 
  * Picks where each vertex's note and small line go: the side with the most room away from
  * lines, weights, badges and other vertices. It is worked out once for all steps, so notes don't jump.
  */
-function layoutLabels(spec: GraphSpec, at: Map<string, P>, drawn: Drawn[]) {
+function layoutLabels(spec: GraphSpec, at: Map<string, P>, drawn: Drawn[], boxes: Map<string, Box>, starts: Map<string, [P, P]>) {
   const segs: [P, P][] = drawn.flatMap((d, i) => {
     const e = spec.edges[i];
     const [s, t] = d.ends;
     return e.a === e.b ? [[s, d.mid], [d.mid, t]] : d.d.includes('Q') ? [[s, d.mid], [d.mid, t]] : [[s, t]];
   });
+  for (const seg of starts.values()) segs.push(seg);
   const points: P[] = drawn.filter((_, i) => spec.edges[i].label).map((d) => d.mid);
   for (const f of spec.frames) for (const b of portBadges(spec, drawn, f)) points.push(b);
   const centres = [...at.values()];
@@ -198,7 +271,7 @@ function layoutLabels(spec: GraphSpec, at: Map<string, P>, drawn: Drawn[]) {
   const note = new Map<string, P>();
   for (const n of spec.nodes) {
     const p = at.get(n.id)!;
-    const [, h] = SIZE[n.kind];
+    const h = boxes.get(n.id)!.h;
     if (n.sub) {
       const halfW = textWidth(n.sub, 11) / 2;
       const down = room({ x: p.x, y: p.y + h + 11 }, halfW, p);
@@ -217,7 +290,7 @@ function layoutLabels(spec: GraphSpec, at: Map<string, P>, drawn: Drawn[]) {
     let bestRoom = -Infinity;
     for (const a of SIDES) {
       if (n.sub && Math.sign(Math.sin(a)) === sub.get(n.id) && Math.abs(Math.sin(a)) > 0.1) continue;
-      const off = besideNode(n.kind, a, halfW, 10);
+      const off = besideNode(boxes.get(n.id)!, a, halfW, 10);
       const r = room({ x: p.x + off.x, y: p.y + off.y }, halfW, p);
       if (r > bestRoom + 3) { best = off; bestRoom = r; }
     }
@@ -230,10 +303,23 @@ const cls = (base: string, tone?: Tone, changed?: boolean) =>
   base + (tone ? ' t-' + tone : '') + (changed ? ' changed' : '');
 
 function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame; before?: Frame; label: string }) {
-  const kinds = useMemo(() => new Map(spec.nodes.map((n) => [n.id, n.kind])), [spec]);
+  const boxes = useMemo(() => new Map(spec.nodes.map((n) => [n.id, box(n)])), [spec]);
   const at = useMemo(() => place(spec.nodes), [spec]);
-  const drawn = useMemo(() => drawEdges(spec, at, kinds), [spec, at, kinds]);
-  const labels = useMemo(() => layoutLabels(spec, at, drawn), [spec, at, drawn]);
+  const drawn = useMemo(() => drawEdges(spec, at, boxes), [spec, at, boxes]);
+  // The start arrow comes in from the side with the most room, left first.
+  const starts = useMemo(() => {
+    const m = new Map<string, [P, P]>();
+    const startAt = startSides(spec, at);
+    for (const n of spec.nodes.filter((x) => x.start)) {
+      const p = at.get(n.id)!;
+      const a = startAt.get(n.id)!;
+      const dir = { x: p.x + Math.cos(a), y: p.y + Math.sin(a) };
+      const tip = towards(p, dir, rim(boxes.get(n.id)!, Math.cos(a), Math.sin(a), 3));
+      m.set(n.id, [towards(p, dir, rim(boxes.get(n.id)!, Math.cos(a), Math.sin(a), 34)), tip]);
+    }
+    return m;
+  }, [spec, at, boxes]);
+  const labels = useMemo(() => layoutLabels(spec, at, drawn, boxes, starts), [spec, at, drawn, boxes, starts]);
   const badges = portBadges(spec, drawn, frame);
 
   // What changed since the step before gets the highlighter, so the eye goes there first.
@@ -252,8 +338,8 @@ function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame
   };
   for (const n of spec.nodes) {
     const p = at.get(n.id)!;
-    const [w, h] = SIZE[n.kind];
-    grow(p.x, p.y, w + 6, h + 6);
+    const { w, h, ring } = boxes.get(n.id)!;
+    grow(p.x, p.y, w + ring + 6, h + ring + 6);
     if (n.sub) grow(p.x, p.y + labels.sub.get(n.id)! * (h + 11), textWidth(n.sub, 11) / 2, 9);
     const off = labels.note.get(n.id);
     if (off) {
@@ -262,6 +348,7 @@ function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame
     }
   }
   for (const d of drawn) grow(d.mid.x, d.mid.y, 16, 14);
+  for (const [s] of starts.values()) grow(s.x, s.y, 4, 4);
   minX -= 8; maxX += 8; minY -= 8; maxY += 8;
   const width = maxX - minX;
 
@@ -292,6 +379,12 @@ function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame
         const text = frame.note[key] ?? e.label;
         return text ? <Pill key={d.key} x={d.mid.x} y={d.mid.y} text={text} className={cls('g-weight', frame.tone[key], frame.note[key] !== undefined && moved(key))} /> : null;
       })}
+      {[...starts].map(([id, [s, t]]) => (
+        <g key={'start-' + id} className="g-start">
+          <path className="g-line" d={`M ${s.x} ${s.y} L ${t.x} ${t.y}`} />
+          <path className="g-arrow" d={arrowHead(s, t)} />
+        </g>
+      ))}
       {badges.map((b) => (
         <Pill key={b.key} x={b.x} y={b.y} size={11} text={b.text} className={cls('g-port', frame.port[b.port]?.tone, portMoved(b.port))} />
       ))}
@@ -299,14 +392,17 @@ function Picture({ spec, frame, before, label }: { spec: GraphSpec; frame: Frame
         const p = at.get(n.id)!;
         const tone = frame.tone[n.id];
         const changed = moved(n.id) || tone === 'focus';
-        const [w, h] = SIZE[n.kind];
+        const b = boxes.get(n.id)!;
+        const { w, h } = b;
+        const name = nodeName(n);
         const note = frame.note[n.id];
         const np = labels.note.get(n.id);
         return (
           <g key={n.id} className={cls('g-node g-' + n.kind, tone, changed)} transform={`translate(${p.x} ${p.y})`}>
-            {changed && <ellipse className="g-mark" rx={w + 9} ry={h + 9} />}
-            <Shape kind={n.kind} />
-            <text className="g-id" y={n.kind === 'pc' ? 1 : 5} fontSize={n.id.length > 3 ? 12 : 15} textAnchor="middle">{n.id.replace(/_/g, ' ')}</text>
+            {changed && <ellipse className="g-mark" rx={w + b.ring + 9} ry={h + b.ring + 9} />}
+            {n.final && <Ring b={b} />}
+            <Shape b={b} />
+            <text className="g-id" y={n.kind === 'pc' ? 1 : 5} fontSize={idSize(name)} textAnchor="middle">{name}</text>
             {n.sub && <text className="g-sub" y={labels.sub.get(n.id)! * (h + 11) + 4} fontSize={11} textAnchor="middle">{n.sub}</text>}
             {note && np && <Pill x={np.x} y={np.y} text={note} size={12} className={'g-note' + (before && before.note[n.id] !== note ? ' changed' : '')} />}
           </g>
