@@ -328,7 +328,7 @@ A frame is at least **64 bytes**: 6 (destination) + 6 (source) + 2 (field) + 46 
 
 A **collision domain** is a part of the network where devices can talk over each other, like people sharing one walkie-talkie channel.
 
-- A **hub** puts all its ports in **one** collision domain.
+- A **hub** reads no address. It repeats every frame to all its other ports, so all its ports share **one** collision domain.
 - A **switch** gives **each port** its own collision domain.
 
 A **broadcast domain** is everywhere a broadcast is heard, like everyone who hears an announcement in one building.
@@ -348,6 +348,12 @@ A **broadcast domain** is everywhere a broadcast is heard, like everyone who hea
 
 </details>
 
+<details><summary>Try it: PC1 and PC2 are on a hub, and the hub is plugged into port 1 of a switch. PC1 sends a frame to PC2. Which devices receive it?</summary>
+
+The hub, PC2 and the switch. The hub repeats the frame to all its other ports, so the switch gets a copy too. The switch learns PC1 on port 1. If it already knows PC2 on port 1, it drops the frame, because PC2 already has it. If PC2 is unknown, it floods the frame to its other ports.
+
+</details>
+
 ### Exam recipe: fill the MAC table
 
 1. Start from the table given (often empty).
@@ -357,8 +363,8 @@ A **broadcast domain** is everywhere a broadcast is heard, like everyone who hea
 
 ### Exam recipe: count the domains
 
-1. **Collision**: count switch ports in use and router interfaces in use. A hub and everything on it counts as one.
-2. A hub linked to a switch port shares that port's domain: count it once.
+1. **Collision**: count the cables that end on a switch port or a router interface, one domain per cable. A cable between two switches, or between a switch and a router, counts **once**, not once per end.
+2. A hub and everything plugged into it count as **one** domain, together with the cable from the hub to the switch or router.
 3. **Broadcast**: count router interfaces in use (and VLANs, if any). Hubs and switches add nothing.
 
 ### Exam recipe: who receives the frame?
@@ -479,6 +485,9 @@ A: It drops (filters) the frame. The destination already got it on that segment.
 Q: In the November DS, hub H1 is replaced by switch S3. How many collision and broadcast domains then?
 A: 6 collision domains, one per link, and still 1 broadcast domain.
 
+Q: Three advantages of a switch over a hub?
+A: Each port is its own collision domain (fewer collisions), frames go only to the destination's port (less traffic, more privacy), and ports can run in full duplex.
+
 ## Quiz
 
 ### A frame's type/length field is 0x05DC (1500). What is it?
@@ -555,5 +564,29 @@ A: 6 collision domains, one per link, and still 1 broadcast domain.
    H1 repeats the frame to PC1 and S1. S1 already knows PC2 on port 1. It finds PC1 on port 1 too, which is the incoming port, so it drops (filters) the frame.
 
    Receivers: H1, PC1, S1. S2, PC3 and PC4 get nothing.
+
+   </details>
+
+6. TD 1, exercises 4 and 5. a) Give one advantage and one drawback of store and forward, then of cut-through. b) Name the three layers of the Cisco model. Why must the core switch as fast as possible without looking inside packets? c) Name the three switch form factors. d) Three switches A, B, C are linked in a triangle. What happens without STP, and what does STP do?
+   <details><summary>Solution</summary>
+
+   a) **Store and forward** stores the whole frame first. Advantage: it checks the FCS and drops damaged frames. Drawback: it is slower, because it waits for the end of the frame. **Cut-through** starts sending once the destination MAC is read. Advantage: very fast, about 10 µs. Drawback: no FCS check, so a damaged frame passes.
+
+   b) Core, distribution, access. All traffic between switch blocks, the WAN and the Internet crosses the core. Any extra work there would slow everyone down, so the rules (filters, inter-VLAN routing) stay at the distribution layer.
+
+   c) Fixed (a set number of ports), modular (extra line cards in a chassis), stackable (several switches managed as one).
+
+   d) The triangle is a physical loop. A broadcast or a frame for an unknown MAC is flooded round the triangle forever: a **broadcast storm** that saturates the links. STP keeps one of the three links logically blocked and turns it back on if another link fails.
+
+   </details>
+
+7. Past exam question (revision set, exercise 1): name three advantages of using switches instead of hubs in an Ethernet network.
+   <details><summary>Solution</summary>
+
+   - **Less traffic.** A switch learns where each MAC is and sends a frame only to that port. A hub copies every frame to every port.
+   - **Fewer collisions.** Each switch port is its own collision domain, and it can run in full duplex. All the ports of a hub share one collision domain.
+   - **More privacy.** Other PCs do not receive frames that are not for them, so they cannot read them as easily.
+
+   The exam's correction gives one more reason: the size of the network, and the number of switches between two stations, is not limited. Any three correct reasons, each with its "because", earn the points.
 
    </details>

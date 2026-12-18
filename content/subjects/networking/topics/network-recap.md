@@ -109,7 +109,7 @@ A call needs a steady delay, which a reserved circuit gives. A file transfer is 
 
 - **Mixing up the switching methods.** Circuit switching reserves a path for the whole call. Packet switching shares the links. Only cell switching (ATM) uses fixed 53 byte cells.
 - **Calling half duplex "two channels".** Half duplex has one channel used in turns. Full duplex has two.
-- **Giving DNS or DHCP to TCP.** In this course both use UDP. HTTP, FTP and Telnet use TCP.
+- **Giving DHCP to TCP.** DHCP uses UDP, and so do ordinary DNS questions, as the UDP slide of chapter 0 says. HTTP, FTP and Telnet use TCP. The TCP slide also lists DNS, because DNS servers copy whole zones over TCP.
 - **Saying IEEE defines all 7 layers.** IEEE 802 only covers layers 1 and 2, and splits layer 2 into MAC and LLC.
 - **Calling a hub a switch.** A hub copies every frame to all ports. A switch sends it only to the port of the destination MAC.
 - **Reading `100 Base TX` as 100 metres.** The first number is the speed in Mb/s.
@@ -312,6 +312,9 @@ A: Protocol, source IP, source port, destination IP, destination port.
 
 Q: Why do DNS and DHCP use UDP?
 A: They send small messages and do not need TCP's reliable connection.
+
+Q: Can two connections end at the same socket?
+A: Yes. Two browser tabs reach the same server socket (41.0.0.9:80). Their client ports differ, so their 5-tuples differ.
 
 ## Quiz
 

@@ -40,13 +40,14 @@ Switches exchange **BPDUs** (Bridge Protocol Data Units). BPDUs travel inside Et
 
 ### Port costs
 
-Each link has a cost that depends on its speed. The values used in the TDs:
+Each link has a cost that depends on its speed. The values used in the course exercises and the TDs:
 
 | Speed | Cost |
 | --- | --- |
 | 10 Mb/s | 100 |
 | 100 Mb/s | 19 |
 | 1 Gb/s | 4 |
+| 10 Gb/s | 2 |
 
 A path cost to the root is the **sum** of the link costs along it.
 
@@ -363,14 +364,21 @@ Each link has a **cost** that depends on its speed:
 | 10 Mb/s | 100 |
 | 100 Mb/s | 19 |
 | 1 Gb/s | 4 |
+| 10 Gb/s | 2 |
 
 Faster link, lower cost. The cost of a path is the **sum** of its links. Every switch except the root picks **one root port (RP)**: the port with the cheapest path to the root. It is like taking the fastest route home, not the shortest-looking one.
 
-If two paths cost the same, take the one through the neighbour with the lowest Bridge ID.
+If two paths cost the same, take the one through the neighbour with the lowest Bridge ID. If both paths go to the same neighbour (two cables between the same two switches), take the cable plugged into the neighbour's lowest port number.
 
 <details><summary>Try it: S3 reaches the root directly over 100 Mb/s, or through S4 over two 1 Gb/s links. Which is its root port?</summary>
 
 The port to S4. Direct costs 19. Through S4 costs 4 + 4 = 8.
+
+</details>
+
+<details><summary>Try it: B has two 100 Mb/s cables to the root A. One goes from A's port 1 to B's port 3, the other from A's port 2 to B's port 4. Which is B's root port?</summary>
+
+Port 3. Both paths cost 19 and both go to A, so the Bridge ID cannot decide. The next rule looks at the neighbour's port: A's port 1 is lower than its port 2, so B keeps the cable from port 1, which arrives on its port 3. B's port 4 is blocked.
 
 </details>
 
@@ -427,8 +435,8 @@ PortFast, ideally with BPDU guard.
 ### Exam recipe: elect the spanning tree
 
 1. **Root**: lowest priority, then lowest MAC. Write it down.
-2. **Root ports**: for every other switch, list each path to the root and add the costs. The cheapest path gives the RP. Tie: neighbour with the lowest Bridge ID.
-3. **Designated ports**: for every segment between switches, compare the two switches' costs to the root. Lower cost gets the DP. Tie: lower Bridge ID. All root ports are DP.
+2. **Root ports**: for every other switch, list each path to the root and add the costs. The cheapest path gives the RP. Tie: neighbour with the lowest Bridge ID, then the neighbour's lowest port number.
+3. **Designated ports**: for every segment between switches, compare the two switches' costs to the root. Lower cost gets the DP. Tie: lower Bridge ID. All ports of the root switch are DP.
 4. **Blocked ports**: every switch-to-switch port that is neither RP nor DP.
 5. Check: blocked links = links between switches − (number of switches − 1).
 
@@ -500,7 +508,7 @@ bad S4-S3
 
 - Extra cables make loops and broadcast storms. STP blocks the spare.
 - Bridge ID = priority (32768 by default) + MAC. Lowest is root. Priority first.
-- Costs 100, 19, 4 for 10 Mb/s, 100 Mb/s, 1 Gb/s, added along the path.
+- Costs 100, 19, 4, 2 for 10 Mb/s, 100 Mb/s, 1 Gb/s, 10 Gb/s, added along the path.
 - One RP per non-root switch, one DP per segment, block the rest.
 - Classic STP 50 s, RSTP up to 21 s. PortFast for PCs.
 
@@ -510,7 +518,7 @@ bad S4-S3
 - Bridge ID = priority (default 32768) + MAC. Lowest becomes root.
 - Steps: root, one RP per switch, one DP per segment, block the rest.
 - All root ports and designated ports forward. All ports of the root are DPs.
-- Costs: 100 (10 Mb/s), 19 (100 Mb/s), 4 (1 Gb/s), summed along the path.
+- Costs: 100 (10 Mb/s), 19 (100 Mb/s), 4 (1 Gb/s), 2 (10 Gb/s), summed along the path.
 - Timers: hello 2 s, forward delay 15 + 15 s, max age 20 s. STP convergence 50 s.
 - RSTP: discarding/learning/forwarding, alternate and backup roles, about 21 s.
 - PortFast and edge ports for users, UplinkFast between switches, BPDU guard against rogue switches.
@@ -629,6 +637,12 @@ A: SW8's port. Same cost, so the higher Bridge ID loses.
 - [ ] Edge port
 > A backup port is the spare of a designated port.
 
+### In which port states does a switch learn MAC addresses?
+- [ ] Blocking and listening
+- [x] Learning and forwarding
+- [ ] Listening and learning
+> Listening only handles BPDUs. Learning fills the MAC table, and forwarding keeps doing it while it sends data.
+
 ## Practice
 
 1. Four switches. S1 has priority 4096. S2, S3, S4 have 32768, with MACs S2 < S3 < S4. Links at 100 Mb/s (cost 19): S1–S2, S1–S3, S2–S4, S3–S4. One gigabit link (cost 4): S2–S3. Run STP.
@@ -654,7 +668,16 @@ A: SW8's port. Same cost, so the higher Bridge ID loses.
 2. After that, the link S1–S2 fails. Which path does traffic from S2 to S1 take with classic STP, and how long does it take to recover?
    <details><summary>Solution</summary>
 
-   S2 now reaches S1 through S3 for 4 + 19 = 23, so the S2–S3 link must forward. S3's port towards S2 was blocked. It waits for max age (20 s), then listening (15 s) and learning (15 s): about 50 s. With RSTP it would take about 21 s at most.
+   S2 now reaches S1 through S3 for 4 + 19 = 23, so the path is S2 → S3 → S1. Through S4 it would cost 19 + 19 + 19 = 57, which is worse.
+
+   Two ports change role:
+
+   - S3's port towards S2 was blocked. It now carries S2's traffic, so it becomes DP and must start forwarding.
+   - S4 now costs 42 through S2 (23 + 19) but 38 through S3 (19 + 19). Its root port moves to S3, so its port towards S3, blocked until now, starts forwarding. Its port towards S2 becomes the blocked one (S2 costs 23, S4 costs 38, so S2's port is DP).
+
+   Each port that wakes up waits for max age (20 s), then listening (15 s) and learning (15 s): about 50 s. With RSTP it would take about 21 s at most.
+
+   Check: 4 links are left for 4 switches, so 4 − 3 = 1 blocked link, the one between S2 and S4.
 
    </details>
 
@@ -683,7 +706,7 @@ A: SW8's port. Same cost, so the higher Bridge ID loses.
 
    **Forwarding**: B1, B2, A2, A1, A3, C2, C3, D1. **Blocked**: C1 and D2.
 
-   The official correction lists C3 as blocked in its last answer. Its own step 3 found C3 designated, and a designated port always forwards, so C3 forwards.
+   The official correction's last answer lists A1 and C3 as blocked. Its own step 3 found both of them designated, and a designated port always forwards (rule 3 of the course). So A1 and C3 forward, and only C1 and D2 are blocked. Check: 5 links, 4 switches, so 5 − 3 = 2 blocked links.
 
    </details>
 
@@ -705,12 +728,16 @@ A: SW8's port. Same cost, so the higher Bridge ID loses.
 
    **Path M1 → M2**: M1 → S1 → S3 → S5 → S2 → M2. The direct S4–S5 link is never used.
 
+   In its step 2, the official correction writes 119 next to S4's root port. 119 is S5's cost. Its own step 3 then uses 200 for S4, which is the right value: 100 + 100 through S3.
+
    </details>
 
 6. TD 2, exercise 3. Six Cisco switches, all with priority 32769. MACs: Sw1 000D.BDD2.A9E8, Sw2 0001.4218.1E43, Sw3 0090.0C39.3C69, Sw4 0001.C907.582B, Sw5 00D0.BA59.9E18, Sw6 0005.5E4E.C412. Links: Sw1 G0/1–Sw4 G0/1 (cost 4). All the others cost 19: Sw1 F0/1–Sw2 F0/1, Sw1 F0/2–Sw3 F0/2, Sw2 F0/3–Sw3 F0/1, Sw2 F0/2–Sw5 F0/1, Sw3 F0/4–Sw4 F0/2, Sw3 F0/3–Sw5 F0/2, Sw4 F0/1–Sw5 F0/3, Sw4 F0/3–Sw6 F0/1, Sw5 F0/4–Sw6 F0/2. Find the root, root ports, designated ports and blocked ports.
    <details><summary>Solution</summary>
 
    **Root**: same priority, so compare MACs. 0001.4218… (Sw2) is lower than 0001.C907… (Sw4). **Sw2 is root.**
+
+   Why 32769 and not 32768? Cisco switches add the VLAN number to the priority, here VLAN 1: 32768 + 1. The revision QCM calls this part the extended system ID. Every switch gets the same + 1, so the comparison does not change.
 
    | Switch | Cost to root | Root port |
    | --- | --- | --- |
@@ -730,5 +757,18 @@ A: SW8's port. Same cost, so the higher Bridge ID loses.
    Check: 10 links, 6 switches, so 10 − 5 = 5 blocked links. Found 5.
 
    The TD correction gives Sw4 the DP on Sw3–Sw4 and Sw4–Sw5. It compares the cost through each port (38 against 38) instead of the switches' own costs. Chapter 2 uses each switch's own cost, so write your costs in the exam to show the method.
+
+   </details>
+
+7. Course example (chapter 2). Switch A is root. Switch B is linked to A by two 100 Mb/s cables: A port 1 to B port 3, and A port 2 to B port 4. Find B's root port, the designated ports and the blocked port.
+   <details><summary>Solution</summary>
+
+   **Root**: A, given.
+
+   **B's root port**: both cables cost 19, and both lead to the same neighbour A. Same cost and same Bridge ID, so the course looks at the sending port on A. A's port 1 is lower than its port 2. **B's port 3, facing A's port 1, is the RP.**
+
+   **Designated ports**: A is root, so its ports 1 and 2 are both DP (rule 2 of the course).
+
+   **Blocked**: B's port 4 is neither RP nor DP, so it is blocked. Check: 2 links, 2 switches, so 2 − 1 = 1 blocked link.
 
    </details>

@@ -318,7 +318,7 @@ Une trame fait au moins **64 octets** : 6 (destination) + 6 (source) + 2 (champ)
 
 Un **domaine de collision** est une partie du réseau où les équipements peuvent parler en même temps et se brouiller, comme des personnes qui partagent un seul canal de talkie-walkie.
 
-- Un **hub** met tous ses ports dans **un seul** domaine de collision.
+- Un **hub** ne lit aucune adresse. Il répète chaque trame sur tous ses autres ports, donc tous ses ports partagent **un seul** domaine de collision.
 - Un **switch** donne à **chaque port** son propre domaine de collision.
 
 Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, comme tous ceux qui entendent une annonce dans un bâtiment.
@@ -338,6 +338,12 @@ Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, com
 
 </details>
 
+<details><summary>Essaie : PC1 et PC2 sont sur un hub, et le hub est branché sur le port 1 d'un switch. PC1 envoie une trame à PC2. Quels équipements la reçoivent ?</summary>
+
+Le hub, PC2 et le switch. Le hub répète la trame sur tous ses autres ports, donc le switch en reçoit aussi une copie. Le switch apprend PC1 sur le port 1. S'il connaît déjà PC2 sur le port 1, il jette la trame, car PC2 l'a déjà. Si PC2 est inconnu, il inonde la trame vers ses autres ports.
+
+</details>
+
 ### Méthode pour l'examen : remplir la table MAC
 
 1. Pars de la table donnée (souvent vide).
@@ -347,8 +353,8 @@ Un **domaine de broadcast** est tout l'endroit où un broadcast est entendu, com
 
 ### Méthode pour l'examen : compter les domaines
 
-1. **Collision** : compte les ports de switch utilisés et les interfaces de routeur utilisées. Un hub et tout ce qui y est branché comptent pour un.
-2. Un hub relié à un port de switch partage le domaine de ce port : compte-le une seule fois.
+1. **Collision** : compte les câbles qui arrivent sur un port de switch ou une interface de routeur, un domaine par câble. Un câble entre deux switchs, ou entre un switch et un routeur, compte **une seule fois**, pas une fois par extrémité.
+2. Un hub et tout ce qui y est branché comptent pour **un seul** domaine, avec le câble qui va du hub au switch ou au routeur.
 3. **Broadcast** : compte les interfaces de routeur utilisées (et les VLAN, s'il y en a). Les hubs et les switchs n'ajoutent rien.
 
 ### Méthode pour l'examen : qui reçoit la trame ?
@@ -469,6 +475,9 @@ A: Il jette (filtre) la trame. La destination l'a déjà reçue sur ce segment.
 Q: Dans le DS de novembre, le hub H1 est remplacé par le switch S3. Combien de domaines de collision et de diffusion alors ?
 A: 6 domaines de collision, un par lien, et toujours 1 domaine de diffusion.
 
+Q: Trois avantages d'un switch par rapport à un hub ?
+A: Chaque port est son propre domaine de collision (moins de collisions), les trames ne vont que vers le port du destinataire (moins de trafic, plus de confidentialité), et les ports peuvent fonctionner en full duplex.
+
 ## Quiz
 
 ### Le champ type/longueur d'une trame vaut 0x05DC (1500). Qu'est-ce que c'est ?
@@ -545,5 +554,29 @@ A: 6 domaines de collision, un par lien, et toujours 1 domaine de diffusion.
    H1 répète la trame vers PC1 et S1. S1 connaît déjà PC2 sur le port 1. Il trouve aussi PC1 sur le port 1, qui est le port d'entrée, donc il jette (filtre) la trame.
 
    Reçoivent : H1, PC1, S1. S2, PC3 et PC4 ne reçoivent rien.
+
+   </details>
+
+6. TD 1, exercices 4 et 5. a) Donne un avantage et un inconvénient du store and forward, puis du cut-through. b) Nomme les trois couches du modèle Cisco. Pourquoi le cœur doit-il commuter le plus vite possible sans regarder dans les paquets ? c) Nomme les trois formats de switch. d) Trois switchs A, B, C sont reliés en triangle. Que se passe-t-il sans STP, et que fait STP ?
+   <details><summary>Solution</summary>
+
+   a) Le **store and forward** stocke d'abord toute la trame. Avantage : il vérifie le FCS et jette les trames abîmées. Inconvénient : il est plus lent, car il attend la fin de la trame. Le **cut-through** commence à envoyer dès que la MAC de destination est lue. Avantage : très rapide, environ 10 µs. Inconvénient : pas de vérification du FCS, donc une trame abîmée passe.
+
+   b) Cœur (core), distribution, accès. Tout le trafic entre blocs de commutation, le WAN et Internet traverse le cœur. Tout travail en plus y ralentirait tout le monde, donc les règles (filtres, routage inter-VLAN) restent à la couche distribution.
+
+   c) Fixe (nombre de ports fixe), modulaire (cartes en plus dans un châssis), empilable (plusieurs switchs gérés comme un seul).
+
+   d) Le triangle est une boucle physique. Un broadcast ou une trame pour une MAC inconnue est inondé autour du triangle sans fin : une **tempête de broadcast** qui sature les liens. STP garde un des trois liens bloqué logiquement et le réactive si un autre lien tombe.
+
+   </details>
+
+7. Question d'un ancien examen (série de révision, exercice 1) : nomme trois avantages des switchs par rapport aux hubs dans un réseau Ethernet.
+   <details><summary>Solution</summary>
+
+   - **Moins de trafic.** Un switch apprend où se trouve chaque MAC et envoie une trame seulement vers ce port. Un hub copie chaque trame sur tous les ports.
+   - **Moins de collisions.** Chaque port de switch est son propre domaine de collision, et il peut fonctionner en full duplex. Tous les ports d'un hub partagent un seul domaine de collision.
+   - **Plus de confidentialité.** Les autres PC ne reçoivent pas les trames qui ne sont pas pour eux, donc ils ne peuvent pas les lire aussi facilement.
+
+   La correction de l'examen donne une raison de plus : la taille du réseau, et le nombre de switchs entre deux stations, n'est pas limitée. Trois raisons justes, chacune avec son « parce que », rapportent les points.
 
    </details>

@@ -60,6 +60,8 @@ Bonne pratique : sors les VLAN natif et de gestion du VLAN 1, et donne-leur des 
 
 Sur un trunk, **IEEE 802.1Q** étiquette chaque trame avec son numéro de VLAN, pour que les VLAN restent séparés. Les trames du **VLAN natif** circulent sans étiquette. Les deux extrémités d'un trunk doivent utiliser le même VLAN natif.
 
+Le cours appelle le VLAN natif d'un port trunk son **PVID** (port VLAN ID). Une trame non étiquetée qui arrive sur le trunk est mise dans ce VLAN. Avec `switchport trunk native vlan 666`, le PVID vaut 666.
+
 <figure class="fig">
 <svg viewBox="0 0 340 402" role="img" aria-label="PC-A et PC-B dans le VLAN 10 à travers un trunk">
 <path class="f-line" style="stroke-width:7" d="M100,148 V238"/>
@@ -164,6 +166,14 @@ S1(config-if)# no shutdown
 ```
 
 `show ip interface brief` peut alors afficher `Vlan99 … up down`. La SVI est activée, mais aucun port actif du VLAN 99 ne la porte encore.
+
+<details><summary>Vérifie-toi (exemple du chapitre 3)</summary>
+
+L'adresse de gestion du switch est sur `interface vlan 1`. Ton PC est branché sur un port d'accès du VLAN 10 et pingue cette adresse. Est-ce que ça marche ? Et si le port était dans le VLAN 1 ?
+
+Depuis le VLAN 10, le ping échoue. La SVI appartient au VLAN 1, et le switch garde les trames du VLAN 10 dans le VLAN 10. Depuis un port du VLAN 1, le ping marche, car le PC et la SVI partagent un VLAN.
+
+</details>
 
 ### Configurer un trunk
 
@@ -333,9 +343,11 @@ S1(config-if)# switchport trunk allowed vlan add 10
 
 **Vérification.** `show interfaces trunk` liste maintenant 10,20,99 et le ping fonctionne.
 
-### Exemple d'examen : quatre VLAN sur trois switchs (TD 3)
+### Exemple d'examen : quatre VLAN sur trois switchs (TD 3, exercices 4 et 5)
 
 S1 est au centre. Son G0/1 va vers S2 G0/1 et son G0/2 vers S3 G0/2. Sur S2 et S3, les ports F0/1, F0/2 et F0/3 relient des PC des VLAN 11 (Etudiants), 12 (Enseignants) et 13 (Invites). Le VLAN 88 est Management. Il faut tout configurer, avec le VLAN 88 comme VLAN natif sur les trunks.
+
+Le TD appelle deux de ces PC PC-A et PC-B, et sa table d'adressage les met dans des VLAN différents. Les étiquettes Q1 à Q7 ci-dessous sont les numéros de questions du TD.
 
 ```graph
 S1 switch at 2 0
@@ -355,25 +367,25 @@ S2 - PC3
 S3 - PC4
 S3 - PC5
 S3 - PC6
-step: **Q1.** Par défaut, tous les ports sont dans le VLAN 1 : les six PC partagent un seul domaine de broadcast.
+step: **Q1 et Q2.** Par défaut, tous les ports sont dans le VLAN 1 : les six PC partagent un seul domaine de broadcast.
 port PC1 S2 1
 port PC2 S2 1
 port PC3 S2 1
 port PC4 S3 1
 port PC5 S3 1
 port PC6 S3 1
-step: **Q2 et Q3.** On crée les VLAN 11, 12, 13 et 88 sur les trois switchs. Sur S2 et S3, F0/1 va dans le VLAN 11, F0/2 dans le 12, F0/3 dans le 13.
+step: **Q3 à Q6.** On crée les VLAN 11, 12, 13 et 88 sur les trois switchs. Sur S2 et S3, F0/1 va dans le VLAN 11, F0/2 dans le 12, F0/3 dans le 13.
 port PC1 S2 11
 port PC2 S2 12
 port PC3 S2 13
 port PC4 S3 11
 port PC5 S3 12
 port PC6 S3 13
-step: **Q4.** Les liens entre switchs sont encore des ports d'accès dans le VLAN 1. Donc PC1 et PC4, tous deux dans le VLAN 11, ne se joignent pas encore.
+step: **Q7.** Les liens entre switchs sont encore des ports d'accès dans le VLAN 1. Donc PC1 et PC4, tous deux dans le VLAN 11, ne se joignent pas encore.
 bad S1-S2 S1-S3
 note S1-S2 VLAN 1
 note S1-S3 VLAN 1
-step: **Q5.** G0/1 et G0/2 deviennent des trunks : VLAN natif 88, autorisés 11, 12, 13 et 88. PC1 joint PC4 maintenant. PC1 et PC2 ont encore besoin d'un routeur.
+step: **Exercice 5.** G0/1 et G0/2 deviennent des trunks : VLAN natif 88, autorisés 11, 12, 13 et 88. PC1 joint PC4 maintenant. PC1 et PC2 ont encore besoin d'un routeur.
 plain S1-S2 S1-S3
 good S2-PC1 S1-S2 S1-S3 S3-PC4
 note S1-S2 trunk
@@ -381,9 +393,9 @@ note S1-S3 trunk
 note S1 native 88
 ```
 
-**Q1. Configuration par défaut ?** Chaque port est dans le VLAN 1. Avant tout changement, tous les PC partagent donc un seul domaine de broadcast, et PC-A et PC-B se pinguent.
+**Q1 et Q2. Configuration par défaut ? PC-A et PC-B peuvent-ils communiquer ?** Chaque port est dans le VLAN 1, le VLAN par défaut. Avant tout changement, tous les PC partagent donc un seul domaine de broadcast, et PC-A et PC-B communiquent : ils sont tous les deux dans le VLAN 1.
 
-**Q2. Crée les VLAN.** Sur les trois switchs, S1 compris :
+**Q3 et Q4. Crée les VLAN, puis vérifie-les.** Sur les trois switchs, S1 compris :
 
 ```
 S1(config)# vlan 11
@@ -398,7 +410,7 @@ S1(config-vlan)# name Management
 
 Pourquoi aussi sur S1 ? Il n'a aucun PC, mais les trames des VLAN 11 à 13 le traversent. Un switch rejette les trames d'un VLAN qu'il ne connaît pas. Vérifie avec `show vlan`.
 
-**Q3. Affecte les ports d'accès.** Sur S2, et pareil sur S3 :
+**Q5 et Q6. Affecte les ports d'accès, puis vérifie-les.** Sur S2, et pareil sur S3 :
 
 ```
 S2(config)# interface fa0/1
@@ -414,9 +426,9 @@ S2(config-if)# switchport access vlan 13
 
 Vérifie avec `show vlan brief` : F0/1 apparaît sous le VLAN 11, F0/2 sous le 12, F0/3 sous le 13.
 
-**Q4. Pourquoi PC-A et PC-B ne se pinguent-ils plus ?** Ils sont maintenant dans des VLAN différents, donc dans des domaines de broadcast différents, et il n'y a pas de routeur. De plus, les liens entre switchs sont encore des ports d'accès du VLAN 1. Même deux PC du VLAN 11, l'un sur S2 et l'autre sur S3, ne peuvent donc pas encore se joindre.
+**Q7. Pourquoi PC-A et PC-B ne se pinguent-ils plus ?** Ils sont maintenant dans des VLAN différents, donc dans des domaines de broadcast différents, et il n'y a pas de routeur. De plus, les liens entre switchs sont encore des ports d'accès du VLAN 1. Même deux PC du VLAN 11, l'un sur S2 et l'autre sur S3, ne peuvent donc pas encore se joindre.
 
-**Q5. Configure les trunks avec le VLAN natif 88.**
+**Exercice 5. Configure les trunks avec le VLAN natif 88.**
 
 ```
 S1(config)# interface range g0/1-2
@@ -823,6 +835,12 @@ A: Non. Un VLAN sépare les domaines de broadcast au niveau 2, regroupe les PC o
 Q: Donne deux cas réels où les VLAN sont indispensables.
 A: Un domaine de broadcast devenu trop grand, et un câblage fixe alors que le rôle de chaque poste change.
 
+Q: Qu'est-ce que le PVID d'un port trunk ?
+A: Son port VLAN ID : le VLAN natif. Les trames non étiquetées qui arrivent sur le trunk vont dans ce VLAN.
+
+Q: Une école a un VLAN enseignants et un VLAN étudiants. Comment un étudiant peut-il envoyer un mail à un enseignant ?
+A: Par un routeur (ou un switch de niveau 3) entre les deux VLAN, comme entre deux réseaux séparés.
+
 ## Quiz
 
 ### Que réduit un VLAN ?
@@ -1011,5 +1029,62 @@ A: Un domaine de broadcast devenu trop grand, et un câblage fixe alors que le r
    ```
 
    Une SVI monte quand son VLAN existe et qu'au moins un port de ce VLAN est up. Sans `ip routing`, le switch ne routerait pas entre les deux SVI.
+
+   </details>
+
+7. TD 3, exercice 1. Réponds aux huit questions, avec une raison pour chacune. 1) Pourquoi les VLAN sont-ils utiles ? 2) Pourquoi comptent-ils pour la sécurité ? 3) Quels équipements font fonctionner un réseau de VLAN ? 4) Que faut-il régler sur un poste pour le mettre dans un VLAN ? 5) Comment deux VLAN peuvent-ils communiquer ? 6) Avec un sous-réseau IP par VLAN, un VLAN n'est-il qu'un sous-réseau ? 7) Quels protocoles font fonctionner les VLAN ? 8) Donne des cas réels où les VLAN sont indispensables.
+   <details><summary>Solution</summary>
+
+   1. Ils regroupent les PC en domaines de broadcast selon leur fonction, où qu'ils soient branchés. Les broadcasts restent alors dans chaque groupe, donc il y a moins de trafic inutile.
+   2. Les VLAN séparent les groupes. Le trafic entre eux doit passer par un routeur, où l'administrateur ne laisse passer que ce que la politique de sécurité autorise.
+   3. Des switchs, plus un routeur (ou un switch de niveau 3) pour relier les VLAN.
+   4. Rien. Le PC ne connaît pas son VLAN : c'est le port du switch qui décide.
+   5. Avec un routeur, exactement comme entre deux réseaux physiques séparés.
+   6. Non. Sur un seul switch, les VLAN économisent des interfaces et des switchs. Sur plusieurs switchs, ils libèrent du câblage : un PC change de VLAN par une commande, pas en déplaçant un câble.
+   7. Un protocole d'étiquetage sur les trunks : ISL (Cisco) ou IEEE 802.1Q. La correction cite aussi VTP, qui recopie la liste des VLAN de switch en switch. Le chapitre 3 ne détaille pas VTP.
+   8. Un domaine de broadcast devenu trop grand qu'il faut découper. Des utilisateurs reconnus par leur adresse MAC où qu'ils se branchent. Un câblage figé alors que le rôle de chaque poste change.
+
+   </details>
+
+8. TD 3, exercice 6, switch S2. Les VLAN 10, 20, 30, 88 et 99 existent, comme sur S1 à la question 5. S2 s'administre en 172.31.88.3/24 avec la passerelle 172.31.88.1. G0/1 va vers S1. Les ports F0/7 à F0/12 sont pour le VLAN 10, F0/13 à F0/20 pour le VLAN 20, et F0/1 à F0/6 pour le VLAN 30. Écris la configuration et justifie-la.
+   <details><summary>Solution</summary>
+
+   ```
+   S2(config)# interface vlan 88
+   S2(config-if)# ip address 172.31.88.3 255.255.255.0
+   S2(config-if)# no shutdown
+   S2(config-if)# exit
+   S2(config)# ip default-gateway 172.31.88.1
+   S2(config)# interface g0/1
+   S2(config-if)# switchport mode trunk
+   S2(config-if)# switchport trunk native vlan 99
+   S2(config-if)# switchport trunk allowed vlan 10,20,30,88,99
+   S2(config-if)# exit
+   S2(config)# interface range fa0/7 - 12
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 10
+   S2(config-if-range)# interface range fa0/13 - 20
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 20
+   S2(config-if-range)# interface range fa0/1 - 6
+   S2(config-if-range)# switchport mode access
+   S2(config-if-range)# switchport access vlan 30
+   ```
+
+   - Les VLAN doivent exister avant, créés avec les mêmes commandes et les mêmes noms que sur S1 à la question 5. Un switch rejette les trames d'un VLAN qu'il ne connaît pas.
+   - La SVI prend l'adresse libre suivante du sous-réseau de gestion : .2 est S1, donc S2 prend .3.
+   - G0/1 reçoit les mêmes réglages de trunk que le G0/1 de S1, car les deux extrémités doivent être d'accord sur le VLAN natif 99 et laisser passer les mêmes VLAN.
+   - `interface range` met tout un bloc de ports de PC dans un VLAN en trois lignes.
+
+   Sur S3, la correction ajoute un mot de passe console, `enable secret`, et la sécurité de port sur F0/6 (`switchport port-security maximum 2` avec `mac-address sticky`). Ce port accepte alors au plus deux adresses MAC et les retient. La sécurité de port ne fait pas partie du chapitre 3.
+
+   </details>
+
+9. Questions d'un ancien examen (série de révision, exercice 1). a) Donne trois avantages principaux des VLAN dans un grand LAN. b) Une école d'ingénieurs a un VLAN « professeurs » et un VLAN « étudiants ». Comment un étudiant peut-il envoyer un e-mail à un professeur ?
+   <details><summary>Solution</summary>
+
+   a) Chaque VLAN est son propre domaine de broadcast, donc moins de broadcasts et moins de trafic. Le trafic entre VLAN peut être filtré (par le routeur ou un pare-feu), ce qui ajoute de la sécurité. Un utilisateur peut changer de groupe par une commande, sans recâbler.
+
+   b) Deux VLAN sont deux domaines de broadcast séparés, comme deux réseaux séparés. Le mail doit donc passer par un routeur (ou un switch de niveau 3) qui route entre eux. Chaque PC utilise comme passerelle l'adresse du routeur dans son propre VLAN.
 
    </details>
