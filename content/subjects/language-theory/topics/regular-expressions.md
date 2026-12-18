@@ -98,9 +98,11 @@ For all ER $x, y, z$:
 
 The lemma only proves **non**-regularity. To prove a language **is** regular, give an ER or an automaton.
 
-### Later in the course: from an automaton to an ER
+### Beyond the slides: from an automaton to an ER
 
-Kleene's theorem links the two descriptions: a language is regular iff a finite automaton recognises it. To go from an automaton to an ER, write one equation per state: $L_i = aL_j + \dots$, plus $\varepsilon$ if the state is final. Then solve with **Arden's rule**: the solution of $L = aL + b$ is $L = a^*b$.
+The slides announce Kleene's theorem: a language is regular iff a finite automaton recognises it. They do not show how to turn an automaton into an ER.
+
+One common method, not in this year's slides, writes one equation per state: $L_i = aL_j + \dots$, plus $\varepsilon$ if the state is final. It then solves them with **Arden's rule**: the solution of $L = aL + b$ is $L = a^*b$.
 
 ### Counting with expressions
 
@@ -440,7 +442,7 @@ Q: Why is $\{a^nb^n\}$ not regular?
 A: Take $w = a^pb^p$; $y$ is inside the $a$ block, so $xy^0z$ has fewer $a$ than $b$ and leaves the language.
 
 Q: Arden's rule?
-A: The solution of $L = aL + b$ is $L = a^*b$.
+A: The solution of $L = aL + b$ is $L = a^*b$. It is not in this year's slides.
 
 Q: ER for "at most two $b$" over $\{a,b\}$?
 A: $a^*(b+\varepsilon)a^*(b+\varepsilon)a^*$.
@@ -532,5 +534,26 @@ A: $ab$, $abb$, $abbb$. The word $abb$ comes from two pairs but counts once.
    <details><summary>Solution</summary>
 
    $b(a+b)^*a$: the words that start with $b$ and end with $a$, such as $ba$ and $bba$. The word $ab$ is not in it. $(a+b)^*bb(a+b)^*$: the words that contain the factor $bb$, such as $bb$ and $abba$. The word $bab$ is not in it.
+
+   </details>
+6. (Chapter 2 slides, exercise 2.) Over $\{a, b\}$, give an ER for the words that: (1) start with $b$; (2) contain exactly three $a$; (3) contain at least three $a$; (4) contain at most three $a$; (5) do not contain the factor $ab$.
+   <details><summary>Solution</summary>
+
+   1. $b(a+b)^*$. The first letter is fixed. After it, any word is allowed.
+   2. $b^*ab^*ab^*ab^*$. Write the three $a$. Between them and around them, only $b$ may appear.
+   3. $(a+b)^*a(a+b)^*a(a+b)^*a(a+b)^*$. Write three $a$, and allow anything around them, more $a$ included.
+   4. $b^*(a+\varepsilon)b^*(a+\varepsilon)b^*(a+\varepsilon)b^*$. Each $(a+\varepsilon)$ gives one $a$ or nothing, so there are 0 to 3 $a$.
+   5. $b^*a^*$. Once an $a$ appears, no $b$ may come after it, or $ab$ would appear somewhere. So all the $b$ come first.
+
+   Check (5): $ba$ and $bbaa$ are in it, $aba$ is not.
+
+   </details>
+7. (Chapter 2 slides, exercise 3.) Over $\Sigma = \{a, b\}$, give a formal representation of: (1) the palindromes; (2) the words of even length; (3) the words with an odd number of $b$; (4) the words of length less than 8 with an even number of $a$.
+   <details><summary>Solution</summary>
+
+   1. $\{w \in \Sigma^* \mid w^R = w\}$. No ER exists: this language is not regular. Take $w = a^pba^p$ in the pumping lemma. Pumping $y$ inside the first block gives $a^{p-k}ba^p$, which is not a palindrome.
+   2. $\{w \in \Sigma^* \mid \lvert w\rvert \% 2 = 0\}$, or the ER $((a+b)(a+b))^*$. Each block adds two letters.
+   3. $\{w \in \Sigma^* \mid \lvert w\rvert_b \% 2 = 1\}$, or the ER $a^*ba^*(ba^*ba^*)^*$. One $b$ first, then the $b$ come in pairs.
+   4. $\{w \in \Sigma^* \mid \lvert w\rvert < 8 \text{ and } \lvert w\rvert_a \% 2 = 0\}$. This language is finite (128 words), so it is regular. An ER would list all of them with $+$, so the comprehension form is the useful answer.
 
    </details>
