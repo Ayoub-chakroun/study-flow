@@ -167,6 +167,8 @@ const fr: Record<string, string> = {
     'La recherche dichotomique coupe la liste en deux à chaque étape : 1 000 éléments demandent environ 10 étapes. Chaque étape écarte la moitié qui ne peut pas contenir la réponse.',
   'A grey note looks like this.': 'Une note grise ressemble à ceci.',
   'Line spacing': 'Interligne',
+  'On this page': 'Sur cette page',
+  'Part {n} of {total}': 'Partie {n} sur {total}',
   Tight: 'Serré',
   Airy: 'Aéré',
   'Line length': 'Longueur des lignes',

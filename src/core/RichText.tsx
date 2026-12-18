@@ -8,6 +8,7 @@ import { visuals } from '../visuals';
 import { Diagram } from './Diagram';
 import { GraphFigure } from './GraphFigure';
 import { MarkdownSteps } from './StepThrough';
+import { rehypeLessonParts } from './lessonParts';
 
 const renderText = (md: string) => <RichText>{md}</RichText>;
 
@@ -41,7 +42,7 @@ const openDetails = (md: string) =>
 /** Renders content Markdown everywhere in the app: tables, $maths$, diagrams, visuals and <details> blocks. */
 export function RichText({ children }: { children: string }) {
   return (
-    <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeRaw, rehypeKatex]} components={components}>
+    <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeRaw, rehypeLessonParts, rehypeKatex]} components={components}>
       {openDetails(children)}
     </Markdown>
   );

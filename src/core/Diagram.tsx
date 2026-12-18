@@ -26,7 +26,18 @@ export function Diagram({ code }: { code: string }) {
       const { default: mermaid } = await import('mermaid');
       const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const css = getComputedStyle(document.documentElement);
-      const v = (name: string) => css.getPropertyValue(name).trim();
+      // High contrast mixes some colours with color-mix(), which mermaid cannot read, so turn every
+      // colour into plain #rrggbb by painting it on a 1-pixel canvas first.
+      const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const plain = (value: string) => {
+        if (!pen || !value.includes('(')) return value;
+        pen.clearRect(0, 0, 1, 1);
+        pen.fillStyle = value;
+        pen.fillRect(0, 0, 1, 1);
+        const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+        return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
+      };
+      const v = (name: string) => (name === '--font-ui' ? css.getPropertyValue(name).trim() : plain(css.getPropertyValue(name).trim()));
       mermaid.initialize({
         startOnLoad: false,
         theme: 'base',

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { groupItems } from '../../core/config';
 import { content } from '../../core/content';
 import { Sources } from '../../core/Sources';
 import { Placeholder } from '../../core/Placeholder';
+import { Outline } from '../../core/Outline';
 import { RichText } from '../../core/RichText';
 import { DateBadge } from '../../core/DateBadge';
 import { examDateOf, useProgress } from '../../core/progress';
@@ -132,13 +133,14 @@ function MockTimer({ minutes, running, onStart, onStop }: { minutes: number; run
 
 export function ExamScreen() {
   const [timed, setTimed] = useState(false);
+  const page = useRef<HTMLElement>(null);
   const t = useT();
   const { id } = useParams();
   const e = id ? content.exams[id] : undefined;
   if (!e) return <Placeholder title={t('Exam not found')} note={t('Check its id, or go back to Exams.')} />;
   const subject = content.subjects.find((s) => s.id === e.subject);
   return (
-    <main className={timed ? 'page reading timed' : 'page reading'}>
+    <main className={timed ? 'page reading timed' : 'page reading'} ref={page}>
       <Link to={subject ? `/subject/${subject.id}` : '/exams'} className="back">{subject?.title ?? t('Exams')}</Link>
       <h1 className="topic-title"><mark>{examName(e)}</mark></h1>
       <ul className="facts">
@@ -146,6 +148,7 @@ export function ExamScreen() {
         <li>{t.n(e.exercises.length, 'exercise')}</li>
         {e.lang === 'fr' && <li>{t('Questions in French, solutions in English')}</li>}
       </ul>
+      <Outline root={page} />
 
       {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
 

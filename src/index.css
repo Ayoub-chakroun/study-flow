@@ -1289,3 +1289,152 @@ a.today-subject { display: block; color: var(--ink); }
 :root[data-motion='reduce'] *, :root[data-motion='reduce'] *::before, :root[data-motion='reduce'] *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
+
+/* Visual hierarchy while reading.
+   Lessons are split into parts (see core/lessonParts.ts): each ### heading starts a <section class="part">.
+   Ordinary parts get a stronger heading with a rule under it; worked examples, exam recipes, common mistakes,
+   goals and one-line summaries get their own panel, so you can tell at a glance what kind of block you are in. */
+.lesson h3 { font-size: 1.42rem; letter-spacing: -0.01em; margin: 2em 0 0.6em; scroll-margin-top: 72px; }
+.lesson .part { margin: 2.4em 0; }
+.lesson .part:first-child { margin-top: 0; }
+.lesson .part > h3:first-child { margin-top: 0; }
+.lesson .part:not(.part-worked, .part-recipe, .part-mistakes, .part-summary, .part-goals, .part-step) > h3 {
+  padding-bottom: 0.3em; border-bottom: 2px solid var(--rule);
+}
+.lesson .part > :last-child { margin-bottom: 0; }
+
+/* Panels */
+.lesson .part-worked, .lesson .part-recipe, .lesson .part-mistakes, .lesson .part-summary, .lesson .part-goals {
+  --part: var(--blue);
+  padding: 18px 20px 20px; border: 1px solid color-mix(in srgb, var(--part) 30%, var(--rule)); border-left: 5px solid var(--part);
+  border-radius: 6px 14px 14px 6px; background: color-mix(in srgb, var(--part) 6%, var(--surface));
+}
+.lesson .part-recipe, .lesson .part-goals { --part: var(--spine-language); }
+.lesson .part-mistakes { --part: var(--danger); }
+.lesson .part-summary { --part: var(--highlight); background: color-mix(in srgb, var(--highlight) 16%, var(--surface)); border-color: color-mix(in srgb, var(--highlight) 60%, var(--rule)); border-left-color: var(--highlight); }
+.lesson .part-worked > h3, .lesson .part-recipe > h3, .lesson .part-mistakes > h3, .lesson .part-summary > h3, .lesson .part-goals > h3 {
+  font-size: 1.2rem; margin-bottom: 0.7em;
+}
+/* Common mistakes get a small "Watch out" tag above the heading. Other panels already say what they are in their heading. */
+.lesson .part-mistakes > h3::before {
+  content: var(--tag-mistakes, 'Watch out'); display: inline-block; width: 100%; margin-bottom: 4px;
+  font-family: var(--font-ui); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--part) 80%, var(--ink));
+}
+:root[lang='fr'] { --tag-mistakes: 'Attention'; }
+.lesson .part-summary > p { font-size: 1.08em; font-weight: 600; }
+.lesson .part pre, .lesson .part .diagram { background: var(--surface); }
+
+/* Mistakes get a cross, goals a tick, recipe steps a numbered circle. */
+.lesson .part-mistakes > ul, .lesson .part-goals > ul { list-style: none; padding-left: 0; }
+.lesson .part-mistakes > ul > li, .lesson .part-goals > ul > li { position: relative; padding-left: 1.7em; }
+.lesson .part-mistakes > ul > li::before, .lesson .part-goals > ul > li::before {
+  position: absolute; left: 0.1em; top: 0; font-weight: 800; color: var(--part);
+}
+.lesson .part-mistakes > ul > li::before { content: '✕'; }
+.lesson .part-goals > ul > li::before { content: '✓'; }
+.lesson .part-mistakes > ul > li + li { margin-top: 0.7em; }
+.lesson .part-recipe > ol { list-style: none; padding-left: 0; counter-reset: recipe; }
+.lesson .part-recipe > ol > li { position: relative; padding-left: 2.2em; counter-increment: recipe; }
+.lesson .part-recipe > ol > li + li { margin-top: 0.6em; }
+.lesson .part-recipe > ol > li::before {
+  content: counter(recipe); position: absolute; left: 0; top: 0.1em; width: 1.6em; height: 1.6em; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.8em; font-weight: 800; color: var(--on-accent); background: var(--part); line-height: 1;
+}
+
+/* Step-by-step lessons: a line down the left joins the steps. */
+.lesson .part-step { position: relative; padding-left: 22px; border-left: 3px solid color-mix(in srgb, var(--blue) 35%, var(--rule)); }
+.lesson .part-step > h3 { position: relative; }
+.lesson .part-step > h3::before {
+  content: ''; position: absolute; left: -31px; top: 0.35em; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--blue); box-shadow: 0 0 0 4px var(--paper);
+}
+.lesson .part-step + .part-step { margin-top: 0; padding-top: 2em; }
+.lesson .part-step + .part-step > h3::before { top: calc(0.35em); }
+
+/* Bold labels that open a paragraph: Task, Step 2, Question 1, Check the result. */
+.lesson strong.lead { color: var(--blue); font-family: var(--font-display); letter-spacing: -0.005em; }
+.lesson strong.lead-check { color: var(--success); }
+.lesson p.lead-q-para { padding: 10px 14px; border-left: 4px solid var(--blue); background: color-mix(in srgb, var(--blue) 6%, var(--surface)); border-radius: 0 10px 10px 0; }
+.lesson p:has(> strong.lead-check:first-child) {
+  padding: 10px 14px; border-left: 4px solid var(--success); background: color-mix(in srgb, var(--success) 8%, var(--surface)); border-radius: 0 10px 10px 0;
+}
+.lesson .part-worked p.lead-q-para, .lesson .part-worked p:has(> strong.lead-check:first-child) { background: var(--surface); }
+/* Key terms in running text get a soft marker line so they stand out from the words around them. */
+.lesson p > strong:not(.lead), .lesson li > strong:not(.lead) {
+  background: linear-gradient(transparent 64%, color-mix(in srgb, var(--highlight) 38%, transparent) 64%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.lesson .part-mistakes li > strong:first-child, .lesson summary strong, .lesson th strong { background: none; }
+
+/* Exams: each exercise starts clearly, and a question reads as a question. */
+.exercise-title { scroll-margin-top: 72px; padding-bottom: 0.3em; border-bottom: 2px solid var(--rule); }
+.section-title { scroll-margin-top: 72px; }
+
+/* On this page: a sticky bar on phones and narrow windows, a list beside the text on wide screens. */
+.outline { position: sticky; top: 0; z-index: 20; margin: -8px -20px 24px; }
+.outline-inner { position: relative; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 6px 12px -10px rgb(0 0 0 / 0.25); }
+.outline-toggle {
+  display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 20px; border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+}
+.outline-count { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.outline-current { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.outline-chevron { flex: none; color: var(--muted); font-size: 1.2rem; line-height: 1; transform: rotate(90deg); }
+.outline-open .outline-chevron { transform: rotate(-90deg); }
+.outline-title { display: none; }
+.outline-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden; }
+.outline-progress > span { display: block; height: 100%; background: var(--blue); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.outline-list { display: none; list-style: none; margin: 0; padding: 4px 12px 12px; max-height: 60vh; overflow-y: auto; }
+.outline-open .outline-list { display: block; }
+.outline-link {
+  display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted);
+  font: inherit; font-size: 0.92rem; line-height: 1.35; text-align: left; cursor: pointer;
+}
+.outline-link.outline-on { color: var(--ink); font-weight: 700; background: color-mix(in srgb, var(--blue) 10%, transparent); }
+@media (hover: hover) { .outline-link:hover { color: var(--ink); background: color-mix(in srgb, var(--highlight) 20%, transparent); } }
+.outline-toggle:focus-visible, .outline-link:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+@media (min-width: 900px) { .outline { margin: -24px -48px 32px; } .outline-toggle { padding: 10px 48px; } .outline-list { padding: 4px 40px 14px; } }
+@media (prefers-reduced-motion: no-preference) { .outline-progress > span { transition: transform 0.15s linear; } }
+
+/* The list moves beside the text once there is room for both: the text keeps its usual width and the list takes 258px. */
+@media (min-width: 1260px) {
+  :root:not([data-width='wide']) .page.reading:has(> .outline) { position: relative; max-width: calc(760px + 258px); padding-right: calc(48px + 258px); }
+  :root:not([data-width='wide']) .outline { position: absolute; top: 48px; bottom: 64px; right: 48px; width: 210px; margin: 0; z-index: 1; }
+  :root:not([data-width='wide']) .outline-inner { position: sticky; top: 24px; background: none; box-shadow: none; border: 0; border-left: 2px solid var(--rule); padding: 2px 0 4px 14px; }
+  :root:not([data-width='wide']) .outline-toggle { display: none; }
+  :root:not([data-width='wide']) .outline-title { display: block; margin: 0 0 8px; color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  :root:not([data-width='wide']) .outline-progress { left: -2px; right: auto; top: 0; bottom: auto; width: 2px; height: 100%; }
+  :root:not([data-width='wide']) .outline-progress > span { width: 100%; height: 100%; transform-origin: top; transform: scaleY(var(--p, 0)); }
+  :root:not([data-width='wide']) .outline-list { display: block; max-height: calc(100dvh - 90px); padding: 0; }
+  :root:not([data-width='wide']) .outline-link { padding: 6px 8px; font-size: 0.86rem; }
+}
+@media (min-width: 1420px) {
+  :root[data-width='wide'] .page.reading:has(> .outline) { position: relative; max-width: calc(900px + 258px); padding-right: calc(48px + 258px); }
+  :root[data-width='wide'] .outline { position: absolute; top: 48px; bottom: 64px; right: 48px; width: 210px; margin: 0; z-index: 1; }
+  :root[data-width='wide'] .outline-inner { position: sticky; top: 24px; background: none; box-shadow: none; border: 0; border-left: 2px solid var(--rule); padding: 2px 0 4px 14px; }
+  :root[data-width='wide'] .outline-toggle { display: none; }
+  :root[data-width='wide'] .outline-title { display: block; margin: 0 0 8px; color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  :root[data-width='wide'] .outline-progress { left: -2px; right: auto; top: 0; bottom: auto; width: 2px; height: 100%; }
+  :root[data-width='wide'] .outline-progress > span { width: 100%; height: 100%; transform-origin: top; transform: scaleY(var(--p, 0)); }
+  :root[data-width='wide'] .outline-list { display: block; max-height: calc(100dvh - 90px); padding: 0; }
+  :root[data-width='wide'] .outline-link { padding: 6px 8px; font-size: 0.86rem; }
+}
+
+/* Themes */
+:root[data-theme='mono'] .lesson .part-worked, :root[data-theme='mono'] .lesson .part-recipe, :root[data-theme='mono'] .lesson .part-mistakes,
+:root[data-theme='mono'] .lesson .part-summary, :root[data-theme='mono'] .lesson .part-goals { border-left-width: 6px; }
+:root[data-theme='cahier'] .lesson .part-worked, :root[data-theme='cahier'] .lesson .part-recipe, :root[data-theme='cahier'] .lesson .part-mistakes,
+:root[data-theme='cahier'] .lesson .part-goals { background: color-mix(in srgb, var(--part) 5%, transparent); }
+:root[data-theme='cahier'] .lesson .part-summary { background: color-mix(in srgb, var(--highlight) 22%, transparent); }
+:root[data-contrast='high'] .lesson .part-worked, :root[data-contrast='high'] .lesson .part-recipe, :root[data-contrast='high'] .lesson .part-mistakes,
+:root[data-contrast='high'] .lesson .part-summary, :root[data-contrast='high'] .lesson .part-goals { border-color: var(--part); border-width: 2px; border-left-width: 6px; }
+:root[data-contrast='high'] .lesson .part-summary { border-color: var(--ink); border-left-color: var(--ink); }
+:root[data-contrast='high'] .outline-link { color: var(--ink); }
+
+/* Narrow phones: panels use a little more of the width. */
+@media (max-width: 560px) {
+  .lesson .part-worked, .lesson .part-recipe, .lesson .part-mistakes, .lesson .part-summary, .lesson .part-goals { margin-left: -8px; margin-right: -8px; padding: 14px 14px 16px; }
+  .lesson .part-step { padding-left: 16px; }
+  .lesson .part-step > h3::before { left: -25px; }
+}

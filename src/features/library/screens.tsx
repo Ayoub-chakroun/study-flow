@@ -4,6 +4,7 @@ import { kindOf } from '../../core/config';
 import { content, useLesson } from '../../core/content';
 import { Placeholder } from '../../core/Placeholder';
 import { checkKey, examDateOf, markOpened, toggleCheck, useProgress } from '../../core/progress';
+import { Outline } from '../../core/Outline';
 import { RichText } from '../../core/RichText';
 import { isQueued, markGotIt, markMissed } from '../../core/exerciseReview';
 import { Sources } from '../../core/Sources';
@@ -401,6 +402,7 @@ export function TopicScreen() {
   const { lesson, failed, retry } = useLesson(t?.id);
   // A lesson counts as read once you reach its end and have spent 15 seconds on it, so opening it and leaving does not.
   const end = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = end.current;
     if (!t || !lesson || !el) return;
@@ -421,7 +423,7 @@ export function TopicScreen() {
   const next = nextId ? content.topics[nextId] : undefined;
   const up = owner ? { to: `/subject/${owner.id}`, label: owner.title } : road ? { to: `/roadmap/${road.id}`, label: road.title } : { to: '/courses', label: tr('Courses') };
   return (
-    <main className="page reading">
+    <main className="page reading" ref={page}>
       <Link to={up.to} className="back">{up.label}</Link>
       <h1 className="topic-title"><mark>{t.title}</mark></h1>
       <ul className="facts">
@@ -429,6 +431,7 @@ export function TopicScreen() {
         <li>{plural(t.cards.length, 'flashcard')}</li>
         <li>{plural(t.quiz.length, 'quiz question')}</li>
       </ul>
+      <Outline root={page} />
       {lesson ? (
         <LessonView topic={lesson} />
       ) : failed ? (
