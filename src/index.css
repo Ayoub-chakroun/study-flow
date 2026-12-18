@@ -688,8 +688,9 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 /* Phone bottom bar: a soft pill behind the active icon, no text highlight */
 @media (max-width: 899px) {
   .nav { padding-top: 6px; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06); }
-  .nav-link { gap: 3px; padding: 4px 0 6px; font-size: max(0.72rem, 11px); }
-  .nav-link svg { box-sizing: content-box; padding: 5px 18px; border-radius: 999px; transition: background-color 0.15s; }
+  /* Capped so Extra large text still fits five tabs on a 320px phone. */
+  .nav-link { gap: 3px; padding: 4px 0 6px; font-size: clamp(11px, 0.72rem, 13px); min-width: 0; }
+  .nav-link svg { box-sizing: content-box; padding: 5px clamp(10px, 4.5vw, 18px); border-radius: 999px; transition: background-color 0.15s; }
   .nav-link.active svg { background: color-mix(in srgb, var(--blue) 18%, transparent); }
   .nav-link.active span { color: var(--ink); font-weight: 800; }
   .page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
@@ -912,6 +913,8 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 :root[data-theme='cahier'] .nav { background: var(--paper); }
 :root[data-theme='cahier'] .wordmark { font-family: var(--font-hand); font-size: 2rem; color: var(--blue); }
 :root[data-theme='cahier'] .big-button { background: var(--blue); }
+/* The outlined button keeps its white fill, or its blue words vanish on blue (Start mock exam). */
+:root[data-theme='cahier'] .big-button-light { background: var(--surface); }
 :root[data-theme='cahier'] .chip-on { background: var(--highlight); color: var(--ink); }
 :root[data-theme='cahier'] .pick-on { border-color: var(--margin); box-shadow: 0 0 0 2px var(--margin) !important; }
 :root[data-theme='cahier'] .flashcard {
@@ -1246,9 +1249,10 @@ a.today-subject { display: block; color: var(--ink); }
 
 /* Lesson page */
 .practice > .section-title, .lesson-cta > .section-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 750; color: var(--ink); margin: 40px 0 12px; }
-.lesson summary { list-style: none; display: flex; align-items: baseline; gap: 8px; }
+/* A block, not a flex row: a flex row turned each piece of text and each code word into its own column. */
+.lesson summary { list-style: none; display: block; position: relative; padding-left: calc(0.84em + 8px); }
 .lesson summary::-webkit-details-marker { display: none; }
-.lesson summary::before { content: '\203A'; flex: none; display: inline-block; width: 0.7em; font-size: 1.2em; line-height: 1; transition: transform 0.15s ease; }
+.lesson summary::before { content: '\203A'; position: absolute; left: 0; top: 0.08em; display: inline-block; width: 0.7em; font-size: 1.2em; line-height: 1.2; text-align: center; transition: transform 0.15s ease; }
 .lesson details[open] > summary::before { transform: rotate(90deg); }
 .practice .lesson > ol > li + li { padding-top: 14px; border-top: 1px solid var(--rule); }
 @media (prefers-reduced-motion: reduce) { .lesson summary::before { transition: none; } }
@@ -1257,3 +1261,9 @@ a.today-subject { display: block; color: var(--ink); }
 .shelf-section .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 32px 0 12px; }
 .shelf-section .shelf-head .section-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 750; color: var(--ink); margin: 0; }
 .shelf-section:first-of-type .shelf-head { margin-top: 20px; }
+
+/* Big text on a small phone: long code names, links and titles break instead of pushing the page sideways,
+   and a line of maths that still can't fit scrolls inside its own paragraph. */
+.lesson :not(pre) > code, .lesson a { overflow-wrap: anywhere; }
+.topic-title { overflow-wrap: break-word; hyphens: auto; }
+.lesson p:has(.katex), .lesson li:has(.katex) { overflow-x: auto; overflow-y: hidden; }
