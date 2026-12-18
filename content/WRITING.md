@@ -112,6 +112,8 @@ done B A-B
 ````
 
 - **Vertices**: `A at 0 1` places A on a grid (x to the right, y down; halves are fine). Without positions the vertices go on a circle; place them when the course drawing has a shape the student should recognise. Keep about 1 to 1.5 squares between vertices, and 3 between switches that have port badges.
+- **Names**: `E1 as "E" at 1 0` shows E1 as "E". Use it when two vertices show the same name (a derivation tree) or a name has symbols (`A as "{S1,S2}"`). A long name turns the circle into a pill.
+- **Automata**: `start q0` draws the arrow that enters the start state, and `final q2 q3` draws final states with a double circle. Write a loop as `q0 -> q0 a,b`: it goes on the side with the most room, top first.
 - **Devices**: `S1 switch at 0 0 "32768 · AA"` draws a switch with a small line under it. Kinds: `switch`, `router`, `pc`, `hub`, `server`.
 - **Edges**: `A - B 7` (edge with label 7), `A -> B 7` (arc), `S1:F0/1 - S2:F0/2 19` (link with port names at each end). `A -> A` is a loop.
 - **Marks**: `done`, `seen`, `good`, `bad`, `dim` or `focus`, followed by vertices and edges (`A`, `A-B`). `done` is blue (fixed, finished, in the tree), `seen` grey (discovered but not finished, the course's grey), `good` green (root, final path), `bad` red and dashed (blocked, rejected, makes a cycle), `dim` faded (not used). `plain A` removes a mark.
