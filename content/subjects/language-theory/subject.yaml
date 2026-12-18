@@ -4,7 +4,7 @@ title_fr: "Théorie des langages et automates"
 kind: course            # course | language | stack
 lang: en
 semester: L2 S1
-exam_date: 2027-01-03   # exam week starts (approximate)
+exam_date: 2027-01-05   # official timetable, Tue 5 Jan, 10:30 to 12:00
 source: ISIMM L2 Info course "Théorie des Langages" 2026/2027. Chapters 1 to 5 checked against this year's slides. This year's TD series and DS are not available yet.
 sources:
   - title: THL chapitre 1, les bases

@@ -4,7 +4,7 @@ title_fr: "Graphes et optimisation"
 kind: course
 lang: en
 semester: L2 S1
-exam_date: 2027-01-03   # exam week starts (approximate)
+exam_date: 2027-01-06   # official timetable, Wed 6 Jan, 14:30 to 16:00
 source: ISIMM L2 Info course "Graphes et optimisation" 2026/2027. Part I linear programming, Part II graphs. Checked against this year's course files.
 sources:
   - title: Cours Graphe & Optimisation, partie 1 (formulation, méthode graphique)

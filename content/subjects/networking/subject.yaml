@@ -4,7 +4,7 @@ title_fr: "Réseaux commutés et services réseau"
 kind: course
 lang: en
 semester: L2 S1
-exam_date: 2027-01-03   # exam week starts (approximate)
+exam_date: 2027-01-09   # official timetable, Sat 9 Jan, 14:30 to 16:00
 source: ISIMM L2 Info course "Réseaux commutés / Services des réseaux" 2026/2027, chapters 0 to 3, TDs and Cisco TPs. The first five topics follow this year's files. The last seven (LAN to DNS) come from last year's course and go with its past exams; keep them as background.
 sources:
   - title: Chapitre 0, rappel sur les réseaux
