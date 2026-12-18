@@ -153,51 +153,50 @@ $Z_1 = M + M = 2M$, donc $C_1 - Z_1 = 24 - 2M$. C'est négatif, donc $x_1$ peut 
 
 **Étape 2 : pourquoi une variable artificielle.** À l'origine, la ligne (3) sans $a_3$ donne $e_3 = -8$, qui est négatif. Donc $e_3$ ne peut pas démarrer la base, et $a_3$ fait ce travail.
 
-**Étape 3 : premier tableau.** En base : $s_1 = 10$, $s_2 = 18$, $a_3 = 8$. Hors base : $x_1 = x_2 = e_3 = 0$. $Z = -8M$.
+**Étapes 3 à 6 : les tableaux.** Avance avec Suivant d'un tableau au suivant. Le pivot et le $C_j - Z_j$ qui entre sont surlignés.
+
+```steps
+step: **Itération 0.** $s_1 = 10$, $s_2 = 18$, $a_3 = 8$ démarrent la base, et $Z = -8M$. $3 + 2M$ est le plus grand, car $2M > M$, donc $x_1$ entre. Rapports : $10/1 = 10$, $18/1 = 18$, $8/2 = 4$. Le plus petit est 4, donc $a_3$ sort. Pivot 2.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $s_1$ | 10 | 1 | 1 | 1 | 0 | 0 | 0 |
 | 0 | $s_2$ | 18 | 1 | 3 | 0 | 1 | 0 | 0 |
-| $-M$ | $a_3$ | 8 | 2 | 1 | 0 | 0 | -1 | 1 |
-| | $Z_j$ | $-8M$ | $-2M$ | $-M$ | 0 | 0 | $M$ | $-M$ |
-| | $C_j - Z_j$ | | $3 + 2M$ | $4 + M$ | 0 | 0 | $-M$ | 0 |
+| $-M$ | $a_3$ | 8 | <mark>2</mark> | 1 | 0 | 0 | -1 | 1 |
+|  | $Z_j$ | $-8M$ | $-2M$ | $-M$ | 0 | 0 | $M$ | $-M$ |
+|  | $C_j - Z_j$ |  | <mark>$3 + 2M$</mark> | $4 + M$ | 0 | 0 | $-M$ | 0 |
 
-$3 + 2M$ est le plus grand, car $2M > M$. Donc $x_1$ entre. Rapports : $10/1 = 10$, $18/1 = 18$, $8/2 = 4$. Le plus petit est 4, donc $a_3$ sort, et le pivot vaut 2.
-
-**Étape 4 : itération 1.** Le point est $(4, 0)$ avec $Z = 12$. La variable artificielle est partie, donc ce point est réalisable.
+step: **Itération 1.** Le point est $(4, 0)$ avec $Z = 12$. $a_3$ est partie, donc ce point est réalisable. $x_2$ entre ($5/2$). Rapports : $6/(1/2) = 12$, $14/(5/2) = 5{,}6$, $4/(1/2) = 8$. Donc $s_2$ sort. Pivot $5/2$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $s_1$ | 6 | 0 | 1/2 | 1 | 0 | 1/2 | -1/2 |
-| 0 | $s_2$ | 14 | 0 | 5/2 | 0 | 1 | 1/2 | -1/2 |
+| 0 | $s_2$ | 14 | 0 | <mark>5/2</mark> | 0 | 1 | 1/2 | -1/2 |
 | 3 | $x_1$ | 4 | 1 | 1/2 | 0 | 0 | -1/2 | 1/2 |
-| | $Z_j$ | 12 | 3 | 3/2 | 0 | 0 | -3/2 | 3/2 |
-| | $C_j - Z_j$ | | 0 | 5/2 | 0 | 0 | 3/2 | $-3/2 - M$ |
+|  | $Z_j$ | 12 | 3 | 3/2 | 0 | 0 | -3/2 | 3/2 |
+|  | $C_j - Z_j$ |  | 0 | <mark>5/2</mark> | 0 | 0 | 3/2 | $-3/2 - M$ |
 
-$x_2$ entre, car $5/2$ est le plus grand. Rapports : $6/(1/2) = 12$, $14/(5/2) = 5{,}6$, $4/(1/2) = 8$. Donc $s_2$ sort, et le pivot vaut $5/2$.
-
-**Étape 5 : itération 2.** Le point est $(1{,}2 ;\ 5{,}6)$ avec $Z = 26$.
+step: **Itération 2.** Le point est $(1{,}2 ;\ 5{,}6)$ avec $Z = 26$. $e_3$ entre ($C_j - Z_j = 1$). Ses coefficients positifs donnent $(16/5)/(2/5) = 8$ et $(28/5)/(1/5) = 28$. Donc $s_1$ sort. Pivot $2/5$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | $s_1$ | 16/5 | 0 | 0 | 1 | -1/5 | 2/5 | -2/5 |
+| 0 | $s_1$ | 16/5 | 0 | 0 | 1 | -1/5 | <mark>2/5</mark> | -2/5 |
 | 4 | $x_2$ | 28/5 | 0 | 1 | 0 | 2/5 | 1/5 | -1/5 |
 | 3 | $x_1$ | 6/5 | 1 | 0 | 0 | -1/5 | -3/5 | 3/5 |
-| | $Z_j$ | 26 | 3 | 4 | 0 | 1 | -1 | 1 |
-| | $C_j - Z_j$ | | 0 | 0 | 0 | -1 | 1 | $-1 - M$ |
+|  | $Z_j$ | 26 | 3 | 4 | 0 | 1 | -1 | 1 |
+|  | $C_j - Z_j$ |  | 0 | 0 | 0 | -1 | <mark>1</mark> | $-1 - M$ |
 
-$e_3$ entre avec $C_j - Z_j = 1$. Ses coefficients positifs sont $2/5$ et $1/5$. Rapports : $(16/5)/(2/5) = 8$ et $(28/5)/(1/5) = 28$. Donc $s_1$ sort.
-
-**Étape 6 : itération 3.** Tous les $C_j - Z_j$ sont $\le 0$, donc ce tableau est optimal.
+step: **Itération 3.** Tous les $C_j - Z_j$ sont $\le 0$ : optimal. $x_1 = 6$, $x_2 = 4$, $Z = 34$, et le surplus $e_3 = 8$.
 
 | $C_B$ | B | b | $x_1$ | $x_2$ | $s_1$ | $s_2$ | $e_3$ | $a_3$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | $e_3$ | 8 | 0 | 0 | 5/2 | -1/2 | 1 | -1 |
 | 4 | $x_2$ | 4 | 0 | 1 | -1/2 | 1/2 | 0 | 0 |
 | 3 | $x_1$ | 6 | 1 | 0 | 3/2 | -1/2 | 0 | 0 |
-| | $Z_j$ | 34 | 3 | 4 | 5/2 | 1/2 | 0 | 0 |
-| | $C_j - Z_j$ | | 0 | 0 | -5/2 | -1/2 | 0 | $-M$ |
+|  | $Z_j$ | 34 | 3 | 4 | 5/2 | 1/2 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 0 | 0 | -5/2 | -1/2 | 0 | $-M$ |
+
+```
 
 | Itération | Entre / sort | Point $(x_1, x_2)$ | $Z$ |
 | --- | --- | --- | --- |

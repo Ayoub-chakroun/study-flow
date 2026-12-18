@@ -194,61 +194,184 @@ Same table, but the rules flip: the entering variable has the **most negative** 
 
 ## Learn (beginner)
 
-### Walking along the edges
+### What you will be able to do
 
-Picture the feasible region as a cut gem. You start at the corner $(0,0)$, where you make nothing and earn nothing. From there you look at the neighbouring corners and walk to one that earns more. You repeat until no neighbour is better. That last corner is the best one.
+- Put a linear program in standard form with slack variables.
+- Build the first simplex table and its two bottom rows.
+- Choose the entering and leaving variables, and pivot with the rectangle rule.
+- Know when to stop and read the answer from the last table.
 
-The simplex algorithm is this walk, written as a table of numbers.
+### Step 1: the idea, walking along corners
 
-### Why add slack variables?
+Picture the feasible region as a cut gem. You start at the corner $(0, 0)$, where you make nothing and earn nothing. You look at the neighbouring corners and walk to one that earns more. You repeat until no neighbour is better. That corner is the best one. The simplex table is this walk, written with numbers.
 
-A table can only handle equations, not inequalities. So $x_1 \le 4$ becomes $x_1 + x_3 = 4$. The new variable $x_3$ is "what is left over". If you make nothing, everything is left over: $x_3 = 4$. That's why the slack variables are the first basis.
+<details><summary>Try it: why does the walk start at (0, 0)?</summary>
 
-### What do the two bottom rows mean?
-
-- $Z_j$ is what you **lose** by making one unit of variable $j$, because it uses resources that other variables were using.
-- $C_j$ is what you **earn** with one unit of $j$.
-- So $C_j - Z_j$ is the **net gain** of one more unit of $j$.
-
-A positive net gain means "making more of this raises the profit". That's why the biggest positive value enters.
-
-### Why the smallest ratio?
-
-You grow the entering variable until one resource runs out. Think of three water tanks emptying at different speeds: the first one to run dry stops you. The ratio $b / \text{entry}$ tells you when each tank runs dry. The smallest ratio runs dry first, so that row leaves.
-
-### The rectangle rule in plain words
-
-To update a cell $a$, draw a rectangle with $a$ and the pivot at opposite corners. The other two corners are $b$ and $c$. The new value is $a - (b \times c) / \text{pivot}$.
-
-Example from the course: $a = 18$, $b = 2$, $c = 12$, pivot $= 2$. New value: $18 - (2 \times 12)/2 = 6$.
-
-### When do I stop?
-
-When the $C_j - Z_j$ row has no positive number: no variable can raise the profit any more. Read the answer: each basic variable equals its value in **b**, every other variable is 0, and $Z$ is the $Z_j$ under **b**.
-
-### Mistakes students make
-
-- Forgetting to update the whole table after the pivot.
-- Not changing $C_B$ for the row whose variable changed.
-- Stopping when there is still a positive $C_j - Z_j$.
-
-### Check yourself
-
-<details><summary>In the first table, which variable enters and why?</summary>
-
-$x_2$, because its $C_j - Z_j = 500$ is the largest positive value.
+Making nothing always respects $\le$ constraints with non-negative right sides, so $(0, 0)$ is a corner you are sure to have.
 
 </details>
 
-<details><summary>What is the value of x4 at the optimum?</summary>
+### Step 2: slack variables
 
-0. It is not in the final basis, so it is a non-basic variable, and non-basic variables are 0.
+A table handles equations, not inequalities. So each $\le$ constraint gets a **slack variable**: what is left over of that resource. $x_1 + x_2 \le 4$ becomes $x_1 + x_2 + x_3 = 4$. A slack earns nothing, so its cost in $Z$ is 0.
+
+At $(0, 0)$ nothing is used, so each slack equals its right side. That is why the slacks form the first **basis**.
+
+<details><summary>Try it: write x1 + 3x2 ≤ 9 with a slack x4. What is x4 at (0, 0)?</summary>
+
+$x_1 + 3x_2 + x_4 = 9$. At $(0, 0)$, $x_4 = 9$.
 
 </details>
 
-### In one sentence
+### Step 3: the two bottom rows
 
-Largest positive $C_j - Z_j$ enters, smallest positive ratio leaves, pivot with the rectangle rule, and stop when no $C_j - Z_j$ is positive.
+- $C_j$ is what one unit of variable $j$ earns.
+- $Z_j$ is the column multiplied by $C_B$ and added up. Under **b**, it is the current value of $Z$.
+- $C_j - Z_j$ is the **net gain** of one more unit of $j$.
+
+A positive net gain means "making more of this raises $Z$". In a maximisation, the **largest positive** $C_j - Z_j$ enters the basis.
+
+<details><summary>Try it: the bottom row is C_j − Z_j = (3, 2, 0, 0, 0). Which variable enters?</summary>
+
+$x_1$, with 3, the largest positive value.
+
+</details>
+
+### Step 4: who leaves? The smallest ratio
+
+You grow the entering variable until one resource runs out. For each row, divide **b** by the entry in the entering column, but only if that entry is **strictly positive**. The smallest ratio runs out first, so its row leaves. The entry at that crossing is the **pivot**.
+
+<details><summary>Try it: b = (4, 9, 3) and the entering column is (1, 1, 1). Which row leaves?</summary>
+
+Ratios 4, 9 and 3. The smallest is 3, so the third row leaves, and the pivot is 1.
+
+</details>
+
+### Step 5: pivot with the rectangle rule
+
+1. Divide the pivot row by the pivot. Change its $C_B$ and its name to the entering variable.
+2. For any other cell $a$: draw a rectangle with $a$ and the pivot at opposite corners. The other two corners are $b$ (same row as $a$) and $c$ (same column as $a$). The new value is
+
+$$a' = a - \frac{b \times c}{\text{pivot}}$$
+
+3. Recompute $Z_j$ and $C_j - Z_j$.
+
+A shortcut: a row with 0 in the pivot column does not change.
+
+<details><summary>Try it: a = 9, b = 1, c = 3, pivot = 1. What is the new value?</summary>
+
+$9 - \frac{1 \times 3}{1} = 6$.
+
+</details>
+
+### Step 6: stop and read the answer
+
+Stop when no $C_j - Z_j$ is positive. Each variable in the basis equals its value in **b**. Every other variable is 0. $Z$ is the $Z_j$ under **b**. A slack that stays in the basis tells you how much of that resource is left unused.
+
+<details><summary>Try it: at the end, x4 is in the basis with b = 3. What does that mean?</summary>
+
+3 units of the second resource are not used at the optimum.
+
+</details>
+
+### Exam recipe: one simplex iteration
+
+1. Write the standard form: one slack per $\le$ constraint, cost 0.
+2. First table: slacks in the basis, $C_B = 0$, $Z = 0$.
+3. Entering: largest positive $C_j - Z_j$. Write "x? enters, because ...".
+4. Leaving: ratios $b / \text{entry}$ with entry $> 0$ only. Write each ratio, circle the smallest.
+5. Pivot: divide the pivot row, rectangle rule elsewhere, update $C_B$.
+6. Recompute $Z_j$ and $C_j - Z_j$. Check that $Z$ went up.
+7. No positive $C_j - Z_j$: stop, and write the solution with every variable and $Z$.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** $\max Z = 3x_1 + 2x_2$ subject to $x_1 + x_2 \le 4$, $x_1 + 3x_2 \le 9$, $x_1 \le 3$, $x_1, x_2 \ge 0$.
+
+1. Write the standard form.
+2. Solve with the simplex method.
+3. Give the optimal solution and say which resource is not fully used.
+
+**1. Standard form.** One slack per constraint, each with cost 0:
+
+$$
+\max Z = 3x_1 + 2x_2 \quad \text{s.t.} \quad
+\begin{cases}
+x_1 + x_2 + x_3 = 4 \\
+x_1 + 3x_2 + x_4 = 9 \\
+x_1 + x_5 = 3 \\
+x_1, \dots, x_5 \ge 0
+\end{cases}
+$$
+
+**2. The tables.**
+
+```steps
+Use Next to go from one table to the next. The cell to look at is highlighted.
+
+step: Table 0. The basis is the slacks: $x_3 = 4$, $x_4 = 9$, $x_5 = 3$, and $Z = 0$. The largest positive $C_j - Z_j$ is 3, so $x_1$ enters.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 1 | 1 | 0 | 0 |
+| 0 | $x_4$ | 9 | 1 | 3 | 0 | 1 | 0 |
+| 0 | $x_5$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | <mark>3</mark> | 2 | 0 | 0 | 0 |
+
+step: Ratios down the $x_1$ column: $4/1 = 4$, $9/1 = 9$, $3/1 = 3$. The smallest is 3, so $x_5$ leaves. The pivot is 1.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 1 | 1 | 0 | 0 |
+| 0 | $x_4$ | 9 | 1 | 3 | 0 | 1 | 0 |
+| 0 | $x_5$ | 3 | <mark>1</mark> | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 3 | 2 | 0 | 0 | 0 |
+
+step: Table 1, after the pivot. The $x_1$ row is copied (pivot 1). Rectangle rule, for example $b$ of $x_4$: $9 - \frac{1 \times 3}{1} = 6$. Now $Z = 3 \times 3 = 9$. 2 is still positive, so $x_2$ enters.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 1 | 0 | 1 | 1 | 0 | -1 |
+| 0 | $x_4$ | 6 | 0 | 3 | 0 | 1 | -1 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | <mark>9</mark> | 3 | 0 | 0 | 0 | 3 |
+|  | $C_j - Z_j$ |  | 0 | <mark>2</mark> | 0 | 0 | -3 |
+
+step: Ratios down the $x_2$ column: $1/1 = 1$, $6/3 = 2$, and the $x_1$ row has 0, so skip it. The smallest is 1: $x_3$ leaves. The pivot is 1.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 1 | 0 | <mark>1</mark> | 1 | 0 | -1 |
+| 0 | $x_4$ | 6 | 0 | 3 | 0 | 1 | -1 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 9 | 3 | 0 | 0 | 0 | 3 |
+|  | $C_j - Z_j$ |  | 0 | 2 | 0 | 0 | -3 |
+
+step: Table 2. No $C_j - Z_j$ is positive: stop. $x_2 = 1$, $x_4 = 3$, $x_1 = 3$, and $Z = 2 \times 1 + 3 \times 3 = 11$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | $x_2$ | 1 | 0 | 1 | 1 | 0 | -1 |
+| 0 | $x_4$ | 3 | 0 | 0 | -3 | 1 | 2 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | <mark>11</mark> | 3 | 2 | 2 | 0 | 1 |
+|  | $C_j - Z_j$ |  | 0 | 0 | -2 | 0 | -1 |
+```
+
+
+Two iterations: $(0, 0)$ with $Z = 0$, then $(3, 0)$ with $Z = 9$, then $(3, 1)$ with $Z = 11$. $Z$ went up each time, as it should.
+
+**3. Solution.** $x_1 = 3$, $x_2 = 1$, $Z = 11$. The slacks: $x_3 = 0$ and $x_5 = 0$, so the first and third constraints are used up. $x_4 = 3$, so the second resource has 3 units left: $3 + 3 \times 1 = 6 \le 9$.
+
+### Remember this
+
+- One slack per $\le$ constraint, cost 0. The slacks are the first basis.
+- Max: the largest positive $C_j - Z_j$ enters.
+- Smallest ratio $b / \text{entry}$, entry $> 0$ only, leaves.
+- Rectangle rule: $a' = a - (b \times c) / \text{pivot}$. A row with 0 in the pivot column stays the same.
+- Stop when no $C_j - Z_j$ is positive. Basic variables read in **b**, the others are 0.
 
 ## Key points
 

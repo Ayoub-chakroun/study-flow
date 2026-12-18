@@ -186,61 +186,184 @@ Même tableau, mais les règles s'inversent : la variable entrante a le $C_j - Z
 
 ## Learn (beginner)
 
-### Marcher le long des arêtes
+### Ce que tu sauras faire
 
-Imagine la région réalisable comme une pierre précieuse taillée. Tu pars du sommet $(0,0)$, où tu ne fabriques rien et ne gagnes rien. De là, tu regardes les sommets voisins et tu marches vers celui qui rapporte plus. Tu recommences jusqu'à ce qu'aucun voisin ne soit meilleur. Ce dernier sommet est le meilleur.
+- Mettre un programme linéaire sous forme standard avec des variables d'écart.
+- Construire le premier tableau du simplexe et ses deux lignes du bas.
+- Choisir la variable entrante et la variable sortante, et pivoter avec la règle du rectangle.
+- Savoir quand s'arrêter et lire la réponse dans le dernier tableau.
 
-L'algorithme du simplexe, c'est cette marche, écrite comme un tableau de nombres.
+### Étape 1 : l'idée, marcher de sommet en sommet
 
-### Pourquoi ajouter des variables d'écart ?
+Imagine la région réalisable comme une pierre taillée. Tu pars du sommet $(0, 0)$, où tu ne produis rien et ne gagnes rien. Tu regardes les sommets voisins et tu vas vers un qui rapporte plus. Tu recommences jusqu'à ce qu'aucun voisin ne soit meilleur. Ce sommet est le meilleur. Le tableau du simplexe, c'est cette marche écrite avec des nombres.
 
-Un tableau ne sait traiter que des équations, pas des inéquations. Donc $x_1 \le 4$ devient $x_1 + x_3 = 4$. La nouvelle variable $x_3$ est « ce qui reste ». Si tu ne fabriques rien, tout reste : $x_3 = 4$. C'est pourquoi les variables d'écart forment la première base.
+<details><summary>Essaie : pourquoi la marche part-elle de (0, 0) ?</summary>
 
-### Que signifient les deux lignes du bas ?
-
-- $Z_j$ est ce que tu **perds** en fabriquant une unité de la variable $j$, parce qu'elle utilise des ressources que d'autres variables utilisaient.
-- $C_j$ est ce que tu **gagnes** avec une unité de $j$.
-- Donc $C_j - Z_j$ est le **gain net** d'une unité de plus de $j$.
-
-Un gain net positif veut dire « en fabriquer plus augmente le bénéfice ». C'est pourquoi la plus grande valeur positive entre.
-
-### Pourquoi le plus petit rapport ?
-
-Tu augmentes la variable entrante jusqu'à ce qu'une ressource s'épuise. Pense à trois réservoirs d'eau qui se vident à des vitesses différentes : le premier à sec t'arrête. Le rapport $b / \text{coefficient}$ dit quand chaque réservoir est à sec. Le plus petit rapport s'assèche en premier, donc cette ligne sort.
-
-### La règle du rectangle en mots simples
-
-Pour mettre à jour une case $a$, dessine un rectangle avec $a$ et le pivot aux coins opposés. Les deux autres coins sont $b$ et $c$. La nouvelle valeur est $a - (b \times c) / \text{pivot}$.
-
-Exemple du cours : $a = 18$, $b = 2$, $c = 12$, pivot $= 2$. Nouvelle valeur : $18 - (2 \times 12)/2 = 6$.
-
-### Quand s'arrêter ?
-
-Quand la ligne $C_j - Z_j$ n'a plus de nombre positif : aucune variable ne peut plus augmenter le bénéfice. On lit la réponse : chaque variable de base vaut sa valeur dans **b**, toutes les autres valent 0, et $Z$ est le $Z_j$ sous **b**.
-
-### Erreurs des étudiants
-
-- Oublier de mettre à jour tout le tableau après le pivotage.
-- Ne pas changer $C_B$ pour la ligne dont la variable a changé.
-- S'arrêter alors qu'il reste un $C_j - Z_j$ positif.
-
-### Vérifie-toi
-
-<details><summary>Dans le premier tableau, quelle variable entre et pourquoi ?</summary>
-
-$x_2$, car son $C_j - Z_j = 500$ est la plus grande valeur positive.
+Ne rien produire respecte toujours des contraintes $\le$ dont les seconds membres sont positifs, donc $(0, 0)$ est un sommet qu'on est sûr d'avoir.
 
 </details>
 
-<details><summary>Que vaut x4 à l'optimum ?</summary>
+### Étape 2 : les variables d'écart
 
-0. Elle n'est pas dans la base finale, c'est donc une variable hors base, et les variables hors base valent 0.
+Un tableau traite des égalités, pas des inégalités. Chaque contrainte $\le$ reçoit donc une **variable d'écart** : ce qui reste de cette ressource. $x_1 + x_2 \le 4$ devient $x_1 + x_2 + x_3 = 4$. Un écart ne rapporte rien, son coût dans $Z$ vaut 0.
+
+En $(0, 0)$, rien n'est utilisé, donc chaque écart vaut son second membre. C'est pour ça que les écarts forment la première **base**.
+
+<details><summary>Essaie : écris x1 + 3x2 ≤ 9 avec un écart x4. Combien vaut x4 en (0, 0) ?</summary>
+
+$x_1 + 3x_2 + x_4 = 9$. En $(0, 0)$, $x_4 = 9$.
 
 </details>
 
-### En une phrase
+### Étape 3 : les deux lignes du bas
 
-Le plus grand $C_j - Z_j$ positif entre, le plus petit rapport positif sort, on pivote avec la règle du rectangle, et on s'arrête quand aucun $C_j - Z_j$ n'est positif.
+- $C_j$ est ce que rapporte une unité de la variable $j$.
+- $Z_j$ est la colonne multipliée par $C_B$, puis additionnée. Sous **b**, c'est la valeur actuelle de $Z$.
+- $C_j - Z_j$ est le **gain net** d'une unité de plus de $j$.
+
+Un gain net positif veut dire « en produire plus fait monter $Z$ ». En maximisation, le **plus grand** $C_j - Z_j$ **positif** entre dans la base.
+
+<details><summary>Essaie : la ligne du bas est C_j − Z_j = (3, 2, 0, 0, 0). Quelle variable entre ?</summary>
+
+$x_1$, avec 3, la plus grande valeur positive.
+
+</details>
+
+### Étape 4 : qui sort ? Le plus petit rapport
+
+Tu fais grandir la variable entrante jusqu'à ce qu'une ressource soit épuisée. Pour chaque ligne, divise **b** par le coefficient de la colonne entrante, seulement si ce coefficient est **strictement positif**. Le plus petit rapport s'épuise en premier, sa ligne sort. Le coefficient à ce croisement est le **pivot**.
+
+<details><summary>Essaie : b = (4, 9, 3) et la colonne entrante est (1, 1, 1). Quelle ligne sort ?</summary>
+
+Rapports 4, 9 et 3. Le plus petit est 3, donc la troisième ligne sort, et le pivot vaut 1.
+
+</details>
+
+### Étape 5 : pivoter avec la règle du rectangle
+
+1. Divise la ligne du pivot par le pivot. Change son $C_B$ et son nom pour la variable entrante.
+2. Pour toute autre case $a$ : trace un rectangle avec $a$ et le pivot aux coins opposés. Les deux autres coins sont $b$ (même ligne que $a$) et $c$ (même colonne que $a$). La nouvelle valeur est
+
+$$a' = a - \frac{b \times c}{\text{pivot}}$$
+
+3. Recalcule $Z_j$ et $C_j - Z_j$.
+
+Un raccourci : une ligne qui a 0 dans la colonne du pivot ne change pas.
+
+<details><summary>Essaie : a = 9, b = 1, c = 3, pivot = 1. Quelle est la nouvelle valeur ?</summary>
+
+$9 - \frac{1 \times 3}{1} = 6$.
+
+</details>
+
+### Étape 6 : s'arrêter et lire la réponse
+
+Arrête-toi quand aucun $C_j - Z_j$ n'est positif. Chaque variable de la base vaut sa valeur dans **b**. Toutes les autres valent 0. $Z$ est le $Z_j$ sous **b**. Un écart qui reste dans la base dit combien de cette ressource reste inutilisé.
+
+<details><summary>Essaie : à la fin, x4 est dans la base avec b = 3. Qu'est-ce que ça veut dire ?</summary>
+
+3 unités de la deuxième ressource ne sont pas utilisées à l'optimum.
+
+</details>
+
+### Méthode pour l'examen : une itération du simplexe
+
+1. Écris la forme standard : un écart par contrainte $\le$, coût 0.
+2. Premier tableau : les écarts dans la base, $C_B = 0$, $Z = 0$.
+3. Entrante : le plus grand $C_j - Z_j$ positif. Écris « x? entre, car ... ».
+4. Sortante : rapports $b / \text{coefficient}$ avec coefficient $> 0$ seulement. Écris chaque rapport, entoure le plus petit.
+5. Pivotage : divise la ligne du pivot, règle du rectangle ailleurs, mets à jour $C_B$.
+6. Recalcule $Z_j$ et $C_j - Z_j$. Vérifie que $Z$ a augmenté.
+7. Plus de $C_j - Z_j$ positif : arrête, et écris la solution avec chaque variable et $Z$.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** $\max Z = 3x_1 + 2x_2$ sous les contraintes $x_1 + x_2 \le 4$, $x_1 + 3x_2 \le 9$, $x_1 \le 3$, $x_1, x_2 \ge 0$.
+
+1. Écris la forme standard.
+2. Résous par la méthode du simplexe.
+3. Donne la solution optimale et dis quelle ressource n'est pas entièrement utilisée.
+
+**1. Forme standard.** Un écart par contrainte, chacun de coût 0 :
+
+$$
+\max Z = 3x_1 + 2x_2 \quad \text{s.c.} \quad
+\begin{cases}
+x_1 + x_2 + x_3 = 4 \\
+x_1 + 3x_2 + x_4 = 9 \\
+x_1 + x_5 = 3 \\
+x_1, \dots, x_5 \ge 0
+\end{cases}
+$$
+
+**2. Les tableaux.**
+
+```steps
+Avance avec Suivant d'un tableau au suivant. La case à regarder est surlignée.
+
+step: Tableau 0. La base est formée des écarts : $x_3 = 4$, $x_4 = 9$, $x_5 = 3$, et $Z = 0$. Le plus grand $C_j - Z_j$ positif est 3, donc $x_1$ entre.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 1 | 1 | 0 | 0 |
+| 0 | $x_4$ | 9 | 1 | 3 | 0 | 1 | 0 |
+| 0 | $x_5$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | <mark>3</mark> | 2 | 0 | 0 | 0 |
+
+step: Rapports dans la colonne $x_1$ : $4/1 = 4$, $9/1 = 9$, $3/1 = 3$. Le plus petit est 3, donc $x_5$ sort. Le pivot vaut 1.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 4 | 1 | 1 | 1 | 0 | 0 |
+| 0 | $x_4$ | 9 | 1 | 3 | 0 | 1 | 0 |
+| 0 | $x_5$ | 3 | <mark>1</mark> | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 |
+|  | $C_j - Z_j$ |  | 3 | 2 | 0 | 0 | 0 |
+
+step: Tableau 1, après le pivotage. La ligne $x_1$ est recopiée (pivot 1). Règle du rectangle, par exemple le $b$ de $x_4$ : $9 - \frac{1 \times 3}{1} = 6$. Maintenant $Z = 3 \times 3 = 9$. 2 est encore positif, donc $x_2$ entre.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 1 | 0 | 1 | 1 | 0 | -1 |
+| 0 | $x_4$ | 6 | 0 | 3 | 0 | 1 | -1 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | <mark>9</mark> | 3 | 0 | 0 | 0 | 3 |
+|  | $C_j - Z_j$ |  | 0 | <mark>2</mark> | 0 | 0 | -3 |
+
+step: Rapports dans la colonne $x_2$ : $1/1 = 1$, $6/3 = 2$, et la ligne $x_1$ a 0, on l'ignore. Le plus petit est 1 : $x_3$ sort. Le pivot vaut 1.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | $x_3$ | 1 | 0 | <mark>1</mark> | 1 | 0 | -1 |
+| 0 | $x_4$ | 6 | 0 | 3 | 0 | 1 | -1 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | 9 | 3 | 0 | 0 | 0 | 3 |
+|  | $C_j - Z_j$ |  | 0 | 2 | 0 | 0 | -3 |
+
+step: Tableau 2. Aucun $C_j - Z_j$ n'est positif : on s'arrête. $x_2 = 1$, $x_4 = 3$, $x_1 = 3$, et $Z = 2 \times 1 + 3 \times 3 = 11$.
+
+| $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | $x_2$ | 1 | 0 | 1 | 1 | 0 | -1 |
+| 0 | $x_4$ | 3 | 0 | 0 | -3 | 1 | 2 |
+| 3 | $x_1$ | 3 | 1 | 0 | 0 | 0 | 1 |
+|  | $Z_j$ | <mark>11</mark> | 3 | 2 | 2 | 0 | 1 |
+|  | $C_j - Z_j$ |  | 0 | 0 | -2 | 0 | -1 |
+```
+
+
+Deux itérations : $(0, 0)$ avec $Z = 0$, puis $(3, 0)$ avec $Z = 9$, puis $(3, 1)$ avec $Z = 11$. $Z$ a augmenté à chaque fois, comme il se doit.
+
+**3. Solution.** $x_1 = 3$, $x_2 = 1$, $Z = 11$. Les écarts : $x_3 = 0$ et $x_5 = 0$, donc la première et la troisième contrainte sont saturées. $x_4 = 3$, donc il reste 3 unités de la deuxième ressource : $3 + 3 \times 1 = 6 \le 9$.
+
+### À retenir
+
+- Un écart par contrainte $\le$, coût 0. Les écarts sont la première base.
+- Max : le plus grand $C_j - Z_j$ positif entre.
+- Le plus petit rapport $b / \text{coefficient}$, coefficient $> 0$ seulement, sort.
+- Règle du rectangle : $a' = a - (b \times c) / \text{pivot}$. Une ligne avec 0 dans la colonne du pivot ne change pas.
+- Arrête quand aucun $C_j - Z_j$ n'est positif. Les variables de base se lisent dans **b**, les autres valent 0.
 
 ## Key points
 

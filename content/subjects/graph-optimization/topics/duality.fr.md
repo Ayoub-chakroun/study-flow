@@ -164,6 +164,77 @@ $$
 - $y_1 + 3y_2 - y_3 \ge 3$ (colonne de $x_2$)
 - $y_1, y_2, y_3 \ge 0$
 
+Suis les étapes 3 et 4 sur le tableau ci-dessous, un geste à la fois.
+
+```steps
+Optimum primal : $x_1 = 6$, $x_2 = 8$, $Z = 48$.
+
+step: Associe chaque ligne primale à sa variable duale, et chaque variable primale à sa ligne duale.
+
+| Ligne primale | Valeur en $(6, 8)$ | Écart | Variable duale |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | ? | ? | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | ? | ? | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | ? | ? | $y_3$ |
+
+| Variable primale | Valeur | Ligne duale |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: Remplace $(6, 8)$ dans chaque ligne. (1) et (2) sont saturées. (3) donne 14, un surplus de 8.
+
+| Ligne primale | Valeur en $(6, 8)$ | Écart | Variable duale |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, saturée | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, saturée | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | <mark>8</mark> | $y_3$ |
+
+| Variable primale | Valeur | Ligne duale |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: Une ligne avec un écart a une valeur duale nulle. Donc $y_3 = 0$.
+
+| Ligne primale | Valeur en $(6, 8)$ | Écart | Variable duale |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, saturée | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, saturée | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | <mark>$y_3 = 0$</mark> |
+
+| Variable primale | Valeur | Ligne duale |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 - y_3 \ge 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 - y_3 \ge 3$ |
+
+step: $x_1 > 0$ et $x_2 > 0$, donc les deux lignes duales deviennent des égalités. Avec $y_3 = 0$, elles perdent leur dernier terme.
+
+| Ligne primale | Valeur en $(6, 8)$ | Écart | Variable duale |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, saturée | $y_1$ |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, saturée | $y_2$ |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | $y_3 = 0$ |
+
+| Variable primale | Valeur | Ligne duale |
+| --- | --- | --- |
+| $x_1$ | 6 | <mark>$2y_1 + y_2 = 4$</mark> |
+| $x_2$ | 8 | <mark>$y_1 + 3y_2 = 3$</mark> |
+
+step: Résous : $y_2 = 4 - 2y_1$, donc $y_1 + 12 - 6y_1 = 3$ et $y_1 = 9/5$. Puis $y_2 = 2/5$. Vérifie : $W = 36 + 12 = 48 = Z$.
+
+| Ligne primale | Valeur en $(6, 8)$ | Écart | Variable duale |
+| --- | --- | --- | --- |
+| (1) $2x_1 + x_2 \le 20$ | 20 | 0, saturée | <mark>$y_1 = 9/5$</mark> |
+| (2) $x_1 + 3x_2 \le 30$ | 30 | 0, saturée | <mark>$y_2 = 2/5$</mark> |
+| (3) $x_1 + x_2 \ge 6$ | 14 | 8 | $y_3 = 0$ |
+
+| Variable primale | Valeur | Ligne duale |
+| --- | --- | --- |
+| $x_1$ | 6 | $2y_1 + y_2 = 4$ |
+| $x_2$ | 8 | $y_1 + 3y_2 = 3$ |
+```
+
 **Étape 3 : quelles contraintes sont saturées ?** (1) : $12 + 8 = 20$, saturée. (2) : $6 + 24 = 30$, saturée. (3) : $6 + 8 = 14 \ge 6$, surplus 8. Donc $y_3 = 0$.
 
 **Étape 4 : les variables positives.** $x_1 = 6 > 0$ et $x_2 = 8 > 0$, donc les deux contraintes duales sont des égalités :

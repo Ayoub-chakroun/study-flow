@@ -253,70 +253,129 @@ Exemple du cours : ordre $a, b, c, e, f, d$ (fins 12 à 7). Dans $G^t$, le DFS d
 
 ## Learn (beginner)
 
-### Deux façons d'explorer un labyrinthe
+### Ce que tu sauras faire
 
-Imagine que tu explores un bâtiment. Tu peux le visiter **étage par étage** : d'abord toutes les pièces à côté de l'entrée, puis toutes les pièces à côté de celles-là, et ainsi de suite. C'est le BFS. Ou tu peux suivre un couloir aussi loin que possible, et seulement quand tu arrives à une impasse, revenir au dernier carrefour et essayer un autre chemin. C'est le DFS.
+- Dérouler un BFS avec une file et donner la distance et le père de chaque sommet.
+- Dérouler un DFS et remplir les dates $dec/fin$ sans décaler l'horloge.
+- Dire si un graphe orienté a un circuit, en repérant un arc retour.
+- Donner un ordre topologique à partir des dates $fin$.
 
-### BFS : une file à la boulangerie
+### Étape 1 : trois couleurs
 
-Le BFS garde une **file** : le premier sommet entré est le premier sorti. Tu prends le sommet en tête, tu regardes ses voisins, et tu mets les nouveaux à la fin. Comme tu termines un niveau entier avant le suivant, le numéro du niveau est exactement la **distance** depuis le départ. C'est pourquoi le BFS trouve les plus courts chemins quand chaque pas coûte pareil.
+Les deux parcours colorient les sommets :
 
-```graph
-s at 0 1
-a at 1 0.3
-b at 1 1.7
-c at 2 -0.1
-d at 2 1
-e at 2 2.1
-f at 3 0.4
-g at 3 2.1
-s - a
-s - b
-a - c
-a - d
-b - d
-b - e
-c - f
-d - f
-e - g
-step: Départ : $s$ est gris, $d[s] = 0$. File : ($s$). Le nombre à côté d'un sommet est $d$.
-seen s
-note s 0
-step: On défile $s$. Ses voisins blancs $a$, $b$ reçoivent $d = 1$, père $s$. File : $a, b$. $s$ devient noir.
-done s s-a s-b
-seen a b
-note a 1
-note b 1
-step: On défile $a$. On découvre $c$, $d$ ($d = 2$). File : $b, c, d$.
-done a a-c a-d
-seen c d
-note c 2
-note d 2
-step: On défile $b$. On découvre $e$ ($d = 2$). $d$ est déjà gris : on l'ignore. File : $c, d, e$.
-done b b-e
-seen e
-note e 2
-dim b-d
-step: On défile $c$. On découvre $f$ ($d = 3$). File : $d, e, f$.
-done c c-f
-seen f
-note f 3
-step: On défile $d$. Son voisin $f$ est déjà gris : rien de nouveau. File : $e, f$.
-done d
-dim d-f
-step: On défile $e$. On découvre $g$ ($d = 3$). File : $f, g$.
-done e e-g
-seen g
-note g 3
-step: On défile $f$, puis $g$ : rien de nouveau. La file est vide. On remonte les pères depuis $g$ : $s \to b \to e \to g$, longueur 3.
-done f g
-good s-b b-e e-g
-```
+- **Blanc** : pas encore découvert.
+- **Gris** : découvert, encore en cours.
+- **Noir** : terminé.
 
+Seul un sommet blanc peut être découvert. Cette règle suffit à empêcher de visiter un sommet deux fois.
 
-### DFS : une pile d'assiettes
+<details><summary>Essaie : tu regardes un voisin déjà gris. Que fais-tu ?</summary>
 
-Le DFS garde une **pile** (ou utilise la récursivité, qui est une pile cachée) : le dernier sommet entré est le premier sorti. Chaque sommet reçoit deux dates : quand tu y entres pour la première fois ($dec$) et quand tu le quittes définitivement ($fin$). Les dates s'emboîtent comme des parenthèses : $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+Rien. Il est déjà découvert, tu le sautes.
+
+</details>
+
+### Étape 2 : BFS, la file à la boulangerie
+
+Le BFS explore par vagues : le départ, puis tous ses voisins, puis les voisins de ceux-ci. Il garde une **file** : le premier entré est le premier sorti, comme la queue à la boulangerie.
+
+À chaque tour : prends le sommet en tête de file. Chaque voisin **blanc** devient gris, reçoit $d = d(\text{tête}) + 1$, reçoit la tête comme père $\pi$, et va en fin de file. Puis le sommet de tête devient noir.
+
+<details><summary>Essaie : la file est (b, c) et tu prends b. b a les voisins blancs d et e. Quelle est la file maintenant ?</summary>
+
+(c, d, e). Les nouveaux vont en fin de file.
+
+</details>
+
+### Étape 3 : ce que donne le BFS
+
+$d[x]$ est le plus petit nombre d'arêtes du départ jusqu'à $x$. Remonte les pères depuis $x$ pour obtenir ce chemin à l'envers. Si des sommets restent blancs, ils ne sont pas atteignables depuis le départ.
+
+<details><summary>Essaie : π[g] = e, π[e] = b, π[b] = s. Quel est le plus court chemin de s à g ?</summary>
+
+À l'envers : g, e, b, s. Le chemin est donc s, b, e, g, avec 3 arêtes.
+
+</details>
+
+### Étape 4 : DFS, la pile d'assiettes
+
+Le DFS va aussi loin que possible, puis revient. Pense à un labyrinthe : suis un couloir jusqu'au bout, puis reviens au dernier carrefour et essaie le couloir suivant.
+
+Une horloge $t$ part de 0. Chaque fois que tu **entres** dans un sommet, ajoute 1 à $t$ et note-le comme $dec$. Chaque fois que tu en **sors** (plus de voisin blanc), ajoute 1 à $t$ et note-le comme $fin$. Chaque sommet reçoit donc deux dates, et l'horloge finit à $2n$.
+
+<details><summary>Essaie : un DFS sur 5 sommets. Quelle est la plus grande date ?</summary>
+
+$2 \times 5 = 10$. Chaque sommet utilise deux tops d'horloge.
+
+</details>
+
+### Étape 5 : l'arc retour veut dire circuit
+
+Pendant un DFS, regarde chaque arc $x \to y$ quand tu le rencontres :
+
+- $y$ blanc : **arc d'arborescence**. Tu entres dans $y$.
+- $y$ gris : **arc retour**. $y$ est un ancêtre encore ouvert, tu as trouvé un circuit.
+- $y$ noir : arc avant ou transverse. Rien de spécial.
+
+Un graphe orienté a donc un circuit exactement quand un DFS trouve un arc retour.
+
+<details><summary>Essaie : tu es en c, et a est gris. Tu rencontres l'arc c → a. Qu'est-ce que ça veut dire ?</summary>
+
+Un arc retour. a est un ancêtre de c, donc il y a un circuit qui descend de a jusqu'à c et revient en a.
+
+</details>
+
+### Étape 6 : l'ordre topologique
+
+Un **ordre topologique** range les sommets pour que chaque arc aille de gauche à droite. C'est un ordre valable pour des tâches avec des règles « doit venir avant ». Il n'existe que s'il n'y a pas de circuit.
+
+Méthode : fais un DFS, puis range les sommets par $fin$ **décroissant**.
+
+<details><summary>Essaie : les dates fin sont a 12, b 7, c 11. Dans quel ordre viennent-ils ?</summary>
+
+a (12), c (11), b (7).
+
+</details>
+
+### Méthode pour l'examen : BFS
+
+1. Écris les listes de voisins, dans l'ordre imposé par l'énoncé (souvent alphabétique).
+2. Tableau à trois colonnes : sommet pris en tête de file, sommets découverts avec leur $d$, file après.
+3. Ne découvre que des sommets blancs. Note le père de chaque nouveau sommet.
+4. Réponds avec $d$ et $\pi$ pour chaque sommet, et un chemin relu par les pères si on le demande.
+
+### Méthode pour l'examen : DFS, circuit et ordre topologique
+
+1. Horloge à 0. On entre dans un sommet : $t + 1$ est son $dec$. On en sort : $t + 1$ est son $fin$.
+2. Essaie toujours les voisins dans l'ordre donné. Relance depuis le sommet blanc suivant s'il en reste.
+3. Nomme chaque arc : arborescence, retour (vers gris), avant ou transverse (vers noir).
+4. Un arc retour veut dire un circuit, donc pas d'ordre topologique. Pas d'arc retour : range les sommets par $fin$ décroissant.
+5. Vérifie l'ordre : chaque arc doit aller de gauche à droite.
+
+### Exercice type examen, résolu lentement
+
+**Exercice.** Graphe orienté avec les arcs a → b, a → c, b → d, c → d, c → e, d → f, e → f. Les voisins sont pris dans l'ordre alphabétique.
+
+1. Déroule un BFS depuis $a$. Donne $d$ et $\pi$.
+2. Déroule un DFS depuis $a$. Donne $dec$ et $fin$, et nomme chaque arc.
+3. Le graphe a-t-il un circuit ? Sinon, donne un ordre topologique.
+4. On ajoute l'arc f → a. Qu'est-ce qui change ?
+
+**1. BFS depuis a.**
+
+| Pris | Découverts | File après |
+| --- | --- | --- |
+| a | b, c ($d = 1$, père a) | b, c |
+| b | d ($d = 2$, père b) | c, d |
+| c | e ($d = 2$, père c) ; d est déjà gris | d, e |
+| d | f ($d = 3$, père d) | e, f |
+| e | rien de nouveau, f est gris | f |
+| f | rien | vide |
+
+Donc $d$ : a 0, b 1, c 1, d 2, e 2, f 3. Pères : b et c viennent de a, d de b, e de c, f de d.
+
+**2. DFS depuis a.** Utilise Suivant pour suivre l'horloge. La note est $dec/fin$.
 
 ```graph
 a at 0 1
@@ -324,83 +383,62 @@ b at 1.2 0
 c at 1.2 2
 d at 2.6 0
 e at 2.6 2
-f at 3.6 1
+f at 3.8 1
 a -> b
-b -> c
+a -> c
 b -> d
-c -> a
+c -> d
 c -> e
-d -> e
+d -> f
 e -> f
-f -> d
-step: Visite de $a$ : $dec[a] = 1$, $a$ est gris. La note est $dec/fin$.
+step: L'horloge part de 0. Tous les sommets sont blancs.
+step: On entre dans **a** : $dec[a] = 1$. Son premier voisin est b.
 seen a
 note a 1/–
-step: $a \to b$, $b$ est blanc : visite de $b$, $dec = 2$.
-seen b
-done a-b
+step: On entre dans **b** ($dec = 2$), puis **d** ($dec = 3$), puis **f** ($dec = 4$). Chaque arc va vers un sommet blanc : arcs d'arborescence.
+seen b d f
+done a-b b-d d-f
 note b 2/–
-step: $b \to c$, blanc : visite de $c$, $dec = 3$.
+note d 3/–
+note f 4/–
+step: f n'a pas de voisin : $fin[f] = 5$. De retour en d, plus rien : $fin[d] = 6$. De retour en b : $fin[b] = 7$.
+done f d b
+note f 4/5
+note d 3/6
+note b 2/7
+step: De retour en a, le voisin suivant c est blanc : on entre dans **c**, $dec = 8$. Son arc c → d tombe sur un sommet **noir** : arc transverse.
 seen c
-done b-c
-note c 3/–
-step: $c \to a$, mais $a$ est **gris** : arc arrière. $a$ est un ancêtre de $c$, donc le graphe a un circuit $a \to b \to c \to a$.
-bad c-a
-step: $c \to e$, blanc : visite de $e$, $dec = 4$.
-seen e
-done c-e
-note e 4/–
-step: $e \to f$ : visite de $f$, $dec = 5$. Puis $f \to d$ : visite de $d$, $dec = 6$.
-seen f d
-done e-f f-d
-note f 5/–
-note d 6/–
-step: $d \to e$ : $e$ est gris, encore un arc arrière. $d$ n'a plus rien : $fin[d] = 7$, $d$ devient noir.
-bad d-e
-done d
-note d 6/7
-step: On remonte : $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
-done f e c
-note f 5/8
-note e 4/9
-note c 3/10
-step: $b \to d$ : $d$ est déjà noir, arc avant. $fin[b] = 11$, puis $fin[a] = 12$. Les arcs bleus forment l'arbre du DFS.
-dim b-d
-done b a
-note b 2/11
+done a-c
+dim c-d
+note c 8/–
+step: On entre dans **e** ($dec = 9$). e → f tombe sur f, noir : arc transverse. $fin[e] = 10$.
+done e c-e
+dim e-f
+note e 9/10
+step: $fin[c] = 11$, puis $fin[a] = 12$. Aucun arc n'a rencontré de sommet gris : pas d'arc retour.
+done c a
+note c 8/11
 note a 1/12
 ```
 
+| Sommet | a | b | c | d | e | f |
+| --- | --- | --- | --- | --- | --- | --- |
+| $dec$ | 1 | 2 | 8 | 3 | 9 | 4 |
+| $fin$ | 12 | 7 | 11 | 6 | 10 | 5 |
 
-### Les couleurs simplifient tout
+Arcs d'arborescence : a → b, b → d, d → f, a → c, c → e. Arcs transverses : c → d et e → f, tous deux vers un sommet noir.
 
-- **Blanc** : jamais vu.
-- **Gris** : tu es dedans en ce moment (il est dans la pile, ou dans la file).
-- **Noir** : complètement terminé.
+**3. Circuit ?** Aucun arc retour n'est apparu, donc pas de circuit. Ordre topologique, par $fin$ décroissant : a (12), c (11), e (10), b (7), d (6), f (5). Vérifie chaque arc : a → b, a → c, b → d, c → d, c → e, d → f, e → f vont tous de gauche à droite.
 
-Si le DFS trouve un arc vers un sommet **gris**, tu as tourné en rond : c'est un circuit.
+**4. Avec f → a.** Quand le DFS arrive en f, $a$ est encore gris (il reste ouvert jusqu'à la fin). f → a est donc un arc retour, et a, b, d, f, a est un circuit. Il n'y a plus d'ordre topologique.
 
-### Pourquoi un ordre topologique compte
+### À retenir
 
-Pense aux prérequis des cours : Maths avant Graphes, Algo 1 avant Algo 2. Un ordre topologique est un planning où rien ne vient avant ses prérequis. Le DFS le donne gratuitement : le sommet qui termine **en dernier** n'a rien qui l'attend, donc il passe en premier dans la liste.
-
-### Vérifie-toi
-
-<details><summary>BFS ou DFS pour trouver le plus petit nombre de coups dans un casse-tête ?</summary>
-
-BFS. Il visite les états par ordre de distance, donc la première fois qu'il atteint le but, c'est avec le moins de coups. Le cours l'utilise pour le casse-tête du passeur, du loup, de la chèvre et du chou : 7 traversées.
-
-</details>
-
-<details><summary>Un DFS rencontre un arc vers un sommet noir. Y a-t-il un circuit ?</summary>
-
-Pas à cause de cet arc. Seul un arc vers un sommet **gris** (un arc retour) prouve un circuit.
-
-</details>
-
-### En une phrase
-
-Le BFS utilise une file et donne les distances ; le DFS utilise une pile et donne les dates $dec/fin$, qui détectent les circuits, donnent un ordre topologique et trouvent les composantes fortement connexes.
+- Blanc, gris, noir : seuls les sommets blancs sont découverts.
+- Le BFS utilise une file et donne les distances en nombre d'arêtes.
+- DFS : un top d'horloge pour entrer, un pour sortir. La dernière date est $2n$.
+- Arc retour (vers un sommet gris) veut dire circuit.
+- Ordre topologique : $fin$ décroissant, seulement sans circuit.
 
 ## Key points
 

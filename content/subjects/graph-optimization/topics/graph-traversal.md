@@ -259,72 +259,129 @@ Course example: order $a, b, c, e, f, d$ (fins 12 to 7). In $G^t$, DFS from $a$ 
 
 ## Learn (beginner)
 
-### Two ways to explore a maze
+### What you will be able to do
 
-Imagine exploring a building. You can visit it **floor by floor**: first every room next to the entrance, then every room next to those, and so on. That's BFS. Or you can follow one corridor as far as it goes. At a dead end, you walk back to the last junction and try another way. That's DFS.
+- Run a BFS with a queue and give each vertex's distance and father.
+- Run a DFS and fill the $dec/fin$ dates without shifting the clock.
+- Say whether a directed graph has a circuit, by spotting a back arc.
+- Give a topological order from the $fin$ dates.
 
-### BFS: a queue at the bakery
+### Step 1: three colours
 
-BFS keeps a **queue**: the first vertex in is the first one out. You take the vertex at the front, look at its neighbours, and put the new ones at the back.
+Both traversals paint the vertices:
 
-Because you finish a whole level before the next, the level number is exactly the **distance** from the start. That's why BFS finds shortest paths when every step costs the same.
+- **White**: not discovered yet.
+- **Grey**: discovered, still being worked on.
+- **Black**: finished.
 
-```graph
-s at 0 1
-a at 1 0.3
-b at 1 1.7
-c at 2 -0.1
-d at 2 1
-e at 2 2.1
-f at 3 0.4
-g at 3 2.1
-s - a
-s - b
-a - c
-a - d
-b - d
-b - e
-c - f
-d - f
-e - g
-step: Start: $s$ is grey, $d[s] = 0$. Queue: ($s$). The number next to a vertex is $d$.
-seen s
-note s 0
-step: Dequeue $s$. White neighbours $a$, $b$ get $d = 1$, father $s$. Queue: $a, b$. $s$ is black.
-done s s-a s-b
-seen a b
-note a 1
-note b 1
-step: Dequeue $a$. Discover $c$, $d$ ($d = 2$). Queue: $b, c, d$.
-done a a-c a-d
-seen c d
-note c 2
-note d 2
-step: Dequeue $b$. Discover $e$ ($d = 2$). $d$ is already grey: ignore it. Queue: $c, d, e$.
-done b b-e
-seen e
-note e 2
-dim b-d
-step: Dequeue $c$. Discover $f$ ($d = 3$). Queue: $d, e, f$.
-done c c-f
-seen f
-note f 3
-step: Dequeue $d$. Its neighbour $f$ is already grey: nothing new. Queue: $e, f$.
-done d
-dim d-f
-step: Dequeue $e$. Discover $g$ ($d = 3$). Queue: $f, g$.
-done e e-g
-seen g
-note g 3
-step: Dequeue $f$, then $g$: nothing new. The queue is empty. Climb the fathers from $g$: $s \to b \to e \to g$, length 3.
-done f g
-good s-b b-e e-g
-```
+Only a white vertex can be discovered. That rule alone stops you from visiting a vertex twice.
 
+<details><summary>Try it: you look at a neighbour that is already grey. What do you do?</summary>
 
-### DFS: a pile of plates
+Nothing. It is already discovered, so you skip it.
 
-DFS keeps a **stack** (or uses recursion, which is a hidden stack): the last vertex in is the first out. Each vertex gets two timestamps: when you first enter it ($dec$) and when you leave it for good ($fin$). The timestamps nest like brackets: $(\,a\,(\,b\,(\,c\, \dots)\,)\,)$.
+</details>
+
+### Step 2: BFS, a queue at the bakery
+
+BFS explores in waves: the start, then all its neighbours, then their neighbours. It keeps a **queue**: the first vertex in is the first one out, like a line at the bakery.
+
+Each round: take the vertex at the front of the queue. Each **white** neighbour turns grey, gets $d = d(\text{front}) + 1$, gets the front as its father $\pi$, and goes to the back of the queue. Then the front vertex turns black.
+
+<details><summary>Try it: the queue is (b, c) and you take b. b has white neighbours d and e. What is the queue now?</summary>
+
+(c, d, e). New vertices go to the back.
+
+</details>
+
+### Step 3: what BFS gives you
+
+$d[x]$ is the smallest number of edges from the start to $x$. Climb the fathers from $x$ to get that path backwards. If some vertices stay white, they cannot be reached from the start.
+
+<details><summary>Try it: π[g] = e, π[e] = b, π[b] = s. What is the shortest path from s to g?</summary>
+
+Backwards: g, e, b, s. So the path is s, b, e, g, with 3 edges.
+
+</details>
+
+### Step 4: DFS, a pile of plates
+
+DFS goes as deep as it can, then comes back. Think of a maze: follow one corridor to the end, then return to the last crossing and try the next corridor.
+
+A clock $t$ starts at 0. Each time you **enter** a vertex, add 1 to $t$ and write it as $dec$. Each time you **leave** it (no white neighbour left), add 1 to $t$ and write it as $fin$. So every vertex gets two dates, and the clock ends at $2n$.
+
+<details><summary>Try it: a DFS on 5 vertices. What is the largest date?</summary>
+
+$2 \times 5 = 10$. Each vertex uses two ticks of the clock.
+
+</details>
+
+### Step 5: the back arc means a circuit
+
+During a DFS, look at each arc $x \to y$ when you meet it:
+
+- $y$ white: **tree arc**. You go into $y$.
+- $y$ grey: **back arc**. $y$ is an ancestor still open, so you have found a circuit.
+- $y$ black: forward or cross arc. Nothing special.
+
+So a directed graph has a circuit exactly when a DFS finds a back arc.
+
+<details><summary>Try it: you are in c, and a is grey. You meet the arc c → a. What does it mean?</summary>
+
+A back arc. a is an ancestor of c, so there is a circuit from a down to c and back to a.
+
+</details>
+
+### Step 6: topological order
+
+A **topological order** lists the vertices so that every arc goes from left to right. It is a valid order for tasks with "must come before" rules. It exists only when there is no circuit.
+
+Recipe: run a DFS, then list the vertices by **decreasing** $fin$.
+
+<details><summary>Try it: fin dates are a 12, b 7, c 11. In what order do they come?</summary>
+
+a (12), c (11), b (7).
+
+</details>
+
+### Exam recipe: BFS
+
+1. Write the neighbour lists, in the order the question uses (often alphabetical).
+2. Table with three columns: vertex taken from the queue, vertices discovered with their $d$, queue after.
+3. Discover only white vertices. Note the father of each new vertex.
+4. Answer with $d$ and $\pi$ for every vertex, and a path read back from the fathers if asked.
+
+### Exam recipe: DFS, circuit and topological order
+
+1. Start the clock at 0. Enter a vertex: $t + 1$ is its $dec$. Leave it: $t + 1$ is its $fin$.
+2. Always try the neighbours in the given order. Restart from the next white vertex if some are left.
+3. Name each arc: tree, back (to grey), forward or cross (to black).
+4. A back arc means a circuit, so no topological order. No back arc: list the vertices by decreasing $fin$.
+5. Check the order: every arc must go left to right.
+
+### Exam-style exercise, solved slowly
+
+**Exercise.** Directed graph with arcs a → b, a → c, b → d, c → d, c → e, d → f, e → f. Neighbours are taken in alphabetical order.
+
+1. Run a BFS from $a$. Give $d$ and $\pi$.
+2. Run a DFS from $a$. Give $dec$ and $fin$, and name each arc.
+3. Does the graph have a circuit? If not, give a topological order.
+4. The arc f → a is added. What changes?
+
+**1. BFS from a.**
+
+| Taken | Discovered | Queue after |
+| --- | --- | --- |
+| a | b, c ($d = 1$, father a) | b, c |
+| b | d ($d = 2$, father b) | c, d |
+| c | e ($d = 2$, father c); d is already grey | d, e |
+| d | f ($d = 3$, father d) | e, f |
+| e | nothing new, f is grey | f |
+| f | nothing | empty |
+
+So $d$: a 0, b 1, c 1, d 2, e 2, f 3. Fathers: b and c from a, d from b, e from c, f from d.
+
+**2. DFS from a.** Use Next to follow the clock. The note is $dec/fin$.
 
 ```graph
 a at 0 1
@@ -332,83 +389,62 @@ b at 1.2 0
 c at 1.2 2
 d at 2.6 0
 e at 2.6 2
-f at 3.6 1
+f at 3.8 1
 a -> b
-b -> c
+a -> c
 b -> d
-c -> a
+c -> d
 c -> e
-d -> e
+d -> f
 e -> f
-f -> d
-step: Visit $a$: $dec[a] = 1$, $a$ is grey. The note is $dec/fin$.
+step: The clock starts at 0. Every vertex is white.
+step: Enter **a**: $dec[a] = 1$. Its first neighbour is b.
 seen a
 note a 1/–
-step: $a \to b$, $b$ is white: visit $b$, $dec = 2$.
-seen b
-done a-b
+step: Enter **b** ($dec = 2$), then **d** ($dec = 3$), then **f** ($dec = 4$). Each arc goes to a white vertex: tree arcs.
+seen b d f
+done a-b b-d d-f
 note b 2/–
-step: $b \to c$, white: visit $c$, $dec = 3$.
+note d 3/–
+note f 4/–
+step: f has no neighbour: $fin[f] = 5$. Back in d, nothing left: $fin[d] = 6$. Back in b: $fin[b] = 7$.
+done f d b
+note f 4/5
+note d 3/6
+note b 2/7
+step: Back in a, next neighbour c is white: enter **c**, $dec = 8$. Its arc c → d meets a **black** vertex: a cross arc.
 seen c
-done b-c
-note c 3/–
-step: $c \to a$, but $a$ is **grey**: a back arc. $a$ is an ancestor of $c$, so the graph has a circuit $a \to b \to c \to a$.
-bad c-a
-step: $c \to e$, white: visit $e$, $dec = 4$.
-seen e
-done c-e
-note e 4/–
-step: $e \to f$: visit $f$, $dec = 5$. Then $f \to d$: visit $d$, $dec = 6$.
-seen f d
-done e-f f-d
-note f 5/–
-note d 6/–
-step: $d \to e$: $e$ is grey, another back arc. $d$ has nothing left: $fin[d] = 7$, $d$ turns black.
-bad d-e
-done d
-note d 6/7
-step: Back up: $fin[f] = 8$, $fin[e] = 9$, $fin[c] = 10$.
-done f e c
-note f 5/8
-note e 4/9
-note c 3/10
-step: $b \to d$: $d$ is already black, a forward arc. $fin[b] = 11$, then $fin[a] = 12$. The blue arcs are the DFS tree.
-dim b-d
-done b a
-note b 2/11
+done a-c
+dim c-d
+note c 8/–
+step: Enter **e** ($dec = 9$). e → f meets black f: a cross arc. $fin[e] = 10$.
+done e c-e
+dim e-f
+note e 9/10
+step: $fin[c] = 11$, then $fin[a] = 12$. No arc ever met a grey vertex: no back arc.
+done c a
+note c 8/11
 note a 1/12
 ```
 
+| Vertex | a | b | c | d | e | f |
+| --- | --- | --- | --- | --- | --- | --- |
+| $dec$ | 1 | 2 | 8 | 3 | 9 | 4 |
+| $fin$ | 12 | 7 | 11 | 6 | 10 | 5 |
 
-### The colours make it simple
+Tree arcs: a → b, b → d, d → f, a → c, c → e. Cross arcs: c → d and e → f, both towards a black vertex.
 
-- **White**: never seen.
-- **Grey**: you're inside it right now (it's on the stack, or in the queue).
-- **Black**: completely done.
+**3. Circuit?** No back arc appeared, so there is no circuit. Topological order, by decreasing $fin$: a (12), c (11), e (10), b (7), d (6), f (5). Check each arc: a → b, a → c, b → d, c → d, c → e, d → f, e → f all go from left to right.
 
-If DFS finds an arc pointing to a **grey** vertex, you have walked in a circle: that's a circuit.
+**4. With f → a.** When the DFS reaches f, $a$ is still grey (it is open until the end). So f → a is a back arc, and a, b, d, f, a is a circuit. There is no topological order anymore.
 
-### Why a topological order matters
+### Remember this
 
-Think of course prerequisites: Maths before Graphs, Algo 1 before Algo 2. A topological order is a schedule where nothing comes before its prerequisites. DFS gives it for free: the vertex that finishes **last** has nothing waiting on it, so it goes first in the list.
-
-### Check yourself
-
-<details><summary>BFS or DFS to find the fewest number of moves in a puzzle?</summary>
-
-BFS. It visits states in order of distance, so the first time it reaches the goal is with the fewest moves. The course uses it for the ferryman, wolf, goat and cabbage puzzle: 7 crossings.
-
-</details>
-
-<details><summary>A DFS meets an arc to a black vertex. Is there a circuit?</summary>
-
-Not because of that arc. Only an arc to a **grey** vertex (a back arc) proves a circuit.
-
-</details>
-
-### In one sentence
-
-BFS uses a queue and gives distances; DFS uses a stack and gives $dec/fin$ dates, which detect circuits, give a topological order and find strongly connected components.
+- White, grey, black: only white vertices are discovered.
+- BFS uses a queue and gives distances in number of edges.
+- DFS: one tick of the clock to enter, one to leave. The last date is $2n$.
+- Back arc (towards a grey vertex) means a circuit.
+- Topological order: decreasing $fin$, only without a circuit.
 
 ## Key points
 
