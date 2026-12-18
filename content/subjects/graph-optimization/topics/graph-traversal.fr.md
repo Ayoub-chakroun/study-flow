@@ -239,17 +239,21 @@ Un **ordre topologique** numérote les sommets de sorte que chaque arc aille d'u
 1. Faire un DFS sur $G$ et noter les dates $fin$.
 2. Construire le graphe transposé $G^t$ (inverser chaque arc).
 3. Faire un DFS sur $G^t$, en prenant les sommets de départ par **$fin$ décroissant**.
-4. Chaque arborescence de ce second DFS est une CFC.
+4. Chaque arborescence de ce second DFS est une **composante fortement connexe** (CFC).
 
 Exemple du cours : ordre $a, b, c, e, f, d$ (fins 12 à 7). Dans $G^t$, le DFS depuis $a$ atteint $c$ et $b$ : CFC $\{a, b, c\}$. Le prochain sommet blanc est $e$ : CFC $\{d, e, f\}$.
 
 ### Erreurs fréquentes
 
-- Utiliser une pile pour le BFS ou une file pour le DFS.
-- Découvrir un sommet deux fois : seuls les sommets **blancs** sont découverts.
-- Oublier d'augmenter $t$ à la fin d'une visite, ce qui décale chaque $fin$.
-- Ordre topologique par $fin$ croissant au lieu de décroissant.
-- Dans Kosaraju, faire le second DFS sur $G$ au lieu de $G^t$.
+- **Utiliser une pile pour le BFS ou une file pour le DFS.** Le BFS prend le sommet le plus ancien (file), le DFS le plus récent (pile).
+- **Découvrir un sommet deux fois.** Seuls les sommets **blancs** sont découverts.
+- **Oublier d'augmenter $t$ à la fin d'une visite.** Cela décale chaque $fin$.
+- **Ordre topologique par $fin$ croissant.** Trie par $fin$ décroissant.
+- **Dans Kosaraju, faire le second DFS sur $G$.** Le second DFS se fait sur $G^t$.
+
+### En une phrase
+
+Le BFS (file) explore niveau par niveau et donne les distances sans poids ; le DFS (pile) date chaque sommet, et ses arcs retour révèlent les circuits.
 
 ## Learn (beginner)
 
@@ -540,5 +544,25 @@ A: Relancer le BFS depuis chaque sommet blanc ; le nombre de relances est le nom
    <details><summary>Solution</summary>
 
    Un ordre valide : Algo 1, Algo 2, Maths, Graphes, PL, Optim. Vérification : chaque flèche va vers la droite. (D'autres ordres conviennent aussi, par exemple Maths, Algo 1, Algo 2, PL, Graphes, Optim.)
+
+   </details>
+
+4. Type examen. Trouve les composantes fortement connexes avec Kosaraju. $\Gamma^+(1) = \{2\}$, $\Gamma^+(2) = \{3, 4\}$, $\Gamma^+(3) = \{1\}$, $\Gamma^+(4) = \{5\}$, $\Gamma^+(5) = \{6\}$, $\Gamma^+(6) = \{4, 7\}$, $\Gamma^+(7) = \emptyset$. Commence le premier DFS en 1 et prends les voisins par ordre croissant.
+   <details><summary>Solution</summary>
+
+   **Étape 1 : DFS sur $G$.** La visite va 1, 2, 3, puis revient à 2, puis 4, 5, 6, 7.
+
+   | Sommet | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | $dec$ | 1 | 2 | 3 | 5 | 6 | 7 | 8 |
+   | $fin$ | 14 | 13 | 4 | 12 | 11 | 10 | 9 |
+
+   3 finit à 4, car son seul arc va vers 1, qui est gris. Par $fin$ décroissant, l'ordre est 1, 2, 4, 5, 6, 7, 3.
+
+   **Étape 2 : inverser chaque arc.** $G^t$ a $\Gamma^+(1) = \{3\}$, $\Gamma^+(2) = \{1\}$, $\Gamma^+(3) = \{2\}$, $\Gamma^+(4) = \{2, 6\}$, $\Gamma^+(5) = \{4\}$, $\Gamma^+(6) = \{5\}$, $\Gamma^+(7) = \{6\}$.
+
+   **Étape 3 : DFS sur $G^t$ dans cet ordre.** Depuis 1 : 1, 3, 2. Arborescence $\{1, 2, 3\}$. Le prochain sommet blanc est 4 : 4 voit 2 (noir), puis 6, puis 5. Arborescence $\{4, 5, 6\}$. Le prochain sommet blanc est 7 : 7 voit 6 (noir). Arborescence $\{7\}$.
+
+   **Réponse :** trois CFC, $\{1, 2, 3\}$, $\{4, 5, 6\}$ et $\{7\}$.
 
    </details>

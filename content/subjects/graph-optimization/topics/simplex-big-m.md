@@ -84,8 +84,17 @@ Answer: $x_1 = 0$, $x_2 = 30$, $Z = 600$.
 | An artificial variable is still in the basis with a value $> 0$ at the end | **No feasible solution** |
 | A column could enter, but all its entries are $\le 0$ (no ratio) | **Unbounded**: $Z \to +\infty$ (max) |
 | At the optimum, a **non-basic** variable has $C_j - Z_j = 0$ | **Multiple optimal solutions** |
+| At the optimum, a **basic** variable is equal to 0 | **Degenerate solution** |
 
 **Multiple solutions (course).** $\max Z = x_1 - x_2$ with $-2x_1 + x_2 \le 4$, $x_1 - x_2 \le 4$, $x_1 + x_2 \le 10$. The first optimum is $(4, 0)$ with $Z = 4$. The non-basic $x_2$ has $C_j - Z_j = 0$. Making it enter gives $(7, 3)$, also with $Z = 4$. Every point of the segment between them is optimal.
+
+**No solution (course).** $\min Z = -x_1 + x_2$ with $2x_1 - x_2 \ge -2$, $x_1 - 2x_2 \le -8$, $x_1 + x_2 \le 5$. First make each $b \ge 0$: the first two rows become $-2x_1 + x_2 \le 2$ and $-x_1 + 2x_2 \ge 8$. Only the second needs an artificial $t$, and it is a min, so $Z$ gets $+Mt$.
+
+- $x_2$ enters ($1 - 2M$). Ratios $2$, $4$ and $5$: the slack of row 1 leaves.
+- $x_1$ enters ($1 - 3M$). Ratios $4/3$ and $1$: the slack of row 3 leaves.
+- Now no $C_j - Z_j$ is negative, so the table is final. But $t = 1$ is still in the basis, so the problem has no feasible solution.
+
+The course slides have two small slips. The standard form is headed "Max", but it is the same min problem: the tables say Min, and $+Mt$ is the min penalty. In the second table, the $Z_j$ under $b$ still reads $8M$. It should be $2 + 4M$.
 
 **Unbounded (course).** $\max Z = 10x_1 + 14x_2$ with $x_1 + x_2 \ge 12$, $x_1 \ge 8$, $x_2 \le 6$. Nothing stops $x_1$ from growing. In the table, the column with $C_j - Z_j = 10$ has entries $(0, -1, -1)$: no leaving variable, so the maximum is $+\infty$.
 
@@ -483,6 +492,9 @@ A: The sum of the artificial variables. $W > 0$ means there is no feasible solut
 Q: TD 3 exercise 2, as changed in class: what is the maximum, and why is the answer not unique?
 A: $Z = 16$, at $(0, 1, 0, 1)$ and at $(0, 0, 0, 4)$. At the optimum the non-basic surplus $e_2$ has $C_j - Z_j = 0$.
 
+Q: What is a degenerate solution?
+A: An optimal table where a basic variable is equal to 0.
+
 ## Quiz
 
 ### What do you add to $x_1 + 2x_2 \ge 40$?
@@ -586,5 +598,41 @@ A: $Z = 16$, at $(0, 1, 0, 1)$ and at $(0, 0, 0, 4)$. At the optimum the non-bas
    The non-basic $e_2$ has $C_j - Z_j = 0$, so there are several optimal solutions. Let $e_2$ enter: only the $x_2$ row has a positive entry, so $x_2$ leaves. That gives $(0, 0, 0, 4)$, also with $Z = 16$, and every point between the two is optimal.
 
    Check without the table: 4 times the first constraint gives $4x_1 + 12x_2 + 20x_3 + 4x_4 \le 16$. Each coefficient of $Z$ is at most the matching one, and every $x_i \ge 0$, so $Z \le 16$. The point $(0, 1, 0, 1)$ gives $4$, $3$, $-2$ and $2$ in the four constraints, so it is feasible and reaches 16.
+
+   </details>
+
+7. TD 2, exercise 3. $\max Z = 12x_1 + 20x_2$ subject to $6x_1 + 10x_2 \ge 60$, $8x_1 + 25x_2 \ge 200$, $2x_1 + 8x_2 \le 80$ and $x_1, x_2 \ge 0$. (1) Write the standard form. (2) Can you start a basis from it? (3) Add the artificial variables, give the first basic feasible solution and the first table. (4) Pivot to the optimum, with the solution and $Z$ at each iteration.
+   <details><summary>Solution</summary>
+
+   **1. Standard form.** $6x_1 + 10x_2 - e_1 = 60$, $8x_1 + 25x_2 - e_2 = 200$, $2x_1 + 8x_2 + s_3 = 80$, all variables $\ge 0$.
+
+   **2. No.** At the origin, $e_1 = -60$ and $e_2 = -200$, which are negative. Only $s_3 = 80$ is usable, so two rows have no starting variable.
+
+   **3. Big M.** Add $a_1$ and $a_2$: $6x_1 + 10x_2 - e_1 + a_1 = 60$ and $8x_1 + 25x_2 - e_2 + a_2 = 200$. It is a max, so $\max Z = 12x_1 + 20x_2 - Ma_1 - Ma_2$. Basic: $a_1 = 60$, $a_2 = 200$, $s_3 = 80$. Non-basic: $x_1 = x_2 = e_1 = e_2 = 0$. $Z = -260M$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $s_3$ | $a_1$ | $a_2$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | $-M$ | $a_1$ | 60 | 6 | 10 | -1 | 0 | 0 | 1 | 0 |
+   | $-M$ | $a_2$ | 200 | 8 | 25 | 0 | -1 | 0 | 0 | 1 |
+   | 0 | $s_3$ | 80 | 2 | 8 | 0 | 0 | 1 | 0 | 0 |
+   | | $Z_j$ | $-260M$ | $-14M$ | $-35M$ | $M$ | $M$ | 0 | $-M$ | $-M$ |
+   | | $C_j - Z_j$ | | $12 + 14M$ | $20 + 35M$ | $-M$ | $-M$ | 0 | 0 | 0 |
+
+   **4. Iterations.**
+
+   - Iteration 1: $x_2$ enters ($35M$ is the largest $M$ part). Ratios $60/10 = 6$, $200/25 = 8$, $80/8 = 10$: $a_1$ leaves, pivot 10. Point $(0, 6)$, $Z = 120 - 50M$. Not real yet: $a_2 = 50$.
+   - Iteration 2: $C_j - Z_j$ is $-7M$ under $x_1$ and $2 + \frac{5}{2}M$ under $e_1$. $e_1$ enters. Ratios $50/(5/2) = 20$ (row $a_2$) and $32/(4/5) = 40$ (row $s_3$): $a_2$ leaves. Point $(0, 8)$, $Z = 160$. Both artificial variables are gone.
+   - Iteration 3: $x_1$ enters with $28/5$. Its column is $8/25$, $-14/5$, $-14/25$, so only the $x_2$ row gives a ratio, $8/(8/25) = 25$: $x_2$ leaves. Point $(25, 0)$, $Z = 300$.
+   - Iteration 4: $e_2$ enters with $3/2$. Only the $s_3$ row has a positive entry, $1/4$, ratio $30/(1/4) = 120$: $s_3$ leaves. Point $(40, 0)$, $Z = 480$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $s_3$ | $a_1$ | $a_2$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 12 | $x_1$ | 40 | 1 | 4 | 0 | 0 | 1/2 | 0 | 0 |
+   | 0 | $e_1$ | 180 | 0 | 14 | 1 | 0 | 3 | -1 | 0 |
+   | 0 | $e_2$ | 120 | 0 | 7 | 0 | 1 | 4 | 0 | -1 |
+   | | $Z_j$ | 480 | 12 | 48 | 0 | 0 | 6 | 0 | 0 |
+   | | $C_j - Z_j$ | | 0 | -28 | 0 | 0 | -6 | $-M$ | $-M$ |
+
+   No $C_j - Z_j$ is positive, so this is the optimum: $x_1 = 40$, $x_2 = 0$, $Z = 480$. Check: $240 \ge 60$ (surplus 180), $320 \ge 200$ (surplus 120), $80 \le 80$ (tight). On a graph, the corners are $(0, 8)$, $(0, 10)$, $(25, 0)$ and $(40, 0)$, with $Z$ = 160, 200, 300 and 480.
 
    </details>

@@ -411,7 +411,8 @@ code, pre { font-family: var(--font-code); }
 .bell-tick { fill: var(--muted); font-size: 10px; text-anchor: middle; }
 
 /* Maths */
-.lesson .katex { font-size: 1.08em; white-space: nowrap; }
+/* Inline maths may wrap after =, + or ⇒, so a long derivation never makes the page wider than a phone. */
+.lesson .katex { font-size: 1.08em; }
 .lesson .katex-display { margin: 1em 0; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; background: var(--surface); border-radius: 10px; }
 
 /* Buttons shared by Today, review and lessons */

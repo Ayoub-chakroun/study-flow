@@ -415,7 +415,7 @@ A: $\max Z = 30x_1 + 25x_2$ avec $x_1 + 2x_2 \le 80$, $3x_1 + 3x_2 \le 150$, $x_
 
 ## Practice
 
-1. Un fabricant de jus gagne 5 par litre de jus A et 3 par litre de jus B. A utilise 3 litres de fruits par litre et B en utilise 2. Il a 30 litres de fruits. Écris le PL.
+1. Un fabricant de jus gagne 5 par litre de jus A et 3 par litre de jus B. A utilise 3 litres de fruits par litre et B en utilise 2. 30 litres de fruits sont disponibles. Écris le PL.
    <details><summary>Solution</summary>
 
    Variables : $x$ litres de A, $y$ litres de B.

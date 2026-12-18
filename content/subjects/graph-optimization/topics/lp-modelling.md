@@ -420,7 +420,7 @@ A: $\max Z = 30x_1 + 25x_2$ with $x_1 + 2x_2 \le 80$, $3x_1 + 3x_2 \le 150$, $x_
 
 ## Practice
 
-1. A juice maker earns 5 per litre of juice A and 3 per litre of juice B. A uses 3 litres of fruit per litre and B uses 2. He has 30 litres of fruit. Write the LP.
+1. A juice maker earns 5 per litre of juice A and 3 per litre of juice B. A uses 3 litres of fruit per litre and B uses 2. 30 litres of fruit are available. Write the LP.
    <details><summary>Solution</summary>
 
    Variables: $x$ litres of A, $y$ litres of B.

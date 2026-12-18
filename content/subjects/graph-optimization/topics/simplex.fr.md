@@ -179,10 +179,14 @@ Même tableau, mais les règles s'inversent : la variable entrante a le $C_j - Z
 
 ### Erreurs fréquentes
 
-- Choisir la colonne entrante dans la ligne $Z_j$ au lieu de la ligne $C_j - Z_j$.
-- Prendre le plus grand rapport, ou diviser par un coefficient nul ou négatif.
-- Oublier de changer $C_B$ quand une nouvelle variable entre en base.
-- Lire la réponse dans la mauvaise colonne : la valeur d'une variable de base est dans **b**, toutes les autres variables valent 0.
+- **Choisir la colonne entrante dans la ligne $Z_j$.** Le choix se fait sur la ligne $C_j - Z_j$.
+- **Prendre le plus grand rapport, ou diviser par un coefficient nul ou négatif.** Seuls les coefficients strictement positifs donnent un rapport, et le plus petit gagne.
+- **Oublier de changer $C_B$ quand une nouvelle variable entre en base.** La ligne $Z_j$ suivante serait alors fausse.
+- **Lire la réponse dans la mauvaise colonne.** La valeur d'une variable de base est dans **b**, et toutes les autres variables valent 0.
+
+### En une phrase
+
+Ajoute un écart par ligne $\le$. Ensuite le plus grand $C_j - Z_j$ positif entre, le plus petit rapport sort, et tu t'arrêtes quand aucun $C_j - Z_j$ n'est positif.
 
 ## Learn (beginner)
 
@@ -460,5 +464,46 @@ A: $x_1 = 2$, $x_2 = 6$, $Z = 3600$.
    <details><summary>Solution</summary>
 
    Forcer une unité de $x_4$ (laisser une unité de la deuxième ressource inutilisée) ferait baisser $Z$ de 150. C'est aussi le prix fictif (prix dual) de cette ressource, qu'on retrouvera en dualité.
+
+   </details>
+
+4. TD 2, exercice 2. $\max Z = 6x_1 + 7x_2 + 8x_3$ sous les contraintes $x_1 + 2x_2 + x_3 \le 100$, $3x_1 + 4x_2 + 2x_3 \le 120$, $2x_1 + 6x_2 + 4x_3 \le 200$ et $x_1, x_2, x_3 \ge 0$. (1) Écris la forme standard. (2) Donne la première solution de base réalisable et le premier tableau. (3) Pivote jusqu'à l'optimum, avec la solution et $Z$ à chaque itération.
+   <details><summary>Solution</summary>
+
+   **1. Forme standard.** Un écart par ligne, chacun de coût 0 : $x_1 + 2x_2 + x_3 + s_1 = 100$, $3x_1 + 4x_2 + 2x_3 + s_2 = 120$, $2x_1 + 6x_2 + 4x_3 + s_3 = 200$, toutes les variables $\ge 0$, et $\max Z = 6x_1 + 7x_2 + 8x_3 + 0s_1 + 0s_2 + 0s_3$.
+
+   **2. Première solution.** En base : $s_1 = 100$, $s_2 = 120$, $s_3 = 200$. Hors base : $x_1 = x_2 = x_3 = 0$. $Z = 0$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 100 | 1 | 2 | 1 | 1 | 0 | 0 |
+   | 0 | $s_2$ | 120 | 3 | 4 | 2 | 0 | 1 | 0 |
+   | 0 | $s_3$ | 200 | 2 | 6 | 4 | 0 | 0 | 1 |
+   | | $Z_j$ | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+   | | $C_j - Z_j$ | | 6 | 7 | 8 | 0 | 0 | 0 |
+
+   **3. Itération 1.** Le plus grand $C_j - Z_j$ vaut 8, donc $x_3$ entre. Rapports : $100/1 = 100$, $120/2 = 60$, $200/4 = 50$. Le plus petit est 50, donc $s_3$ sort, et le pivot vaut 4. Divise la ligne de $s_3$ par 4, puis applique la règle du rectangle. Par exemple, $b$ de $s_2$ : $120 - (2 \times 200)/4 = 20$.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 50 | 1/2 | 1/2 | 0 | 1 | 0 | -1/4 |
+   | 0 | $s_2$ | 20 | 2 | 1 | 0 | 0 | 1 | -1/2 |
+   | 8 | $x_3$ | 50 | 1/2 | 3/2 | 1 | 0 | 0 | 1/4 |
+   | | $Z_j$ | 400 | 4 | 12 | 8 | 0 | 0 | 2 |
+   | | $C_j - Z_j$ | | 2 | -5 | 0 | 0 | 0 | -2 |
+
+   Solution : $(x_1, x_2, x_3) = (0, 0, 50)$, $Z = 400$.
+
+   **Itération 2.** Seul $x_1$ a un $C_j - Z_j$ positif (2), donc il entre. Rapports : $50/(1/2) = 100$, $20/2 = 10$, $50/(1/2) = 100$. Le plus petit est 10, donc $s_2$ sort, et le pivot vaut 2.
+
+   | $C_B$ | B | b | $x_1$ | $x_2$ | $x_3$ | $s_1$ | $s_2$ | $s_3$ |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | 0 | $s_1$ | 45 | 0 | 1/4 | 0 | 1 | -1/4 | -1/8 |
+   | 6 | $x_1$ | 10 | 1 | 1/2 | 0 | 0 | 1/2 | -1/4 |
+   | 8 | $x_3$ | 45 | 0 | 5/4 | 1 | 0 | -1/4 | 3/8 |
+   | | $Z_j$ | 420 | 6 | 13 | 8 | 0 | 1 | 3/2 |
+   | | $C_j - Z_j$ | | 0 | -6 | 0 | 0 | -1 | -3/2 |
+
+   Aucun $C_j - Z_j$ n'est positif : on s'arrête. L'optimum est $x_1 = 10$, $x_2 = 0$, $x_3 = 45$, avec $Z = 60 + 360 = 420$. L'écart $s_1 = 45$ : il reste 45 unités de la première ressource. Vérification : $10 + 45 = 55 \le 100$, $30 + 90 = 120$ et $20 + 180 = 200$.
 
    </details>

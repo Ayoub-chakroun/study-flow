@@ -6,6 +6,10 @@ lang: fr
 
 ## Learn
 
+Tu dois relier tous les sites d'un réseau, et chaque liaison possible a un coût. La solution la moins chère ne contient jamais de cycle, donc c'est un arbre. Cette leçon définit les arbres, puis trouve l'arbre couvrant le moins cher avec deux algorithmes, Kruskal et Prim.
+
+Le plan du cours place ce sujet en partie II, chapitre 2 (« arbres, Kruskal »). Les diapos de ce chapitre ne faisaient pas partie des fichiers du cours utilisés pour l'appli. La leçon suit donc les versions classiques des deux algorithmes : vérifie les détails avec tes notes de cours.
+
 ### Les arbres
 
 Un **arbre** est un graphe connexe sans cycle. Pour un arbre à $n$ sommets :
@@ -31,6 +35,12 @@ Dans un graphe valué, l'ACM est un arbre couvrant de poids total le plus petit.
 1. Partir d'un sommet quelconque.
 2. Ajouter à chaque fois l'arête la moins chère qui relie l'arbre à un sommet extérieur.
 3. S'arrêter quand tous les sommets sont dans l'arbre.
+
+<details><summary>Vérifie-toi : Kruskal a pris 4 arêtes sur un graphe à 5 sommets. Que fait-il ensuite ?</summary>
+
+Il s'arrête. Un arbre couvrant à 5 sommets a $5 - 1 = 4$ arêtes, donc l'arbre est complet, même s'il reste des arêtes dans la liste.
+
+</details>
 
 ### Exemple corrigé
 
@@ -127,10 +137,22 @@ dim C-D B-D
 
 Quand plusieurs arêtes ont le même poids, l'ACM peut ne pas être unique, mais son poids l'est.
 
+<details><summary>Vérifie-toi : dans Prim depuis A, pourquoi B-C (10) n'est-elle jamais prise ?</summary>
+
+Quand C entre dans l'arbre, B y est déjà. B-C a alors ses deux extrémités dans l'arbre, donc elle fermerait un cycle.
+
+</details>
+
 ### Erreurs fréquentes
 
-- Prendre une arête qui ferme un cycle.
-- Confondre l'ACM avec l'arborescence des plus courts chemins. L'ACM minimise le poids total, pas les distances depuis une source.
+- **Prendre une arête qui ferme un cycle.** Avant de prendre une arête, vérifie que ses deux extrémités sont dans des groupes différents.
+- **Oublier de trier les arêtes d'abord.** Kruskal ne marche que si tu parcours les arêtes de la moins chère à la plus chère.
+- **Continuer après $n - 1$ arêtes.** L'arbre est complet à $n - 1$ arêtes. Toute autre arête ferme un cycle.
+- **Confondre l'ACM avec l'arborescence des plus courts chemins.** L'ACM minimise le poids total, pas les distances depuis une source.
+
+### En une phrase
+
+Kruskal ajoute les arêtes les moins chères qui ne ferment pas de cycle, et Prim fait grandir un seul arbre par son arête sortante la moins chère, jusqu'à ce que $n - 1$ arêtes relient les $n$ sommets.
 
 ## Learn (beginner)
 
@@ -333,6 +355,9 @@ A: Non, des égalités peuvent donner plusieurs ACM, mais ils ont tous le même 
 Q: Poids de l'ACM du graphe de l'exemple ?
 A: 33.
 
+Q: Dans Kruskal, comment vois-tu qu'une arête fermerait un cycle ?
+A: Ses deux extrémités sont déjà dans le même groupe.
+
 ## Quiz
 
 ### Combien d'arêtes a un arbre couvrant de 6 sommets ?
@@ -368,9 +393,50 @@ A: 33.
 
    </details>
 
-2. Un graphe connexe a 10 sommets. Combien d'arêtes faut-il retirer d'une version riche en cycles pour obtenir un arbre couvrant ?
+2. Un graphe connexe a 10 sommets et $m$ arêtes. Combien d'arêtes faut-il retirer pour obtenir un arbre couvrant ?
    <details><summary>Solution</summary>
 
-   Retirer des arêtes jusqu'à ce qu'il en reste 9, tant que le graphe reste connexe. S'il a $m$ arêtes, on en retire $m - 9$.
+   Un arbre couvrant à 10 sommets a 9 arêtes, donc on retire $m - 9$ arêtes. On ne retire que des arêtes situées sur un cycle, pour que le graphe reste connexe.
+
+   </details>
+
+3. Type examen. Sept sites A à G doivent être reliés. Les câbles possibles et leurs coûts sont A-B 4, A-C 2, B-C 5, B-D 10, C-D 3, C-E 8, D-E 6, D-F 7, E-F 1, E-G 9, F-G 5. (1) Combien de câbles utilise le réseau le moins cher ? (2) Trouve-le avec Kruskal et donne son coût. (3) Vérifie avec Prim depuis A.
+   <details><summary>Solution</summary>
+
+   **1.** 7 sites, donc un arbre couvrant a $7 - 1 = 6$ câbles.
+
+   **2. Kruskal.** Triées : E-F 1, A-C 2, C-D 3, A-B 4, B-C 5, F-G 5, D-E 6, D-F 7, C-E 8, E-G 9, B-D 10.
+
+   | Arête | Poids | Décision |
+   | --- | --- | --- |
+   | E-F | 1 | prise, {E, F} |
+   | A-C | 2 | prise, {A, C} |
+   | C-D | 3 | prise, {A, C, D} |
+   | A-B | 4 | prise, {A, B, C, D} |
+   | B-C | 5 | ignorée, B et C sont dans le même groupe |
+   | F-G | 5 | prise, {E, F, G} |
+   | D-E | 6 | prise, les 7 sites : 6 arêtes, stop |
+
+   B-C et F-G sont à égalité à 5, et leur ordre ne change rien : B-C est ignorée dans tous les cas. Coût : $1 + 2 + 3 + 4 + 5 + 6 = 21$.
+
+   **3. Prim depuis A.**
+
+   | Dans l'arbre | Arête sortante la moins chère |
+   | --- | --- |
+   | A | A-C 2 (bat A-B 4) |
+   | A, C | C-D 3 (bat A-B 4, B-C 5, C-E 8) |
+   | A, C, D | A-B 4 (bat D-E 6, D-F 7, C-E 8, B-D 10) |
+   | A, B, C, D | D-E 6 (bat D-F 7, C-E 8) |
+   | A, B, C, D, E | E-F 1 (bat D-F 7, E-G 9) |
+   | A à F | F-G 5 (bat E-G 9) |
+
+   Mêmes 6 arêtes, même coût 21. Tous les autres arbres couvrants coûtent plus, donc ici l'ACM est unique.
+
+   </details>
+
+4. Quatre sommets forment un carré : A-B 1, B-C 1, C-D 1, D-A 1. Combien y a-t-il d'arbres couvrants de poids minimum, et quel est leur poids ?
+   <details><summary>Solution</summary>
+
+   Un arbre couvrant a 3 arêtes. Trois côtés quelconques sur les 4 forment une chaîne qui passe par les quatre sommets, sans cycle. Il y a donc 4 ACM, un par côté laissé de côté. Ils pèsent tous $1 + 1 + 1 = 3$. Les égalités peuvent changer l'arbre, jamais son poids.
 
    </details>

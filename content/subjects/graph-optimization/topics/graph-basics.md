@@ -15,9 +15,9 @@ A **graph** keeps only the structure of a problem: who is linked to whom, maybe 
 
 ### Directed and undirected graphs
 
-- A **directed graph** is $G = (S, A)$: $S$ is a finite set of **vertices** (sommets), $n = |S|$ is the **order**, and $A \subseteq S \times S$ is the set of **arcs**, $m = |A|$.
+- A **directed graph** is $G = (S, A)$: $S$ is a finite set of **vertices**, $n = |S|$ is the **order**, and $A \subseteq S \times S$ is the set of **arcs**, $m = |A|$.
 - In the arc $(i, j)$, $i$ is the **origin** and $j$ the **destination**.
-- An **undirected graph** has **edges** (arêtes) $\{i, j\}$, with no direction.
+- An **undirected graph** has **edges** $\{i, j\}$, with no direction.
 - A **loop** is an arc $(i, i)$. A **simple graph** has no loops and no multiple arcs. Otherwise it is a **multigraph**.
 - A **weighted graph** $G = (S, A, c)$ gives each arc a cost $c_{ij}$.
 
@@ -58,7 +58,7 @@ No. The degrees would add up to $7 \times 3 = 21$, which is odd. But $\sum d(i) 
 
 | | Direction ignored | Direction followed |
 | --- | --- | --- |
-| Open | **Chain** (chaîne) | **Path** (chemin) |
+| Open | **Chain** | **Path** |
 | Closed | **Cycle** | **Circuit** |
 
 - **Length**: the number of arcs. In a weighted graph, the **cost** is the sum of the $c_{ij}$.
@@ -80,8 +80,8 @@ Königsberg has four land zones with degrees 3, 5, 3, 3: four odd vertices, so t
 - **Connected**: a chain between every two vertices. A directed graph is connected if its undirected version is.
 - **Connected component**: a maximal set of vertices linked by chains. The components form a **partition** of $S$.
 - **Strongly connected** (directed): a **path** from $i$ to $j$ **and** from $j$ to $i$, for every pair.
-- **Strongly connected component** (CFC): a maximal set of mutually reachable vertices.
-- Strongly connected $\Rightarrow$ connected, not the other way round. The **reduced graph** (one vertex per CFC) never has a circuit.
+- **Strongly connected component** (SCC): a maximal set of mutually reachable vertices.
+- Strongly connected $\Rightarrow$ connected, not the other way round. The **reduced graph** (one vertex per SCC) never has a circuit.
 
 ### Storing a graph in memory
 
@@ -481,7 +481,7 @@ Order: 1, 2, 5. Tree: $(1,2)$ and $(1,5)$. The edge $(2,5)$ is left out: both en
 - Chain / cycle ignore direction; path / circuit follow it. Elementary = distinct vertices, simple = distinct arcs.
 - Euler (connected graph): Eulerian cycle iff all degrees even; Eulerian chain iff 0 or 2 odd vertices.
 - Induced subgraph keeps all arcs among chosen vertices; partial graph keeps all vertices.
-- Strongly connected implies connected; components and CFCs partition $S$.
+- Strongly connected implies connected; components and SCCs partition $S$.
 - Memory: matrix $\Theta(n^2)$, incidence $\Theta(nm)$, successor lists $\Theta(n+m)$.
 
 ## Cards

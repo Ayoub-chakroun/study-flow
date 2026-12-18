@@ -30,6 +30,8 @@ To know how much better you can hope for, you want a **lower** bound. Combine th
 
 The optimum is between 25 and 28. The dual is exactly this search. It finds the multipliers $y_1, y_2 \ge 0$ that give the **best** bound $10y_1 + 5y_2$, with $2y_1 + y_2 \le 5$ and $3y_1 + y_2 \le 6$.
 
+Here the bound 25 is even reached. The point $(5, 0)$ is feasible ($10 \ge 10$ and $5 \ge 5$) and gives $Z = 25$, so $Z^* = 25$. The course slides stop at the bound, so this last check is extra.
+
 <details><summary>Check yourself: why must each coefficient of the combination stay at most the one in Z?</summary>
 
 Because $x_1, x_2 \ge 0$. If $2y_1 + y_2 \le 5$, then $(2y_1 + y_2)x_1 \le 5x_1$. Adding the two columns gives combination $\le Z$, so the combined right-hand side is below $Z$ too.
