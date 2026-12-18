@@ -3,8 +3,11 @@ id: grammars
 title: Grammars and the Chomsky hierarchy
 lang: en
 minutes: 30
-tags: [language-theory, chapter-1, grammars]
+tags: [language-theory, chapter-5, grammars]
 prereqs: [words-and-languages]
+sources:
+  - title: THL chapitre 5, grammaires formelles
+    url: https://drive.google.com/file/d/1WJ28Z8UfwBCwRckrfkjHHsbkfkWzB5OB/view
 ---
 
 ## Learn
@@ -34,6 +37,8 @@ $$
 
 So $L(G) = \{a^n b^n \mid n \ge 0\}$. One grammar gives one language, but one language can have many grammars. Two grammars are **equivalent** if they generate the same language.
 
+For example, $\{a^k b^2 \mid k \ge 1\}$ comes from $S \to aS \mid ABb$, $A \to Aa \mid a$, $B \to b$. It also comes from $S \to aS \mid aA$, $A \to aA \mid bB$, $B \to b$.
+
 ### The Chomsky hierarchy
 
 | Type | Name | Rule form | Recognised by |
@@ -43,7 +48,7 @@ So $L(G) = \{a^n b^n \mid n \ge 0\}$. One grammar gives one language, but one la
 | 2 | Context-free | $A \to \beta$, $A \in N$ | Pushdown automaton |
 | 3 | Regular | $A \to wB$ or $A \to w$ (right), or $A \to Bw$ or $A \to w$ (left) | Finite automaton |
 
-Each type is included in the one below it: type 3 is inside type 2, which is inside type 1, which is inside type 0.
+Each type is included in the one below it: type 3 is inside type 2, which is inside type 1, which is inside type 0. In every type, the left side of a rule holds at least one non-terminal. Type 1 allows one exception to "never shrink": the rule $S \to \varepsilon$ on the axiom.
 
 <figure class="fig">
 <svg viewBox="0 0 340 295" role="img" aria-label="The four grammar types of the Chomsky hierarchy">
@@ -69,7 +74,7 @@ Each type is included in the one below it: type 3 is inside type 2, which is ins
 
 <p class="caption">Each box adds a restriction. Type 3 is the simplest and the easiest to recognise.</p>
 
-**Which type is a grammar?** Take the smallest type whose form all the rules satisfy. For a **language**, look for a type 3 grammar. If none exists, try type 2, then type 1, then type 0.
+**Which type is a grammar?** The course keeps the **highest** type whose form all the rules satisfy: try type 3 first, then 2, then 1, then 0. For a **language**, look for a type 3 grammar. If none exists, try type 2, then type 1, then type 0.
 
 Examples:
 
@@ -96,6 +101,130 @@ S \Rightarrow AB \Rightarrow aAB \Rightarrow aaB \Rightarrow aabB \Rightarrow aa
 $$
 
 The rules used are $S \to AB$, $A \to aA$, $A \to a$, $B \to bB$ and $B \to b$. The last line has no non-terminal left, so the word is reached.
+
+### Derivation trees
+
+For a context-free grammar (type 2), a **derivation tree** (or syntax tree) draws a derivation as a tree:
+
+- the root is the axiom;
+- the inner nodes are non-terminals, and the leaves are terminals or $\varepsilon$;
+- the children of a node $X$ are $Y_1 \dots Y_n$, from left to right, when the rule $X \to Y_1 \dots Y_n$ was used.
+
+Read the leaves from left to right: they spell the word. The tree forgets the order in which the rules were applied, and keeps only which rule rewrote which symbol.
+
+**Course example.** $T = \{a, b, 0, 1, +, *, (, )\}$, $N = \{E, I\}$, axiom $E$, and the rules $E \to I \mid E*E \mid E+E \mid (E)$ and $I \to a \mid b \mid Ia \mid Ib \mid I0 \mid I1$. Here is the tree of $a*(a+b00)$.
+
+```graph
+E0 as "E" at 2.1 0
+E1 as "E" at 0 0.75
+M1 as "*" at 0.7 0.75
+E2 as "E" at 3.5 0.75
+I1 as "I" at 0 1.5
+P1 as "(" at 1.4 1.5
+E3 as "E" at 3.5 1.5
+P2 as ")" at 5.6 1.5
+A1 as "a" at 0 2.25
+E4 as "E" at 2.1 2.25
+PL as "+" at 2.8 2.25
+E5 as "E" at 4.2 2.25
+I2 as "I" at 2.1 3
+I3 as "I" at 4.2 3
+A2 as "a" at 2.1 3.75
+I4 as "I" at 3.85 3.75
+Z1 as "0" at 4.9 3.75
+I5 as "I" at 3.5 4.5
+Z2 as "0" at 4.2 4.5
+B1 as "b" at 3.5 5.25
+E0 - E1
+E0 - M1
+E0 - E2
+E1 - I1
+I1 - A1
+E2 - P1
+E2 - E3
+E2 - P2
+E3 - E4
+E3 - PL
+E3 - E5
+E4 - I2
+I2 - A2
+E5 - I3
+I3 - I4
+I3 - Z1
+I4 - I5
+I4 - Z2
+I5 - B1
+good A1 M1 P1 A2 PL B1 Z2 Z1 P2
+```
+<p class="caption">The leaves, in green, read $a * ( a + b 0 0 )$ from left to right. The chain $I \to I0 \to I00 \to b00$ builds the name $b00$.</p>
+
+The course gives this derivation for the tree:
+
+$$
+E \Rightarrow E*E \Rightarrow I*E \Rightarrow a*E \Rightarrow a*(E) \Rightarrow a*(E+E) \Rightarrow a*(I+E) \Rightarrow a*(a+E) \Rightarrow a*(a+I) \Rightarrow a*(a+I0) \Rightarrow a*(a+I00) \Rightarrow a*(a+b00)
+$$
+
+The slide prints the second line as $1*E$. It is $I*E$: the rule $E \to I$ was applied to the left $E$.
+
+### Leftmost and rightmost derivations
+
+When a line has several non-terminals, you choose which one to rewrite. A **leftmost derivation** always rewrites the leftmost non-terminal. A **rightmost derivation** always rewrites the rightmost one.
+
+Course example, the word $a*(b+a0)$:
+
+- Leftmost: $E \Rightarrow E*E \Rightarrow I*E \Rightarrow a*E \Rightarrow a*(E) \Rightarrow a*(E+E) \Rightarrow a*(I+E) \Rightarrow a*(b+E) \Rightarrow a*(b+I) \Rightarrow a*(b+I0) \Rightarrow a*(b+a0)$.
+- Rightmost: $E \Rightarrow E*E \Rightarrow E*(E) \Rightarrow E*(E+E) \Rightarrow E*(E+I) \Rightarrow E*(E+I0) \Rightarrow E*(E+a0) \Rightarrow E*(I+a0) \Rightarrow E*(b+a0) \Rightarrow I*(b+a0) \Rightarrow a*(b+a0)$.
+
+The two derivations use the same rules in a different order, so they give the **same tree**. When every line has only one non-terminal, the leftmost and the rightmost derivations are identical.
+
+<details><summary>Check yourself: in the rightmost derivation above, why does E*E become E*(E) and not I*E?</summary>
+
+Both $E$ can be rewritten, and a rightmost derivation always picks the rightmost one. So the second $E$ is rewritten first, by $E \to (E)$. The left $E$ waits until the end.
+
+</details>
+
+### Ambiguous grammars
+
+A grammar is **ambiguous** when some word has **two different derivation trees**. Two different leftmost derivations of the same word prove it too.
+
+Course exercise 3: $S \to aSb \mid SS \mid \varepsilon$. The word $ab$ has two trees:
+
+- $S \Rightarrow aSb \Rightarrow ab$;
+- $S \Rightarrow SS \Rightarrow aSbS \Rightarrow abS \Rightarrow ab$.
+
+```graph
+R1 as "S" at 0.6 0
+A1 as "a" at 0 1
+S1 as "S" at 0.6 1
+B1 as "b" at 1.2 1
+N1 as "ε" at 0.6 2
+R2 as "S" at 3.4 0
+L2 as "S" at 2.7 1
+Q2 as "S" at 4.1 1
+A2 as "a" at 2.1 2
+S2 as "S" at 2.7 2
+B2 as "b" at 3.3 2
+N2 as "ε" at 2.7 3
+N3 as "ε" at 4.1 2
+R1 - A1
+R1 - S1
+R1 - B1
+S1 - N1
+R2 - L2
+R2 - Q2
+L2 - A2
+L2 - S2
+L2 - B2
+S2 - N2
+Q2 - N3
+good A1 B1 A2 B2
+dim N1 N2 N3
+note R1 tree 1
+note R2 tree 2
+```
+<p class="caption">Two different trees for the same word $ab$, so the grammar is ambiguous. The $\varepsilon$ leaves add nothing to the word.</p>
+
+One word with two trees is enough. To prove a grammar is ambiguous, give the word and draw both trees, or write both leftmost derivations.
 
 ### Is a word outside L(G)? Find what every rule keeps
 
@@ -124,13 +253,44 @@ Example: $S \to aSbb \mid abb$ gives $abb$, $aabbbb$, $aaabbbbbb$. Each step add
 
 ### Type of a grammar, type of a language
 
-The **type of a grammar** is the smallest type that all its rules fit. Check every rule, because one rule is enough to push the grammar up a type.
+The **type of a grammar** is the highest type that all its rules fit. Check every rule, because one rule is enough to push the grammar up a type.
 
-The **type of a language** is the smallest type of any grammar that generates it. So a type 2 grammar can still generate a regular language.
+The **type of a language** is the highest type of a grammar that generates it. So a type 2 grammar can still generate a regular language.
 
 Example: $S \to aBa$, $B \to bB \mid \varepsilon$ is type 2, because $B$ sits in the middle. But its language $ab^*a$ is regular: $S \to aB$, $B \to bB \mid a$ is type 3.
 
 To say a language is type 2 and **not** type 3, you need a reason it is not regular. Use the pumping lemma, or say the language needs unbounded counting.
+
+### Left regular and right regular grammars
+
+The course defines type 3 in two versions, with $A, B \in N$ and $w \in T^*$:
+
+- **right regular**: every rule is $A \to wB$ or $A \to w$, so the non-terminal is at the right end;
+- **left regular**: every rule is $A \to Bw$ or $A \to w$, so the non-terminal is at the left end.
+
+A grammar is regular (type 3) if it is left regular **or** right regular. Mixing both sides in one grammar is not allowed.
+
+| Grammar | Rules | Verdict |
+| --- | --- | --- |
+| $G_1$ | $S \to Sb \mid Ab$, $A \to Aa \mid a$ | left regular, type 3 |
+| $G_2$ | $S \to aS \mid aA$, $A \to bA \mid b$ | right regular, type 3 |
+| $G_3$ | $S \to aS \mid aA$, $A \to Ab \mid b$ | not regular: $aS$ is right, $Ab$ is left |
+
+$G_1$ and $G_2$ generate the same language, $\{a^n b^m \mid n, m \ge 1\}$. $G_1$ builds its words from right to left, and $G_2$ from left to right. $G_3$ generates it too, but it is only type 2.
+
+<details><summary>Check yourself: is S → aA, A → Ab | b regular?</summary>
+
+No. $S \to aA$ puts the non-terminal on the right, and $A \to Ab$ puts it on the left. The grammar is neither left regular nor right regular, so it is type 2.
+
+</details>
+
+### Type 1 and type 0 in practice
+
+A **type 1** (monotone) rule never shrinks: $|\alpha| \le |\beta|$. Its left side can hold several symbols, like $CB \to BC$. The axiom alone may still go to $\varepsilon$.
+
+A **type 0** grammar allows any rule, as long as the left side holds at least one non-terminal. A rule like $AB \to A$, which shrinks the word, makes a grammar type 0.
+
+The classic type 1 language is $\{a^n b^n c^n \mid n \ge 1\}$: a type 2 grammar cannot match three counts. Course exercise 5 below derives $aabbcc$ with such a grammar.
 
 ### Building a grammar for a language
 
@@ -177,12 +337,43 @@ $$
 
 **Check the result.** Listing every word the grammar makes, up to length 7, gives exactly the words $w c w^R$. That includes the 15 words with $|w| \le 3$ and nothing else.
 
+### Worked example: four grammars, four types (course exercise 5)
+
+**Task.** Classify these grammars and justify. Give $L(G_1)$ and $L(G_2)$, and derive $aabbcc$ with $G_3$.
+
+- $G_1$: $S \to aS \mid aB$, $B \to bB \mid b$.
+- $G_2$: $S \to aSb \mid ab$.
+- $G_3$: $S \to aSBC \mid aBC$, $CB \to BC$, $aB \to ab$, $bB \to bb$, $bC \to bc$, $cC \to cc$.
+- $G_4$: $S \to AB$, $AB \to A$, $A \to a$.
+
+**Step 1: $G_1$.** Every rule is $A \to wB$ or $A \to w$, with the non-terminal at the right end. So $G_1$ is right regular, **type 3**.
+
+**Step 2: $G_2$.** Every left side is one non-terminal, so it is at least type 2. The rule $S \to aSb$ puts $S$ in the middle, so it is not regular. $G_2$ is **type 2**.
+
+**Step 3: $G_3$.** Some left sides hold two symbols, like $CB$, so it is not type 2. No rule shrinks: $CB \to BC$ keeps 2 symbols, and the others go from 1 or 2 symbols to at least as many. So $G_3$ is **type 1**.
+
+**Step 4: $G_4$.** The rule $AB \to A$ goes from 2 symbols to 1, so it shrinks and breaks type 1. $G_4$ is **type 0**.
+
+**Step 5: the languages.** In $G_1$, $S$ makes one or more $a$, then $B$ one or more $b$: $L(G_1) = \{a^n b^m \mid n, m \ge 1\}$. In $G_2$, each $aSb$ adds one $a$ and one $b$ around the middle: $L(G_2) = \{a^n b^n \mid n \ge 1\}$.
+
+**Step 6: derive $aabbcc$ with $G_3$.**
+
+$$
+S \Rightarrow aSBC \Rightarrow aaBCBC \Rightarrow aaBBCC \Rightarrow aabBCC \Rightarrow aabbCC \Rightarrow aabbcC \Rightarrow aabbcc
+$$
+
+The rules are $S \to aSBC$, $S \to aBC$, $CB \to BC$, $aB \to ab$, $bB \to bb$, $bC \to bc$ and $cC \to cc$. The rule $CB \to BC$ moves every $B$ before every $C$. Then each capital turns into its letter, from left to right.
+
+**Check the result.** The hierarchy holds: type 3 $\subset$ type 2 $\subset$ type 1 $\subset$ type 0. The course also asks whether a regular language can have a type 2 grammar. Yes: $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular.
+
 ### Common mistakes
 
 - Forgetting that $S \to \varepsilon$ is a valid rule.
 - Calling $S \to aSb$ regular. The variable sits in the middle, so it is type 2.
 - Concluding a language is not regular only because your grammar is not type 3. Another grammar might be.
 - **Saying a word is not in L(G) because one try failed.** Give a reason that holds for every derivation: a count or a shape that every rule keeps.
+- **Calling a grammar ambiguous because a word has a leftmost and a rightmost derivation.** Those two can draw the same tree. Ambiguity needs two different trees.
+- **Mixing left and right regular rules.** A type 3 grammar puts the non-terminal on the same side in every rule.
 - **Mixing up the type of a grammar and the type of its language.** A type 2 grammar can generate a regular language.
 - **Stopping a derivation too early.** A word of $L(G)$ contains only terminals, so the last line has no non-terminal.
 
@@ -198,6 +389,7 @@ A derivation proves a word is in $L(G)$, and a property every rule keeps proves 
 - Show that a word is not in $L(G)$, with a reason.
 - Describe the language a grammar generates.
 - Give the Chomsky type of a grammar and of its language.
+- Write leftmost and rightmost derivations, draw the derivation tree, and show a grammar is ambiguous.
 - Write a grammar for a language like $a^n b^n$.
 
 ### Step 1: rules that build words
@@ -283,7 +475,7 @@ Noam Chomsky sorted grammars by how strict their rules are. Stricter rules give 
 
 | Type | Name | What every rule looks like |
 | --- | --- | --- |
-| 3 | Regular | One capital on the left. On the right: letters, then at most one capital at the very end |
+| 3 | Regular | One capital on the left. On the right: letters and at most one capital, always at the end (right regular) or always at the start (left regular) |
 | 2 | Context-free | One capital on the left, anything on the right |
 | 1 | Context-sensitive | The left side is never longer than the right side |
 | 0 | Unrestricted | Anything |
@@ -291,12 +483,12 @@ Noam Chomsky sorted grammars by how strict their rules are. Stricter rules give 
 ```mermaid
 flowchart TD
   A[Every rule has one capital on the left?] -- no --> B[Type 1 or 0]
-  A -- yes --> C[Every right side is letters then at most one capital at the end?]
+  A -- yes --> C[Every right side has at most one capital, always at the same end?]
   C -- yes --> D[Type 3, regular]
   C -- no --> E[Type 2, context-free]
 ```
 
-<p class="caption">Check every rule. One rule with a capital in the middle is enough to make the grammar type 2.</p>
+<p class="caption">Check every rule, and that the capital is always on the same side. One rule with a capital in the middle is enough to make the grammar type 2.</p>
 
 <details><summary>Try it: what type is S → aSbb | ε?</summary>
 
@@ -306,7 +498,7 @@ Type 2. The left side is one capital, which is fine for type 2. But in $aSbb$ th
 
 ### Step 6: the type of a grammar and the type of a language
 
-A grammar has the smallest type that all its rules fit. A language can have many grammars. Its type is the smallest type among all of them.
+A grammar gets the highest type that all its rules fit. A language can have many grammars. Its type is the highest type among all of them.
 
 So $S \to aBa$, $B \to bB \mid \varepsilon$ is a type 2 grammar, because $B$ sits in the middle. Its language is $ab^*a$, and $S \to aB$, $B \to bB \mid a$ also makes it. That one is type 3, so the language is regular.
 
@@ -333,6 +525,90 @@ $S \to 0S0 \mid 1$. The 0 on the left and the 0 on the right must match, so one 
 
 </details>
 
+### Step 8: drawing the derivation tree
+
+A derivation can be drawn as a **tree**, like a family tree. The axiom is at the top. When a rule rewrites a symbol, its right side hangs under it as children, in order from left to right.
+
+Take $S \to aSb \mid SS \mid \varepsilon$ and the derivation $S \Rightarrow aSb \Rightarrow aaSbb \Rightarrow aabb$:
+
+1. The root is $S$. The rule $S \to aSb$ gives it three children: $a$, $S$, $b$.
+2. The middle $S$ gets three children by $S \to aSb$ again.
+3. The last $S$ gets one child, $\varepsilon$.
+
+Read the leaves from left to right and skip the $\varepsilon$: $a\,a\,b\,b$. The leaves always spell the word.
+
+<details><summary>Try it: in a derivation tree, which symbols can be leaves, and which are inside?</summary>
+
+Leaves are terminals, like $a$ and $b$, or $\varepsilon$. Inside nodes are non-terminals, because each one was rewritten by a rule.
+
+</details>
+
+### Step 9: leftmost and rightmost derivations
+
+When a line holds several capitals, you pick which one to rewrite. Two habits have names:
+
+- **leftmost derivation**: always rewrite the capital furthest to the left;
+- **rightmost derivation**: always rewrite the capital furthest to the right.
+
+With $S \to aSb \mid SS \mid \varepsilon$ and the word $abab$:
+
+- leftmost: $S \Rightarrow SS \Rightarrow aSbS \Rightarrow abS \Rightarrow abaSb \Rightarrow abab$;
+- rightmost: $S \Rightarrow SS \Rightarrow SaSb \Rightarrow Sab \Rightarrow aSbab \Rightarrow abab$.
+
+In the leftmost one, line 3 rewrites the first $S$ of $aSbS$. In the rightmost one, line 2 rewrites the second $S$ of $SS$. Both use the same rules on the same symbols, so they draw the **same tree**.
+
+<details><summary>Try it: in the line aSbS, which S does a rightmost derivation rewrite?</summary>
+
+The last one, after the $b$. A rightmost derivation always takes the capital furthest to the right.
+
+</details>
+
+### Step 10: ambiguous grammars
+
+A grammar is **ambiguous** when one word has **two different trees**. It is like the sentence "I saw the man with the telescope": two readings for the same words.
+
+With $S \to aSb \mid SS \mid \varepsilon$, the word $ab$ has two trees. Tree 1 uses $S \to aSb$ then $S \to \varepsilon$. Tree 2 starts with $S \to SS$: the first $S$ makes $ab$, the second makes $\varepsilon$.
+
+```graph
+R1 as "S" at 0.6 0
+A1 as "a" at 0 1
+S1 as "S" at 0.6 1
+B1 as "b" at 1.2 1
+N1 as "ε" at 0.6 2
+R2 as "S" at 3.4 0
+L2 as "S" at 2.7 1
+Q2 as "S" at 4.1 1
+A2 as "a" at 2.1 2
+S2 as "S" at 2.7 2
+B2 as "b" at 3.3 2
+N2 as "ε" at 2.7 3
+N3 as "ε" at 4.1 2
+R1 - A1
+R1 - S1
+R1 - B1
+S1 - N1
+R2 - L2
+R2 - Q2
+L2 - A2
+L2 - S2
+L2 - B2
+S2 - N2
+Q2 - N3
+good A1 B1 A2 B2
+dim N1 N2 N3
+note R1 tree 1
+note R2 tree 2
+```
+<p class="caption">Same word $ab$, two different trees: the grammar is ambiguous.</p>
+
+A leftmost and a rightmost derivation of the same tree are **not** two trees. To prove ambiguity, the trees themselves must differ, or you need two different leftmost derivations.
+
+<details><summary>Try it: is S → aS | b ambiguous?</summary>
+
+No. Each line has at most one capital, and from $S$ the next letter of the word decides the rule: $a$ means $S \to aS$, $b$ means $S \to b$. So every word has exactly one tree.
+
+</details>
+
 ### Exam recipe: is the word in L(G)?
 
 1. Count the letters of the word, and look at its first and last letters.
@@ -351,7 +627,7 @@ $S \to 0S0 \mid 1$. The 0 on the left and the 0 on the right must match, so one 
 ### Exam recipe: give the type
 
 1. Grammar: check every rule against type 3, then type 2, then type 1.
-2. Answer with the smallest type that all rules fit, and name the rule that stops a smaller type.
+2. Answer with the highest type that all rules fit, and name the rule that stops the type above it.
 3. Language: if another grammar of type 3 exists, the language is regular.
 4. If the language needs unbounded counting, say it is not regular, so it is type 2.
 
@@ -362,33 +638,87 @@ $S \to 0S0 \mid 1$. The 0 on the left and the 0 on the right must match, so one 
 3. Add the stopping rule: $\varepsilon$, or the smallest word.
 4. Derive two small words to check.
 
+### Exam recipe: tree, leftmost, rightmost, ambiguity
+
+1. Leftmost: on each line, underline the first capital and rewrite only that one.
+2. Rightmost: on each line, rewrite only the last capital.
+3. Tree: put the axiom on top. Under each rewritten capital, hang the right side of its rule, in order.
+4. Check: the leaves, read from left to right without $\varepsilon$, spell the word.
+5. Ambiguity: find a short word, often the smallest, with two different trees. Draw both, or write two different leftmost derivations.
+
 ### Exam-style exercise, solved slowly
 
-**Task.** $G = (\{a, b\}, \{S, A\}, P, S)$ with $P$: $S \to aS \mid aA$ and $A \to bA \mid b$.
+**Exercise (course exercise 3).** $G$: $S \to aSb \mid SS \mid \varepsilon$.
 
-1. Are $aab$, $aba$, $ba$ and $abbb$ in $L(G)$? Justify.
-2. Describe $L(G)$.
-3. Give the type of $G$ and of $L(G)$.
+1. Give $N$, $T$, the axiom and $P$.
+2. Write the leftmost derivation of $aabbab$.
+3. Write its rightmost derivation.
+4. Are $abab$, $aababb$ and $abbaba$ in $L(G)$?
+5. Show that $G$ is ambiguous.
+6. Give its type.
 
-**Question 1, first look for what the rules keep.** Both rules of $S$ start with $a$, so every word starts with $a$. Once $A$ appears, the rules only add $b$, and $S$ never comes back. So after the first $b$, no $a$ can follow.
+**1. The four parts.** $N = \{S\}$, the only capital. $T = \{a, b\}$, the letters. The axiom is $S$. $P = \{S \to aSb,\ S \to SS,\ S \to \varepsilon\}$: the bar $\mid$ wrote three rules on one line.
 
-**$aab$.** $S \Rightarrow aS \Rightarrow aaA \Rightarrow aab$. The rules used are $S \to aS$, $S \to aA$ and $A \to b$. So $aab \in L(G)$.
-
-**$aba$.** An $a$ comes after a $b$. We just saw that this is impossible, so $aba \notin L(G)$.
-
-**$ba$.** It starts with $b$, but every word starts with $a$. So $ba \notin L(G)$.
-
-**$abbb$.** $S \Rightarrow aA \Rightarrow abA \Rightarrow abbA \Rightarrow abbb$. So $abbb \in L(G)$.
-
-**Question 2.** $S$ makes one or more $a$, then $A$ makes one or more $b$. So:
+**2. Leftmost.** The word is $aabb$ followed by $ab$, so start with $S \to SS$: the first $S$ will make $aabb$ and the second $ab$. Always rewrite the first capital.
 
 $$
-L(G) = \{ a^n b^m \mid n \ge 1,\ m \ge 1 \}
+S \Rightarrow SS \Rightarrow aSbS \Rightarrow aaSbbS \Rightarrow aabbS \Rightarrow aabbaSb \Rightarrow aabbab
 $$
 
-As an expression, that is $aa^*bb^*$.
+Lines 2 to 4 finish the first $S$: $aSb$, then $aaSbb$, then $\varepsilon$. Only then does the second $S$ become $aSb$, then $ab$.
 
-**Question 3.** Every rule has one capital on the left. On the right there is one letter, then at most one capital at the end. So $G$ is right regular, type 3, and $L(G)$ is a regular language.
+**3. Rightmost.** Same rules, but always rewrite the last capital.
+
+$$
+S \Rightarrow SS \Rightarrow SaSb \Rightarrow Sab \Rightarrow aSbab \Rightarrow aaSbbab \Rightarrow aabbab
+$$
+
+Here the second $S$ is finished first, and the first $S$ comes last. Both derivations draw the same tree.
+
+```graph
+S0 as "S" at 2.4 0
+S1 as "S" at 1 0.8
+S2 as "S" at 3.8 0.8
+A1 as "a" at 0 1.6
+S3 as "S" at 1 1.6
+B1 as "b" at 2 1.6
+A2 as "a" at 0.4 2.4
+S4 as "S" at 1 2.4
+B2 as "b" at 1.6 2.4
+N1 as "ε" at 1 3.2
+A3 as "a" at 3.2 1.6
+S5 as "S" at 3.8 1.6
+B3 as "b" at 4.4 1.6
+N2 as "ε" at 3.8 2.4
+S0 - S1
+S0 - S2
+S1 - A1
+S1 - S3
+S1 - B1
+S3 - A2
+S3 - S4
+S3 - B2
+S4 - N1
+S2 - A3
+S2 - S5
+S2 - B3
+S5 - N2
+good A1 A2 B2 B1 A3 B3
+dim N1 N2
+```
+<p class="caption">The tree of $aabbab$. The green leaves, read from left to right, spell $a\,a\,b\,b\,a\,b$.</p>
+
+**4. Three words.** Look at what the rules keep: $a$ and $b$ are always added together, with the $a$ on the left. So every word has as many $a$ as $b$, and no **prefix** (beginning of the word) has more $b$ than $a$. Think of brackets: $a$ opens, $b$ closes.
+
+- $abab$: yes, $S \Rightarrow SS$ and each $S$ makes $ab$.
+- $aababb$: yes. $S \Rightarrow aSb$, and the middle $S$ makes $abab$, as above.
+- $abbaba$: no. Its prefix $abb$ has one $a$ and two $b$, which no derivation allows.
+
+**5. Ambiguous.** The word $ab$ has two trees: $S \Rightarrow aSb \Rightarrow ab$, and $S \Rightarrow SS \Rightarrow aSbS \Rightarrow abS \Rightarrow ab$. Two different trees for one word, so $G$ is ambiguous.
+
+**6. Type.** Every left side is the single capital $S$, so $G$ is at least type 2. The rule $S \to aSb$ puts $S$ in the middle, so it is not regular. $G$ is **type 2**.
+
+**Check.** The leaves of the tree spell the word. The answer to question 5 gives a word and two trees, which is the whole proof.
 
 ### Remember this
 
@@ -397,6 +727,7 @@ As an expression, that is $aa^*bb^*$.
 - Describe: list the smallest words, then write the set with its condition on $n$.
 - Type 3 means one capital on the left and at most one capital at the end of the right side.
 - Matching counts like $a^n b^n$ use one rule that adds both: $S \to aSb$.
+- Ambiguous means one word with two different trees.
 
 ## Key points
 
@@ -449,10 +780,40 @@ Q: Grammar for $\{a^n b^m c^n \mid n, m \ge 0\}$?
 A: $S \to aSc \mid B$, $B \to bB \mid \varepsilon$.
 
 Q: Type of a grammar versus type of its language?
-A: Grammar: the smallest type all its rules fit. Language: the smallest type of any grammar that generates it.
+A: Grammar: the highest type all its rules fit. Language: the highest type of a grammar that generates it.
 
 Q: What is a leftmost derivation?
 A: A derivation that always rewrites the leftmost non-terminal first.
+
+Q: What is a derivation tree?
+A: A tree with the axiom at the root, non-terminals inside and terminals or $\varepsilon$ as leaves. The children of a node are the right side of the rule used, from left to right.
+
+Q: What is a rightmost derivation?
+A: A derivation that always rewrites the rightmost non-terminal first.
+
+Q: A leftmost and a rightmost derivation use the same rules on the same symbols. Do they give the same tree?
+A: Yes. Only the order of the steps changes, not the tree.
+
+Q: When is a grammar ambiguous?
+A: When some word has two different derivation trees, or two different leftmost derivations.
+
+Q: Why is $S \to aSb \mid SS \mid \varepsilon$ ambiguous?
+A: The word $ab$ has two trees: $S \Rightarrow aSb \Rightarrow ab$, and $S \Rightarrow SS \Rightarrow aSbS \Rightarrow abS \Rightarrow ab$.
+
+Q: Left regular versus right regular rules?
+A: Left regular: $A \to Bw$ or $A \to w$. Right regular: $A \to wB$ or $A \to w$. A type 3 grammar uses only one of the two forms.
+
+Q: Is $S \to aS \mid aA$, $A \to Ab \mid b$ regular?
+A: No. $aS$ is right regular and $Ab$ is left regular, and one grammar cannot mix them. It is type 2.
+
+Q: Which rule makes $S \to AB$, $AB \to A$, $A \to a$ type 0?
+A: $AB \to A$: it goes from 2 symbols to 1, so it shrinks and breaks type 1.
+
+Q: Derive $aabbcc$ with $S \to aSBC \mid aBC$, $CB \to BC$, $aB \to ab$, $bB \to bb$, $bC \to bc$, $cC \to cc$.
+A: $S \Rightarrow aSBC \Rightarrow aaBCBC \Rightarrow aaBBCC \Rightarrow aabBCC \Rightarrow aabbCC \Rightarrow aabbcC \Rightarrow aabbcc$.
+
+Q: Can a regular language have a type 2 grammar?
+A: Yes. $S \to SS \mid a$ is type 2 and generates $a^+$, which is regular. The type of a language is the highest type among its grammars.
 
 ## Quiz
 
@@ -520,5 +881,29 @@ A: A derivation that always rewrites the leftmost non-terminal first.
    <details><summary>Solution</summary>
 
    $abab$ is in: $S \Rightarrow aS \Rightarrow abS \Rightarrow abaS \Rightarrow abab$. $aba$ is not: the only rule that ends a word is $S \to b$, so every word ends with $b$. $L(G)$ is the set of words over $\{a, b\}$ that end with $b$, or $(a+b)^*b$. The grammar is right regular, type 3.
+
+   </details>
+6. Course exercise 2: build a grammar for $L = \{ab^na \mid n \ge 0\}$, and derive the three smallest words.
+   <details><summary>Solution</summary>
+
+   $S \to aTa$, $T \to bT \mid \varepsilon$. $S$ puts the two $a$ at the ends, and $T$ makes $b^n$ in the middle. Derivations: $S \Rightarrow aTa \Rightarrow aa$, then $S \Rightarrow aTa \Rightarrow abTa \Rightarrow aba$, then $S \Rightarrow aTa \Rightarrow abTa \Rightarrow abbTa \Rightarrow abba$. The grammar is type 2, because $T$ sits in the middle of $aTa$. The language is regular all the same: $ab^*a$.
+
+   </details>
+7. Course exercise 4: $L = \{a^n b^m c^m \mid n, m \ge 1\}$. Give three words in $L$ and three outside. Check that $G_1$: $S \to aS \mid aB$, $B \to bBc \mid bc$ and $G_2$: $S \to aS \mid aA$, $A \to bAc \mid bC$, $C \to c$ both generate $L$. Derive $aabbcc$ and give the types.
+   <details><summary>Solution</summary>
+
+   In $L$: $abc$, $aabc$, $abbcc$. Outside: $abcc$ (one $b$, two $c$), $aabbc$, $bc$ (no $a$).
+
+   In $G_1$, $S$ makes $n \ge 1$ letters $a$, then $B$ makes $m$ nested pairs $b \dots c$. In $G_2$, $A$ makes $m - 1$ pairs with $bAc$, then $bC$ and $C \to c$ give the last pair. So $L(G_1) = L(G_2) = L$, and the grammars are equivalent.
+
+   With $G_1$: $S \Rightarrow aS \Rightarrow aaB \Rightarrow aabBc \Rightarrow aabbcc$. Each line holds one non-terminal, so the leftmost and rightmost derivations are the same. Both grammars are type 2: one non-terminal on the left, and $B$ in the middle of $bBc$.
+
+   </details>
+8. $G$: $S \to aS \mid aA$ and $A \to bA \mid b$. Are $aab$, $aba$, $ba$ and $abbb$ in $L(G)$? Describe $L(G)$ and give the types.
+   <details><summary>Solution</summary>
+
+   Every word starts with $a$, and after the first $b$ only $b$ can follow, since $S$ never comes back. $aab$: $S \Rightarrow aS \Rightarrow aaA \Rightarrow aab$, in. $aba$: an $a$ after a $b$, out. $ba$: starts with $b$, out. $abbb$: $S \Rightarrow aA \Rightarrow abA \Rightarrow abbA \Rightarrow abbb$, in.
+
+   $L(G) = \{a^n b^m \mid n, m \ge 1\}$, or $aa^*bb^*$. The grammar is right regular, so $G$ is type 3 and the language is regular.
 
    </details>
