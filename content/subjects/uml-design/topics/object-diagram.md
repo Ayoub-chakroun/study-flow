@@ -87,7 +87,7 @@ The library has "Robin Hood", "Histoire de la 2e guerre mondiale" and two copies
 </figure>
 <p class="caption">Two copies point to the same Harry Potter book: the class diagram needs a Livre class and an Exemplaire class.</p>
 
-The story forces the class diagram: since one title has two copies, you need **Livre** (the title) and **Exemplaire** (a physical copy), with Livre 1 — 1..* Exemplaire, and Abonné 0..1 — 0..* Exemplaire for the loans.
+The story forces the class diagram. One title has two copies, so you need **Livre** (the title) and **Exemplaire** (a physical copy). The links are Livre 1 — 1..* Exemplaire, and Abonné 0..1 — 0..* Exemplaire for the loans.
 
 <details><summary>Check yourself: why is there no multiplicity on the links?</summary>
 
