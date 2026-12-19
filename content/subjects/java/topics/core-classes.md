@@ -12,6 +12,10 @@ sources:
     url: https://github.com/akilelkamel/POO-Java/blob/main/ExemplesDeCours/ch3/TestMethodeEquals.java
   - title: Chapitre 3, exemple toString()
     url: https://github.com/akilelkamel/POO-Java/blob/main/ExemplesDeCours/ch3/TestMethodeToString.java
+  - title: Chapitre 6, les classes de base (diapos 2025, dans l’historique du dépôt)
+    url: https://github.com/akilelkamel/POO-Java/blob/c1fece8/slides/chapter6.pdf
+  - title: TP 5, le dé et LocalDate
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP05.pdf
 ---
 
 ## Learn
@@ -158,6 +162,27 @@ Compared with an array: the size is `size()`, not `length`; you read with `get(i
 
 `ArrayList` and `Vector` are fast to read by index. `LinkedList` is slower for that, but better for adding at the start or removing in the middle.
 
+`Vector` also keeps older method names, which last year's chapter 6 slides use (the 2026 chapter 6 slides are not out yet). The same list, run for real:
+
+```java
+Vector<String> v = new Vector<>();
+v.addElement("1");
+v.addElement("2");
+v.addElement("3");
+v.insertElementAt("abc", 2);     // insert at index 2
+System.out.println(v);           // [1, 2, abc, 3]
+v.setElementAt("isimm", 2);      // replace index 2
+System.out.println(v);           // [1, 2, isimm, 3]
+v.elementAt(1);                  // "2", like get(1)
+
+Enumeration<String> e = v.elements();
+while (e.hasMoreElements()) {
+    System.out.print(e.nextElement() + " ");   // 1 2 isimm 3
+}
+```
+
+`Enumeration` is the old form of `Iterator`: `hasMoreElements()` plays the part of `hasNext()`, and `nextElement()` the part of `next()`. Both lists also have `lastIndexOf(x)`, the last position of `x`, next to `indexOf(x)`, the first.
+
 ### Walking through a collection
 
 The for-each loop works on every collection:
@@ -200,7 +225,7 @@ notes.add(12);               // the int 12 becomes an Integer
 int n = notes.get(0) + 1;    // and back to int: n is 13
 ```
 
-Wrappers also hold useful static methods and constants: `Integer.parseInt("12")` gives the `int` 12, `Double.parseDouble("2.5")` gives 2.5, and `Integer.MAX_VALUE` is 2147483647.
+Wrappers also hold useful static methods and constants: `Integer.parseInt("12")` gives the `int` 12, `Double.parseDouble("2.5")` gives 2.5, and `Integer.MAX_VALUE` is 2147483647. `Integer.MIN_VALUE`, the smallest `int`, is -2147483648.
 
 One trap: on an `ArrayList<Integer>`, `remove(1)` removes the element at **index** 1, because `remove(int)` takes an index. To remove the **value** 1, write `remove(Integer.valueOf(1))`.
 
@@ -1050,6 +1075,9 @@ A: Index. To remove the value 1, write `remove(Integer.valueOf(1))`.
 
 Q: Why use `StringBuilder` to build text in a loop?
 A: Each `+=` on a `String` creates a new string. A `StringBuilder` changes one object in place.
+
+Q: On a `Vector`, what replaces `hasNext()` and `next()` with an `Enumeration`?
+A: `hasMoreElements()` and `nextElement()`, on the `Enumeration` given by `v.elements()`.
 
 ## Quiz
 

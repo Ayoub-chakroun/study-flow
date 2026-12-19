@@ -201,6 +201,36 @@ False. That describes `final`. `static` means one copy shared by the whole class
 
 </details>
 
+### The order of modifiers
+
+The slides give one pattern for each kind of declaration. Square brackets mean "optional", and the order shown is the usual one:
+
+```
+[public | abstract | final] class Name [extends Parent] [implements Interface]
+[access] [static] [final] [transient] [volatile] Type field
+[access] [static] [abstract] [final] [native] [synchronized] ReturnType method(params)
+```
+
+| Keyword | On | Meaning |
+| --- | --- | --- |
+| `transient` | a field | not saved when the object is written to a file |
+| `volatile` | a field | can be changed by several threads at once |
+| `native` | a method | written in another language than Java |
+| `synchronized` | a method | one thread at a time runs it |
+
+These four keywords are named on the slides only, without examples, and use threads or files that the course does not cover. Know the meaning in one line.
+
+Some combinations never compile, and the compiler says `illegal combination of modifiers`:
+
+- `abstract` with `static`, `private` or `final` on a method: an abstract method must be overridden, and none of these three can be.
+- `abstract` with `final` on a class: an abstract class must be extended, and a final class cannot be.
+
+<details><summary>Check yourself: does <code>abstract class A { private abstract void f(); }</code> compile?</summary>
+
+No: `illegal combination of modifiers: abstract and private`. A private method is invisible to subclasses, so no subclass could ever give it a body.
+
+</details>
+
 ### this: the current object
 
 Inside an instance method or a constructor, `this` is a reference to the object that is running the code. It has two main uses.
@@ -988,6 +1018,12 @@ A: No. An abstract class must be extended and a final class cannot be: "illegal 
 
 Q: True or false: "a constructor can be private".
 A: True. Then only the class itself can call `new`, for example from a static method.
+
+Q: Which modifiers can never go with `abstract` on a method?
+A: `static`, `private` and `final`. The compiler says "illegal combination of modifiers".
+
+Q: What do `native` and `synchronized` mean on a method?
+A: `native`: written in another language. `synchronized`: one thread at a time runs it.
 
 ## Quiz
 

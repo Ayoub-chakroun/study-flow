@@ -189,6 +189,36 @@ Faux. Ça décrit `final`. `static` veut dire un seul exemplaire partagé par to
 
 </details>
 
+### L'ordre des modificateurs
+
+Les diapos donnent un modèle pour chaque sorte de déclaration. Les crochets veulent dire « facultatif », et l'ordre montré est l'ordre habituel :
+
+```
+[public | abstract | final] class Nom [extends Parent] [implements Interface]
+[accès] [static] [final] [transient] [volatile] Type attribut
+[accès] [static] [abstract] [final] [native] [synchronized] TypeRetour methode(params)
+```
+
+| Mot-clé | Sur | Sens |
+| --- | --- | --- |
+| `transient` | un attribut | n'est pas sauvegardé quand l'objet est écrit dans un fichier |
+| `volatile` | un attribut | peut être modifié par plusieurs threads à la fois |
+| `native` | une méthode | écrite dans un autre langage que Java |
+| `synchronized` | une méthode | un seul thread à la fois l'exécute |
+
+Ces quatre mots-clés sont seulement nommés sur les diapos, sans exemple, et touchent aux threads ou aux fichiers, que le cours ne traite pas. Retiens le sens en une ligne.
+
+Certaines combinaisons ne compilent jamais, et le compilateur dit `illegal combination of modifiers` :
+
+- `abstract` avec `static`, `private` ou `final` sur une méthode : une méthode abstraite doit être redéfinie, et aucune de ces trois ne peut l'être.
+- `abstract` avec `final` sur une classe : une classe abstraite doit être héritée, et une classe finale ne peut pas l'être.
+
+<details><summary>Vérifie-toi : <code>abstract class A { private abstract void f(); }</code> compile-t-il ?</summary>
+
+Non : `illegal combination of modifiers: abstract and private`. Une méthode privée est invisible pour les sous-classes, donc aucune sous-classe ne pourrait lui donner un corps.
+
+</details>
+
 ### this : l'objet courant
 
 Dans une méthode d'instance ou un constructeur, `this` est une référence vers l'objet qui exécute le code. Il a deux usages principaux.
@@ -976,6 +1006,12 @@ A: Non. Une classe abstraite doit être héritée et une classe finale ne peut p
 
 Q: Vrai ou faux : « un constructeur peut être private ».
 A: Vrai. Alors seule la classe elle-même peut appeler `new`, par exemple depuis une méthode statique.
+
+Q: Quels modificateurs ne vont jamais avec `abstract` sur une méthode ?
+A: `static`, `private` et `final`. Le compilateur dit « illegal combination of modifiers ».
+
+Q: Que veulent dire `native` et `synchronized` sur une méthode ?
+A: `native` : écrite dans un autre langage. `synchronized` : un seul thread à la fois l'exécute.
 
 ## Quiz
 

@@ -202,6 +202,17 @@ Besides `javac` and `java`, the JDK (Java Development Kit) ships `jdb` (a debugg
 
 </details>
 
+### Where Java comes from
+
+The slides add a little history, which can come up as a course question:
+
+- Sun Microsystems built Java in the early 1990s, led by James Gosling, as a small, portable language for electronic devices. Its first name, Oak, was already taken.
+- Java went public in 1995, and Netscape ran it inside its web browser.
+- Java 5 (2004) brought generics, `enum`, the for-each loop and autoboxing.
+- Since Java 9, a new version comes out every six months. Only the **LTS** versions (Long Term Support), such as 11, 17 and 21, are maintained for years.
+
+The JVM itself does three jobs, which match the figure above: the **class loader** loads the bytecode, the **bytecode verifier** checks it, and the **interpreter** runs it.
+
 ### Reading the command line
 
 The words you type after the class name arrive in `args`. With `java Hello Ali Sana`, `args[0]` is `"Ali"`, `args[1]` is `"Sana"` and `args.length` is 2.
@@ -671,6 +682,9 @@ A: `args.length`.
 
 Q: Main weakness of the procedural approach?
 A: A change in the data structure forces changes in every procedure that uses it.
+
+Q: What does LTS mean for a Java version, and which ones are LTS?
+A: Long Term Support: maintained for years. For example 11, 17 and 21.
 
 ## Quiz
 
