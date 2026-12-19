@@ -633,3 +633,16 @@ A: $\{q_0\}$: $a \to \{q_0,q_1\}$, $b \to \{q_0\}$. $\{q_0,q_1\}$: $a \to$ itsel
    From $\{2, 3\}$, only 2 reads $b$, back to 1. $B$ holds 3, so it is final. The language is $(ab)^*a$: $a$, $aba$, $ababa$, and so on.
 
    </details>
+5. (TD 3, exercise 3.) An NFA $M$ over $\{a, b\}$ has $q_0$ initial and $q_2$ final. Moves: $\delta(q_0, a) = \{q_0, q_1\}$, $\delta(q_0, b) = \{q_0\}$, $\delta(q_1, b) = \{q_2\}$, $\delta(q_2, a) = \{q_2\}$, the others empty. Compute the sets of states reached while reading $aab$, then test $bbb$.
+   <details><summary>Solution</summary>
+
+   | Read so far | Set | How |
+   | --- | --- | --- |
+   | $\varepsilon$ | $\{q_0\}$ | start |
+   | $a$ | $\{q_0, q_1\}$ | $\delta(q_0, a)$ |
+   | $aa$ | $\{q_0, q_1\}$ | $\{q_0, q_1\} \cup \emptyset$ |
+   | $aab$ | $\{q_0, q_2\}$ | $\{q_0\} \cup \{q_2\}$ |
+
+   The last set holds $q_2$, so $aab$ is accepted. For $bbb$ the set stays $\{q_0\}$, which holds no final state, so $bbb$ is rejected. $M$ recognises $(a+b)^*ab\,a^*$. The whole exercise is on the TD 3 page.
+
+   </details>

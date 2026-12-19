@@ -545,3 +545,15 @@ A: $A=\{1,2\}$ initial et final : $a \to A$, $b \to C$. $B=\{3,6\}$ : $a \to B$,
    L'AFD minimal a 3 états : $\{A, E\}$ (départ), $\{B\}$ et $\{C, D\}$ (final). Il reconnaît les mots qui contiennent $aa$.
 
    </details>
+4. (TD 3, exercice 4.) La construction par sous-ensembles pour « contient $aba$ » a donné cet AFD sur $\{a, b\}$, avec A initial et D, E, G finaux. A : a→B, b→A. B : a→B, b→C. C : a→D, b→A. D : a→D, b→E. E : a→D, b→G. G : a→D, b→G. Minimise-le.
+   <details><summary>Solution</summary>
+
+   Départ : $F = \{D, E, G\}$ et $N = \{A, B, C\}$.
+
+   1re itération : D, E et G vont tous dans $F$ sur $a$ et sur $b$, donc $F$ reste. Dans $N$, A et B donnent $(N, N)$ mais C donne $(F, N)$. On sépare $\{C\}$.
+
+   2e itération : sur $b$, A va en A (classe $\{A, B\}$) mais B va en C (classe $\{C\}$). On sépare A et B.
+
+   3e itération : rien ne se coupe. L'AFD minimal a 4 états : $q_0 = \{A\}$, $q_1 = \{B\}$, $q_2 = \{C\}$ et $q_3 = \{D, E, G\}$, final et absorbant. C'est l'AFD de la correction de la prof. L'exercice complet est sur la page du TD 3.
+
+   </details>

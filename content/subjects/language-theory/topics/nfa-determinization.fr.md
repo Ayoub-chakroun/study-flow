@@ -627,3 +627,16 @@ A: $\{q_0\}$ : $a \to \{q_0,q_1\}$, $b \to \{q_0\}$. $\{q_0,q_1\}$ : $a \to$ lui
    Depuis $\{2, 3\}$, seul 2 lit $b$, pour revenir en 1. $B$ contient 3, donc il est final. Le langage est $(ab)^*a$ : $a$, $aba$, $ababa$, et ainsi de suite.
 
    </details>
+5. (TD 3, exercice 3.) Un AFN $M$ sur $\{a, b\}$ a $q_0$ initial et $q_2$ final. Transitions : $\delta(q_0, a) = \{q_0, q_1\}$, $\delta(q_0, b) = \{q_0\}$, $\delta(q_1, b) = \{q_2\}$, $\delta(q_2, a) = \{q_2\}$, les autres vides. Calcule les ensembles d'états atteints pendant la lecture de $aab$, puis teste $bbb$.
+   <details><summary>Solution</summary>
+
+   | Déjà lu | Ensemble | Comment |
+   | --- | --- | --- |
+   | $\varepsilon$ | $\{q_0\}$ | départ |
+   | $a$ | $\{q_0, q_1\}$ | $\delta(q_0, a)$ |
+   | $aa$ | $\{q_0, q_1\}$ | $\{q_0, q_1\} \cup \emptyset$ |
+   | $aab$ | $\{q_0, q_2\}$ | $\{q_0\} \cup \{q_2\}$ |
+
+   Le dernier ensemble contient $q_2$, donc $aab$ est accepté. Pour $bbb$, l'ensemble reste $\{q_0\}$, qui ne contient aucun état final, donc $bbb$ est rejeté. $M$ reconnaît $(a+b)^*ab\,a^*$. L'exercice complet est sur la page du TD 3.
+
+   </details>

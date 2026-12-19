@@ -48,6 +48,8 @@ Course example: an **identifier** is a letter followed by letters or digits. Sta
 
 To make an unambiguous diagram complete, add a **sink state** (état poubelle). It is a non-final state that loops to itself on every symbol. Send every missing transition to it.
 
+A state that no arrow leaves, except its own loops, is **absorbing** (état absorbant): once the machine is there, it stays. A sink is absorbing and not final, so it rejects for good. A final absorbing state accepts for good, like $q_3$ in the teacher's DFA for "contains $aba$".
+
 <figure class="fig">
 <svg viewBox="0 0 340 362" role="img" aria-label="Automaton with a trash state 4">
 <path class="f-line" d="M56.0,40.0 L137.0,40.0"/>
@@ -290,6 +292,8 @@ For a machine that never hesitates, every state needs **exactly one** arrow for 
 
 To fill the missing arrows, add a **sink** (état poubelle). It is not final, and it loops on every letter. Every missing arrow goes to it, and once there, the word is rejected.
 
+The teacher calls a state you can never leave **absorbing** (état absorbant). The sink is absorbing. A final state can be absorbing too: in the automaton for "contains $aba$", the last state loops on $a$ and $b$, so once $aba$ is read, the word is accepted whatever follows.
+
 <details><summary>Try it: a state has no arrow for b, and another state has two arrows for a. What is wrong?</summary>
 
 The first breaks completeness, and the second breaks unambiguity. So the diagram is not deterministic. A sink fixes the first problem, but the second needs the subset construction.
@@ -442,6 +446,7 @@ bad P
 - Table: one row per state, one column per symbol, plus FIN (ACCEPTE / ERREUR).
 - Complete: at least one transition per (state, symbol). Unambiguous: at most one. Deterministic: exactly one.
 - Sink state (poubelle): non-final, loops on every symbol, receives the missing transitions.
+- Absorbing state (absorbant): no arrow leaves it. A sink is absorbing and not final.
 - AFD $= (S, \Sigma, \delta, \iota, F)$ with $\delta : S \times \Sigma \to S$ total.
 - A word is accepted iff its reading from $\iota$ ends in $F$; $\varepsilon$ is accepted iff $\iota \in F$.
 - A language is regular iff a DFA recognises it. Balanced brackets are not regular.
@@ -493,6 +498,9 @@ A: $e_1 + e_2$, where $e_1$ and $e_2$ describe $L_1$ and $L_2$.
 
 Q: How do you build one automaton for $L_1 \cup L_2$?
 A: Add a new initial state that copies the arrows of both starts, final if either start was final, then determinise if needed.
+
+Q: What is an absorbing state (état absorbant)?
+A: A state the automaton can never leave: all its arrows loop back to it. A sink is absorbing and not final; a final absorbing state accepts every word that reaches it.
 
 ## Quiz
 
@@ -632,5 +640,19 @@ A: Add a new initial state that copies the arrows of both starts, final if eithe
    State 4 is a sink: every arrow from 4 comes back to 4. A dot at the start, or a second dot, leads there.
 
    $M$ accepts one or more digits, then possibly a dot followed by one or more digits. So $42$ and $3.14$ are accepted. The words $12.$ (ends in 2) and $.5$ (ends in 4) are rejected.
+
+   </details>
+7. (Class exercise, with the teacher's correction.) Over $\Sigma = \{0, 1\}$, an automaton has four states. A is initial, D is final. Moves: A: 0→B, 1→C. B: 0→A, 1→D. C: 0→D, 1→C. D: 0→C, 1→D. Test $01$, $001$, $101$, $1101$ and $\varepsilon$, then describe the language exactly.
+   <details><summary>Solution</summary>
+
+   | Word | States visited | Result |
+   | --- | --- | --- |
+   | $01$ | A, B, D | accepted |
+   | $001$ | A, B, A, C | rejected |
+   | $101$ | A, C, D, D | accepted |
+   | $1101$ | A, C, C, D, D | accepted |
+   | $\varepsilon$ | A, not final | rejected |
+
+   Each state remembers two facts: is the number of 0 odd, and has a 1 been read? A is (even, no), B (odd, no), C (even, yes), D (odd, yes). So $L = \{ w \in \{0,1\}^* \mid \lvert w\rvert_0 \text{ is odd and } \lvert w\rvert_1 \ge 1 \}$, as in the teacher's correction. The whole exercise is on the TD 3 page.
 
    </details>

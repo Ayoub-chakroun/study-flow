@@ -42,6 +42,8 @@ Exemple du cours : un **identificateur** est une lettre suivie de lettres ou de 
 
 Pour rendre complet un diagramme non ambigu, on ajoute un **état poubelle**. C'est un état non final qui boucle sur lui-même pour chaque symbole. On y envoie chaque transition manquante.
 
+Un état d'où aucune flèche ne sort, à part ses propres boucles, est **absorbant** : une fois que la machine y est, elle y reste. La poubelle est absorbante et non finale, donc elle refuse pour de bon. Un état final absorbant accepte pour de bon, comme $q_3$ dans l'AFD de la prof pour « contient $aba$ ».
+
 <figure class="fig">
 <svg viewBox="0 0 340 362" role="img" aria-label="Automate avec un état poubelle 4">
 <path class="f-line" d="M56.0,40.0 L137.0,40.0"/>
@@ -284,6 +286,8 @@ Pour une machine qui n'hésite jamais, chaque état a besoin d'**exactement une*
 
 Pour remplir les flèches manquantes, ajoute un **état poubelle**. Il n'est pas final, et il boucle sur chaque lettre. Chaque flèche manquante y va, et une fois là, le mot est refusé.
 
+La prof appelle **absorbant** un état dont on ne peut plus sortir. La poubelle est absorbante. Un état final peut l'être aussi : dans l'automate de « contient $aba$ », le dernier état boucle sur $a$ et $b$, donc une fois $aba$ lu, le mot est accepté quoi qu'il arrive ensuite.
+
 <details><summary>Essaie : un état n'a pas de flèche pour b, et un autre a deux flèches pour a. Qu'est-ce qui ne va pas ?</summary>
 
 Le premier casse la complétude, le second casse la non-ambiguïté. Le diagramme n'est donc pas déterministe. Une poubelle règle le premier problème, mais le second demande la construction par sous-ensembles.
@@ -436,6 +440,7 @@ bad P
 - Table : une ligne par état, une colonne par symbole, plus FIN (ACCEPTE / ERREUR).
 - Complet : au moins une transition par (état, symbole). Non ambigu : au plus une. Déterministe : exactement une.
 - État poubelle : non final, boucle sur chaque symbole, reçoit les transitions manquantes.
+- État absorbant : aucune flèche n'en sort. La poubelle est absorbante et non finale.
 - AFD $= (S, \Sigma, \delta, \iota, F)$ avec $\delta : S \times \Sigma \to S$ totale.
 - Un mot est accepté si et seulement si sa lecture depuis $\iota$ se termine dans $F$ ; $\varepsilon$ est accepté si et seulement si $\iota \in F$.
 - Un langage est régulier si et seulement si un AFD le reconnaît. Les parenthèses équilibrées ne sont pas régulières.
@@ -487,6 +492,9 @@ A: $e_1 + e_2$, où $e_1$ et $e_2$ décrivent $L_1$ et $L_2$.
 
 Q: Comment construire un seul automate pour $L_1 \cup L_2$ ?
 A: Ajoute un nouvel état initial qui recopie les flèches des deux départs, final si l'un des départs l'était, puis déterminise si besoin.
+
+Q: Qu'est-ce qu'un état absorbant ?
+A: Un état dont l'automate ne peut plus sortir : toutes ses flèches reviennent sur lui. La poubelle est absorbante et non finale ; un état final absorbant accepte tout mot qui y arrive.
 
 ## Quiz
 
@@ -626,5 +634,19 @@ A: Ajoute un nouvel état initial qui recopie les flèches des deux départs, fi
    L'état 4 est un état poubelle : chaque flèche qui part de 4 revient en 4. Un point au début, ou un deuxième point, y mène.
 
    $M$ accepte un ou plusieurs chiffres, puis peut-être un point suivi d'un ou plusieurs chiffres. Donc $42$ et $3.14$ sont acceptés. Les mots $12.$ (finit en 2) et $.5$ (finit en 4) sont rejetés.
+
+   </details>
+7. (Exercice du cours, avec la correction de la prof.) Sur $\Sigma = \{0, 1\}$, un automate a quatre états. A est initial, D est final. Transitions : A : 0→B, 1→C. B : 0→A, 1→D. C : 0→D, 1→C. D : 0→C, 1→D. Teste $01$, $001$, $101$, $1101$ et $\varepsilon$, puis décris précisément le langage.
+   <details><summary>Solution</summary>
+
+   | Mot | États visités | Résultat |
+   | --- | --- | --- |
+   | $01$ | A, B, D | accepté |
+   | $001$ | A, B, A, C | rejeté |
+   | $101$ | A, C, D, D | accepté |
+   | $1101$ | A, C, C, D, D | accepté |
+   | $\varepsilon$ | A, non final | rejeté |
+
+   Chaque état retient deux choses : le nombre de 0 est-il impair, et a-t-on lu un 1 ? A vaut (pair, non), B (impair, non), C (pair, oui), D (impair, oui). Donc $L = \{ w \in \{0,1\}^* \mid \lvert w\rvert_0 \text{ est impair et } \lvert w\rvert_1 \ge 1 \}$, comme dans la correction de la prof. L'exercice complet est sur la page du TD 3.
 
    </details>

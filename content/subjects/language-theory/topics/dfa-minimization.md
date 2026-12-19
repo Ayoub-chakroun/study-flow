@@ -551,3 +551,15 @@ A: $A=\{1,2\}$ initial and final: $a \to A$, $b \to C$. $B=\{3,6\}$: $a \to B$, 
    The minimal DFA has 3 states: $\{A, E\}$ (start), $\{B\}$ and $\{C, D\}$ (final). It recognises the words that contain $aa$.
 
    </details>
+4. (TD 3, exercise 4.) The subset construction for "contains $aba$" gave this DFA over $\{a, b\}$, with A initial and D, E, G final. A: a→B, b→A. B: a→B, b→C. C: a→D, b→A. D: a→D, b→E. E: a→D, b→G. G: a→D, b→G. Minimise it.
+   <details><summary>Solution</summary>
+
+   Start: $F = \{D, E, G\}$ and $N = \{A, B, C\}$.
+
+   Iteration 1: D, E and G all go into $F$ on $a$ and on $b$, so $F$ stays. In $N$, A and B give $(N, N)$ but C gives $(F, N)$. Split off $\{C\}$.
+
+   Iteration 2: on $b$, A goes to A (class $\{A, B\}$) but B goes to C (class $\{C\}$). Split A and B.
+
+   Iteration 3: nothing splits. The minimal DFA has 4 states: $q_0 = \{A\}$, $q_1 = \{B\}$, $q_2 = \{C\}$ and $q_3 = \{D, E, G\}$, which is final and absorbing. This is the DFA of the teacher's correction. The whole exercise is on the TD 3 page.
+
+   </details>
