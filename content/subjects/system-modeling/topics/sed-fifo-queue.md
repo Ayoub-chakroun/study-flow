@@ -22,10 +22,37 @@ A **discrete-event simulation** (SED) follows a system through a chronological l
 
 So the clock **jumps** from one event to the next. Three events need three visits. A clock ticking every minute would make many more visits for the same result.
 
+### Three levels of description
+
+The "model" step of the study is done in three levels, each more precise than the last.
+
+1. **Conceptual model**: describe the desk in simple words. "Students come to ask for help. One agent receives them one at a time. When the agent is busy, the others wait. They are served in order of arrival." This sentence already holds modelling choices: one agent, one common queue, nobody leaves the queue. These are our **hypotheses**; the real desk may be more complicated.
+2. **Specification**: turn the words into rules precise enough to run the model without improvising.
+
+| Situation | Rule to apply |
+| --- | --- |
+| A student arrives and the agent is **free** | start the service at once and schedule its end |
+| A student arrives and the agent is **busy** | add the student at the end of the FIFO queue |
+| A service ends and the queue **holds** students | the served student leaves; the first of the queue starts |
+| A service ends and the queue is **empty** | the served student leaves; the agent becomes free |
+
+The calculations are fixed too: end date = start date + service duration.
+
+3. **Program**: choose data structures and write the code. For example, a variable `agent_libre` for the agent's availability, a list `file_attente` in FIFO order, an **event list** for scheduled events, and a results table with arrival, start and departure dates.
+
+The conceptual model explains, the specification makes precise, the program executes. The same specification can be programmed in Python, Java or any language.
+
 ### Events and activities
 
 - An **event** happens at one instant and changes the state: an arrival, an end of service.
 - An **activity** lasts. It starts with one event and ends with another: a service runs from "start of service" to "end of service".
+- A **condition** describes a situation that allows or blocks a start: "agent free and queue empty".
+
+| Notion | Example | What it describes |
+| --- | --- | --- |
+| Event | end of service at 5 | something that happens at one instant |
+| Activity | service from 1 to 5 | an operation that lasts (4 min) |
+| Condition | agent free and queue empty | a situation that allows or blocks a start |
 
 ### The queue versus the event list
 
@@ -35,6 +62,36 @@ So the clock **jumps** from one event to the next. Three events need three visit
 A client can be in the event list without being in the queue. An end of service is scheduled only when that service **starts**, because end = start + duration.
 
 The loop is always the same: take the nearest event from the list, move the clock to its date, apply its rule, then add any newly scheduled events.
+
+### The state: queue, busy agents, present clients
+
+Just after C's arrival at t = 4 (running example below), A is served, B then C wait. Three numbers describe this state:
+
+- **Q** = clients in the queue = 2;
+- **B(t)** = busy agents = 1;
+- **N** = clients present = Q + B(t) = 3.
+
+B(t) is the agent's occupation; the client named B is a person of the example. "Nobody waits" does not mean "nobody is present": the queue can be empty while the last client is still in service.
+
+The event list belongs to the simulator. It holds events already scheduled but not yet executed. It is a list, not an oracle: it does not hold the whole future. Its dates have three origins:
+
+| Origin of the date | Example |
+| --- | --- |
+| Replayed observation | the record gives an arrival at 3 min |
+| Draw from the model | at 10 min, a gap of 2.4 min is drawn: arrival at 12.4 min |
+| Calculation by a rule | start at 1, duration 4: end scheduled at 5 |
+
+The engine repeats five steps:
+
+| Step | What the program does |
+| --- | --- |
+| 1. Read the event list | take the nearest event |
+| 2. Measure | time elapsed since the last event, and who was waiting during it |
+| 3. Advance the clock | to the date of this event |
+| 4. Apply the rule | change the queue and the agent, add the new events |
+| 5. Repeat | until nothing is left to do |
+
+The engine jumps from date to date, but the skipped time still counts in the measures.
 
 ### The running example: A, B, C
 
@@ -249,6 +306,8 @@ No. Nothing happens at 6, so the clock jumps straight from 5 to 7.
 - An **event** happens at one instant and changes the state: an arrival, an end of service.
 - An **activity** lasts some time. It starts with one event and ends with another: a service runs from its start to its end.
 
+A **condition** is a situation that lasts between events and allows or blocks a start, like "agent free and queue empty".
+
 <details><summary>Try it: "A's service lasts 4 min" and "A's service ends at 5". Which is the event?</summary>
 
 "Ends at 5" is the event, an instant. "Lasts 4 min" describes the activity.
@@ -263,6 +322,8 @@ No. Nothing happens at 6, so the clock jumps straight from 5 to 7.
 | **Event list** (échéancier) | What will happen? | Future events with their dates |
 
 The event list is a diary of the future. An end of service is written in it only when that service **starts**, because end = start + service.
+
+The state at an instant fits in three numbers: **Q** (clients in the queue), **B(t)** (busy agents) and **N = Q + B(t)** (clients present). At t = 4 in the A, B, C example: Q = 2, B(t) = 1, N = 3.
 
 <details><summary>Try it: at t = 0, ARR(B, 1) is in the event list. Is B in the queue?</summary>
 
@@ -419,6 +480,21 @@ A: Yes, if they use different populations (clients departed before 6 versus all 
 
 Q: What must a simulator do with the planned end of a part when the machine breaks down?
 A: Remove or invalidate it, then schedule a new end after the repair.
+
+Q: The three levels of description of a model?
+A: Conceptual model (simple words), specification (exact rules), program (data structures and code).
+
+Q: What does the specification of a FIFO desk contain?
+A: The four rules: arrival with agent free, arrival with agent busy, end with queue not empty, end with queue empty; and end = start + duration.
+
+Q: Q, B(t) and N at t = 4 in the A(1,4), B(3,2), C(4,3) example?
+A: Q = 2 (B and C wait), B(t) = 1 (agent busy), N = Q + B(t) = 3.
+
+Q: Event, activity, condition?
+A: An event happens at an instant, an activity lasts, a condition is a situation that allows or blocks a start (agent free and queue empty).
+
+Q: Three origins of the dates in the event list?
+A: A replayed observation, a draw from the model, a calculation by a rule (end = start + duration).
 
 ## Quiz
 

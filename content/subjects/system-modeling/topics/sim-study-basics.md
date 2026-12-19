@@ -20,6 +20,61 @@ On 4 June 1996, the Ariane 5 rocket exploded 37 seconds after launch because of 
 
 A **system** takes **inputs** (requests, clients), uses **internal resources** (a CPU, a desk agent) and produces **outputs** (answers, response times, results). A **model** is a simplified representation of it. A **simulation** runs the model through time.
 
+### What a model keeps and what it ignores
+
+A **model** is an abstract, simplified representation of a system, built to answer **one precise question**. "The map is not the territory": a metro map ignores real distances and streets, yet it is perfect for choosing a line. To **model** is to choose what you keep and what you ignore.
+
+| Too simple | The aim | Too detailed |
+| --- | --- | --- |
+| wrong results, the essential is missing | the simplest model that still answers the question correctly | long to build, hard to understand, data you cannot find |
+
+At the desk, keep the arrival times, the service times, the number of agents and the FIFO rule. Ignore the colour of the walls or the agent's name: they change no answer about the wait.
+
+### Four indicators of a desk
+
+| Indicator | What it measures | Unit |
+| --- | --- | --- |
+| **Waiting time** | time before the service starts | min per client |
+| **Time in the system** (séjour) | wait + service time | min per client |
+| **Throughput** (débit) | clients served per unit of time | clients per hour |
+| **Utilisation** (taux d'occupation) | busy time / observation time | % |
+
+Made-up data from the slides: a client arrives at 10:00, starts at 10:04 and leaves at 10:07. Wait = 4 min, time in the system = 7 min. 24 clients served in one hour: throughput 24 per hour. Desk busy 45 min out of 60: utilisation 45 / 60 = 75%.
+
+A desk busy 100% of the time does **not** guarantee a short wait: it may be saturated, with a long queue behind it.
+
+### Why simulate, and when not to
+
+Real experiments are often too expensive, too dangerous or impossible. Think of buying a million users to test a cloud, stopping a plane's engine in flight, or closing a bridge in a real city. A simulation builds a simplified version of the system **in the computer** and experiments on it.
+
+Four reasons to simulate:
+
+- **Avoid costs**: do not buy 50 servers "just in case".
+- **Avoid risks**: no real breakdown on a bank's network.
+- **Gain time**: one year of traffic in 10 seconds of computing.
+- **Explore "what if?"**: extreme scenarios, systems not built yet.
+
+| Criterion | Real system | Simulation |
+| --- | --- | --- |
+| Cost of one trial | high | very low |
+| Risk | real (breakdowns, losses) | none |
+| Repeatability | difficult | identical at will |
+| Speed | real time | faster than real |
+
+But "garbage in, garbage out": with false hypotheses or bad input data, the computer gives a result that is completely wrong.
+
+**When not to simulate:** when an exact formula already gives the answer; when measuring for real is easy and safe (2 minutes, no risk); when you have no data at all and would invent every input; when the model costs more than the problem.
+
+Three approaches can evaluate a system, and they complement each other:
+
+| Approach | Principle | At the desk |
+| --- | --- | --- |
+| Real measurement | observe an existing system | time the waits |
+| Analytical model | equations with explicit hypotheses | a formula for the wait |
+| Simulation | run a model and test several configurations | compare 1 and 2 desks over a simulated day |
+
+The slides also discuss Netflix's Chaos Monkey, a tool that causes breakdowns on purpose in production to check that the system keeps working. Testing for real is possible when failure is cheap and recoverable; simulation explores what you cannot afford to break.
+
 ### Classifying a model: three independent questions
 
 | Question | Answer | Example |
@@ -30,10 +85,32 @@ A **system** takes **inputs** (requests, clients), uses **internal resources** (
 | | **Dynamic**: the state evolves over time | A queue at 10:00 versus 10:05 |
 | How does the state change? | **Continuous**: at every instant | Water level, dh/dt = q |
 | | **Discrete events**: only at precise instants | Number of clients changes at arrivals and departures |
+| | **Hybrid**: continuous, with sudden switches | Air conditioner: continuous temperature, sudden stop at 20 °C |
 
 The three questions are independent. "Discrete" does not mean "random", nor "whole-number dates". An event at 2.4 min is still a discrete event.
 
 A server under unpredictable load is **stochastic and dynamic**. It is often studied by running the model 100 000 times.
+
+### The four families of models
+
+Crossing the first two questions gives four families. The slides give one example each:
+
+| | Static | Dynamic |
+| --- | --- | --- |
+| **Deterministic** | storage sizing: 500 employees × 10 GB = 5 000 GB | a satellite's trajectory (Newton's laws, differential equations) |
+| **Stochastic** | reliability of a web cluster (**Monte Carlo**) | the traffic of a web server (**discrete-event simulation**) |
+
+**Static and stochastic: the Monte Carlo method.** Three identical servers, each fails on a given day with probability 10%. The site crashes if at least 2 fail the same day. Simulate the state of the 3 servers 100 000 times in Python, and estimate the probability by number of crashes / 100 000. Time plays no role: one photo, many draws. (Here an exact formula exists, 3 × 0.1² × 0.9 + 0.1³ = 0.028, but Monte Carlo also works when none does.)
+
+**A stochastic model must be repeated.** One run in a random world is never enough. The slides' example, four replications of a desk: 4.2, 5.9, 3.8 and 5.1 min, overall mean 4.75 min. Like a die: one throw tells you nothing, 1 000 throws give a representative estimate. Chapter 4 makes this precise.
+
+<details><summary>Check yourself: classify these five models</summary>
+
+1. A dinar to euro converter at a fixed rate. 2. The traffic of a website over 24 h with random clicks. 3. A satellite's trajectory from physics equations. 4. A video game where enemies appear at random. 5. A calculator for a student's average grade.
+
+1 deterministic static. 2 stochastic dynamic. 3 deterministic dynamic. 4 stochastic dynamic. 5 deterministic static.
+
+</details>
 
 ### The roles inside a system
 
@@ -63,6 +140,23 @@ Specification fixes three things: the **boundary** of the system (inside versus 
 
 **3. Test and validation**: is the model correct and faithful?
 
+**4. Experiment and decide**: a validated model lets you compare scenarios.
+
+1. **Define the comparison**: one desk or two, with the same arrival load.
+2. **Organise the runs**: same duration and same rules; several replications if the inputs are random.
+3. **Analyse the results**: compare the mean wait, its variability and the utilisation.
+4. **Justify the decision**: is the better service worth the cost of the second desk?
+
+The cycle is progressive and iterative: if results surprise you, go back to the hypotheses, the data and the validation.
+
+Before coding, describe the same desk with growing precision:
+
+1. **Conceptual model**: "clients arrive, wait, get a service and leave".
+2. **Specification**: a desk, a FIFO queue, arrivals and ends of service. If the desk is free, the client starts.
+3. **Program**: it manages the queue, the clock and the events, and stores each client's wait.
+
+Chapter 2 details these three levels.
+
 ### Verification, calibration, validation
 
 | Check | Question | Example |
@@ -84,6 +178,16 @@ The team checks that at every instant, arrived = departed + in service + waiting
 Verification. It is an internal conservation law of the program. No real data is involved.
 
 </details>
+
+### Five traps of the modeller
+
+| Trap | Consequence |
+| --- | --- |
+| 1. A vague question | weeks of work with no useful conclusion |
+| 2. An over-complex model | lost in details, code hard to debug |
+| 3. No validation | nice graphs that are completely wrong |
+| 4. A single replication | conclusions built on one random draw |
+| 5. Abusive extrapolation | a model validated for a small bank used to size an airport |
 
 ### Worked example: should the car wash build a second line?
 
@@ -137,6 +241,7 @@ Ask one numeric question, classify the model with three independent questions, f
 - Fill the role grid: entity, resource, attribute, parameter, state, result.
 - Turn a vague request into a precise specification.
 - Tell verification, calibration and validation apart.
+- Say why to simulate, when not to, and name the four families of models.
 
 ### Step 1: system, model, simulation
 
@@ -198,6 +303,7 @@ The first is a parameter: it is fixed before the run. The second is state: it ch
 1. **Specification**: ask ONE clear question whose answer is a number. Fix the boundary, the indicators and the hypotheses.
 2. **Design**: choose the state variables, the events and the laws of chance. Build the program (Python with SimPy, for example).
 3. **Test and validation**: check that the model is correct and faithful.
+4. **Experiment and decide**: compare scenarios (one desk or two) with the same load, several runs, then weigh the gain against the cost.
 
 <details><summary>Try it: is "improve the library" a usable specification?</summary>
 
@@ -218,6 +324,29 @@ Validation must use **other data** than calibration. Otherwise the model only ag
 <details><summary>Try it: the model gives 7 min of wait, and waits timed last week, not used for the settings, also give 7 min.</summary>
 
 Validation: real outputs are compared with the model, on data not used for calibration.
+
+</details>
+
+### Step 6: why simulate, and the four families
+
+**Why simulate?** Trying for real is often too costly, too risky or impossible. A model in the computer costs little, risks nothing, repeats at will and runs faster than reality. But false hypotheses give false results ("garbage in, garbage out").
+
+**When not to:** an exact formula exists; measuring for real is easy and safe; you have no data at all; the model costs more than the problem.
+
+**Four families.** Cross "chance?" with "time?":
+
+| | Static (a photo) | Dynamic (a film) |
+| --- | --- | --- |
+| Deterministic | storage sizing: 500 × 10 GB | satellite trajectory |
+| Stochastic | cluster reliability: Monte Carlo | web server traffic: discrete-event simulation |
+
+**Four indicators** of a desk: wait (before service), time in the system (wait + service), throughput (clients per hour), utilisation (busy time / observed time). Example: arrives 10:00, starts 10:04, leaves 10:07: wait 4 min, time in the system 7 min.
+
+A stochastic model is **run several times**: one run is one throw of a die.
+
+<details><summary>Try it: a game where enemies appear at random, and a fixed-rate dinar to euro converter. Which families?</summary>
+
+The game: stochastic (random enemies) and dynamic (it evolves over time). The converter: deterministic (same input, same output) and static (time plays no role).
 
 </details>
 
@@ -298,6 +427,24 @@ A: Setting parameter values from observed data.
 
 Q: Why validate on different data from the calibration?
 A: Data used to tune the model agrees almost automatically, so it tests nothing.
+
+Q: What does a good model keep?
+A: Only what is needed to answer one precise question: the simplest model that still answers it correctly.
+
+Q: The four indicators of a desk?
+A: Waiting time, time in the system (wait + service), throughput (clients per unit of time), utilisation (busy time / observed time).
+
+Q: Four reasons to simulate?
+A: Avoid costs, avoid risks, gain time, explore "what if?" scenarios.
+
+Q: When should you NOT simulate?
+A: When an exact formula exists, when real measurement is easy and safe, when there are no data at all, or when the model costs more than the problem.
+
+Q: Which family is the Monte Carlo method?
+A: Static and stochastic: many random draws of one situation, with no time evolution.
+
+Q: Five traps of the modeller?
+A: A vague question, an over-complex model, no validation, a single replication, abusive extrapolation.
 
 ## Quiz
 
