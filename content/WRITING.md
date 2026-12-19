@@ -48,6 +48,8 @@ A topic can have a French twin, `<id>.fr.md`, with only `id`, `title` and `lang:
 - The twin must have the same number of cards, in the same order. `npm run content` fails otherwise.
 - Never change the question of an existing English card: saved progress is keyed on it. Add new cards at the end of `## Cards`, in both files.
 
+An exam page (questions in French, solutions in English) can have a French twin too: `<name>.fr.md` next to it, with the same `id` and the same exercises in the same order, solutions written in French. The app shows it whole when the language is French. `npm run content` fails if the number of exercises differs.
+
 ## Teaching methods every lesson uses
 
 | Method | What it looks like in a lesson | Why it works |

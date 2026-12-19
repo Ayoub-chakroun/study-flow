@@ -139,20 +139,23 @@ export function ExamScreen() {
   const e = id ? content.exams[id] : undefined;
   if (!e) return <Placeholder title={t('Exam not found')} note={t('Check its id, or go back to Exams.')} />;
   const subject = content.subjects.find((s) => s.id === e.subject);
+  // In French, an exam with a French version shows it whole, solutions included.
+  const fr = t.lang === 'fr' ? e.fr : undefined;
+  const exercises = fr ? fr.exercises : e.exercises;
   return (
     <main className={timed ? 'page reading timed' : 'page reading'} ref={page}>
       <Link to={subject ? `/subject/${subject.id}` : '/exams'} className="back">{subject?.title ?? t('Exams')}</Link>
       <h1 className="topic-title"><mark>{examName(e)}</mark></h1>
       <ul className="facts">
         {e.durationMin && <li>{e.durationMin} min</li>}
-        <li>{t.n(e.exercises.length, 'exercise')}</li>
-        {e.lang === 'fr' && <li>{t('Questions in French, solutions in English')}</li>}
+        <li>{t.n(exercises.length, 'exercise')}</li>
+        {e.lang === 'fr' && !fr && <li>{t('Questions in French, solutions in English')}</li>}
       </ul>
       <Outline root={page} />
 
       {e.durationMin && <MockTimer key={e.id} minutes={e.durationMin} running={timed} onStart={() => setTimed(true)} onStop={() => setTimed(false)} />}
 
-      {e.terms.length > 0 && (
+      {e.terms.length > 0 && !fr && (
         <details className="terms">
           <summary>{t('French words in this exam ({n})', { n: e.terms.length })}</summary>
           <dl>
@@ -166,14 +169,14 @@ export function ExamScreen() {
         </details>
       )}
 
-      {e.exercises.map((x) => (
+      {exercises.map((x) => (
         <section key={x.title} className="exercise">
           <h2 className="exercise-title">{x.title}</h2>
           {x.topics.length > 0 && (
             <p className="exercise-topics">
               {t('Revise:')}{' '}
               {x.topics.map((tid, i) => (
-                <span key={tid}>{i > 0 && ', '}<Link to={`/topic/${tid}`}>{content.topics[tid]?.title ?? tid}</Link></span>
+                <span key={tid}>{i > 0 && ', '}<Link to={`/topic/${tid}`}>{(fr && content.topics[tid]?.fr?.title) || content.topics[tid]?.title || tid}</Link></span>
               ))}
             </p>
           )}

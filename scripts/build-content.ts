@@ -182,6 +182,13 @@ for (const file of files.filter((f) => f.endsWith('.fr.md') && /[\\/]topics[\\/]
   const item = parseTopic(file);
   if (item) french[item.id] = item;
 }
+// "<name>.fr.md" next to an exam, with the same "id", is that exam fully in French (solutions included).
+// The app shows it when the language is French; it is not listed on its own.
+const frenchExams: Record<string, Exam> = {};
+for (const file of files.filter((f) => f.endsWith('.fr.md') && /[\\/]exams[\\/]/.test(f))) {
+  const item = parseExam(file);
+  if (item) frenchExams[item.id] = item;
+}
 
 for (const file of files.filter((f) => f.endsWith('.md') && !f.endsWith('.fr.md') && /[\\/](topics|exams)[\\/]/.test(f))) {
   const isExam = file.split(path.sep).includes('exams');
@@ -190,6 +197,14 @@ for (const file of files.filter((f) => f.endsWith('.md') && !f.endsWith('.fr.md'
   const table: Record<string, Topic | Exam> = isExam ? exams : topics;
   if (table[item.id]) fail(file, `id "${item.id}" is already used by ${table[item.id].file}`);
   table[item.id] = item;
+}
+
+for (const [id, fr] of Object.entries(frenchExams)) {
+  const en = exams[id];
+  if (!en) { fail(fr.file, `no exam with id "${id}" for this French version`); continue; }
+  if (fr.exercises.length !== en.exercises.length)
+    fail(fr.file, `has ${fr.exercises.length} exercises but the main version has ${en.exercises.length}; keep the same exercises in the same order`);
+  en.fr = { exercises: fr.exercises, file: fr.file };
 }
 
 for (const [id, fr] of Object.entries(french)) {

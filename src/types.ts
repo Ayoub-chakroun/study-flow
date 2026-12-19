@@ -102,6 +102,8 @@ export type Exam = {
   /** French exam term -> English meaning, from the exam file's "## Terms" section. */
   terms: { term: string; meaning: string }[];
   exercises: Exercise[];
+  /** The whole exam in French, solutions included, from "<name>.fr.md" with the same id. Shown when the app is in French. */
+  fr?: { exercises: Exercise[]; file: string };
   meta: Meta;
   file: string;
 };
