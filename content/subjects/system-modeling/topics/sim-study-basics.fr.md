@@ -12,6 +12,61 @@ Le 4 juin 1996, la fusée Ariane 5 a explosé 37 secondes après le décollage �
 
 Un **système** reçoit des **entrées** (requêtes, clients), utilise des **ressources internes** (un CPU, un guichetier) et produit des **sorties** (réponses, temps de réponse, résultats). Un **modèle** en est une représentation simplifiée. Une **simulation** fait évoluer le modèle dans le temps.
 
+### Ce qu'un modèle garde et ce qu'il ignore
+
+Un **modèle** est une représentation abstraite et simplifiée d'un système, construite pour répondre à **une question précise**. « La carte n'est pas le territoire » : le plan du métro ignore les vraies distances et les rues, mais il est parfait pour choisir une ligne. **Modéliser**, c'est choisir ce qu'on garde et ce qu'on ignore.
+
+| Trop simple | Objectif visé | Trop détaillé |
+| --- | --- | --- |
+| résultats faux, l'essentiel manque | le modèle le plus simple qui répond encore correctement à la question | long à construire, incompréhensible, données introuvables |
+
+Au guichet, on garde les dates d'arrivée, les durées de service, le nombre d'agents et la règle FIFO. On ignore la couleur des murs ou le nom de l'agent : ils ne changent aucune réponse sur l'attente.
+
+### Quatre indicateurs d'un guichet
+
+| Indicateur | Ce que l'on mesure | Unité |
+| --- | --- | --- |
+| **Temps d'attente** | durée avant le début du service | min par client |
+| **Temps de séjour** | attente + durée du service | min par client |
+| **Débit** | nombre de clients servis par unité de temps | clients par heure |
+| **Taux d'occupation** | temps occupé / durée d'observation | % |
+
+Données fictives des diapositives : un client arrive à 10 h 00, commence à 10 h 04 et repart à 10 h 07. Attente = 4 min, séjour = 7 min. 24 clients servis en une heure : débit 24 par heure. Guichet occupé 45 min sur 60 : occupation 45 / 60 = 75 %.
+
+Un guichet occupé à 100 % ne garantit **pas** une faible attente : il peut être saturé, avec une longue file derrière lui.
+
+### Pourquoi simuler, et quand ne pas le faire
+
+L'expérience réelle est souvent trop chère, trop dangereuse ou impossible : acheter un million d'utilisateurs pour tester un cloud, couper un moteur d'avion en vol, fermer un pont dans une vraie ville. La simulation construit une version simplifiée du système **dans l'ordinateur** et expérimente dessus.
+
+Quatre raisons de simuler :
+
+- **Éviter les coûts** : ne pas acheter 50 serveurs « au cas où ».
+- **Éviter les risques** : pas de vraie panne sur le réseau d'une banque.
+- **Gagner du temps** : un an de trafic en 10 secondes de calcul.
+- **Explorer le « et si ? »** : scénarios extrêmes, systèmes pas encore construits.
+
+| Critère | Système réel | Simulation |
+| --- | --- | --- |
+| Coût d'un essai | élevé | très faible |
+| Risque | réel (pannes, pertes) | nul |
+| Répétabilité | difficile | identique à volonté |
+| Vitesse | temps réel | plus rapide que le réel |
+
+Attention : « garbage in, garbage out ». Si les hypothèses sont fausses ou les données d'entrée mauvaises, l'ordinateur donne un résultat complètement faux.
+
+**Quand ne PAS simuler :** si une formule exacte donne déjà la réponse ; si la mesure réelle est facile et sûre (2 minutes, sans risque) ; si on n'a aucune donnée et qu'on inventerait toutes les entrées ; si le modèle coûte plus cher que le problème.
+
+Trois approches permettent d'évaluer un système, et elles se complètent :
+
+| Approche | Principe | Au guichet |
+| --- | --- | --- |
+| Mesure réelle | observer un système existant | chronométrer les attentes |
+| Modèle analytique | des équations et des hypothèses explicites | une formule de l'attente |
+| Simulation | exécuter un modèle et tester plusieurs configurations | comparer 1 et 2 guichets sur une journée simulée |
+
+Les diapositives évoquent aussi le Chaos Monkey de Netflix, un outil qui provoque volontairement des pannes en production pour vérifier que le système continue de fonctionner. On peut tester en vrai quand une panne coûte peu et se répare ; la simulation explore ce qu'on ne peut pas se permettre de casser.
+
 ### Classer un modèle : trois questions indépendantes
 
 | Question | Réponse | Exemple |
@@ -22,10 +77,32 @@ Un **système** reçoit des **entrées** (requêtes, clients), utilise des **res
 | | **Dynamique** : l'état évolue dans le temps | Une file à 10 h 00 contre 10 h 05 |
 | Comment l'état change-t-il ? | **Continu** : à chaque instant | Niveau d'eau, dh/dt = q |
 | | **Événements discrets** : seulement à des instants précis | Le nombre de clients change aux arrivées et aux départs |
+| | **Hybride** : continu, avec des bascules brusques | Climatiseur : température continue, arrêt brusque à 20 °C |
 
 Les trois questions sont indépendantes. « Discret » ne veut pas dire « aléatoire », ni « dates entières ». Un événement à 2,4 min reste un événement discret.
 
 Un serveur sous une charge imprévisible est **stochastique et dynamique**. On l'étudie souvent en exécutant le modèle 100 000 fois.
+
+### Les quatre familles de modèles
+
+En croisant les deux premières questions, on obtient quatre familles. Les diapositives donnent un exemple de chacune :
+
+| | Statique | Dynamique |
+| --- | --- | --- |
+| **Déterministe** | dimensionnement de stockage : 500 employés × 10 Go = 5 000 Go | trajectoire d'un satellite (lois de Newton, équations différentielles) |
+| **Stochastique** | fiabilité d'un cluster web (**Monte Carlo**) | trafic d'un serveur web (**simulation à événements discrets**) |
+
+**Statique et stochastique : la méthode de Monte Carlo.** Trois serveurs identiques, chacun tombe en panne un jour donné avec la probabilité 10 %. Le site tombe si au moins 2 serveurs sont en panne le même jour. On tire l'état des 3 serveurs 100 000 fois en Python, et on estime la probabilité par nombre de pannes du site / 100 000. Le temps ne joue aucun rôle : une photo, beaucoup de tirages. (Ici une formule exacte existe, 3 × 0,1² × 0,9 + 0,1³ = 0,028, mais Monte Carlo marche aussi quand il n'y en a pas.)
+
+**Un modèle stochastique se répète.** Une seule exécution dans un monde aléatoire ne suffit jamais. Exemple des diapositives, quatre réplications d'un guichet : 4,2 ; 5,9 ; 3,8 et 5,1 min, moyenne globale 4,75 min. Comme un dé : un seul lancer ne dit rien, 1 000 lancers donnent une estimation représentative. Le chapitre 4 le précise.
+
+<details><summary>Vérifie-toi : classe ces cinq modèles</summary>
+
+1. Un convertisseur dinar vers euro à taux fixe. 2. Le trafic d'un site web sur 24 h avec des clics aléatoires. 3. La trajectoire d'un satellite par des équations physiques. 4. Un jeu vidéo où les ennemis apparaissent au hasard. 5. Une calculatrice de moyenne de notes d'un étudiant.
+
+1 déterministe statique. 2 stochastique dynamique. 3 déterministe dynamique. 4 stochastique dynamique. 5 déterministe statique.
+
+</details>
 
 ### Les rôles dans un système
 
@@ -55,6 +132,23 @@ La spécification fixe trois choses : la **frontière** du système (intérieur 
 
 **3. Test et validation** : le modèle est-il correct et fidèle ?
 
+**4. Expérimenter et décider** : un modèle validé permet de comparer des scénarios.
+
+1. **Définir la comparaison** : un guichet ou deux, avec la même charge d'arrivées.
+2. **Organiser les essais** : même durée et mêmes règles ; plusieurs réplications si les entrées sont aléatoires.
+3. **Analyser les résultats** : comparer l'attente moyenne, sa variabilité et le taux d'occupation.
+4. **Justifier la décision** : l'amélioration du service vaut-elle le coût du deuxième guichet ?
+
+La démarche est progressive et itérative : si les résultats surprennent, on revient aux hypothèses, aux données et à la validation.
+
+Avant de coder, décris le même guichet avec une précision croissante :
+
+1. **Modèle conceptuel** : « des clients arrivent, attendent, reçoivent un service et repartent ».
+2. **Spécification** : un guichet, une file FIFO, des arrivées et des fins de service. Si le guichet est libre, le client commence.
+3. **Programme** : il gère la file, l'horloge et les événements, et mémorise l'attente de chaque client.
+
+Le chapitre 2 détaille ces trois niveaux.
+
 ### Vérification, calibrage, validation
 
 | Contrôle | Question | Exemple |
@@ -76,6 +170,16 @@ L'équipe vérifie qu'à chaque instant, arrivés = partis + en service + en att
 Vérification. C'est une loi de conservation interne au programme. Aucune donnée réelle n'intervient.
 
 </details>
+
+### Les cinq pièges du modélisateur
+
+| Piège | Conséquence |
+| --- | --- |
+| 1. La question floue | des semaines de travail sans conclusion utile |
+| 2. Le modèle sur-complexifié | on se perd dans les détails, le code devient difficile à déboguer |
+| 3. L'absence de validation | de très jolis graphiques complètement faux |
+| 4. La réplication unique | des conclusions fondées sur un seul tirage aléatoire |
+| 5. L'extrapolation abusive | un modèle validé pour une petite banque utilisé pour dimensionner un aéroport |
 
 ### Exemple résolu : la station de lavage doit-elle construire une deuxième ligne ?
 
@@ -129,6 +233,7 @@ Pose une question chiffrée, classe le modèle avec trois questions, remplis la 
 - Remplir la grille des rôles : entité, ressource, attribut, paramètre, état, résultat.
 - Transformer une demande vague en une spécification précise.
 - Distinguer vérification, calibrage et validation.
+- Dire pourquoi simuler, quand ne pas le faire, et nommer les quatre familles de modèles.
 
 ### Étape 1 : système, modèle, simulation
 
@@ -190,6 +295,7 @@ Le premier est un paramètre : il est fixé avant l'exécution. Le second est un
 1. **Spécification** : pose UNE question claire dont la réponse est un nombre. Fixe la frontière, les indicateurs et les hypothèses.
 2. **Conception** : choisis les variables d'état, les événements et les lois du hasard. Construis le programme (Python avec SimPy, par exemple).
 3. **Test et validation** : vérifie que le modèle est correct et fidèle.
+4. **Expérimenter et décider** : compare des scénarios (un guichet ou deux) avec la même charge, plusieurs exécutions, puis pèse le gain contre le coût.
 
 <details><summary>Essaie : « améliorer la bibliothèque » est-il une spécification exploitable ?</summary>
 
@@ -210,6 +316,29 @@ La validation doit utiliser **d'autres données** que le calibrage. Sinon le mod
 <details><summary>Essaie : le modèle donne 7 min d'attente, et les attentes chronométrées la semaine dernière, non utilisées pour les réglages, donnent aussi 7 min.</summary>
 
 Validation : des sorties réelles sont comparées au modèle, sur des données qui n'ont pas servi au calibrage.
+
+</details>
+
+### Étape 6 : pourquoi simuler, et les quatre familles
+
+**Pourquoi simuler ?** Essayer en vrai est souvent trop cher, trop risqué ou impossible. Un modèle dans l'ordinateur coûte peu, ne risque rien, se répète à volonté et va plus vite que le réel. Mais des hypothèses fausses donnent des résultats faux (« garbage in, garbage out »).
+
+**Quand ne pas simuler :** une formule exacte existe ; la mesure réelle est facile et sûre ; on n'a aucune donnée ; le modèle coûte plus cher que le problème.
+
+**Quatre familles.** On croise « du hasard ? » avec « le temps compte ? » :
+
+| | Statique (une photo) | Dynamique (un film) |
+| --- | --- | --- |
+| Déterministe | dimensionnement de stockage : 500 × 10 Go | trajectoire d'un satellite |
+| Stochastique | fiabilité d'un cluster : Monte Carlo | trafic d'un serveur web : simulation à événements discrets |
+
+**Quatre indicateurs** d'un guichet : attente (avant le service), séjour (attente + service), débit (clients par heure), taux d'occupation (temps occupé / durée observée). Exemple : arrivée 10 h 00, début 10 h 04, départ 10 h 07 : attente 4 min, séjour 7 min.
+
+Un modèle stochastique **s'exécute plusieurs fois** : une exécution, c'est un seul lancer de dé.
+
+<details><summary>Essaie : un jeu où les ennemis apparaissent au hasard, et un convertisseur dinar vers euro à taux fixe. Quelles familles ?</summary>
+
+Le jeu : stochastique (ennemis au hasard) et dynamique (il évolue dans le temps). Le convertisseur : déterministe (même entrée, même sortie) et statique (le temps ne joue aucun rôle).
 
 </details>
 
@@ -290,6 +419,24 @@ A: Fixer les valeurs des paramètres à partir de données observées.
 
 Q: Pourquoi valider sur d'autres données que celles du calibrage ?
 A: Les données qui ont servi à régler le modèle sont en accord presque automatiquement, donc elles ne testent rien.
+
+Q: Que garde un bon modèle ?
+A: Seulement ce qu'il faut pour répondre à une question précise : le modèle le plus simple qui y répond encore correctement.
+
+Q: Les quatre indicateurs d'un guichet ?
+A: Temps d'attente, temps de séjour (attente + service), débit (clients par unité de temps), taux d'occupation (temps occupé / durée observée).
+
+Q: Quatre raisons de simuler ?
+A: Éviter les coûts, éviter les risques, gagner du temps, explorer les scénarios « et si ? ».
+
+Q: Quand ne faut-il PAS simuler ?
+A: Quand une formule exacte existe, quand la mesure réelle est facile et sûre, quand on n'a aucune donnée, ou quand le modèle coûte plus cher que le problème.
+
+Q: À quelle famille appartient la méthode de Monte Carlo ?
+A: Statique et stochastique : beaucoup de tirages d'une même situation, sans évolution dans le temps.
+
+Q: Les cinq pièges du modélisateur ?
+A: La question floue, le modèle sur-complexifié, l'absence de validation, la réplication unique, l'extrapolation abusive.
 
 ## Quiz
 
