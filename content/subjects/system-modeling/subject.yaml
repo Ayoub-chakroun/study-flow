@@ -25,5 +25,20 @@ sources:
     url: https://drive.google.com/file/d/1sIJsq99cqVD9hpsr9I_Cw9VvSKO0_PXN/view
   - title: TP 3, correction
     url: https://drive.google.com/file/d/115EUJS28ld9s-jWWiu9kZHET9Za1ikKQ/view
+exam_scope:
+  en:
+    - "Every chapter: asked which lessons are on the exam, the teacher answered \"all\"."
+    - "Chapter 1: systems, models, classifying a model, the study cycle, verification and validation."
+    - "Chapter 2: discrete-event simulation of a FIFO desk (event list, traces, measures, two agents, windows)."
+    - "Chapter 3: randomness, laws, seeds, generate, simulate, measure."
+    - "Chapter 4: Monte Carlo, replications, standard deviation, 95% confidence interval, number of replications."
+  fr:
+    - "Tous les chapitres : à la question « quelles leçons sont à l'examen ? », l'enseignant a répondu « toutes »."
+    - "Chapitre 1 : systèmes, modèles, classer un modèle, le cycle d'étude, vérification et validation."
+    - "Chapitre 2 : simulation à événements discrets d'un guichet FIFO (échéancier, traces, mesures, deux agents, fenêtres)."
+    - "Chapitre 3 : hasard, lois, graines, générer, simuler, mesurer."
+    - "Chapitre 4 : Monte Carlo, réplications, écart-type, intervalle de confiance à 95 %, nombre de réplications."
+  note_en: "The review exercises posted on 18 December 2026 cover chapters 1 to 4. The posted chapter 4 file stops at part 4.4. The last five topics come from last year's course."
+  note_fr: "Les exercices de révision publiés le 18 décembre 2026 couvrent les chapitres 1 à 4. Le fichier du chapitre 4 publié s'arrête à la partie 4.4. Les cinq derniers sujets viennent du cours de l'an dernier."
 background_from: modeling-basics   # topics from here on come from last year's course
 topics: [sim-study-basics, sed-fifo-queue, randomness-seeds, replications-confidence, modeling-basics, random-numbers-monte-carlo, random-variates, discrete-event-simulation, simpy-lab]
