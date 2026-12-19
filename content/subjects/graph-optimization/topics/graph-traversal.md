@@ -38,7 +38,7 @@ BFS(G, s):
     colour[x] = black
 ```
 
-Course example, with neighbours in alphabetical order. Edges: $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$.
+Course example, with neighbours in alphabetical order. Edges: $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$, $f$–$g$.
 
 | Dequeue | Discovered | Queue after |
 | --- | --- | --- |
@@ -70,6 +70,7 @@ b - e
 c - f
 d - f
 e - g
+f - g
 step: Start: $s$ is grey, $d[s] = 0$. Queue: ($s$). The number next to a vertex is $d$.
 seen s
 note s 0
@@ -101,11 +102,12 @@ seen g
 note g 3
 step: Dequeue $f$, then $g$: nothing new. The queue is empty. Climb the fathers from $g$: $s \to b \to e \to g$, length 3.
 done f g
+dim f-g
 good s-b b-e e-g
 ```
 
 
-**Uses of BFS:** shortest paths when arcs have no cost, connected components (restart BFS from each white vertex: number of restarts = number of components), testing if a graph is bipartite.
+**Uses of BFS:** shortest paths when arcs have no cost, connected components (restart BFS from each white vertex: number of restarts = number of components), testing if a graph is bipartite. The exam asks for BFS "and its application", so each use has its own worked examples in the next lesson, Applications of BFS.
 
 <details><summary>Check yourself: why is d already grey when b is dequeued?</summary>
 
@@ -232,6 +234,52 @@ note a 1/12
 
 **Arc types during a DFS:** tree arc (to a white vertex), **back arc** (to a **grey** vertex, an ancestor), forward or cross arc (to a black vertex, like $b \to d$).
 
+### The exam's basic DFS question
+
+The exam announces "one basic question on DFS". Expect this: run DFS from a given vertex, write $dec$ and $fin$, give the DFS tree (the fathers), and maybe say whether there is a circuit. The course writes the run with the **call stack**: the vertices entered and not yet finished.
+
+| $t$ | What happens | Call stack after |
+| --- | --- | --- |
+| 1 | Visit $a$: $dec[a] = 1$ | $a$ |
+| 2 | $b$ is the first white successor of $a$: $dec[b] = 2$ | $a, b$ |
+| 3 | Visit $c$: $dec[c] = 3$ | $a, b, c$ |
+| | $c \to a$: $a$ is grey, a back arc | $a, b, c$ |
+| 4 | Visit $e$: $dec[e] = 4$ | $a, b, c, e$ |
+| 5 | Visit $f$: $dec[f] = 5$ | $a, b, c, e, f$ |
+| 6 | Visit $d$: $dec[d] = 6$ | $a, b, c, e, f, d$ |
+| | $d \to e$: $e$ is grey, a back arc | $a, b, c, e, f, d$ |
+| 7 | $d$ has nothing left: $fin[d] = 7$ | $a, b, c, e, f$ |
+| 8 | $fin[f] = 8$ | $a, b, c, e$ |
+| 9 | $fin[e] = 9$ | $a, b, c$ |
+| 10 | $fin[c] = 10$ | $a, b$ |
+| | $b \to d$: $d$ is black, a forward arc | $a, b$ |
+| 11 | $fin[b] = 11$ | $a$ |
+| 12 | $fin[a] = 12$ | $\emptyset$ |
+
+The course then sums it up in one table, with the colour at the end (N stands for black on the slide).
+
+| Vertex | $a$ | $b$ | $c$ | $d$ | $e$ | $f$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $\pi$ | nil | $a$ | $b$ | $f$ | $c$ | $e$ |
+| $dec$ | 1 | 2 | 3 | 6 | 4 | 5 |
+| $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
+| colour | N | N | N | N | N | N |
+
+What to write in a basic DFS answer:
+
+1. The order of the visit, with the call stack, as in the first table.
+2. The summary table: $\pi$, $dec$, $fin$ for every vertex. The clock ends at $2n$ (here 12).
+3. The DFS tree: the arcs $\pi[x] \to x$.
+4. If asked: each back arc found, and the circuit it closes.
+
+Detecting circuits is part of the course's DFS chapter. Topological order and Kosaraju (below) come from the same slides, but they go beyond a basic question.
+
+<details><summary>Check yourself: when t = 6, which vertices are grey?</summary>
+
+The ones in the call stack: $a, b, c, e, f, d$. A vertex is grey from its $dec$ to its $fin$, which is exactly while it sits in the stack.
+
+</details>
+
 ### Application 1: detecting a circuit
 
 A directed graph has a circuit $\iff$ a DFS meets a **back arc**: an arc $(x, y)$ with $y$ grey. Here $c \to a$ gives the circuit $a \to b \to c \to a$. For an undirected graph, a cycle exists as soon as you meet a grey neighbour that is not the father $\pi[x]$.
@@ -353,7 +401,7 @@ a (12), c (11), b (7).
 1. Write the neighbour lists, in the order the question uses (often alphabetical).
 2. Table with three columns: vertex taken from the queue, vertices discovered with their $d$, queue after.
 3. Discover only white vertices. Note the father of each new vertex.
-4. Answer with $d$ and $\pi$ for every vertex, and a path read back from the fathers if asked.
+4. Answer with the course's summary table: one column per vertex, rows $d$ and $\pi$. Add a path read back from the fathers if asked.
 
 ### Exam recipe: DFS, circuit and topological order
 

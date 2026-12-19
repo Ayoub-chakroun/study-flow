@@ -577,3 +577,16 @@ A: $y_3 = 0$, then $y_1 + y_2 = 15$ and $3y_1 + y_2 = 25$, so $y = (5, 10, 0)$ a
    The primal values are read under the slacks, as minus $C_j - Z_j$: $x_1 = 40$, $x_2 = 15$, $x_3 = 0$. Check: $Z = 80 + 75 = 155 = W$. Rows (2) and (4) are tight ($15$ and $80 + 15 = 95$), which fits $y_2, y_4 > 0$.
 
    </details>
+
+6. Exam style, simplex then dual (course example of part 2). $\max Z = 300x_1 + 500x_2$ with $x_1 \le 4$ (1), $2x_2 \le 12$ (2), $3x_1 + 2x_2 \le 18$ (3) and $x_1, x_2 \ge 0$. The slacks are $x_3, x_4, x_5$. The final simplex table of the course has $Z_j = (300, 500, 0, 150, 100)$ and $C_j - Z_j = (0, 0, 0, -150, -100)$ under $x_1$ to $x_5$, with $x_1 = 2$, $x_2 = 6$, $x_3 = 2$. (1) Write the dual. (2) Read its solution from the table. (3) Check it with complementary slackness and $W = Z$.
+   <details><summary>Solution</summary>
+
+   **1. The dual.** A max with three $\le$ rows gives a min with three variables $y_1, y_2, y_3 \ge 0$. Read the columns of $x_1$ and $x_2$: $\min W = 4y_1 + 12y_2 + 18y_3$ with $y_1 + 3y_3 \ge 300$, $2y_2 + 2y_3 \ge 500$ and $y_1, y_2, y_3 \ge 0$.
+
+   **2. From the table.** $y_i$ is the $Z_j$ under the slack of row $i$, so minus its $C_j - Z_j$. Under $x_3, x_4, x_5$: $y_1 = 0$, $y_2 = 150$, $y_3 = 100$.
+
+   **3. Check.** Row (1) gives $x_1 = 2 < 4$, slack 2, so $y_1 = 0$ is forced. Rows (2) and (3) are tight ($12$ and $6 + 12 = 18$). Both $x_j > 0$, so both dual rows are equalities: $0 + 3 \times 100 = 300$ and $2 \times 150 + 2 \times 100 = 500$. And $W = 0 + 1800 + 1800 = 3600 = Z$.
+
+   Meaning: one more unit of resource (2) would add 150 to $Z$, one more of resource (3) would add 100, and resource (1) is worth 0 because 2 units of it are left over.
+
+   </details>

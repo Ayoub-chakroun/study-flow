@@ -6,6 +6,8 @@ lang: fr
 
 ## Learn
 
+**Pas à l'examen de janvier 2027.** La liste annoncée en classe le 19 décembre ne contient pas les arbres ni Kruskal. Garde cette leçon pour plus tard, ou laisse-la de côté jusqu'après l'examen.
+
 Tu dois relier tous les sites d'un réseau, et chaque liaison possible a un coût. La solution la moins chère ne contient jamais de cycle, donc c'est un arbre. Cette leçon définit les arbres, puis trouve l'arbre couvrant le moins cher avec deux algorithmes, Kruskal et Prim.
 
 Le plan du cours place ce sujet en partie II, chapitre 2 (« arbres, Kruskal »). Les diapos de ce chapitre ne faisaient pas partie des fichiers du cours utilisés pour l'appli. La leçon suit donc les versions classiques des deux algorithmes : vérifie les détails avec tes notes de cours.
@@ -155,6 +157,8 @@ Quand C entre dans l'arbre, B y est déjà. B-C a alors ses deux extrémités da
 Kruskal ajoute les arêtes les moins chères qui ne ferment pas de cycle, et Prim fait grandir un seul arbre par son arête sortante la moins chère, jusqu'à ce que $n - 1$ arêtes relient les $n$ sommets.
 
 ## Learn (beginner)
+
+**Pas à l'examen de janvier 2027.** La liste annoncée en classe le 19 décembre ne contient pas les arbres ni Kruskal. Garde cette leçon pour plus tard, ou laisse-la de côté jusqu'après l'examen.
 
 ### Ce que tu sauras faire
 

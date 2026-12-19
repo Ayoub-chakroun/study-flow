@@ -655,6 +655,13 @@ button.pill-link { font: inherit; font-weight: 600; font-size: 0.92rem; color: v
 .job-part li { margin: 4px 0; }
 
 .subject-head .lede { margin: 12px 0 14px; }
+/* The teacher's exam scope, at the top of a course */
+.exam-scope { --part: var(--spine-language); margin: 18px 0 8px; padding: 14px 18px 16px; border: 1px solid color-mix(in srgb, var(--part) 30%, var(--rule)); border-left: 5px solid var(--part); border-radius: 6px 14px 14px 6px; background: color-mix(in srgb, var(--part) 6%, var(--surface)); max-width: 70ch; }
+.exam-scope-title { font-size: 1.1rem; margin: 0 0 2px; }
+.exam-scope-when { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+.exam-scope ul { margin: 0; padding-left: 1.2rem; }
+.exam-scope li { margin: 4px 0; }
+.exam-scope-note { margin: 10px 0 0; font-size: 0.92rem; color: var(--muted); }
 
 .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 8px; flex-wrap: nowrap; }
 .tabs .chip { white-space: nowrap; flex: none; padding: 6px 12px; font-size: 0.9rem; }
