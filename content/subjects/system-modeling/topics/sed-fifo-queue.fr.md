@@ -12,10 +12,37 @@ Une **simulation à événements discrets** (SED) suit un système à travers un
 
 L'horloge **saute** donc d'un événement au suivant. Trois événements demandent trois visites. Une horloge qui avancerait minute par minute ferait beaucoup plus de visites pour le même résultat.
 
+### Trois niveaux de description
+
+L'étape « modèle » de l'étude se fait en trois niveaux, de plus en plus précis.
+
+1. **Modèle conceptuel** : décrire le guichet avec des mots simples. « Des étudiants arrivent pour demander de l'aide. Un agent les reçoit un par un. Lorsqu'il est occupé, les autres attendent. Ils sont servis dans leur ordre d'arrivée. » Cette phrase contient déjà des choix de modélisation : un seul agent, une file commune, aucun étudiant ne quitte la file. Ce sont nos **hypothèses** ; le guichet réel peut être plus compliqué.
+2. **Spécification** : transformer la description en règles assez précises pour dérouler le modèle sans improviser.
+
+| Situation | Règle à appliquer |
+| --- | --- |
+| Un étudiant arrive et l'agent est **libre** | commencer son service immédiatement et programmer sa fin |
+| Un étudiant arrive et l'agent est **occupé** | l'ajouter à la fin de la file FIFO |
+| Un service se termine, la file **contient** des étudiants | l'étudiant servi part ; le premier de la file commence |
+| Un service se termine, la file est **vide** | l'étudiant servi part ; l'agent devient libre |
+
+On précise aussi les calculs : date de fin = date de début + durée du service.
+
+3. **Programme** : choisir des structures de données et écrire le code. Par exemple, une variable `agent_libre` pour la disponibilité de l'agent, une liste `file_attente` dans l'ordre FIFO, un **échéancier** pour les événements programmés, et un tableau de résultats avec les dates d'arrivée, de début et de départ.
+
+Le modèle conceptuel explique, la spécification précise, le programme exécute. Une même spécification peut être programmée en Python, en Java ou dans un autre langage.
+
 ### Événements et activités
 
 - Un **événement** se produit à un instant et change l'état : une arrivée, une fin de service.
 - Une **activité** dure. Elle commence par un événement et se termine par un autre : un service va du « début de service » à la « fin de service ».
+- Une **condition** décrit une situation qui permet ou bloque un début : « agent libre et file vide ».
+
+| Notion | Exemple | Ce qu'elle décrit |
+| --- | --- | --- |
+| Événement | fin du service à 5 | une occurrence à un instant |
+| Activité | service de 1 à 5 | une opération qui dure (4 min) |
+| Condition | agent libre et file vide | une situation qui permet ou bloque un début |
 
 ### La file contre l'échéancier
 
@@ -25,6 +52,36 @@ L'horloge **saute** donc d'un événement au suivant. Trois événements demande
 Un client peut être dans l'échéancier sans être dans la file. Une fin de service n'est programmée que lorsque ce service **commence**, car fin = début + durée.
 
 La boucle est toujours la même : prendre l'événement le plus proche dans l'échéancier, avancer l'horloge à sa date, appliquer sa règle, puis ajouter les nouveaux événements programmés.
+
+### L'état : file, agents occupés, clients présents
+
+Juste après l'arrivée de C à t = 4 (exemple fil rouge ci-dessous), A est servi, B puis C attendent. Trois nombres décrivent cet état :
+
+- **Q** = nombre de clients dans la file = 2 ;
+- **B(t)** = nombre d'agents occupés = 1 ;
+- **N** = clients présents = Q + B(t) = 3.
+
+B(t) désigne l'occupation de l'agent ; le client nommé B est une personne de l'exemple. « Personne n'attend » ne veut pas dire « personne n'est présent » : la file peut être vide alors que le dernier client est encore en service.
+
+L'échéancier appartient au simulateur. Il contient les événements déjà programmés mais pas encore exécutés. C'est une liste, pas un oracle : il ne contient pas tout le futur. Ses dates ont trois origines :
+
+| Origine de la date | Exemple |
+| --- | --- |
+| Observation rejouée | le relevé donne une arrivée à 3 min |
+| Tirage à partir du modèle | à 10 min, délai tiré de 2,4 min : arrivée à 12,4 min |
+| Calcul selon une règle | début à 1, durée 4 : fin programmée à 5 |
+
+Le cœur du moteur tient en cinq étapes répétées :
+
+| Étape | Ce que fait le programme |
+| --- | --- |
+| 1. Lire l'agenda | prendre l'événement le plus proche dans l'échéancier |
+| 2. Mesurer | le temps écoulé depuis le dernier événement, et qui attendait pendant ce temps |
+| 3. Avancer l'horloge | à la date de cet événement |
+| 4. Appliquer la règle | modifier la file et l'agent, ajouter les nouveaux événements |
+| 5. Recommencer | jusqu'à ce qu'il n'y ait plus rien à faire |
+
+Le moteur saute de date en date, mais le temps sauté compte quand même dans les mesures.
 
 ### L'exemple fil rouge : A, B, C
 
@@ -239,6 +296,8 @@ Non. Rien ne se passe à 6, donc l'horloge saute directement de 5 à 7.
 - Un **événement** a lieu à un instant et change l'état : une arrivée, une fin de service.
 - Une **activité** dure un certain temps. Elle commence par un événement et finit par un autre : un service va de son début à sa fin.
 
+Une **condition** est une situation qui dure entre deux événements et qui permet ou bloque un début, comme « agent libre et file vide ».
+
 <details><summary>Essaie : « le service de A dure 4 min » et « le service de A finit à 5 ». Lequel est l'événement ?</summary>
 
 « Finit à 5 » est l'événement, un instant. « Dure 4 min » décrit l'activité.
@@ -253,6 +312,8 @@ Non. Rien ne se passe à 6, donc l'horloge saute directement de 5 à 7.
 | **Échéancier** | Que va-t-il se passer ? | Les événements futurs avec leurs dates |
 
 L'échéancier est un agenda du futur. Une fin de service n'y est écrite que quand ce service **commence**, parce que fin = début + service.
+
+L'état à un instant tient en trois nombres : **Q** (clients dans la file), **B(t)** (agents occupés) et **N = Q + B(t)** (clients présents). À t = 4 dans l'exemple A, B, C : Q = 2, B(t) = 1, N = 3.
 
 <details><summary>Essaie : à t = 0, ARR(B, 1) est dans l'échéancier. B est-il dans la file ?</summary>
 
@@ -409,6 +470,21 @@ A: Oui, s'ils utilisent des populations différentes (clients partis avant 6 con
 
 Q: Que doit faire un simulateur de la fin prévue d'une pièce quand la machine tombe en panne ?
 A: La retirer ou l'invalider, puis programmer une nouvelle fin après la réparation.
+
+Q: Les trois niveaux de description d'un modèle ?
+A: Modèle conceptuel (mots simples), spécification (règles exactes), programme (structures de données et code).
+
+Q: Que contient la spécification d'un guichet FIFO ?
+A: Les quatre règles : arrivée avec agent libre, arrivée avec agent occupé, fin avec file non vide, fin avec file vide ; et fin = début + durée.
+
+Q: Q, B(t) et N à t = 4 dans l'exemple A(1,4), B(3,2), C(4,3) ?
+A: Q = 2 (B et C attendent), B(t) = 1 (agent occupé), N = Q + B(t) = 3.
+
+Q: Événement, activité, condition ?
+A: Un événement a lieu à un instant, une activité dure, une condition est une situation qui permet ou bloque un début (agent libre et file vide).
+
+Q: Trois origines des dates de l'échéancier ?
+A: Une observation rejouée, un tirage à partir du modèle, un calcul selon une règle (fin = début + durée).
 
 ## Quiz
 
