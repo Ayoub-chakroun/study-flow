@@ -138,6 +138,7 @@ String[] noms = {"lundi", "mardi"};
 - Les indices vont de 0 à `t.length - 1`. `length` est un champ, donc sans parenthèses : `t.length`, pas `t.length()`.
 - `new` remplit le tableau de valeurs par défaut : `0` pour les nombres, `false` pour `boolean`, et `null` pour les objets comme `String`.
 - `int tab[10];` ne compile pas. La taille se met après `new`, jamais dans la déclaration.
+- Les crochets peuvent suivre le type ou le nom : `int[] t` et `int t[]` sont identiques. Les diapos ajoutent un piège : `int[] x, y[];` déclare `x` comme `int[]` et `y` comme `int[][]`. Avec `x = new int[5]; y = new int[3][2];`, les longueurs valent 5, 3 et 2 pour `y[0]`.
 - Lire hors des limites arrête le programme avec une `ArrayIndexOutOfBoundsException`.
 
 Pour visiter chaque élément, utilise un compteur, ou la boucle **for-each** quand l'indice ne sert pas :
@@ -701,6 +702,9 @@ A: `for (int v : t) { ... }`
 
 Q: Un `switch` peut-il tester un `String` ?
 A: Oui, depuis Java 7. Il ne peut pas tester un `long` ni un `boolean`.
+
+Q: Quels types ont `x` et `y` après `int[] x, y[];` ?
+A: `x` est un `int[]` et `y` un `int[][]`.
 
 ## Quiz
 

@@ -195,6 +195,17 @@ En plus de `javac` et `java`, la JDK fournit `jdb` (un débogueur), `javap` (mon
 
 </details>
 
+### D'où vient Java
+
+Les diapos ajoutent un peu d'histoire, qui peut tomber en question de cours :
+
+- Sun Microsystems a créé Java au début des années 1990, sous la direction de James Gosling, comme un petit langage portable pour les appareils électroniques. Son premier nom, Oak, était déjà pris.
+- Java est rendu public en 1995, et Netscape l'exécute dans son navigateur web.
+- Java 5 (2004) apporte les génériques, `enum`, la boucle for-each et l'autoboxing.
+- Depuis Java 9, une nouvelle version sort tous les six mois. Seules les versions **LTS** (Long Term Support), comme 11, 17 et 21, sont maintenues pendant des années.
+
+La JVM elle-même fait trois tâches, qui correspondent à la figure plus haut : le **chargeur de classes** (class loader) charge le bytecode, le **vérificateur de bytecode** le contrôle, et l'**interpréteur** l'exécute.
+
 ### Lire la ligne de commande
 
 Les mots tapés après le nom de la classe arrivent dans `args`. Avec `java Hello Ali Sana`, `args[0]` vaut `"Ali"`, `args[1]` vaut `"Sana"` et `args.length` vaut 2.
@@ -664,6 +675,9 @@ A: `args.length`.
 
 Q: Principal défaut de l'approche procédurale ?
 A: Un changement dans la structure des données oblige à modifier chaque procédure qui l'utilise.
+
+Q: Que veut dire LTS pour une version de Java, et lesquelles le sont ?
+A: Long Term Support : maintenue pendant des années. Par exemple 11, 17 et 21.
 
 ## Quiz
 

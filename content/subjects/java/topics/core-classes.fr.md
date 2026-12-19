@@ -148,6 +148,27 @@ Par rapport à un tableau : la taille est `size()`, pas `length` ; on lit avec `
 
 `ArrayList` et `Vector` sont rapides pour lire par indice. `LinkedList` est plus lente pour cela, mais meilleure pour ajouter au début ou retirer au milieu.
 
+`Vector` garde aussi des noms de méthodes plus anciens, ceux des diapos du chapitre 6 de l'an dernier (les diapos 2026 du chapitre 6 ne sont pas encore publiées). La même liste, exécutée pour de vrai :
+
+```java
+Vector<String> v = new Vector<>();
+v.addElement("1");
+v.addElement("2");
+v.addElement("3");
+v.insertElementAt("abc", 2);     // insérer à l'indice 2
+System.out.println(v);           // [1, 2, abc, 3]
+v.setElementAt("isimm", 2);      // remplacer l'indice 2
+System.out.println(v);           // [1, 2, isimm, 3]
+v.elementAt(1);                  // "2", comme get(1)
+
+Enumeration<String> e = v.elements();
+while (e.hasMoreElements()) {
+    System.out.print(e.nextElement() + " ");   // 1 2 isimm 3
+}
+```
+
+`Enumeration` est l'ancienne forme d'`Iterator` : `hasMoreElements()` joue le rôle de `hasNext()`, et `nextElement()` celui de `next()`. Les deux listes ont aussi `lastIndexOf(x)`, la dernière position de `x`, à côté de `indexOf(x)`, la première.
+
 ### Parcourir une collection
 
 La boucle for-each marche sur toutes les collections :
@@ -190,7 +211,7 @@ notes.add(12);               // l'int 12 devient un Integer
 int n = notes.get(0) + 1;    // et redevient un int : n vaut 13
 ```
 
-Les enveloppes contiennent aussi des méthodes static et des constantes utiles : `Integer.parseInt("12")` donne l'`int` 12, `Double.parseDouble("2.5")` donne 2.5, et `Integer.MAX_VALUE` vaut 2147483647.
+Les enveloppes contiennent aussi des méthodes static et des constantes utiles : `Integer.parseInt("12")` donne l'`int` 12, `Double.parseDouble("2.5")` donne 2.5, et `Integer.MAX_VALUE` vaut 2147483647. `Integer.MIN_VALUE`, le plus petit `int`, vaut -2147483648.
 
 Un piège : sur une `ArrayList<Integer>`, `remove(1)` retire l'élément à l'**indice** 1, car `remove(int)` prend un indice. Pour retirer la **valeur** 1, écris `remove(Integer.valueOf(1))`.
 
@@ -1040,6 +1061,9 @@ A: Indice. Pour retirer la valeur 1, écris `remove(Integer.valueOf(1))`.
 
 Q: Pourquoi utiliser `StringBuilder` pour construire un texte dans une boucle ?
 A: Chaque `+=` sur une `String` crée une nouvelle chaîne. Un `StringBuilder` modifie un seul objet sur place.
+
+Q: Sur un `Vector`, qu'est-ce qui remplace `hasNext()` et `next()` avec une `Enumeration` ?
+A: `hasMoreElements()` et `nextElement()`, sur l'`Enumeration` donnée par `v.elements()`.
 
 ## Quiz
 

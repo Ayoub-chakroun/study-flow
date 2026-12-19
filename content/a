@@ -1,0 +1,50 @@
+access-static-this.fr.md	10: error: non-static variable x cannot be referenced from a static context
+access-static-this.fr.md	15: error: unnamed classes are a preview feature and are disabled by default. | 17: error: class, interface, enum, or record expected
+access-static-this.fr.md	4: error: package pckg1 does not exist
+access-static-this.fr.md	4: error: package pckg1 does not exist
+access-static-this.fr.md	8: error: non-static variable n cannot be referenced from a static context | 9: error: non-static method increment() cannot be referenced from a static context
+access-static-this.fr.md	9: error: non-static variable x cannot be referenced from a static context
+access-static-this.md	10: error: non-static variable x cannot be referenced from a static context
+access-static-this.md	15: error: unnamed classes are a preview feature and are disabled by default. | 17: error: class, interface, enum, or record expected
+access-static-this.md	4: error: package pckg1 does not exist
+access-static-this.md	4: error: package pckg1 does not exist
+access-static-this.md	8: error: non-static variable n cannot be referenced from a static context | 9: error: non-static method increment() cannot be referenced from a static context
+access-static-this.md	9: error: non-static variable x cannot be referenced from a static context
+classes-and-objects.fr.md	10: error: unnamed classes are a preview feature and are disabled by default.
+classes-and-objects.fr.md	23: error: unnamed classes are a preview feature and are disabled by default.
+classes-and-objects.fr.md	9: error: unnamed classes are a preview feature and are disabled by default.
+classes-and-objects.md	10: error: unnamed classes are a preview feature and are disabled by default.
+classes-and-objects.md	23: error: unnamed classes are a preview feature and are disabled by default.
+classes-and-objects.md	9: error: unnamed classes are a preview feature and are disabled by default.
+exams/java/2025-ds.md	14: error: constructor Shape in class Shape cannot be applied to given types;
+exams/java/2026-principale.md	11: error: cannot find symbol | 19: error: cannot find symbol
+exceptions.fr.md	8: error: unnamed classes are a preview feature and are disabled by default.
+exceptions.md	8: error: unnamed classes are a preview feature and are disabled by default.
+inheritance-polymorphism.fr.md	10: error: constructor Shape in class Shape cannot be applied to given types;
+inheritance-polymorphism.fr.md	11: error: class, interface, enum, or record expected
+inheritance-polymorphism.fr.md	11: error: class, interface, enum, or record expected
+inheritance-polymorphism.fr.md	26: error: duplicate class: Circle | 6: error: cannot find symbol
+inheritance-polymorphism.fr.md	28: error: duplicate class: CompteurControle
+inheritance-polymorphism.fr.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.fr.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.fr.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.fr.md	7: error: cannot find symbol | 10: error: cannot find symbol
+inheritance-polymorphism.fr.md	7: error: cannot find symbol | 9: error: cannot find symbol
+inheritance-polymorphism.fr.md	7: error: illegal start of type
+inheritance-polymorphism.fr.md	8: error: unnamed classes are a preview feature and are disabled by default. | 9: error: class, interface, enum, or record expected
+inheritance-polymorphism.fr.md	8: error: unnamed classes are a preview feature and are disabled by default. | 9: error: class, interface, enum, or record expected
+inheritance-polymorphism.fr.md	9: error: constructor A in class A cannot be applied to given types;
+inheritance-polymorphism.md	10: error: constructor Shape in class Shape cannot be applied to given types;
+inheritance-polymorphism.md	11: error: class, interface, enum, or record expected
+inheritance-polymorphism.md	11: error: class, interface, enum, or record expected
+inheritance-polymorphism.md	26: error: duplicate class: Circle | 6: error: cannot find symbol
+inheritance-polymorphism.md	28: error: duplicate class: ControlledCounter
+inheritance-polymorphism.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.md	6: error: cannot find symbol | 7: error: cannot find symbol
+inheritance-polymorphism.md	7: error: cannot find symbol | 10: error: cannot find symbol
+inheritance-polymorphism.md	7: error: cannot find symbol | 9: error: cannot find symbol
+inheritance-polymorphism.md	7: error: illegal start of type
+inheritance-polymorphism.md	8: error: unnamed classes are a preview feature and are disabled by default. | 9: error: class, interface, enum, or record expected
+inheritance-polymorphism.md	8: error: unnamed classes are a preview feature and are disabled by default. | 9: error: class, interface, enum, or record expected
+inheritance-polymorphism.md	9: error: constructor A in class A cannot be applied to given types;

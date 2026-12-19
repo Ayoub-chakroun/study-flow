@@ -36,6 +36,16 @@ public class Personne {
 }
 ```
 
+Les diapos donnent aussi aux deux classes une méthode `affiche()`. `Personne.affiche()` affiche le nom, puis demande à sa `Date` de s'afficher avec `naissance.affiche()`. Son `main` crée `new Personne("TOUNSI", "Mohamed", 12, 5, 1960)` et appelle `affiche()`, ce qui affiche :
+
+```
+Identité Personne : 
+TOUNSI Mohamed
+12/5/1960
+```
+
+La personne n'affiche pas elle-même les attributs de la date. Elle envoie un message à l'objet qu'elle contient : c'est toute l'idée de la composition.
+
 ### L'héritage avec extends
 
 La sous-classe nomme sa superclasse avec `extends` :
@@ -141,7 +151,7 @@ public class CompteurControle extends Compteur {
 }
 ```
 
-Avec `maxval = 2`, trois appels à `inc()` laissent la valeur à 2. `dec()` est hérité sans changement.
+Avec `maxval = 2`, trois appels à `inc()` laissent la valeur à 2. `dec()` est hérité sans changement. Le test du cours, `TestCompteurControle`, crée un compteur de maximum 6, appelle deux fois `inc()` et deux fois `dec()`, et affiche `valeur : 2`, puis `valeur : 0`.
 
 Les règles de la redéfinition :
 
@@ -158,6 +168,60 @@ Ne confonds pas ces deux mots proches :
 | Choisie | à l'exécution, selon le type réel de l'objet | à la compilation, selon les arguments |
 
 **Les attributs masqués.** Une sous-classe peut aussi déclarer un attribut du même nom qu'un attribut de sa superclasse. Celui de la superclasse est alors masqué, et `super.x` l'atteint. `super.super.x` est une erreur de syntaxe : `super` ne remonte que d'un niveau. Le cast `((A) this).x` atteint un attribut plus haut. Un cast ne change jamais la méthode exécutée : `((B) this).m()` exécute toujours le `m()` de l'objet. Les attributs suivent le type déclaré ; les méthodes suivent le type réel.
+
+<details><summary>Vérifie-toi (exemple du cours, diapo 16, fourni l'an dernier sous le nom <code>HeritageEtMasquage.java</code>) : qu'affiche <code>main</code> ?</summary>
+
+```java
+class A {
+    int x = 5;
+    void m() { System.out.println("méthode m() de A"); }
+}
+
+class B extends A {
+    int x = 10;
+    void m() { System.out.println("méthode m() de B"); }
+}
+
+class C extends B {
+    int x = 15, a;
+    final void m() { System.out.println("méthode m() de C"); }
+
+    void test() {
+        System.out.println("------test--------");
+        a = super.x;        // 10, le x de B
+        a = ((B) this).x;   // 10, le x de B
+        a = ((A) this).x;   // 5, le x de A
+        super.m();          // le m() de B
+        ((B) this).m();     // le m() de C, pas celui de B
+    }
+}
+
+public class HeritageEtMasquage {
+    public static void main(String[] args) {
+        B b = new B();
+        C c = new C();
+        ((A) b).m();
+        ((A) c).m();
+        ((B) c).m();
+        c.test();
+    }
+}
+```
+
+L'exécution réelle affiche :
+
+```
+méthode m() de B
+méthode m() de C
+méthode m() de C
+------test--------
+méthode m() de B
+méthode m() de C
+```
+
+Les trois casts de `main` ne changent que le type déclaré, donc chaque objet exécute toujours son propre `m()`. Dans `test()`, `super.m()` est le seul appel qui atteint la version du parent. Les lignes sur les attributs n'affichent rien, mais elles montrent l'autre règle : `a` reçoit 10, 10, puis 5, car un cast change bien l'attribut lu.
+
+</details>
 
 ### Le polymorphisme : type déclaré et type réel
 
@@ -210,6 +274,29 @@ Un cast peut échouer de deux façons différentes :
 
 - **Erreur de compilation** : les deux classes n'ont aucun lien. `(C) b`, quand `B` et `C` ne sont pas sur une même ligne d'héritage, ne peut jamais marcher.
 - **Erreur d'exécution** : les classes sont liées, donc le compilateur accepte, mais l'objet réel n'est pas de ce type. `B x = (B) new A();` lève une `ClassCastException`.
+
+Le fichier `ExemplesDeCours/ch4/ExemplePoint3D.java` du dépôt du cours montre le cas à l'exécution. `Point3D extends Point2D`, et `main` fait ceci :
+
+```java
+Point2D m = new Point2D(1, 2);
+Point3D p = (Point3D) m;    // compile : Point3D est une sous-classe de Point2D
+p.getR();
+```
+
+Ça compile, puis l'exécution réelle s'arrête sur le cast :
+
+```
+Exception in thread "main" java.lang.ClassCastException: class Point2D cannot be cast to class Point3D (Point2D and Point3D are in unnamed module of loader 'app')
+	at ExemplePoint3D.main(ExemplePoint3D.java:6)
+```
+
+L'objet construit par `new` est un simple `Point2D`. Il n'a pas de `z`, donc aucun cast ne peut en faire un `Point3D`. Les diapos disent la même chose avec `Point` et sa sous-classe `Polar`, qui ajoute `getR()` :
+
+| Code | Résultat |
+| --- | --- |
+| `Point m = new Polar(3, 4); m.getR();` | erreur de compilation : le type déclaré `Point` n'a pas de `getR()` |
+| `Point m = new Point(3, 4); Polar p = (Polar) m;` | compile, puis `ClassCastException` à l'exécution |
+| `Point m = new Polar(3, 4); Polar p = (Polar) m; p.getR();` | OK : l'objet est vraiment un `Polar` |
 
 `instanceof` demande si un objet est une instance d'une classe ou d'une de ses sous-classes. Teste avant de descendre :
 
@@ -285,6 +372,16 @@ Les règles à connaître :
 - Une classe hérite d'**une** classe mais peut implémenter **plusieurs** interfaces : `class Canard extends Animal implements Volant, Nageant`.
 - Une interface peut hériter de **plusieurs** interfaces : `interface Z extends X, Y`.
 - On ne peut pas créer un objet d'une interface, mais on peut déclarer une variable de type interface : `Drawable d = new Circle(2);`.
+
+**La même méthode dans deux interfaces.** Le cours se demande ce qui se passe quand `class Z implements X, Y` et que les deux interfaces déclarent une méthode `f`. Il y a trois cas, tous vérifiés avec le compilateur :
+
+| Dans `X` | Dans `Y` | Ce que `Z` doit faire |
+| --- | --- | --- |
+| `int f(int i);` | `int f(int i);` | écrire **un seul** `f`, qui sert aux deux |
+| `void f(char c);` | `int f(int i);` | écrire **deux** `f`, un par liste de paramètres (surcharge) |
+| `void f(int i);` | `int f(int i);` | impossible : mêmes paramètres, types de retour différents, donc `Z` ne compile pas |
+
+Dans le troisième cas, le compilateur dit `f(int) in Z cannot implement f(int) in Y`. Une même méthode ne peut pas renvoyer à la fois `void` et `int`.
 
 Les interfaces ont évolué avec les versions de Java :
 
@@ -819,23 +916,23 @@ class Chien extends Animal {
 Pour **réutiliser** la version du parent dans la nouvelle, écris `super.methode()`. Le compteur du cours qui ne dépasse jamais un maximum :
 
 ```java
-public class ControlledCounter extends Counter {
-    private int max;
+public class CompteurControle extends Compteur {
+    private int maxval;
 
-    public ControlledCounter(int max) {
-        this.max = max;
+    public CompteurControle(int maxval) {
+        this.maxval = maxval;
     }
 
     @Override
     public void inc() {
-        if (get() < max) {
-            super.inc();      // the parent's inc() adds 1
+        if (vaut() < maxval) {
+            super.inc();      // le inc() du parent ajoute 1
         }
     }
 }
 ```
 
-Avec `max = 2`, trois appels à `inc()` laissent la valeur à **2**. Le troisième appel est refusé.
+Avec `maxval = 2`, trois appels à `inc()` laissent la valeur à **2**. Le troisième appel est refusé.
 
 Règles :
 
@@ -1532,6 +1629,21 @@ A: Les deux rectangles bougent, car ils partagent un seul objet `Point`. Crée u
 Q: Un `Cercle` a un centre `Point`. Est-ce `extends Point` ou un attribut ?
 A: Un attribut. Un cercle a un centre ; ce n'est pas un point.
 
+Q: `Point2D m = new Point2D(1, 2); Point3D p = (Point3D) m;` avec `Point3D extends Point2D`. Erreur de compilation ou erreur à l'exécution ?
+A: Ça compile, car les classes sont liées. À l'exécution, `ClassCastException` : l'objet est un simple `Point2D`.
+
+Q: L'interface `X` a `void f(int i);` et `Y` a `int f(int i);`. Une classe peut-elle implémenter les deux ?
+A: Non. Mêmes paramètres avec des types de retour différents : une seule méthode ne peut pas convenir, donc la classe ne compile pas.
+
+Q: `X` a `void f(char c);` et `Y` a `int f(int i);`. Combien de `f` écrit `class Z implements X, Y` ?
+A: Deux, un par liste de paramètres. Ce sont des surcharges.
+
+Q: `Vehicule v` contient une voiture électrique. Pourquoi `v.recharger()` ne compile pas ?
+A: Le compilateur regarde le type déclaré, `Vehicule`, qui n'a pas de `recharger()`. Teste avec `instanceof`, puis fais un cast.
+
+Q: Une sous-classe déclare un attribut `solde` que son parent a déjà. Quel `solde` utilisent les méthodes du parent ?
+A: Celui du parent. Le nouvel attribut ne le masque que dans la sous-classe, où `super.solde` atteint encore celui du parent.
+
 ## Quiz
 
 ### `Ellipse e = new Circle(2.0);` puis `e.getRadius();` alors que seule Circle a getRadius(). Résultat ?
@@ -1747,5 +1859,628 @@ A: Un attribut. Un cercle a un centre ; ce n'est pas un point.
    <details><summary>Solution</summary>
 
    `marche`. Quand une classe mère écrit la méthode, sa version passe avant la méthode default d'une interface.
+
+   </details>
+
+8. TP 6, exercice 3 : écris `Compte` (un `numero` et un `solde`, avec `deposer`, `retirer` et `afficher`), `CompteEpargne` (un `tauxInteret` et `calculerInteret()`) et `CompteCourant` (un `decouvertAutorise`, le montant qu'un client peut retirer au-delà du solde). Range un compte de chaque sorte dans un `Compte[]`, affiche-les, retire 500 de chacun, puis utilise `instanceof` pour calculer les intérêts des comptes épargne.
+
+   <details><summary>Solution</summary>
+
+   Un seul fichier, `TestComptes.java`, comme dans les exemples du cours : seule la classe de test est `public`.
+
+   ```java
+   class Compte {
+       private String numero;
+       protected double solde;
+
+       public Compte(String numero, double solde) {
+           this.numero = numero;
+           this.solde = solde;
+       }
+
+       public void deposer(double montant) {
+           solde += montant;
+       }
+
+       public void retirer(double montant) {
+           if (montant > solde) {
+               System.out.println("Retrait refusé sur " + numero);
+           } else {
+               solde -= montant;
+           }
+       }
+
+       public String getNumero() { return numero; }
+
+       public void afficher() {
+           System.out.println("Compte " + numero + ", solde : " + solde);
+       }
+   }
+
+   class CompteEpargne extends Compte {
+       private double tauxInteret;
+
+       public CompteEpargne(String numero, double solde, double tauxInteret) {
+           super(numero, solde);
+           this.tauxInteret = tauxInteret;
+       }
+
+       public double calculerInteret() {
+           return solde * tauxInteret;
+       }
+
+       @Override
+       public void afficher() {
+           super.afficher();
+           System.out.println("  épargne, taux : " + tauxInteret);
+       }
+   }
+
+   class CompteCourant extends Compte {
+       private double decouvertAutorise;
+
+       public CompteCourant(String numero, double solde, double decouvertAutorise) {
+           super(numero, solde);
+           this.decouvertAutorise = decouvertAutorise;
+       }
+
+       @Override
+       public void retirer(double montant) {
+           if (montant > solde + decouvertAutorise) {
+               System.out.println("Retrait refusé sur " + getNumero());
+           } else {
+               solde -= montant;
+           }
+       }
+
+       @Override
+       public void afficher() {
+           super.afficher();
+           System.out.println("  courant, découvert autorisé : " + decouvertAutorise);
+       }
+   }
+
+   public class TestComptes {
+       public static void main(String[] args) {
+           Compte[] comptes = {
+               new Compte("C1", 300),
+               new CompteEpargne("E1", 1000, 0.03),
+               new CompteCourant("K1", 200, 400)
+           };
+           for (Compte c : comptes) {
+               c.afficher();
+           }
+           for (Compte c : comptes) {
+               c.retirer(500);
+           }
+           for (Compte c : comptes) {
+               c.afficher();
+               if (c instanceof CompteEpargne) {
+                   CompteEpargne e = (CompteEpargne) c;
+                   System.out.println("  intérêts : " + e.calculerInteret());
+               }
+           }
+       }
+   }
+   ```
+
+   L'exécution réelle affiche :
+
+   ```
+   Compte C1, solde : 300.0
+   Compte E1, solde : 1000.0
+     épargne, taux : 0.03
+   Compte K1, solde : 200.0
+     courant, découvert autorisé : 400.0
+   Retrait refusé sur C1
+   Compte C1, solde : 300.0
+   Compte E1, solde : 500.0
+     épargne, taux : 0.03
+     intérêts : 15.0
+   Compte K1, solde : -300.0
+     courant, découvert autorisé : 400.0
+   ```
+
+   Pas à pas :
+
+   1. `solde` est `protected`, donc les deux sous-classes peuvent le lire et le modifier. Avec `private`, il leur faudrait un getter et un setter.
+   2. `CompteCourant` redéfinit `retirer` avec une limite plus large : `solde + decouvertAutorise`. Le compte K1 passe à -300, ce qui est permis car le découvert vaut 400.
+   3. C1 refuse le retrait : 500 dépasse 300. E1 n'a pas de redéfinition, donc il utilise le `retirer` du parent.
+   4. `calculerInteret()` n'existe que dans `CompteEpargne`. La variable de boucle est un `Compte`, donc l'appel demande `instanceof`, puis un cast.
+
+   **La question en plus du TP.** Si `CompteCourant` déclare son propre `solde`, cet attribut masque celui du parent. Dans `CompteCourant`, `solde` et `this.solde` désignent le nouvel attribut, et `super.solde` ou `((Compte) this).solde` atteignent celui du parent. Avec le nouvel attribut à 7 et celui du parent à 200, ce test a affiché `7.0 200.0 200.0` :
+
+   ```java
+   class CompteCourant extends Compte {
+       private double solde = 7;      // masque le solde de Compte
+       ...
+       void montrer() {
+           System.out.println(solde + " " + super.solde + " " + ((Compte) this).solde);
+       }
+   }
+   ```
+
+   Les méthodes écrites dans `Compte` utilisent toujours l'attribut du parent. Les deux soldes divergent donc : évite de déclarer deux fois le même attribut.
+
+   </details>
+
+9. TP 6, exercice 4 : le diagramme de classes donne `Vehicule` (`immatriculation`, `vitesse`, `demarrer()`, `afficher()`), `Voiture` (`nombrePortes`) et `Moto` (`cylindree`), qui en héritent, et `VoitureElectrique` (`autonomie`, `recharger()`), qui hérite de `Voiture`. Range au moins un véhicule de chaque sorte dans un `Vehicule[]`, puis affiche chacun, appelle `demarrer()`, et appelle `recharger()` seulement sur les voitures électriques. Pourquoi faut-il un cast pour `recharger()` ?
+
+   <details><summary>Solution</summary>
+
+   ```java
+   class Vehicule {
+       private String immatriculation;
+       private int vitesse;
+
+       public Vehicule(String immatriculation, int vitesse) {
+           this.immatriculation = immatriculation;
+           this.vitesse = vitesse;
+       }
+
+       public void demarrer() {
+           System.out.println("Le véhicule démarre");
+       }
+
+       public void afficher() {
+           System.out.println(immatriculation + ", " + vitesse + " km/h");
+       }
+   }
+
+   class Voiture extends Vehicule {
+       private int nombrePortes;
+
+       public Voiture(String immatriculation, int vitesse, int nombrePortes) {
+           super(immatriculation, vitesse);
+           this.nombrePortes = nombrePortes;
+       }
+
+       @Override
+       public void demarrer() {
+           System.out.println("La voiture démarre");
+       }
+
+       @Override
+       public void afficher() {
+           super.afficher();
+           System.out.println("  voiture, " + nombrePortes + " portes");
+       }
+   }
+
+   class Moto extends Vehicule {
+       private int cylindree;
+
+       public Moto(String immatriculation, int vitesse, int cylindree) {
+           super(immatriculation, vitesse);
+           this.cylindree = cylindree;
+       }
+
+       @Override
+       public void demarrer() {
+           System.out.println("La moto démarre");
+       }
+
+       @Override
+       public void afficher() {
+           super.afficher();
+           System.out.println("  moto, " + cylindree + " cm3");
+       }
+   }
+
+   class VoitureElectrique extends Voiture {
+       private int autonomie;
+
+       public VoitureElectrique(String immatriculation, int vitesse, int nombrePortes, int autonomie) {
+           super(immatriculation, vitesse, nombrePortes);
+           this.autonomie = autonomie;
+       }
+
+       @Override
+       public void demarrer() {
+           System.out.println("La voiture électrique démarre sans bruit");
+       }
+
+       @Override
+       public void afficher() {
+           super.afficher();
+           System.out.println("  électrique, autonomie " + autonomie + " km");
+       }
+
+       public void recharger() {
+           System.out.println("Recharge en cours");
+       }
+   }
+
+   public class TestParc {
+       public static void main(String[] args) {
+           Vehicule[] parc = {
+               new Voiture("123 TU 4567", 0, 5),
+               new Moto("88 TU 120", 0, 125),
+               new VoitureElectrique("245 TU 1010", 0, 5, 400)
+           };
+           for (Vehicule v : parc) {
+               v.afficher();
+               v.demarrer();
+               if (v instanceof VoitureElectrique) {
+                   ((VoitureElectrique) v).recharger();
+               }
+           }
+       }
+   }
+   ```
+
+   L'exécution réelle affiche :
+
+   ```
+   123 TU 4567, 0 km/h
+     voiture, 5 portes
+   La voiture démarre
+   88 TU 120, 0 km/h
+     moto, 125 cm3
+   La moto démarre
+   245 TU 1010, 0 km/h
+     voiture, 5 portes
+     électrique, autonomie 400 km
+   La voiture électrique démarre sans bruit
+   Recharge en cours
+   ```
+
+   Chaque `afficher()` appelle d'abord `super.afficher()`, donc une voiture électrique affiche trois lignes : celle du véhicule, celle de la voiture et la sienne.
+
+   **Pourquoi le cast.** Le compilateur ne connaît que le type déclaré, `Vehicule`, et `Vehicule` n'a pas de `recharger()`. Sans le cast, `v.recharger()` s'arrête avec `cannot find symbol ... location: variable v of type Vehicule`. Le test `instanceof` rend le cast sûr : il n'est fait que si l'objet réel est une `VoitureElectrique`.
+
+   </details>
+
+10. TP 7, exercice 3 : écris une classe abstraite `Forme` avec une position `x`, `y`, une méthode concrète `deplacer(dx, dy)` et deux méthodes abstraites `surface()` et `perimetre()`. Écris `Cercle`, `Rectangle` et `Triangle`. Seuls `Cercle` et `Rectangle` implémentent l'interface `Redimensionnable` (`agrandir(double facteur)` et `reduire(double facteur)`). Dans `main`, affiche chaque surface et chaque périmètre, agrandis les formes redimensionnables, puis affiche-les de nouveau.
+
+   <details><summary>Solution</summary>
+
+   ```java
+   interface Redimensionnable {
+       void agrandir(double facteur);
+       void reduire(double facteur);
+   }
+
+   abstract class Forme {
+       protected double x, y;
+
+       public Forme(double x, double y) {
+           this.x = x;
+           this.y = y;
+       }
+
+       public void deplacer(double dx, double dy) {
+           x += dx;
+           y += dy;
+       }
+
+       public abstract double surface();
+       public abstract double perimetre();
+   }
+
+   class Cercle extends Forme implements Redimensionnable {
+       private double rayon;
+
+       public Cercle(double x, double y, double rayon) {
+           super(x, y);
+           this.rayon = rayon;
+       }
+
+       @Override
+       public double surface() { return Math.PI * rayon * rayon; }
+       @Override
+       public double perimetre() { return 2 * Math.PI * rayon; }
+
+       @Override
+       public void agrandir(double facteur) { rayon *= facteur; }
+       @Override
+       public void reduire(double facteur) { rayon /= facteur; }
+
+       @Override
+       public String toString() { return "Cercle de rayon " + rayon; }
+   }
+
+   class Rectangle extends Forme implements Redimensionnable {
+       private double longueur, largeur;
+
+       public Rectangle(double x, double y, double longueur, double largeur) {
+           super(x, y);
+           this.longueur = longueur;
+           this.largeur = largeur;
+       }
+
+       @Override
+       public double surface() { return longueur * largeur; }
+       @Override
+       public double perimetre() { return 2 * (longueur + largeur); }
+
+       @Override
+       public void agrandir(double facteur) {
+           longueur *= facteur;
+           largeur *= facteur;
+       }
+       @Override
+       public void reduire(double facteur) {
+           longueur /= facteur;
+           largeur /= facteur;
+       }
+
+       @Override
+       public String toString() { return "Rectangle " + longueur + " x " + largeur; }
+   }
+
+   class Triangle extends Forme {
+       private double a, b, c;     // les trois côtés
+
+       public Triangle(double x, double y, double a, double b, double c) {
+           super(x, y);
+           this.a = a;
+           this.b = b;
+           this.c = c;
+       }
+
+       @Override
+       public double perimetre() { return a + b + c; }
+
+       @Override
+       public double surface() {              // formule de Héron
+           double p = perimetre() / 2;
+           return Math.sqrt(p * (p - a) * (p - b) * (p - c));
+       }
+
+       @Override
+       public String toString() { return "Triangle " + a + ", " + b + ", " + c; }
+   }
+
+   public class TestFormes {
+       public static void main(String[] args) {
+           Forme[] formes = {
+               new Cercle(0, 0, 1),
+               new Rectangle(2, 3, 4, 2),
+               new Triangle(5, 5, 3, 4, 5)
+           };
+           for (Forme f : formes) {
+               System.out.println(f + " : surface " + f.surface() + ", périmètre " + f.perimetre());
+           }
+           for (Forme f : formes) {
+               if (f instanceof Redimensionnable) {
+                   ((Redimensionnable) f).agrandir(2);
+               }
+           }
+           System.out.println("Après agrandissement :");
+           for (Forme f : formes) {
+               System.out.println(f + " : surface " + f.surface() + ", périmètre " + f.perimetre());
+           }
+       }
+   }
+   ```
+
+   L'exécution réelle affiche :
+
+   ```
+   Cercle de rayon 1.0 : surface 3.141592653589793, périmètre 6.283185307179586
+   Rectangle 4.0 x 2.0 : surface 8.0, périmètre 12.0
+   Triangle 3.0, 4.0, 5.0 : surface 6.0, périmètre 12.0
+   Après agrandissement :
+   Cercle de rayon 2.0 : surface 12.566370614359172, périmètre 12.566370614359172
+   Rectangle 8.0 x 4.0 : surface 32.0, périmètre 24.0
+   Triangle 3.0, 4.0, 5.0 : surface 6.0, périmètre 12.0
+   ```
+
+   Doubler le rayon multiplie la surface du cercle par 4, de π à 4π. Le triangle ne change pas, car il n'est pas `Redimensionnable`. Le TP ne dit pas comment calculer la surface d'un triangle à partir de ses côtés. Cette solution utilise la formule de Héron, qui n'est pas dans le cours : avec le demi-périmètre $p$, la surface vaut $\sqrt{p(p-a)(p-b)(p-c)}$.
+
+   </details>
+
+11. TP 7, exercice 4 : écris une classe abstraite `Reservation` avec une `date`, une `duree`, un `prix` et une méthode abstraite `double calculerCout()`. Écris `ReservationHotel`, `ReservationRestaurant` et `ReservationTransport`. L'hôtel et le transport implémentent `Confirmable` (`confirmer()`, `annuler()`, `estConfirmee()`) ; le restaurant non. Dans `main`, affiche chaque coût, confirme les réservations qui peuvent l'être, puis vérifie leur état final.
+
+   <details><summary>Solution</summary>
+
+   Le TP ne fixe pas les règles de coût, donc cette solution en choisit de simples : nuits fois prix pour l'hôtel, personnes fois prix du menu pour le restaurant, un billet pour le transport.
+
+   ```java
+   interface Confirmable {
+       void confirmer();
+       void annuler();
+       boolean estConfirmee();
+   }
+
+   abstract class Reservation {
+       protected String date;
+       protected int duree;
+       protected double prix;
+
+       public Reservation(String date, int duree, double prix) {
+           this.date = date;
+           this.duree = duree;
+           this.prix = prix;
+       }
+
+       public abstract double calculerCout();
+   }
+
+   class ReservationHotel extends Reservation implements Confirmable {
+       private boolean confirmee = false;
+
+       public ReservationHotel(String date, int nuits, double prixNuit) {
+           super(date, nuits, prixNuit);
+       }
+
+       @Override
+       public double calculerCout() { return duree * prix; }   // nuits x prix par nuit
+
+       @Override
+       public void confirmer() { confirmee = true; }
+       @Override
+       public void annuler() { confirmee = false; }
+       @Override
+       public boolean estConfirmee() { return confirmee; }
+   }
+
+   class ReservationRestaurant extends Reservation {
+       private int nbPersonnes;
+
+       public ReservationRestaurant(String date, int duree, double prixMenu, int nbPersonnes) {
+           super(date, duree, prixMenu);
+           this.nbPersonnes = nbPersonnes;
+       }
+
+       @Override
+       public double calculerCout() { return nbPersonnes * prix; }
+   }
+
+   class ReservationTransport extends Reservation implements Confirmable {
+       private boolean confirmee = false;
+
+       public ReservationTransport(String date, int duree, double prixBillet) {
+           super(date, duree, prixBillet);
+       }
+
+       @Override
+       public double calculerCout() { return prix; }   // un seul billet
+
+       @Override
+       public void confirmer() { confirmee = true; }
+       @Override
+       public void annuler() { confirmee = false; }
+       @Override
+       public boolean estConfirmee() { return confirmee; }
+   }
+
+   public class TestReservations {
+       public static void main(String[] args) {
+           Reservation[] tab = {
+               new ReservationHotel("10/02/2027", 3, 120),
+               new ReservationRestaurant("11/02/2027", 2, 35, 4),
+               new ReservationTransport("12/02/2027", 5, 60)
+           };
+           for (Reservation r : tab) {
+               System.out.println(r.getClass().getName() + " : " + r.calculerCout());
+               if (r instanceof Confirmable) {
+                   ((Confirmable) r).confirmer();
+               }
+           }
+           for (Reservation r : tab) {
+               if (r instanceof Confirmable) {
+                   System.out.println("confirmée ? " + ((Confirmable) r).estConfirmee());
+               } else {
+                   System.out.println("pas de confirmation pour ce type");
+               }
+           }
+       }
+   }
+   ```
+
+   L'exécution réelle affiche :
+
+   ```
+   ReservationHotel : 360.0
+   ReservationRestaurant : 140.0
+   ReservationTransport : 60.0
+   confirmée ? true
+   pas de confirmation pour ce type
+   confirmée ? true
+   ```
+
+   `getClass().getName()` donne la classe réelle de chaque objet, une méthode de `Object` vue au chapitre 6. Chaque classe confirmable garde son propre attribut `confirmee`, car une interface ne peut pas contenir d'attribut qui change : ses attributs sont des constantes.
+
+   </details>
+
+12. TP 7, exercice 5 : écris une interface `Plugin` (`String getNom()` et `void executer()`), une classe abstraite `PluginBase` qui l'implémente et contient un `nom`, une `description` et une méthode concrète `afficherInfos()`, et trois plugins : compression, statistiques et chiffrement. Une classe `GestionnairePlugins` garde une liste de plugins avec `ajouterPlugin(Plugin p)`, `executerTous()` et `executerParNom(String nom)`.
+
+   <details><summary>Solution</summary>
+
+   ```java
+   interface Plugin {
+       String getNom();
+       void executer();
+   }
+
+   abstract class PluginBase implements Plugin {
+       private String nom;
+       private String description;
+
+       public PluginBase(String nom, String description) {
+           this.nom = nom;
+           this.description = description;
+       }
+
+       @Override
+       public String getNom() { return nom; }
+
+       public void afficherInfos() {
+           System.out.println(nom + " : " + description);
+       }
+   }
+
+   class PluginCompression extends PluginBase {
+       public PluginCompression() { super("compression", "réduit la taille des fichiers"); }
+       @Override
+       public void executer() { System.out.println("Compression des fichiers..."); }
+   }
+
+   class PluginStatistiques extends PluginBase {
+       public PluginStatistiques() { super("statistiques", "calcule des moyennes"); }
+       @Override
+       public void executer() { System.out.println("Calcul des statistiques..."); }
+   }
+
+   class PluginChiffrement extends PluginBase {
+       public PluginChiffrement() { super("chiffrement", "protège les données"); }
+       @Override
+       public void executer() { System.out.println("Chiffrement des données..."); }
+   }
+
+   class GestionnairePlugins {
+       private Plugin[] plugins = new Plugin[10];
+       private int nb = 0;
+
+       public void ajouterPlugin(Plugin p) {
+           if (nb < plugins.length) {
+               plugins[nb] = p;
+               nb++;
+           }
+       }
+
+       public void executerTous() {
+           for (int i = 0; i < nb; i++) {
+               plugins[i].executer();
+           }
+       }
+
+       public void executerParNom(String nom) {
+           for (int i = 0; i < nb; i++) {
+               if (plugins[i].getNom().equals(nom)) {
+                   plugins[i].executer();
+                   return;
+               }
+           }
+           System.out.println("Aucun plugin nommé " + nom);
+       }
+   }
+
+   public class TestPlugins {
+       public static void main(String[] args) {
+           GestionnairePlugins g = new GestionnairePlugins();
+           g.ajouterPlugin(new PluginCompression());
+           g.ajouterPlugin(new PluginStatistiques());
+           g.ajouterPlugin(new PluginChiffrement());
+           g.executerTous();
+           g.executerParNom("chiffrement");
+           g.executerParNom("audio");
+       }
+   }
+   ```
+
+   L'exécution réelle affiche :
+
+   ```
+   Compression des fichiers...
+   Calcul des statistiques...
+   Chiffrement des données...
+   Chiffrement des données...
+   Aucun plugin nommé audio
+   ```
+
+   `PluginBase` implémente `Plugin` mais n'écrit que `getNom()`. Elle peut laisser `executer()` sans corps, car la classe est abstraite. Chaque plugin concret doit alors écrire `executer()`. Le gestionnaire range des références `Plugin`, donc il n'a jamais besoin de connaître les classes concrètes. La liste est un tableau avec un compteur, comme la bibliothèque du TP 4 ; une `ArrayList` du chapitre 6 marche aussi.
 
    </details>

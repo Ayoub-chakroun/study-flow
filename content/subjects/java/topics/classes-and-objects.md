@@ -10,6 +10,10 @@ sources:
     url: https://github.com/akilelkamel/POO-Java/blob/main/slides/chapter3.pdf
   - title: TP 3, classes, méthodes, instanciation
     url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP03.pdf
+  - title: Chapitre 3, exemple finalize()
+    url: https://github.com/akilelkamel/POO-Java/blob/main/ExemplesDeCours/ch3/TestMethodeFinalize.java
+  - title: TP 4, constructeurs et visibilité
+    url: https://github.com/akilelkamel/POO-Java/blob/main/TPs/TP04.pdf
 ---
 
 ## Learn
@@ -346,6 +350,20 @@ System.out.println(start.x + " " + start.y + " " + end.x);   // 12 32 12
 After the last line, no reference points to the point `(4, 3)` any more. Java's **garbage collector** frees the memory of such objects by itself, at a time it chooses. Setting a reference to `null` removes one arrow, so the object may become collectable.
 
 The course also shows `finalize()`, a method the garbage collector called before destroying an object. Recent Java versions mark it as deprecated and planned for removal, so know what it is for the exam, but do not rely on it in new code.
+
+<details><summary>Check yourself (course example, <code>ExemplesDeCours/ch3/TestMethodeFinalize.java</code>): how many times can the message of <code>finalize()</code> appear?</summary>
+
+```java
+Point p1 = new Point(5, 3);
+Point p2 = new Point(1, 2);
+Point p3 = new Point(4, 4);
+p1 = p3;          // nothing points to (5, 3) any more
+System.gc();      // ask the garbage collector to run
+```
+
+At most once. Only the point `(5, 3)` has lost its last reference, so only that object can be finalized. On Java 21, five runs of the repository file printed the message 3 times out of 5. `System.gc()` is a request, not an order, and the program may end before the collector gets there. The compiler also warns that `finalize()` is "deprecated and marked for removal".
+
+</details>
 
 **Comparing objects.** `==` on two references asks "is this the same object?", not "do they hold the same values?".
 
@@ -1473,6 +1491,9 @@ A: No. 2.3 cannot be stored exactly in binary. `System.out.printf("%.2f", x)` pr
 
 Q: How do you write `vendreUnePlace()` without copying the sale rule?
 A: Call the other method: `vendreDesPlaces(1);`.
+
+Q: After `System.gc()`, is `finalize()` sure to run?
+A: No. `System.gc()` only asks the garbage collector to run, and `finalize()` is deprecated.
 
 ## Quiz
 

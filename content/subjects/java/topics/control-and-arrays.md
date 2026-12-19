@@ -146,6 +146,7 @@ String[] noms = {"lundi", "mardi"};
 - Indexes run from 0 to `t.length - 1`. `length` is a field, so it has no brackets: `t.length`, not `t.length()`.
 - `new` fills the array with default values: `0` for numbers, `false` for `boolean`, and `null` for objects such as `String`.
 - `int tab[10];` does not compile. The size goes after `new`, never in the declaration.
+- The brackets may go after the type or after the name: `int[] t` and `int t[]` are the same. The slides add a trap: `int[] x, y[];` declares `x` as `int[]` and `y` as `int[][]`. With `x = new int[5]; y = new int[3][2];`, the lengths are 5, 3 and 2 for `y[0]`.
 - Reading outside the range stops the program with an `ArrayIndexOutOfBoundsException`.
 
 To visit every element, use a counter, or the **for-each** loop when you do not need the index:
@@ -709,6 +710,9 @@ A: `for (int v : t) { ... }`
 
 Q: Can `switch` test a `String`?
 A: Yes, since Java 7. It cannot test a `long` or a `boolean`.
+
+Q: What types do `x` and `y` have after `int[] x, y[];`?
+A: `x` is an `int[]` and `y` is an `int[][]`.
 
 ## Quiz
 

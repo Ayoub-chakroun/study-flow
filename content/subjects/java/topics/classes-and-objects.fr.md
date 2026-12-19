@@ -337,6 +337,20 @@ Après la dernière ligne, plus aucune référence ne pointe vers le point `(4, 
 
 Le cours montre aussi `finalize()`, une méthode que le ramasse-miettes appelait avant de détruire un objet. Les versions récentes de Java la marquent comme dépréciée et destinée à disparaître : sache à quoi elle sert pour l'examen, mais ne compte pas dessus dans du code neuf.
 
+<details><summary>Vérifie-toi (exemple du cours, <code>ExemplesDeCours/ch3/TestMethodeFinalize.java</code>) : combien de fois le message de <code>finalize()</code> peut-il s'afficher ?</summary>
+
+```java
+Point p1 = new Point(5, 3);
+Point p2 = new Point(1, 2);
+Point p3 = new Point(4, 4);
+p1 = p3;          // plus rien ne pointe vers (5, 3)
+System.gc();      // demander au ramasse-miettes de passer
+```
+
+Au plus une fois. Seul le point `(5, 3)` a perdu sa dernière référence, donc seul cet objet peut être finalisé. Avec Java 21, cinq exécutions du fichier du dépôt ont affiché le message 3 fois sur 5. `System.gc()` est une demande, pas un ordre, et le programme peut se terminer avant le passage du ramasse-miettes. Le compilateur prévient aussi que `finalize()` est « deprecated and marked for removal ».
+
+</details>
+
 **Comparer des objets.** `==` entre deux références demande « est-ce le même objet ? », pas « ont-ils les mêmes valeurs ? ».
 
 ```java
@@ -1464,6 +1478,9 @@ A: Non. 2,3 ne se stocke pas exactement en binaire. `System.out.printf("%.2f", x
 
 Q: Comment écrire `vendreUnePlace()` sans recopier la règle de vente ?
 A: Appelle l'autre méthode : `vendreDesPlaces(1);`.
+
+Q: Après `System.gc()`, est-on sûr que `finalize()` s'exécute ?
+A: Non. `System.gc()` ne fait que demander le passage du ramasse-miettes, et `finalize()` est dépréciée.
 
 ## Quiz
 
