@@ -290,6 +290,8 @@ No. $S \to aA$ puts the non-terminal on the right, and $A \to Ab$ puts it on the
 
 A **type 1** (monotone) rule never shrinks: $|\alpha| \le |\beta|$. Its left side can hold several symbols, like $CB \to BC$. The axiom alone may still go to $\varepsilon$.
 
+A rule $A \to \varepsilon$ on any other non-terminal shrinks, so it breaks type 1. This gives a trap: $S \to bA$, $A \to aA \mid \varepsilon$ is type 3 by its form, but not type 1. Its language $ba^*$ is still type 1, because $S \to bA \mid b$, $A \to aA \mid a$ generates it with no $\varepsilon$ rule. The inclusion type 3 $\subset$ type 1 always holds for languages. Last year's revision sheet asks exactly this (exercise 4 b).
+
 A **type 0** grammar allows any rule, as long as the left side holds at least one non-terminal. A rule like $AB \to A$, which shrinks the word, makes a grammar type 0.
 
 The classic type 1 language is $\{a^n b^n c^n \mid n \ge 1\}$: a type 2 grammar cannot match three counts. Course exercise 5 below derives $aabbcc$ with such a grammar.
@@ -497,6 +499,12 @@ flowchart TD
 <details><summary>Try it: what type is S → aSbb | ε?</summary>
 
 Type 2. The left side is one capital, which is fine for type 2. But in $aSbb$ the capital is in the middle, not at the end, so it is not type 3.
+
+</details>
+
+<details><summary>Try it: is S → bA, A → aA | ε type 1?</summary>
+
+No, though it is type 3. Type 1 means no rule shrinks, and only the axiom may go to $\varepsilon$. $A \to \varepsilon$ goes from 1 symbol to 0 and $A$ is not the axiom. Its language $ba^*$ is still type 1: $S \to bA \mid b$, $A \to aA \mid a$ makes the same words with no rule that shrinks.
 
 </details>
 
