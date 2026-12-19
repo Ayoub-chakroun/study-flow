@@ -228,6 +228,7 @@ Deux : ALLEN (300 < 400) et TURNER (0 < 375). WARD (500 > 312,5) et MARTIN écho
 - Une colonne du `SELECT` ni groupée ni agrégée (`ORA-00979`).
 - Utiliser un alias de colonne dans `WHERE`. Répète plutôt l'expression.
 - Oublier `NULLS LAST` dans un tri décroissant sur une colonne qui a des NULL.
+- Écrire `AS` devant un alias de table, comme la diapo du chapitre 3 (`FROM Employe AS e`). Oracle refuse avec `ORA-00933: SQL command not properly ended`. Écris `FROM Employe e` ; `AS` sert seulement aux alias de colonnes.
 
 ### En une phrase
 
@@ -475,6 +476,7 @@ ANALYST 3000, MANAGER 2758,33, PRESIDENT 5000.
 5. Quoi **afficher** ? Écris `SELECT`, avec `NVL` là où une valeur peut être vide.
 6. « Trié », « par ordre décroissant » ? Écris `ORDER BY`, et pense à `NULLS LAST`.
 7. Écris-les dans l'ordre `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`.
+8. Un alias de table n'a pas de `AS` : `FROM Employe e`. Un alias de colonne peut en avoir un : `salaire AS salaire_annuel`.
 
 ### Exercice type examen, résolu lentement
 
@@ -567,6 +569,9 @@ A: `SELECT DEPTNO, COUNT(*) FROM EMP GROUP BY DEPTNO;`
 
 Q: Alias de table sous Oracle ?
 A: `FROM EMP e`, sans AS.
+
+Q: Oracle accepte-t-il `SELECT e.nom FROM Employe AS e` ?
+A: Non : `ORA-00933`. Un alias de table s'écrit sans `AS` : `FROM Employe e`.
 
 ## Quiz
 

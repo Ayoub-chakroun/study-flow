@@ -122,6 +122,40 @@ WHERE  table_name = 'EMP';   -- the name must be in capitals here
 
 In `user_constraints`, the type is a letter: `P` primary key, `R` foreign key (reference), `U` unique, `C` check (and `NOT NULL`, which Oracle stores as a check).
 
+### The chapter 2 slides, checked in Oracle
+
+The chapter 2 slides list these types: `INT`, `DECIMAL(p,s)`, `FLOAT`, `CHAR(n)`, `VARCHAR(n)`, `DATE`, `TIMESTAMP`, `BOOLEAN` and `BLOB`. Oracle XE 21c, the version of the TPs, accepts all of them but one, and turns them into its own types. Run with `DESC`:
+
+| Written | `DESC` shows |
+| --- | --- |
+| `INT` | `NUMBER(38)` |
+| `DECIMAL(6,2)` | `NUMBER(6,2)` |
+| `FLOAT` | `FLOAT(126)` |
+| `VARCHAR(10)` | `VARCHAR2(10)` |
+| `TIMESTAMP` | `TIMESTAMP(6)` |
+| `BOOLEAN` | refused: `ORA-00902: invalid datatype` |
+
+Only Oracle 23ai accepts `BOOLEAN` as a column type. For a yes/no column on XE, write `CHAR(1)` with `CHECK (col IN ('O', 'N'))`.
+
+The slides' `Produit` example grows one rule at a time.
+
+The four rules are `Ck1_Produit CHECK (Poids >= 0)`, `Ck2_Produit CHECK (Qte_stk >= Qte_seuil)`, `Ck3_Produit CHECK (Qte_stk between 0 and 1000)`, `Ck4_Produit CHECK (Couleur IN ('N', 'G', 'B'))`. Four slide examples do not run as printed. Read them for the idea, but do not copy them letter by letter:
+
+| Slide | As printed | Oracle answers | Write instead |
+| --- | --- | --- | --- |
+| Foreign key, solution 1 | `Foreing Key (CodMag)` | `ORA-00907: missing right parenthesis` | `Foreign Key` |
+| CHECK, examples 3 and 4 | `CHECK (Qte_stk >= Qte_seuil)),` | `ORA-00922: missing or invalid option` | one `)` after the condition |
+| Composite primary key | column `Num_cde`, key `(NumCde, NumProd)` | `ORA-00904: "NUMCDE": invalid identifier` | the same name in both places |
+| Any example copied from the PDF | `‘Salim’` (curly quotes) | `ORA-00911: invalid character` | `'Salim'` (straight quotes) |
+
+The full chapter 2 exercises, solved and run, are in Exams, under "TD 2026 Chapitre 2, LDD".
+
+<details><summary>Check yourself: you declare `actif BOOLEAN` in a TP on Oracle XE. What happens, and what do you write?</summary>
+
+Oracle refuses it with `ORA-00902: invalid datatype`: XE 21c has no BOOLEAN column type. Write `actif CHAR(1) CHECK (actif IN ('O', 'N'))`.
+
+</details>
+
 ### Worked example: the TP 3 tables
 
 **Task.** Create `DEPT`, `SALGRADE` and `EMP` with their primary and foreign keys and the right `NULL` and `NOT NULL`.
@@ -175,6 +209,7 @@ The `CHECK` on `SALGRADE` compares two columns, so it is a table constraint. Eac
 - Leaving a comma before the closing bracket, or forgetting one between columns.
 - Giving a foreign key a different type from the key it points to.
 - Reading `NUMBER(7,3)` as "7 digits before the point".
+- Copying a slide example letter by letter. Three of them have a typo (`Foreing`, an extra `)`, `Num_cde` against `NumCde`), and text pasted from a PDF can bring curly quotes. The `*` under Oracle's error points at the word it could not read.
 
 ### In one sentence
 
@@ -407,6 +442,7 @@ ARTICLE and SERVICES first (in any order), then COMMANDE, because COMMANDE point
 5. At the bottom: a two-column key, a `CHECK` on two columns, and the foreign keys if you prefer them there.
 6. Name each rule: `pk_`, `fk_`, `uq_`, `ck_`.
 7. Count the commas: one between items, none before `);`.
+8. Read your keywords once more (`FOREIGN KEY`, `REFERENCES`, `CONSTRAINT`), check that the key uses the column names you wrote above, and count the brackets of each `CHECK`.
 
 ### Exam-style exercise, solved slowly
 
@@ -515,6 +551,12 @@ A: As a table constraint: `CONSTRAINT pk PRIMARY KEY (a, b)`
 
 Q: Three things a CHECK condition can use?
 A: A comparison operator, `BETWEEN a AND b`, or `IN (list)`.
+
+Q: Which type from the chapter 2 slides does Oracle XE 21c refuse for a column?
+A: `BOOLEAN` (`ORA-00902: invalid datatype`). Use `CHAR(1)` with a `CHECK` on the allowed letters.
+
+Q: What does `DESC` show for a column declared `INT` in Oracle?
+A: `NUMBER(38)`: Oracle turns `INT` into its own number type.
 
 ## Quiz
 

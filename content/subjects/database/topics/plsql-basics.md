@@ -238,6 +238,8 @@ The block stops with `TOO_MANY_ROWS` on the first turn: department 10 has 3 empl
 - Two variables on one declaration line.
 - Forgetting `SET SERVEROUTPUT ON`, then thinking the block printed nothing.
 - Forgetting the `/` after `END;`, so the block never runs.
+- A comment line without `--` in front, as in the chapter 5 Exercise 1 correction (`1) Insérer 10 employés...`). Oracle reads it as code: `PLS-00103: Encountered the symbol "1"`.
+- A plain `'` inside a text, as in `'Plus d'un employé'`. The text ends too early (`ORA-01756: quoted string not properly terminated`). Double it: `'Plus d''un employé'`.
 
 ### In one sentence
 
@@ -458,6 +460,7 @@ END LOOP;
 6. To change the table: `UPDATE`, `INSERT`, `DELETE` as in SQL.
 7. To show a result: `DBMS_OUTPUT.PUT_LINE`.
 8. Check: every `IF` has its `END IF;`, every `LOOP` its `END LOOP;`, every assignment uses `:=`.
+9. Before you hand in: every comment starts with `--`, and every `'` inside a text is written `''`.
 
 ### Exam-style exercise, solved slowly
 
@@ -545,6 +548,9 @@ A: `ELSIF`
 
 Q: The three kinds of loop?
 A: `FOR i IN a..b`, `WHILE condition`, and a plain `LOOP` with `EXIT WHEN`.
+
+Q: How do you print the text Plus d'un employé with DBMS_OUTPUT.PUT_LINE?
+A: `DBMS_OUTPUT.PUT_LINE('Plus d''un employé');`: a `'` inside a text is doubled. A single one gives `ORA-01756`.
 
 ## Quiz
 

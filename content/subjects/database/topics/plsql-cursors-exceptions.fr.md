@@ -231,6 +231,8 @@ Oui. Le saut vers `EXCEPTION` saute le `CLOSE`. Ferme-le dans le traitement : `I
 - Attendre une erreur d'un `UPDATE` qui ne trouve aucune ligne. Teste `SQL%NOTFOUND`.
 - Mettre `WHEN OTHERS` en premier. Il attrape tout, donc garde-le en dernier.
 - Croire que le code après la ligne en erreur s'exécute encore. Ce n'est pas le cas.
+- Écrire deux fois le « `FETCH` suivant » à la fin d'une boucle `WHILE`, comme la correction publiée de l'exercice 3 du chapitre 5. Chaque tour lit alors deux lignes et en traite une : un employé sur deux est sauté.
+- Attendre `NO_DATA_FOUND` quand un curseur est vide. `FETCH` ne déclenche rien ; il met `%NOTFOUND` à vrai. `NO_DATA_FOUND` vient de `SELECT ... INTO`.
 
 ### En une phrase
 
@@ -396,6 +398,7 @@ Mets `WHEN OTHERS` **en dernier**. Il attrape tout, donc un `WHEN` écrit après
 5. Dans la boucle : le `IF` de la tâche, et l'`UPDATE` ou le `PUT_LINE`.
 6. `END LOOP;`, puis `CLOSE`.
 7. Un `SELECT ... INTO` quelque part ? Ajoute `EXCEPTION` avec `NO_DATA_FOUND` et `TOO_MANY_ROWS`.
+8. Avec `WHILE` : un `FETCH` avant la boucle, et exactement un à la fin de chaque tour. Compte-les.
 
 ### Exercice type examen, résolu lentement
 
@@ -488,6 +491,12 @@ A: Il traite toutes les autres erreurs. Il se place en dernier.
 
 Q: Que fait `RAISE;` dans un gestionnaire ?
 A: Transmet la même exception au bloc externe.
+
+Q: Une boucle WHILE sur un curseur a deux lignes FETCH à la fin de chaque tour. Que se passe-t-il ?
+A: Chaque tour lit deux lignes mais ne traite que la première : une ligne sur deux est sautée.
+
+Q: Un FETCH sur un curseur vide déclenche-t-il NO_DATA_FOUND ?
+A: Non. Il ne déclenche rien et met `%NOTFOUND` à vrai. Teste l'attribut après le `FETCH`.
 
 ## Quiz
 

@@ -160,6 +160,35 @@ When nothing points to the table, `CASCADE CONSTRAINTS` changes nothing. That is
 | `TRUNCATE TABLE t` | all removed | kept | no |
 | `DROP TABLE t` | removed | removed | no |
 
+### The chapter 2 slides, checked in Oracle
+
+The slides list the operations as "ADD / ADD COLUMN" and "MODIFY / ALTER COLUMN". The second words of each pair come from other database systems. Oracle XE 21c refuses them:
+
+```text
+ALTER TABLE employes ADD COLUMN prime NUMBER
+ORA-00904: : invalid identifier
+
+ALTER TABLE employes ALTER COLUMN nom VARCHAR2(50)
+ORA-01735: invalid ALTER TABLE option
+```
+
+In Oracle, write `ADD (prime NUMBER)` and `MODIFY (nom VARCHAR2(50))`, as the slides' own examples do.
+
+The posted correction of the BookStore exercise shows a second trap. Its `CREATE TABLE` already makes the foreign keys with `REFERENCES`, so Oracle names them itself (`SYS_C...`). Asking for them again under the names the sheet wants is refused:
+
+```text
+ALTER TABLE livres ADD CONSTRAINT fk_livres_auteurs FOREIGN KEY (id_auteur) REFERENCES auteurs(id_auteur)
+ORA-02275: such a referential constraint already exists in the table
+```
+
+When a later step asks for a named foreign key, leave `REFERENCES` out of the `CREATE TABLE`. The whole exercise is solved in Exams, under "TD 2026, Exercice récapitulatif LDD".
+
+<details><summary>Check yourself: why is `ALTER TABLE etudiants ADD COLUMN email VARCHAR2(100);` wrong in Oracle?</summary>
+
+Oracle has no `ADD COLUMN`: it reads `COLUMN` as the name of the new column and fails with `ORA-00904`. Write `ALTER TABLE etudiants ADD (email VARCHAR2(100));`.
+
+</details>
+
 ### Worked example: TP 1, exercise 3
 
 **Starting point.** After exercise 2, the four tables have their keys and the colour check. Suppose `DESIGNATION` and `INTITULE` are `VARCHAR2(20)` and `LOCALISATION` is `VARCHAR2(20)`. `DESC` gives you the real sizes.
@@ -214,6 +243,8 @@ The existing machines get 'VALIDE', so the check is accepted at once.
 - Adding a constraint while bad rows are still in the table. Correct the rows first.
 - Confusing `DROP TABLE` (the table is gone) with `DELETE` (only rows go).
 - Adding a foreign key before the primary key it points to. Oracle refuses with `ORA-02270`, so add the parent's primary key first.
+- Writing `ADD COLUMN` or `ALTER COLUMN`, as in the slides' list of operations. Oracle wants `ADD (...)` and `MODIFY (...)`.
+- Adding a named foreign key on a column that already got one from `REFERENCES`. Oracle refuses with `ORA-02275`.
 
 ### In one sentence
 
@@ -467,6 +498,7 @@ In EMPLOYE. P1 and EMPLOYE are the same table.
 5. For a new rule, think: do the rows already there obey it?
 6. For a removal, think: does anything point to it? If yes, add `CASCADE` or `CASCADE CONSTRAINTS`.
 7. For "add the primary and foreign keys" on tables that have none: all the primary keys first, then the foreign keys.
+8. Use only Oracle's words: `ADD (...)`, `MODIFY (...)`, `DROP COLUMN`, `RENAME COLUMN ... TO ...`, `RENAME TO`. Never `ADD COLUMN` or `ALTER COLUMN`.
 
 ### Exam-style exercise, solved slowly
 
@@ -577,6 +609,12 @@ A: DROP TABLE removes the structure and the rows. DELETE removes only rows.
 
 Q: You add keys to tables created without any. In which order?
 A: All the primary keys first, then the foreign keys. A foreign key needs a primary key at the other end, or Oracle refuses (`ORA-02270`).
+
+Q: What does Oracle answer to `ALTER TABLE employes ADD COLUMN prime NUMBER`?
+A: `ORA-00904: : invalid identifier`. Write `ALTER TABLE employes ADD (prime NUMBER);`.
+
+Q: Why can `ADD CONSTRAINT fk_livres_auteurs FOREIGN KEY ...` fail with ORA-02275?
+A: The column already has that foreign key, made by `REFERENCES` in `CREATE TABLE`. A column cannot get the same foreign key twice.
 
 ## Quiz
 
