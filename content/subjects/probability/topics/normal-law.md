@@ -146,6 +146,19 @@ Turn every limit into $z = \frac{t - m}{\sigma}$, read $\Phi(z)$ in the table, a
 - Find the law of a sum of two independent normal quantities.
 - Combine two independent events: "both" and "at least one".
 
+### Step 0: the maths you need here
+
+- $\sigma$ is the square root of the second number: $\mathcal{N}(13, 9)$ has $\sigma = \sqrt 9 = 3$.
+- To standardise, subtract the mean, then divide by $\sigma$: $z = \frac{t - m}{\sigma}$.
+- Round $z$ to two decimals before reading the table: $\frac{2}{3} = 0.666\ldots \approx 0.67$.
+- Two equations with two unknowns: subtract one from the other to remove $m$.
+
+<details><summary>Try it: solve 3 − m = 0.13σ and 7 − m = 2.13σ.</summary>
+
+Subtract the first from the second: $4 = 2\sigma$, so $\sigma = 2$. Then $m = 3 - 0.13 \times 2 = 2.74$.
+
+</details>
+
 ### Step 1: the bell
 
 Measure the trip time of the same bus every day for a year. Most days it takes about 13 minutes. Some days 11 or 15. Very rarely 5 or 21. Draw how often each time happens and you get a **bell**.
@@ -273,6 +286,20 @@ Both on time: $0.8 \times 0.8 = 0.64$. At least one late: $1 - 0.64 = 0.36$.
 1. Turn the sentence into $P(X \le t) = \alpha$. If it says $P(X > t) = \alpha$, use $1 - \alpha$.
 2. Read $z = \Phi^{-1}(\alpha)$ in the second table. If $\alpha < 0.5$, $z$ is negative.
 3. Write $\frac{t - m}{\sigma} = z$ and solve for the unknown $t$, $m$ or $\sigma$.
+
+### Exam recipe: reading the $\mathcal{N}(0, 1)$ table
+
+1. **Forwards** ($z$ given): row = units and first decimal, column = second decimal. $\Phi(1.62)$: row 1.6, column 0.02, read 0.9474.
+2. **Negative $z$**: $\Phi(-z) = 1 - \Phi(z)$. So $P(X \ge -0.52) = \Phi(0.52) = 0.6985$.
+3. **Between**: $P(-a < X < a) = 2\Phi(a) - 1$. So $P(-1 < X < 1) = 2 \times 0.8413 - 1 = 0.6826$.
+4. **Backwards** (chance given): find the chance inside the table, read row + column. Below 0.5, look for $1 -$ chance and put a minus: $\Phi(u) = 0.334$ gives $u \approx -0.43$.
+
+### Exam recipe: find $m$ and $\sigma$ from two chances
+
+1. Turn each sentence into $\Phi(\text{something}) = $ a number above 0.5 if you can: $P(X \ge 7) = 0.0166$ becomes $\Phi\left(\frac{7 - m}{\sigma}\right) = 0.9834$.
+2. Read each $z$ backwards in the table: 0.5517 gives 0.13, 0.9834 gives 2.13.
+3. Write $\frac{a - m}{\sigma} = z_1$ and $\frac{b - m}{\sigma} = z_2$, then multiply by $\sigma$.
+4. Subtract to get $\sigma$, then put it back to get $m$ (Série 3, exercise 7: $\sigma = 2$, $m = 2.74$).
 
 ### Exam recipe: two independent quantities
 

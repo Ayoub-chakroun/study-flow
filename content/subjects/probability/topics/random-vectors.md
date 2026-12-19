@@ -232,6 +232,19 @@ The joint table holds everything: its edges give each variable alone, one column
 - Find a conditional law, a conditional mean and the covariance.
 - Find the law of a new variable such as $X + Y$, and compare two independent variables with $P(X = Z)$ and $P(X > Z)$.
 
+### Step 0: the maths you need here
+
+- Adding fractions with the same bottom: $\frac{1}{8} + \frac{1}{8} + \frac{1}{8} = \frac{3}{8}$.
+- Multiplying fractions: top times top, bottom times bottom. $\frac{3}{8} \times \frac{3}{8} = \frac{9}{64}$.
+- To compare $\frac{1}{8}$ and $\frac{9}{64}$, put them on the same bottom: $\frac{1}{8} = \frac{8}{64}$.
+- $\sum_x x\,P(X = x)$ means: multiply each value by its chance, then add.
+
+<details><summary>Try it: is 2/8 × 2/8 equal to 1/16?</summary>
+
+Yes: $\frac{4}{64} = \frac{1}{16}$.
+
+</details>
+
 ### Step 1: two numbers from one experiment
 
 Take 3 balls from an urn with blue, white and red balls. You can count two things at once: $X$ = blue balls, $Y$ = white balls.

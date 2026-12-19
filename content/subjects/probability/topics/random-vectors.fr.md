@@ -229,6 +229,19 @@ Le tableau du couple contient tout : ses bords donnent chaque variable seule, un
 - Trouver une loi conditionnelle, une espérance conditionnelle et la covariance.
 - Trouver la loi d'une nouvelle variable comme $X + Y$, et comparer deux variables indépendantes avec $P(X = Z)$ et $P(X > Z)$.
 
+### Étape 0 : les maths qu'il te faut ici
+
+- Additionner des fractions de même dénominateur : $\frac{1}{8} + \frac{1}{8} + \frac{1}{8} = \frac{3}{8}$.
+- Multiplier des fractions : haut fois haut, bas fois bas. $\frac{3}{8} \times \frac{3}{8} = \frac{9}{64}$.
+- Pour comparer $\frac{1}{8}$ et $\frac{9}{64}$, mets-les sur le même dénominateur : $\frac{1}{8} = \frac{8}{64}$.
+- $\sum_x x\,P(X = x)$ veut dire : multiplie chaque valeur par sa probabilité, puis additionne.
+
+<details><summary>Essaie : est-ce que 2/8 × 2/8 vaut 1/16 ?</summary>
+
+Oui : $\frac{4}{64} = \frac{1}{16}$.
+
+</details>
+
 ### Étape 1 : deux nombres pour une expérience
 
 Tire 3 boules d'une urne avec des boules bleues, blanches et rouges. Tu peux compter deux choses à la fois : $X$ = boules bleues, $Y$ = boules blanches.

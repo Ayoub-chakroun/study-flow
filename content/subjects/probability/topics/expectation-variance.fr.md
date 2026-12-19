@@ -113,6 +113,18 @@ $\frac{1 + 2 + \dots + 6}{6} = \frac{21}{6} = 3.5$.
 
 ## Learn (beginner)
 
+### Étape 0 : les maths qu'il te faut ici
+
+- $(a + b)^2 = a^2 + 2ab + b^2$ et $(-3)^2 = 9$ : un carré n'est jamais négatif.
+- $E(X^2)$ n'est pas $E(X)^2$. Le premier fait la moyenne des carrés ; le second met la moyenne au carré.
+- Avec une densité, une somme $\sum$ devient une intégrale $\int$ : $E(X) = \int x f(x)\,dx$.
+
+<details><summary>Essaie : X vaut 0 ou 2 avec probabilité 1/2 chacun. Compare E(X²) et E(X)².</summary>
+
+$E(X^2) = \frac{0 + 4}{2} = 2$ et $E(X)^2 = 1^2 = 1$. Ils sont différents, et $V(X) = 2 - 1 = 1$.
+
+</details>
+
 ### La moyenne qu'on verrait à la longue
 
 Joue à un jeu : lance un dé, gagne le nombre affiché en dinars. Que gagnes-tu en moyenne ?

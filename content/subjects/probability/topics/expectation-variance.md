@@ -116,6 +116,18 @@ $\frac{1 + 2 + \dots + 6}{6} = \frac{21}{6} = 3.5$.
 
 ## Learn (beginner)
 
+### Step 0: the maths you need here
+
+- $(a + b)^2 = a^2 + 2ab + b^2$ and $(-3)^2 = 9$: a square is never negative.
+- $E(X^2)$ is not $E(X)^2$. The first averages the squares; the second squares the average.
+- With a density, a sum $\sum$ becomes an integral $\int$: $E(X) = \int x f(x)\,dx$.
+
+<details><summary>Try it: X is 0 or 2 with chance 1/2 each. Compare E(X²) and E(X)².</summary>
+
+$E(X^2) = \frac{0 + 4}{2} = 2$ and $E(X)^2 = 1^2 = 1$. They differ, and $V(X) = 2 - 1 = 1$.
+
+</details>
+
 ### The average you would see in the long run
 
 Play a game: roll a die, win the number shown in dinars. What do you win on average?
