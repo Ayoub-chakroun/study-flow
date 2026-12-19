@@ -86,13 +86,22 @@ export function SubjectScreen() {
         <h1 className="page-title">{s.title}</h1>
         {examDate && <ExamBadge date={examDate} />}
         <div className="head-actions">
-          <ContinueButton ids={s.topics} />
+          <ContinueButton ids={scopeGroups(s)?.flatMap((g) => g.ids) ?? s.topics} />
         </div>
       </header>
       {s.comingSoon && s.topics.length === 0 && (
         <div className="empty"><p>{tr('Lessons for this course are coming soon.')}</p></div>
       )}
+      <ExamScope meta={s.meta} />
       {s.topics.length > 0 && (() => {
+        const groups = scopeGroups(s);
+        if (groups) return groups.map((g) => (
+          <div key={g.title}>
+            <h2 className="section-title">{tr(g.title)}</h2>
+            {g.note && <p className="group-note">{tr(g.note)}</p>}
+            <TopicRows ids={g.ids} />
+          </div>
+        ));
         const cut = typeof s.meta.background_from === 'string' ? s.topics.indexOf(s.meta.background_from) : -1;
         if (cut <= 0) return (<><h2 className="section-title">{tr('Topics')}</h2><TopicRows ids={s.topics} /></>);
         return (
@@ -137,6 +146,41 @@ export function SubjectScreen() {
       <Sources meta={s.meta} quiet />
     </main>
   );
+}
+
+const textList = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** The teacher's announcement of what the exam covers ("exam_scope:" in subject.yaml), shown at the top of the course. */
+function ExamScope({ meta }: { meta: Record<string, unknown> }) {
+  const tr = useT();
+  const scope = meta.exam_scope as Record<string, unknown> | undefined;
+  if (!scope || typeof scope !== 'object') return null;
+  const items = textList(tr.lang === 'fr' && scope.fr ? scope.fr : scope.en);
+  if (items.length === 0) return null;
+  const note = tr.lang === 'fr' ? scope.note_fr : scope.note_en;
+  const raw = scope.date instanceof Date ? scope.date.toISOString().slice(0, 10) : typeof scope.date === 'string' ? scope.date : '';
+  const when = raw ? new Date(`${raw}T12:00:00`).toLocaleDateString(tr.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  return (
+    <section className="exam-scope" aria-label={tr('What the exam covers')}>
+      <h2 className="exam-scope-title">{tr('What the exam covers')}</h2>
+      {when && <p className="exam-scope-when">{tr("Announced in class, {date}", { date: when })}</p>}
+      <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>
+      {typeof note === 'string' && <p className="exam-scope-note">{note}</p>}
+    </section>
+  );
+}
+
+/** Topics grouped by the exam scope: "exam_focus" first, then the rest, then "not_on_exam". Null when the course has no such lists. */
+function scopeGroups(s: { topics: string[]; meta: Record<string, unknown> }) {
+  const focus = textList(s.meta.exam_focus);
+  const off = textList(s.meta.not_on_exam);
+  if (focus.length === 0 && off.length === 0) return null;
+  const groups = [
+    { title: 'On the exam', note: '', ids: s.topics.filter((t) => focus.includes(t)) },
+    { title: 'Also useful', note: "Not in the announced list, but the exam problems build on these.", ids: s.topics.filter((t) => !focus.includes(t) && !off.includes(t)) },
+    { title: 'Not on this exam', note: 'Left out of this exam. Keep them for later.', ids: s.topics.filter((t) => off.includes(t)) },
+  ];
+  return groups.filter((g) => g.ids.length > 0);
 }
 
 /** "Name: https://..." becomes a link; anything else stays plain text. */

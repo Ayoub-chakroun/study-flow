@@ -571,3 +571,16 @@ A: $y_3 = 0$, puis $y_1 + y_2 = 15$ et $3y_1 + y_2 = 25$, donc $y = (5, 10, 0)$ 
    Les valeurs du primal se lisent sous les écarts, comme moins $C_j - Z_j$ : $x_1 = 40$, $x_2 = 15$, $x_3 = 0$. Vérification : $Z = 80 + 75 = 155 = W$. Les lignes (2) et (4) sont saturées ($15$ et $80 + 15 = 95$), ce qui colle avec $y_2, y_4 > 0$.
 
    </details>
+
+6. Type examen, simplexe puis dual (exemple du cours, partie 2). $\max Z = 300x_1 + 500x_2$ avec $x_1 \le 4$ (1), $2x_2 \le 12$ (2), $3x_1 + 2x_2 \le 18$ (3) et $x_1, x_2 \ge 0$. Les variables d'écart sont $x_3, x_4, x_5$. Le tableau final du simplexe du cours a $Z_j = (300, 500, 0, 150, 100)$ et $C_j - Z_j = (0, 0, 0, -150, -100)$ sous $x_1$ à $x_5$, avec $x_1 = 2$, $x_2 = 6$, $x_3 = 2$. (1) Écris le dual. (2) Lis sa solution dans le tableau. (3) Vérifie-la avec les écarts complémentaires et $W = Z$.
+   <details><summary>Solution</summary>
+
+   **1. Le dual.** Un max avec trois lignes $\le$ donne un min avec trois variables $y_1, y_2, y_3 \ge 0$. Lis les colonnes de $x_1$ et $x_2$ : $\min W = 4y_1 + 12y_2 + 18y_3$ avec $y_1 + 3y_3 \ge 300$, $2y_2 + 2y_3 \ge 500$ et $y_1, y_2, y_3 \ge 0$.
+
+   **2. Dans le tableau.** $y_i$ est le $Z_j$ sous l'écart de la ligne $i$, donc moins son $C_j - Z_j$. Sous $x_3, x_4, x_5$ : $y_1 = 0$, $y_2 = 150$, $y_3 = 100$.
+
+   **3. Vérification.** La ligne (1) donne $x_1 = 2 < 4$, écart 2, donc $y_1 = 0$ est imposé. Les lignes (2) et (3) sont saturées ($12$ et $6 + 12 = 18$). Les deux $x_j > 0$, donc les deux lignes du dual sont des égalités : $0 + 3 \times 100 = 300$ et $2 \times 150 + 2 \times 100 = 500$. Et $W = 0 + 1800 + 1800 = 3600 = Z$.
+
+   Sens : une unité de plus de la ressource (2) ajouterait 150 à $Z$, une de plus de la ressource (3) ajouterait 100, et la ressource (1) vaut 0 parce qu'il en reste 2 unités.
+
+   </details>

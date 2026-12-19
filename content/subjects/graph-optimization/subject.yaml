@@ -19,4 +19,22 @@ sources:
     url: https://drive.google.com/file/d/1m1gtFZ-MnALTMrPB4VH7s_D-7YudiEtu/view
   - title: Cours Graphe & Optimisation, partie 1 complète (programmation linéaire et dualité)
     url: https://drive.google.com/file/d/1Q8wqZDDvJFvq77Oi8qYkEqpA0_EadCMe/view
-topics: [lp-modelling, lp-graphical, simplex, simplex-big-m, duality, graph-basics, graph-traversal, spanning-tree, shortest-path]
+topics: [lp-modelling, lp-graphical, simplex, simplex-big-m, duality, graph-basics, graph-traversal, bfs-applications, exam-qcm, spanning-tree, shortest-path]
+# What the teacher announced on Classroom (19 Dec 2026, "pour une révision ciblée"). The course page shows it on top
+# and groups the topics: exam_focus first, then the rest, then not_on_exam.
+exam_scope:
+  date: "2026-12-19"
+  en:
+    - "The simplex method and duality."
+    - "Breadth-first search (BFS) and its application."
+    - "An MCQ on the simplex, duality and graph notions."
+    - "Plus one basic question on depth-first search (DFS)."
+  fr:
+    - "Le simplexe et la dualité."
+    - "Le parcours en largeur (BFS) et son application."
+    - "Un QCM sur le simplexe, la dualité et les notions de graphes."
+    - "Plus une question basique sur le parcours en profondeur (DFS)."
+  note_en: "Minor changes to the exam are still possible. Trees (Kruskal), weighted shortest paths (Dijkstra, Bellman-Ford) and scheduling are not in this list."
+  note_fr: "Des changements mineurs sont encore possibles. Les arbres (Kruskal), les plus courts chemins valués (Dijkstra, Bellman-Ford) et l'ordonnancement ne sont pas dans cette liste."
+exam_focus: [simplex, simplex-big-m, duality, graph-basics, graph-traversal, bfs-applications, exam-qcm]
+not_on_exam: [spanning-tree, shortest-path]

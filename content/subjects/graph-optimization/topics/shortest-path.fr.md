@@ -6,6 +6,8 @@ lang: fr
 
 ## Learn
 
+**Pas à l'examen de janvier 2027.** La liste annoncée en classe le 19 décembre ne contient pas les plus courts chemins valués (Dijkstra, Bellman-Ford) ni l'ordonnancement. L'examen demande les plus courts chemins **sans poids**, que trouve le BFS : vois Applications du BFS.
+
 Dans un graphe valué, le **plus court chemin** d'une source $s$ vers un sommet $v$ est le chemin de plus petit poids total. Les poids sont des coûts, des distances ou des durées.
 
 ### Algorithme de Dijkstra
@@ -145,6 +147,8 @@ Il y a un circuit négatif. Sans circuit négatif, 5 tours suffisent toujours.
 Dijkstra fixe le sommet non fixé le plus proche et relâche ses voisins, seulement sans poids négatif ; Bellman-Ford relâche tous les arcs par tours et accepte les arcs négatifs.
 
 ## Learn (beginner)
+
+**Pas à l'examen de janvier 2027.** La liste annoncée en classe le 19 décembre ne contient pas les plus courts chemins valués (Dijkstra, Bellman-Ford) ni l'ordonnancement. L'examen demande les plus courts chemins **sans poids**, que trouve le BFS : vois Applications du BFS.
 
 ### Ce que tu sauras faire
 

@@ -9,6 +9,8 @@ prereqs: [graph-basics]
 
 ## Learn
 
+**Not on the January 2027 exam.** The list announced in class on 19 December leaves out weighted shortest paths (Dijkstra, Bellman-Ford) and scheduling. The exam asks for shortest paths **without weights**, which BFS finds: see Applications of BFS.
+
 In a weighted graph the **shortest path** from a source $s$ to a vertex $v$ is the path with the smallest total weight. The weights are costs, distances or times.
 
 ### Dijkstra's algorithm
@@ -148,6 +150,8 @@ There is a negative circuit. Without one, 5 rounds are always enough.
 Dijkstra fixes the closest unfixed vertex and relaxes its neighbours, only with non-negative weights; Bellman-Ford relaxes every arc in rounds and accepts negative arcs.
 
 ## Learn (beginner)
+
+**Not on the January 2027 exam.** The list announced in class on 19 December leaves out weighted shortest paths (Dijkstra, Bellman-Ford) and scheduling. The exam asks for shortest paths **without weights**, which BFS finds: see Applications of BFS.
 
 ### What you will be able to do
 

@@ -32,7 +32,7 @@ BFS(G, s):
     couleur[x] = noir
 ```
 
-Exemple du cours, voisins dans l'ordre alphabétique. Arêtes : $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$.
+Exemple du cours, voisins dans l'ordre alphabétique. Arêtes : $s$–$a$, $s$–$b$, $a$–$c$, $a$–$d$, $b$–$d$, $b$–$e$, $c$–$f$, $d$–$f$, $e$–$g$, $f$–$g$.
 
 | Défilé | Découverts | File après |
 | --- | --- | --- |
@@ -64,6 +64,7 @@ b - e
 c - f
 d - f
 e - g
+f - g
 step: Départ : $s$ est gris, $d[s] = 0$. File : ($s$). Le nombre à côté d'un sommet est $d$.
 seen s
 note s 0
@@ -95,11 +96,12 @@ seen g
 note g 3
 step: On défile $f$, puis $g$ : rien de nouveau. La file est vide. On remonte les pères depuis $g$ : $s \to b \to e \to g$, longueur 3.
 done f g
+dim f-g
 good s-b b-e e-g
 ```
 
 
-**Usages du BFS :** plus courts chemins quand les arcs n'ont pas de coût, composantes connexes (relancer le BFS depuis chaque sommet blanc : nombre de relances = nombre de composantes), tester si un graphe est biparti.
+**Usages du BFS :** plus courts chemins quand les arcs n'ont pas de coût, composantes connexes (relancer le BFS depuis chaque sommet blanc : nombre de relances = nombre de composantes), tester si un graphe est biparti. L'examen demande le BFS « et son application », donc chaque usage a ses exemples résolus dans la leçon suivante, Applications du BFS.
 
 <details><summary>Vérifie-toi : pourquoi d est-il déjà gris quand on défile b ?</summary>
 
@@ -226,6 +228,52 @@ note a 1/12
 
 **Types d'arcs pendant un DFS :** arc d'arborescence (vers un sommet blanc), **arc retour** (vers un sommet **gris**, un ancêtre), arc avant ou transverse (vers un sommet noir, comme $b \to d$).
 
+### La question basique de DFS à l'examen
+
+L'examen annonce « une question basique sur le parcours en profondeur ». Attends-toi à ceci : dérouler le DFS depuis un sommet donné, écrire $dec$ et $fin$, donner l'arborescence DFS (les pères), et peut-être dire s'il y a un circuit. Le cours écrit le déroulement avec la **pile d'appels** : les sommets entrés et pas encore finis.
+
+| $t$ | Ce qui se passe | Pile d'appels après |
+| --- | --- | --- |
+| 1 | On visite $a$ : $dec[a] = 1$ | $a$ |
+| 2 | $b$ est le premier successeur blanc de $a$ : $dec[b] = 2$ | $a, b$ |
+| 3 | On visite $c$ : $dec[c] = 3$ | $a, b, c$ |
+| | $c \to a$ : $a$ est gris, arc arrière | $a, b, c$ |
+| 4 | On visite $e$ : $dec[e] = 4$ | $a, b, c, e$ |
+| 5 | On visite $f$ : $dec[f] = 5$ | $a, b, c, e, f$ |
+| 6 | On visite $d$ : $dec[d] = 6$ | $a, b, c, e, f, d$ |
+| | $d \to e$ : $e$ est gris, arc arrière | $a, b, c, e, f, d$ |
+| 7 | $d$ n'a plus rien : $fin[d] = 7$ | $a, b, c, e, f$ |
+| 8 | $fin[f] = 8$ | $a, b, c, e$ |
+| 9 | $fin[e] = 9$ | $a, b, c$ |
+| 10 | $fin[c] = 10$ | $a, b$ |
+| | $b \to d$ : $d$ est noir, arc avant | $a, b$ |
+| 11 | $fin[b] = 11$ | $a$ |
+| 12 | $fin[a] = 12$ | $\emptyset$ |
+
+Le cours résume ensuite tout dans un tableau, avec la couleur à la fin (N pour noir).
+
+| Sommet | $a$ | $b$ | $c$ | $d$ | $e$ | $f$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $\pi$ | nil | $a$ | $b$ | $f$ | $c$ | $e$ |
+| $dec$ | 1 | 2 | 3 | 6 | 4 | 5 |
+| $fin$ | 12 | 11 | 10 | 7 | 9 | 8 |
+| couleur | N | N | N | N | N | N |
+
+Ce qu'il faut écrire dans une réponse de DFS basique :
+
+1. L'ordre de la visite, avec la pile d'appels, comme dans le premier tableau.
+2. Le tableau récapitulatif : $\pi$, $dec$, $fin$ pour chaque sommet. L'horloge finit à $2n$ (ici 12).
+3. L'arborescence DFS : les arcs $\pi[x] \to x$.
+4. Si on le demande : chaque arc arrière trouvé, et le circuit qu'il ferme.
+
+La détection de circuits fait partie du chapitre DFS du cours. Le tri topologique et Kosaraju (plus bas) viennent des mêmes diapos, mais ils vont au-delà d'une question basique.
+
+<details><summary>Vérifie-toi : quand t = 6, quels sommets sont gris ?</summary>
+
+Ceux de la pile d'appels : $a, b, c, e, f, d$. Un sommet est gris de son $dec$ à son $fin$, c'est-à-dire exactement pendant qu'il est dans la pile.
+
+</details>
+
 ### Application 1 : détecter un circuit
 
 Un graphe orienté a un circuit $\iff$ un DFS rencontre un **arc retour** : un arc $(x, y)$ avec $y$ gris. Ici $c \to a$ donne le circuit $a \to b \to c \to a$. Pour un graphe non orienté, un cycle existe dès qu'on rencontre un voisin gris qui n'est pas le père $\pi[x]$.
@@ -347,7 +395,7 @@ a (12), c (11), b (7).
 1. Écris les listes de voisins, dans l'ordre imposé par l'énoncé (souvent alphabétique).
 2. Tableau à trois colonnes : sommet pris en tête de file, sommets découverts avec leur $d$, file après.
 3. Ne découvre que des sommets blancs. Note le père de chaque nouveau sommet.
-4. Réponds avec $d$ et $\pi$ pour chaque sommet, et un chemin relu par les pères si on le demande.
+4. Réponds avec le tableau récapitulatif du cours : une colonne par sommet, lignes $d$ et $\pi$. Ajoute un chemin relu par les pères si on le demande.
 
 ### Méthode pour l'examen : DFS, circuit et ordre topologique
 

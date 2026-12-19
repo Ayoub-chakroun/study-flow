@@ -369,6 +369,13 @@ const fr: Record<string, string> = {
   'Not read yet': 'Pas encore lue',
   "This year's course": 'Le cours de cette année',
   "From last year's course": "Du cours de l'an dernier",
+  'What the exam covers': "Ce que couvre l'examen",
+  'Announced in class, {date}': 'Annoncé en classe, le {date}',
+  'On the exam': "À l'examen",
+  'Also useful': 'Utile aussi',
+  'Not in the announced list, but the exam problems build on these.': "Pas dans la liste annoncée, mais les exercices de l'examen s'appuient dessus.",
+  'Not on this exam': 'Pas à cet examen',
+  'Left out of this exam. Keep them for later.': 'Pas au programme de cet examen. Garde-les pour plus tard.',
   'Another teacher taught these last year. Read them as background and for the past exams.': "Un autre enseignant les a faites l'an dernier. Lis-les comme base et pour les anciens examens.",
   Practice: 'Exercices',
   // Sources

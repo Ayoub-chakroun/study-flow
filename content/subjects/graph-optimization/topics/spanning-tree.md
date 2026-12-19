@@ -9,6 +9,8 @@ prereqs: [graph-basics]
 
 ## Learn
 
+**Not on the January 2027 exam.** The list announced in class on 19 December leaves out trees and Kruskal. Keep this lesson for later, or skip it until the exam is over.
+
 You must link every site of a network, and each possible link has a cost. The cheapest way never contains a cycle, so the answer is a tree. This lesson defines trees, then finds the cheapest spanning tree with two algorithms, Kruskal and Prim.
 
 The course plan puts this in Part II, chapter 2 ("arbres, Kruskal"). The slides of that chapter were not among the course files used for this app. So the lesson follows the standard versions of both algorithms: check the details with your class notes.
@@ -158,6 +160,8 @@ When C joins the tree, B is already in it. B-C then has both ends inside the tre
 Kruskal adds the cheapest edges that close no cycle, and Prim grows one tree by its cheapest leaving edge, until $n - 1$ edges link the $n$ vertices.
 
 ## Learn (beginner)
+
+**Not on the January 2027 exam.** The list announced in class on 19 December leaves out trees and Kruskal. Keep this lesson for later, or skip it until the exam is over.
 
 ### What you will be able to do
 
