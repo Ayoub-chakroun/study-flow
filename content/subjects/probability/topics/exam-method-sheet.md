@@ -34,7 +34,7 @@ This is the one page to read the night before and the morning of the exam. Each 
 | Independence (density) | Domain not a rectangle: no, show one point. Rectangle: $f = f_X f_Y$? |
 | Covariance | $E(XY) - E(X)E(Y)$; $V(X \pm Y) = V(X) + V(Y) \pm 2\operatorname{Cov}$. |
 | Density of $X + Y$ (independent) | $\int f_X(x) f_Y(s - x)\,dx$, bounds where both $\ne 0$. |
-| Law of $(U, V) = \varphi(X, Y)$ | Solve for $x, y$; $|J|$; $f_{U,V} = f_{X,Y} \cdot |J|$; rewrite the domain. |
+| Law of $(U, V) = \varphi(X, Y)$ | Solve for $x, y$; $\lvert J \rvert$; $f_{U,V} = f_{X,Y} \cdot \lvert J \rvert$; rewrite the domain. |
 | $E(\bar X_n)$, $V(\bar X_n)$ | $E(X)$ and $\frac{V(X)}{n}$. |
 | Unbiased estimator | $E(T) = a\theta \Rightarrow \frac{T}{a}$. Risk $= V + b^2$. |
 | MLE | $L = \prod f(x_i)$, $\ell = \ln L$, $\ell' = 0$, $\ell'' < 0$. Support $[0,\theta]$: $\max X_i$. |
@@ -118,7 +118,7 @@ Before any computation, write three things:
 4. **Normal law**: subtract $m$, divide by $\sigma$, read $\Phi$.
 5. **MLE**: product, log, derivative, zero.
 
-<details><summary>Try it: $X \sim \mathcal{N}(13, 9)$. What is the first line for $P(X > 15)$?</summary>
+<details><summary>Try it: X ~ N(13, 9). What is the first line for P(X > 15)?</summary>
 
 $P(X > 15) = P\left(\frac{X - 13}{3} > \frac{15 - 13}{3}\right) = 1 - \Phi(0.67)$. Here $\sigma = \sqrt 9 = 3$.
 
@@ -132,7 +132,7 @@ $P(X > 15) = P\left(\frac{X - 13}{3} > \frac{15 - 13}{3}\right) = 1 - \Phi(0.67)
 
 **Backwards** (chance given, $z$ wanted): look for the chance inside the table, then read its row and column. $\Phi(z) = 0.9834$ is at row 2.1, column 0.03: $z = 2.13$. If the chance is below 0.5, $z$ is negative: look for $1 - $ chance, then put a minus.
 
-<details><summary>Try it: find u with $\Phi(u) = 0.334$ (Série 3, exercise 6).</summary>
+<details><summary>Try it: find u with Φ(u) = 0.334 (Série 3, exercise 6).</summary>
 
 $0.334 < 0.5$, so $u < 0$. Look for $1 - 0.334 = 0.666$: it is at $z = 0.43$ ($\Phi(0.43) = 0.6664$). So $u \approx -0.43$.
 
@@ -146,7 +146,7 @@ $0.334 < 0.5$, so $u < 0$. Look for $1 - 0.334 = 0.666$: it is at $z = 0.43$ ($\
 4. Dividing by $\sigma^2$ instead of $\sigma$ when standardising.
 5. Saying "independent" because the covariance is 0.
 
-<details><summary>Try it: what is wrong with "$V(X - Y) = 1 - 4 = -3$"?</summary>
+<details><summary>Try it: what is wrong with "V(X − Y) = 1 − 4 = −3"?</summary>
 
 A variance is never negative. For independent variables $V(X - Y) = V(X) + V(Y) = 5$. The $-3$ is $\operatorname{Cov}(X+Y, X-Y)$, a different question.
 

@@ -143,6 +143,19 @@ Transforme chaque borne en $z = \frac{t - m}{\sigma}$, lis $\Phi(z)$ dans la tab
 - Trouver la loi d'une somme de deux grandeurs normales indépendantes.
 - Combiner deux événements indépendants : « les deux » et « au moins un ».
 
+### Étape 0 : les maths qu'il te faut ici
+
+- $\sigma$ est la racine du deuxième nombre : $\mathcal{N}(13, 9)$ a $\sigma = \sqrt 9 = 3$.
+- Pour centrer-réduire, on enlève la moyenne puis on divise par $\sigma$ : $z = \frac{t - m}{\sigma}$.
+- Arrondis $z$ à deux décimales avant de lire la table : $\frac{2}{3} = 0.666\ldots \approx 0.67$.
+- Deux équations, deux inconnues : soustrais l'une de l'autre pour faire disparaître $m$.
+
+<details><summary>Essaie : résous 3 − m = 0.13σ et 7 − m = 2.13σ.</summary>
+
+On soustrait la première de la deuxième : $4 = 2\sigma$, donc $\sigma = 2$. Puis $m = 3 - 0.13 \times 2 = 2.74$.
+
+</details>
+
 ### Étape 1 : la cloche
 
 Mesure la durée du même trajet en bus chaque jour pendant un an. La plupart des jours, il prend environ 13 minutes. Certains jours 11 ou 15. Très rarement 5 ou 21. Dessine combien de fois chaque durée apparaît et tu obtiens une **cloche**.
@@ -270,6 +283,20 @@ Les deux à l'heure : $0.8 \times 0.8 = 0.64$. Au moins un en retard : $1 - 0.64
 1. Traduis la phrase en $P(X \le t) = \alpha$. Si elle dit $P(X > t) = \alpha$, utilise $1 - \alpha$.
 2. Lis $z = \Phi^{-1}(\alpha)$ dans la deuxième table. Si $\alpha < 0.5$, $z$ est négatif.
 3. Écris $\frac{t - m}{\sigma} = z$ et résous pour l'inconnue $t$, $m$ ou $\sigma$.
+
+### Méthode pour l'examen : lire la table de $\mathcal{N}(0, 1)$
+
+1. **Dans le sens direct** ($z$ donné) : la ligne donne les unités et la première décimale, la colonne la deuxième décimale. $\Phi(1.62)$ : ligne 1,6, colonne 0,02, on lit 0,9474.
+2. **$z$ négatif** : $\Phi(-z) = 1 - \Phi(z)$. Donc $P(X \ge -0.52) = \Phi(0.52) = 0.6985$.
+3. **Entre deux bornes** : $P(-a < X < a) = 2\Phi(a) - 1$. Donc $P(-1 < X < 1) = 2 \times 0.8413 - 1 = 0.6826$.
+4. **Dans le sens inverse** (probabilité donnée) : cherche la probabilité dans la table, lis ligne + colonne. Sous 0,5, cherche $1 -$ la probabilité et mets un moins : $\Phi(u) = 0.334$ donne $u \approx -0.43$.
+
+### Méthode pour l'examen : trouver $m$ et $\sigma$ à partir de deux probabilités
+
+1. Écris chaque phrase sous la forme $\Phi(\text{quelque chose}) = $ un nombre au-dessus de 0,5 si possible : $P(X \ge 7) = 0.0166$ devient $\Phi\left(\frac{7 - m}{\sigma}\right) = 0.9834$.
+2. Lis chaque $z$ à l'envers dans la table : 0,5517 donne 0,13 ; 0,9834 donne 2,13.
+3. Écris $\frac{a - m}{\sigma} = z_1$ et $\frac{b - m}{\sigma} = z_2$, puis multiplie par $\sigma$.
+4. Soustrais pour avoir $\sigma$, puis remplace pour avoir $m$ (Série 3, exercice 7 : $\sigma = 2$, $m = 2.74$).
 
 ### Méthode pour l'examen : deux grandeurs indépendantes
 

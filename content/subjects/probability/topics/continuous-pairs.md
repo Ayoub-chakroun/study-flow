@@ -28,7 +28,10 @@ When $f$ is a constant $c$ on a region $\Delta$ and 0 outside, the pair is unifo
 You get the density of $X$ alone by integrating out $y$, and the other way round:
 
 $$
-f_X(x) = \int_{\mathbb{R}} f_{X,Y}(x,y)\,dy, \qquad f_Y(y) = \int_{\mathbb{R}} f_{X,Y}(x,y)\,dx.
+\begin{aligned}
+f_X(x) &= \int_{\mathbb{R}} f_{X,Y}(x,y)\,dy \\
+f_Y(y) &= \int_{\mathbb{R}} f_{X,Y}(x,y)\,dx.
+\end{aligned}
 $$
 
 Take $f_{X,Y} = 2$ on the triangle $0 \le y \le x \le 1$ (Série 4, exercise 0.4). For $x \in [0, 1]$, $f_X(x) = \int_0^x 2\,dy = 2x$. For $y \in [0,1]$, $f_Y(y) = \int_y^1 2\,dx = 2(1 - y)$.
@@ -54,7 +57,7 @@ Independent variables have covariance 0. The reverse is false: Série 4, exercis
 
 The rules of the discrete case still hold: $V(X \pm Y) = V(X) + V(Y) \pm 2\operatorname{Cov}(X, Y)$, and $\operatorname{Cov}(X+Y, X-Y) = V(X) - V(Y)$.
 
-<details><summary>Check yourself: $f_{X,Y}(x,y) = xy$ on $[0,1] \times [0,2]$. Are X and Y independent?</summary>
+<details><summary>Check yourself: f(x, y) = xy on [0, 1] × [0, 2]. Are X and Y independent?</summary>
 
 Yes. The domain is a rectangle and $xy = (2x) \cdot \frac{y}{2}$, which are the marginals $f_X$ and $f_Y$.
 
@@ -71,7 +74,11 @@ $$
 Keep only the $x$ where both factors are non-zero. For two independent $\mathcal{E}(\lambda)$: $x > 0$ and $s - x > 0$, so $0 < x < s$, and
 
 $$
-f_S(s) = \int_0^s \lambda e^{-\lambda x}\,\lambda e^{-\lambda(s-x)}\,dx = \lambda^2 e^{-\lambda s} \int_0^s dx = \lambda^2\,s\,e^{-\lambda s}, \quad s > 0.
+\begin{aligned}
+f_S(s) &= \int_0^s \lambda e^{-\lambda x}\,\lambda e^{-\lambda(s-x)}\,dx \\
+&= \lambda^2 e^{-\lambda s} \int_0^s dx \\
+&= \lambda^2\,s\,e^{-\lambda s}, \quad s > 0.
+\end{aligned}
 $$
 
 ### Transforming a pair
@@ -129,7 +136,7 @@ Volumes give chances and integrating out one variable gives a marginal. A produc
 - In $\int_0^x 2\,dy$, the variable is $y$. The $x$ is a fixed number, so the answer is $2x$.
 - A double integral is two single integrals, inside first (see **The maths you need first**, Step 11).
 
-<details><summary>Try it: compute $\int_y^1 2\,dx$.</summary>
+<details><summary>Try it: compute ∫ᵧ¹ 2 dx.</summary>
 
 The variable is $x$; $y$ is a fixed number. $[2x]_y^1 = 2 - 2y = 2(1-y)$.
 
@@ -143,7 +150,7 @@ For one variable, chances were **areas** under a curve. For a point, the density
 
 When $f$ is a constant $c$ on a region and 0 outside, the volume is $c \times$ area. So $c = \frac{1}{\text{area}}$. The point is equally likely anywhere in the region: it is **uniform** there.
 
-<details><summary>Try it: $f = c$ on the square $[0, 1] \times [0, 1]$. What is $c$?</summary>
+<details><summary>Try it: f = c on the square [0, 1] × [0, 1]. What is c?</summary>
 
 The area is 1, so $c = 1$.
 
@@ -164,7 +171,7 @@ Recipe "find $c$ so the joint density integrates to 1":
 3. Outside integral: $\int_0^1 2kx\,dx = 2k\left[\frac{x^2}{2}\right]_0^1 = 2k \cdot \frac{1}{2} = k$.
 4. Set $k = 1$.
 
-<details><summary>Try it: Série 4, exercise 0.4. $f = c$ on the triangle $0 \le y \le x \le 1$. What is c?</summary>
+<details><summary>Try it: Série 4, exercise 0.4. f = c on the triangle 0 ≤ y ≤ x ≤ 1. What is c?</summary>
 
 The triangle has corners $(0,0)$, $(1,0)$, $(1,1)$. Its area is $\frac{1 \times 1}{2} = \frac{1}{2}$. So $c = 2$.
 
@@ -189,7 +196,7 @@ Recipe "marginal from a joint density":
 5. Do the same for $f_Y$ with a horizontal line.
 
 <figure class="fig">
-<svg viewBox="0 0 240 200" role="img" aria-label="Triangle 0 ≤ y ≤ x ≤ 1 with a vertical line at a fixed x and a horizontal line at a fixed y">
+<svg viewBox="0 0 270 200" role="img" aria-label="Triangle 0 ≤ y ≤ x ≤ 1 with a vertical line at a fixed x and a horizontal line at a fixed y">
 <polygon class="f-a" points="40,170 200,170 200,10"/>
 <path class="f-line" d="M30,170 H220 M40,180 V0"/>
 <path class="f-line-r" d="M140,170 V70"/>
@@ -198,19 +205,19 @@ Recipe "marginal from a joint density":
 <text class="f-s" x="200" y="190">1</text>
 <text class="f-s" x="215" y="165">x</text>
 <text class="f-s" x="28" y="15">y</text>
-<text class="f-m f-halo" x="96" y="80">y = x</text>
-<text class="f-xs f-halo" x="140" y="190">x fixed: y from 0 to x</text>
-<text class="f-xs f-halo" x="160" y="82">y fixed: x from y to 1</text>
+<text class="f-m f-halo" x="82" y="72">y = x</text>
+<text class="f-xs f-halo" x="140" y="190">x fixed</text>
+<text class="f-xs f-l" x="206" y="94">y fixed</text>
 </svg>
 </figure>
-<p class="caption">The full line gives the bounds of y for f_X; the dashed line gives the bounds of x for f_Y.</p>
+<p class="caption">Full line, x fixed: y goes from 0 to x (for f_X). Dashed line, y fixed: x goes from y to 1 (for f_Y).</p>
 
 **Série 4, exercise 0.4**, with $c = 2$:
 
 - For $x \in [0, 1]$: the vertical line goes from $y = 0$ to $y = x$. So $f_X(x) = \int_0^x 2\,dy = [2y]_0^x = 2x$.
 - For $y \in [0, 1]$: the horizontal line goes from $x = y$ to $x = 1$. So $f_Y(y) = \int_y^1 2\,dx = [2x]_y^1 = 2 - 2y$.
 
-<details><summary>Try it: Série 4, exercise 0.5. Find $f_X$ and $f_Y$ for $f = xy$ on $[0,1] \times [0,2]$.</summary>
+<details><summary>Try it: Série 4, exercise 0.5. Find f_X and f_Y for f = xy on [0, 1] × [0, 2].</summary>
 
 $f_X(x) = \int_0^2 xy\,dy = x \cdot 2 = 2x$ on $[0,1]$. $f_Y(y) = \int_0^1 xy\,dx = y \cdot \frac{1}{2} = \frac{y}{2}$ on $[0, 2]$.
 
@@ -239,7 +246,7 @@ Recipe "probability of an event on $(X, Y)$":
 <text class="f-s" x="215" y="165">x</text>
 <text class="f-s" x="28" y="15">y</text>
 <text class="f-xs f-halo" x="98" y="40">x + y = 1</text>
-<text class="f-xs f-halo" x="120" y="150">x + y ≤ 1</text>
+<text class="f-xs f-yt" x="120" y="152">x + y ≤ 1</text>
 </svg>
 </figure>
 <p class="caption">The yellow part is where x + y ≤ 1 inside the triangle.</p>
@@ -248,7 +255,7 @@ Its area: base 1, height $\frac{1}{2}$, so $\frac{1 \times 1/2}{2} = \frac{1}{4}
 
 The same with integrals: $y$ from 0 to $\frac{1}{2}$, $x$ from $y$ to $1 - y$. Then $\int_0^{1/2} 2\big((1-y) - y\big)\,dy = \int_0^{1/2} (2 - 4y)\,dy = \left[2y - 2y^2\right]_0^{1/2} = 1 - \frac{1}{2} = \frac{1}{2}$.
 
-<details><summary>Try it: compute $P(X \le \frac{1}{2})$ in exercise 0.4.</summary>
+<details><summary>Try it: compute P(X ≤ 1/2) in exercise 0.4.</summary>
 
 It is about $X$ alone: $\int_0^{1/2} 2x\,dx = [x^2]_0^{1/2} = \frac{1}{4}$.
 
@@ -286,7 +293,7 @@ $E(XY)$ is a double integral of $xy$ times the density. Then $\operatorname{Cov}
 
 That fits: they are independent, so the covariance must be 0.
 
-<details><summary>Try it: in Série 4, exercise 0.6, $V(X) = 1$ and $V(Y) = 4$ with X, Y independent. What is $\operatorname{Cov}(X+Y, X-Y)$?</summary>
+<details><summary>Try it: in Série 4, exercise 0.6, V(X) = 1 and V(Y) = 4 with X, Y independent. What is Cov(X+Y, X−Y)?</summary>
 
 Expand like a product: $\operatorname{Cov}(X,X) - \operatorname{Cov}(X,Y) + \operatorname{Cov}(Y,X) - \operatorname{Cov}(Y,Y) = V(X) - V(Y) = 1 - 4 = -3$.
 
@@ -316,7 +323,7 @@ Recipe "density of $X + Y$":
 
 Then $E(X + Y) = \frac{1}{\lambda} + \frac{1}{\lambda} = \frac{2}{\lambda}$, and by independence $V(X+Y) = \frac{1}{\lambda^2} + \frac{1}{\lambda^2} = \frac{2}{\lambda^2}$.
 
-<details><summary>Try it: check that $\lambda^2 s e^{-\lambda s}$ integrates to 1.</summary>
+<details><summary>Try it: check that λ² s e^(−λs) integrates to 1.</summary>
 
 Substitute $t = \lambda s$, $ds = \frac{dt}{\lambda}$: $\int_0^\infty \lambda^2 \frac{t}{\lambda} e^{-t}\frac{dt}{\lambda} = \int_0^\infty t e^{-t}\,dt = 1! = 1$.
 
@@ -345,10 +352,10 @@ Recipe "law of $(U, V)$" (the Jacobian method):
 <text class="f-s" x="250" y="95">u</text>
 <text class="f-s" x="40" y="14">v</text>
 <text class="f-xs f-halo" x="120" y="105">density 1/2</text>
-<text class="f-xs f-halo" x="78" y="160">u fixed: v from −u to u</text>
+<text class="f-xs f-halo" x="58" y="166">u fixed</text>
 </svg>
 </figure>
-<p class="caption">(U, V) is uniform on this tilted square. Its area is 2, so the density is 1/2.</p>
+<p class="caption">(U, V) is uniform on this tilted square. Its area is 2, so the density is 1/2. On the dashed line (u fixed), v goes from −u to u.</p>
 
 Check with areas: the tilted square has diagonals of length 2, so its area is $\frac{2 \times 2}{2} = 2$, and a uniform density on it is $\frac{1}{2}$. Same answer.
 
@@ -360,7 +367,7 @@ Marginals:
 
 Independent? No: the domain is not a rectangle. At $(u, v) = (0.1, 0.9)$, $f_{U,V} = 0$ but $f_U(0.1) f_V(0.9) = 0.1 \times 0.1 = 0.01$. Yet $\operatorname{Cov}(U, V) = V(X) - V(Y) = 0$: another case of zero covariance without independence.
 
-<details><summary>Try it: what is $P(U \le \frac{1}{2})$?</summary>
+<details><summary>Try it: what is P(U ≤ 1/2)?</summary>
 
 $\int_0^{1/2} u\,du = \left[\frac{u^2}{2}\right]_0^{1/2} = \frac{1}{8}$.
 

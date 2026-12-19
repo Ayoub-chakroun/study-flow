@@ -40,8 +40,10 @@ The mean stays, the variance shrinks like $\frac{1}{n}$.
 The **likelihood** is the chance (or density) of the observed data, seen as a function of the parameter:
 
 $$
-L(\theta) = \prod_{i=1}^n f_\theta(x_i) \quad \text{(or } \prod P_\theta(X = x_i) \text{ for a discrete law).}
+L(\theta) = \prod_{i=1}^n f_\theta(x_i)
 $$
+
+For a discrete law, use $\prod P_\theta(X = x_i)$ instead.
 
 The MLE $\hat\theta_n$ is the $\theta$ that makes $L$ largest. Two cases:
 
@@ -53,7 +55,11 @@ The MLE $\hat\theta_n$ is the $\theta$ that makes $L$ largest. Two cases:
 For $M = \max(X_1, \dots, X_n)$ of an i.i.d. sample with distribution function $F$:
 
 $$
-P(M \le t) = P(X_1 \le t, \dots, X_n \le t) = F(t)^n, \qquad f_M(t) = n\,F(t)^{n-1} f(t).
+\begin{aligned}
+P(M \le t) &= P(X_1 \le t, \dots, X_n \le t) \\
+&= F(t)^n \\
+f_M(t) &= n\,F(t)^{n-1} f(t).
+\end{aligned}
 $$
 
 ### Worked example: Série 5, exercise 0.2 (Bernoulli)
@@ -77,7 +83,7 @@ $$
 ### Common mistakes
 
 - **Forgetting that an estimator is random.** $E(\bar X_n)$ is a number; $\bar X_n$ is not.
-- **Dividing the variance by $n$ only once too few.** $V(\bar X_n) = \frac{V(X)}{n}$, not $\frac{V(X)}{n^2}$ and not $V(X)$.
+- **Dividing the variance by the wrong power of $n$.** $V(\bar X_n) = \frac{V(X)}{n}$, not $\frac{V(X)}{n^2}$ and not $V(X)$.
 - **Writing $V(aT) = aV(T)$.** It is $a^2V(T)$.
 - **Solving $\ell' = 0$ when the support depends on $\theta$.** There is no solution: look at $L$ itself, the max is $\max x_i$.
 - **Forgetting the indicator in the likelihood.** $\prod \mathbb{1}_{0 < x_i \le \theta} = \mathbb{1}_{\theta \ge \max x_i}$.
@@ -105,7 +111,7 @@ An estimator is a formula of the sample, best when unbiased with a small risk $V
 - $(\ln p)' = \frac{1}{p}$ and $(\ln(1-p))' = -\frac{1}{1-p}$.
 - $\int_0^\theta x^a\,dx = \frac{\theta^{a+1}}{a+1}$, even when $a = \frac{1}{2}$ or $a = \frac{3n}{2}$.
 
-<details><summary>Try it: $V(X) = 4$. What is $V(\frac{5}{3}X)$?</summary>
+<details><summary>Try it: V(X) = 4. What is V(5X/3)?</summary>
 
 $\left(\frac{5}{3}\right)^2 \times 4 = \frac{25}{9} \times 4 = \frac{100}{9}$. The factor comes out squared.
 
@@ -121,7 +127,7 @@ Vocabulary:
 - An **estimator**: a formula that uses only the sample. $\bar X_n$ is one; $\max(X_1, \dots, X_n)$ is another.
 - An estimator is **random**: another batch of screws gives another value.
 
-<details><summary>Try it: 10 screws, 3 faulty. What does $\bar X_{10}$ give?</summary>
+<details><summary>Try it: 10 screws, 3 faulty. What does X̄₁₀ give?</summary>
 
 $\frac{3}{10} = 0.3$. That is the estimate of $p$ for this batch.
 
@@ -137,9 +143,9 @@ Recipe "$E(\bar X_n)$ and $V(\bar X_n)$":
 
 The $\frac{1}{n}$ comes out **squared** in the variance, which is why one $n$ stays.
 
-**Série 5, exercise 0.1.** We will find $E(X) = \frac{3}{5}\theta$ and $V(X) = \frac{12}{175}\theta^2$ (Step 6). So $E(\bar X_n) = \frac{3}{5}\theta$ and $V(\bar X_n) = \frac{12\theta^2}{175 n}$.
+**Série 5, exercise 0.1.** We will find $E(X) = \frac{3}{5}\theta$ and $V(X) = \frac{12}{175}\theta^2$ (Step 7). So $E(\bar X_n) = \frac{3}{5}\theta$ and $V(\bar X_n) = \frac{12\theta^2}{175 n}$.
 
-<details><summary>Try it: Série 5, exercise 0.2. $X \sim \mathcal{B}(p)$. Give $E(\bar X_n)$ and $V(\bar X_n)$.</summary>
+<details><summary>Try it: Série 5, exercise 0.2. X ~ B(p). Give E(X̄ₙ) and V(X̄ₙ).</summary>
 
 $E(X) = p$ and $V(X) = p(1-p)$. So $E(\bar X_n) = p$ and $V(\bar X_n) = \frac{p(1-p)}{n}$.
 
@@ -158,7 +164,7 @@ Recipe "make it unbiased":
 
 **Série 5, exercise 0.1, question 4.** $E(\bar X_n) = \frac{3}{5}\theta$, so $a = \frac{3}{5}$ and $T_n = \frac{5}{3}\bar X_n$ is unbiased.
 
-<details><summary>Try it: $E(T) = \frac{3n}{3n+2}\theta$. Which multiple of T is unbiased?</summary>
+<details><summary>Try it: E(T) = 3n/(3n+2) · θ. Which multiple of T is unbiased?</summary>
 
 $\frac{3n+2}{3n}T$. Its mean is $\frac{3n+2}{3n} \cdot \frac{3n}{3n+2}\theta = \theta$.
 
@@ -177,12 +183,18 @@ For an unbiased $T$, $b = 0$, so the risk is just $V(T)$.
 **Série 5, exercise 0.1.** $T_n = \frac{5}{3}\bar X_n$ is unbiased, so
 
 $$
-R(T_n) = V(T_n) = \left(\frac{5}{3}\right)^2 V(\bar X_n) = \frac{25}{9} \cdot \frac{12\theta^2}{175\,n} = \frac{300\,\theta^2}{1575\,n} = \frac{4\theta^2}{21\,n}.
+\begin{aligned}
+R(T_n) &= V(T_n) \\
+&= \left(\frac{5}{3}\right)^2 V(\bar X_n) \\
+&= \frac{25}{9} \cdot \frac{12\theta^2}{175\,n} \\
+&= \frac{300\,\theta^2}{1575\,n} \\
+&= \frac{4\theta^2}{21\,n}.
+\end{aligned}
 $$
 
 To simplify $\frac{300}{1575}$: both divide by 75, giving $\frac{4}{21}$.
 
-<details><summary>Try it: two unbiased estimators have variances $\frac{4}{21n}\theta^2$ and $\frac{4}{3n(3n+4)}\theta^2$. Which is better for n = 5?</summary>
+<details><summary>Try it: two unbiased estimators have variances 4θ²/(21n) and 4θ²/(3n(3n+4)). Which is better for n = 5?</summary>
 
 $\frac{4}{105} \approx 0.038$ against $\frac{4}{15 \times 19} = \frac{4}{285} \approx 0.014$. The second has the smaller risk: choose it.
 
@@ -207,7 +219,7 @@ Recipe "MLE in 4 steps":
 3. Differentiate in $\theta$ and solve $\ell'(\theta) = 0$.
 4. Check it is a maximum ($\ell'' < 0$, or $\ell'$ goes from $+$ to $-$). Write the answer with capital letters $X_i$.
 
-<details><summary>Try it: why can we maximise $\ln L$ instead of L?</summary>
+<details><summary>Try it: why can we maximise ln L instead of L?</summary>
 
 $\ln$ is increasing: if $L(a) > L(b)$ then $\ln L(a) > \ln L(b)$. So both reach their maximum at the same $\theta$.
 
@@ -271,7 +283,10 @@ $\max = 1.7$. Any $\theta < 1.7$ is impossible, and above 1.7 the likelihood onl
 $\max(X_1, \dots, X_n) \le t$ means **every** $X_i \le t$. By independence:
 
 $$
-F_{\hat\theta_n}(t) = F(t)^n = \left(\frac{t}{\theta}\right)^{3n/2} \text{ on } [0, \theta].
+\begin{aligned}
+F_{\hat\theta_n}(t) &= F(t)^n \\
+&= \left(\frac{t}{\theta}\right)^{3n/2} \text{ on } [0, \theta].
+\end{aligned}
 $$
 
 Differentiate (question 6): $f_{\hat\theta_n}(t) = \frac{3n}{2}\,\frac{t^{3n/2 - 1}}{\theta^{3n/2}}$ on $[0, \theta]$, and 0 elsewhere.
@@ -290,7 +305,7 @@ $E(\hat\theta_n) < \theta$: the maximum is biased low (it never exceeds $\theta$
 
 **Which one?** Both are unbiased, so compare variances: $\frac{4}{3n(3n+4)}$ against $\frac{4}{21n}$. The first is smaller exactly when $3(3n+4) > 21$, that is $3n + 4 > 7$, that is $n > 1$. So $T'_n$ wins for every $n \ge 2$ (equal at $n = 1$). Choose $T'_n$.
 
-<details><summary>Try it: why does $\max(X_i) \le t$ give a product of probabilities?</summary>
+<details><summary>Try it: why does max(Xᵢ) ≤ t give a product of probabilities?</summary>
 
 The max is below $t$ only if each $X_i$ is below $t$. These $n$ events are independent, so the chance is $P(X_1 \le t) \times \dots \times P(X_n \le t) = F(t)^n$.
 

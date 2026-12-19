@@ -40,13 +40,19 @@ Towards infinity, the bracket uses a limit: $\int_0^{+\infty} e^{-x}\,dx = \left
 ### Integration by parts
 
 $$
-\int_a^b u(x)\,v'(x)\,dx = \big[u(x)v(x)\big]_a^b - \int_a^b u'(x)\,v(x)\,dx
+\begin{aligned}
+\int_a^b u(x)\,v'(x)\,dx &= \big[u(x)v(x)\big]_a^b \\
+&\quad - \int_a^b u'(x)\,v(x)\,dx
+\end{aligned}
 $$
 
 Pick $u = $ the power of $x$ (it gets simpler when differentiated) and $v' = $ the exponential. That is how the course computes $\int_0^{+\infty} x\,e^{-\lambda x}\,dx = \frac{1}{\lambda^2}$. Repeating it gives the formula to learn:
 
 $$
-\int_0^{+\infty} t^n e^{-t}\,dt = n! \qquad (0! = 1,\ 1! = 1,\ 2! = 2,\ 3! = 6)
+\begin{aligned}
+\int_0^{+\infty} t^n e^{-t}\,dt &= n! \\
+(0! = 1,\ 1! = 1,\ 2! = 2,\ 3! = 6)
+\end{aligned}
 $$
 
 ### Change of variable
@@ -73,7 +79,7 @@ $\mathbb{1}_A(x) = 1$ if $x \in A$ and $0$ otherwise. So $f(x) = \frac{2x}{\thet
 
 $\iint_D g(x,y)\,dx\,dy$: draw $D$, choose the outer variable, read its bounds, then read the inner bounds as functions of it. For the triangle $0 \le y \le x \le 1$: $x$ goes from 0 to 1, and for a fixed $x$, $y$ goes from 0 to $x$.
 
-<details><summary>Check yourself: compute $\int_0^2 3x^2\,dx$.</summary>
+<details><summary>Check yourself: compute ∫₀² 3x² dx.</summary>
 
 $3\left[\frac{x^3}{3}\right]_0^2 = 3\left(\frac{8}{3} - 0\right) = 8$.
 
@@ -123,7 +129,7 @@ Two notations hide powers. A square root is the power one half: $\sqrt{x} = x^{1
 
 So $x \cdot \sqrt{x} = x^1 \cdot x^{1/2} = x^{3/2}$. You will meet exactly this in Série 5.
 
-<details><summary>Try it: write $\frac{\sqrt{x}}{x^2}$ as one power of x.</summary>
+<details><summary>Try it: write √x / x² as one power of x.</summary>
 
 $\frac{x^{1/2}}{x^2} = x^{1/2 - 2} = x^{-3/2}$. Subtract the counts: $\frac{1}{2} - 2 = -\frac{3}{2}$.
 
@@ -135,7 +141,7 @@ $e \approx 2.718$ is a number. $e^x$ grows very fast, and $e^{-x}$ shrinks very 
 
 $\ln$ undoes $e$: $\ln(e^a) = a$ and $e^{\ln a} = a$. It also turns a product into a sum: $\ln(ab) = \ln a + \ln b$, and $\ln(a^n) = n \ln a$. That last rule is why statisticians take the log of a likelihood.
 
-<details><summary>Try it: simplify $\frac{e^{-1}}{e^{-4}}$.</summary>
+<details><summary>Try it: simplify e⁻¹ / e⁻⁴.</summary>
 
 $e^{-1 - (-4)} = e^{3} \approx 20.1$.
 
@@ -153,7 +159,7 @@ $$
 
 The bracket is only notation. It says "put $b$ in $G$, put $a$ in $G$, subtract".
 
-<details><summary>Try it: why is the area of $g(x) = 1$ between 0 and 3 equal to 3?</summary>
+<details><summary>Try it: why is the area of g(x) = 1 between 0 and 3 equal to 3?</summary>
 
 It is a rectangle of width 3 and height 1. With the formula: a primitive of 1 is $x$, so $[x]_0^3 = 3 - 0 = 3$.
 
@@ -178,7 +184,7 @@ It also works for roots: $\int x^{1/2}\,dx \to \frac{x^{3/2}}{3/2} = \frac{2}{3}
 
 A constant in front just waits outside: $\int_0^3 c\,x^2\,dx = c \times 9 = 9c$.
 
-<details><summary>Try it: compute $\int_0^\theta \frac{2x}{\theta^2}\,dx$ (Série 3, exercise 1).</summary>
+<details><summary>Try it: compute ∫₀^θ 2x/θ² dx (Série 3, exercise 1).</summary>
 
 $\frac{2}{\theta^2}$ waits outside. A primitive of $x$ is $\frac{x^2}{2}$. So $\frac{2}{\theta^2}\left[\frac{x^2}{2}\right]_0^\theta = \frac{2}{\theta^2} \cdot \frac{\theta^2}{2} = 1$. It is a density.
 
@@ -193,12 +199,16 @@ Check it by differentiating: the derivative of $-\frac{1}{\lambda}e^{-\lambda x}
 Up to infinity you put the limit in the bracket. Since $e^{-\lambda x} \to 0$:
 
 $$
-\int_0^{+\infty} \lambda e^{-\lambda x}\,dx = \lambda\left[-\frac{1}{\lambda}e^{-\lambda x}\right]_0^{+\infty} = \lambda\left(0 - \left(-\frac{1}{\lambda}\right)\right) = 1.
+\begin{aligned}
+\int_0^{+\infty} \lambda e^{-\lambda x}\,dx &= \lambda\left[-\frac{1}{\lambda}e^{-\lambda x}\right]_0^{+\infty} \\
+&= \lambda\left(0 - \left(-\frac{1}{\lambda}\right)\right) \\
+&= 1.
+\end{aligned}
 $$
 
 That is why the exponential law is a density.
 
-<details><summary>Try it: compute $\int_0^2 e^{-x}\,dx$.</summary>
+<details><summary>Try it: compute ∫₀² e⁻ˣ dx.</summary>
 
 $\left[-e^{-x}\right]_0^2 = -e^{-2} - (-e^{0}) = 1 - e^{-2} \approx 0.8647$. That is $P(X \le 2)$ for $X \sim \mathcal{E}(1)$ (Série 3, exercise 10).
 
@@ -230,7 +240,7 @@ Example: $\int_0^{+\infty} t\,e^{-t}\,dt$.
 
 Doing this again and again gives a shortcut you may quote: $\int_0^{+\infty} t^n e^{-t}\,dt = n!$. So $\int_0^\infty t^2 e^{-t}dt = 2$ and $\int_0^\infty t^3 e^{-t}dt = 6$.
 
-<details><summary>Try it: with the shortcut, compute $\int_0^{+\infty} t^2 e^{-t}\,dt$ and $\int_0^{+\infty} t^3 e^{-t}\,dt$.</summary>
+<details><summary>Try it: with the shortcut, compute ∫₀^∞ t² e⁻ᵗ dt and ∫₀^∞ t³ e⁻ᵗ dt.</summary>
 
 $2! = 2$ and $3! = 3 \times 2 \times 1 = 6$. These are $E(Y)$ and $E(Y^2)$ in Série 3, exercise 2.
 
@@ -246,7 +256,7 @@ You differentiate in two places: to go from $F$ to the density ($f = F'$), and t
 
 A maximum is where the derivative is 0, positive before and negative after.
 
-<details><summary>Try it: differentiate $\ell(p) = 3\ln p + 7\ln(1-p)$ and find where it is 0.</summary>
+<details><summary>Try it: differentiate ℓ(p) = 3 ln p + 7 ln(1 − p) and find where it is 0.</summary>
 
 $\ell'(p) = \frac{3}{p} - \frac{7}{1-p}$ (chain rule: the inside $1 - p$ has derivative $-1$). It is 0 when $3(1-p) = 7p$, so $p = \frac{3}{10}$.
 
@@ -262,7 +272,7 @@ Sometimes you rename the variable to get a known integral. The normal law always
 
 You need this to see why $\frac{X - m}{\sigma}$ follows $\mathcal{N}(0, 1)$. In exams you mostly just use the result.
 
-<details><summary>Try it: with $y = \frac{x-13}{3}$, which y matches x = 15?</summary>
+<details><summary>Try it: with y = (x − 13)/3, which y matches x = 15?</summary>
 
 $y = \frac{15 - 13}{3} = \frac{2}{3} \approx 0.67$. That is the number you look up in the table for the director of Série 3, exercise 8.
 
@@ -274,7 +284,7 @@ $\mathbb{1}_A(x)$ is a switch: it is 1 when $x$ is in $A$, and 0 otherwise. The 
 
 Read it as: "$c\,t\,e^{-t}$ when $t > 0$, and 0 when $t \le 0$". Then you only integrate from 0 to $+\infty$.
 
-<details><summary>Try it: what is $\mathbb{1}_{[0,\theta]}(x)$ for $x = 2\theta$?</summary>
+<details><summary>Try it: what is 𝟙_[0,θ](x) for x = 2θ?</summary>
 
 0, because $2\theta$ is not in $[0, \theta]$. So $f(2\theta) = 0$: $X$ never goes above $\theta$.
 
@@ -288,7 +298,7 @@ $\sum_{i=1}^n a_i$ means $a_1 + a_2 + \dots + a_n$. Three facts cover the course
 - $1 + 2 + \dots + m = \frac{m(m+1)}{2}$. Série 4, exercise 0.3 counts its points with it.
 - Geometric series: $1 + q + q^2 + \dots = \frac{1}{1-q}$ when $-1 < q < 1$.
 
-<details><summary>Try it: compute $1 + 2 + \dots + 9$.</summary>
+<details><summary>Try it: compute 1 + 2 + … + 9.</summary>
 
 $\frac{9 \times 10}{2} = 45$.
 

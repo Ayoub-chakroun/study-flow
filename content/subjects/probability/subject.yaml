@@ -5,5 +5,26 @@ kind: course            # course | language | stack
 lang: en
 semester: L2 S1
 exam_date: 2027-01-08   # official timetable, Fri 8 Jan, 10:30 to 12:00
-source: ISIMM L2 Info course (handwritten notes, TDs and past exams)
-topics: [counting-arrangements, combinations, probability-spaces, conditional-probability, discrete-random-variables, random-vectors, expectation-variance, continuous-random-variables, normal-law]
+source: ISIMM L2 Info course "Probabilités et statistiques" 2026/2027 (teacher Haifa Ben Fredj). Séries 3, 4 and 5 of this year are solved in full on the exam pages. Earlier topics follow last year's handwritten notes, TDs and past exams.
+sources:
+  - title: Last year's course photos, TDs and exams (a student's repository, not checked by the teacher)
+    url: https://github.com/aliknis/ISIMM-L2-Info-Cours/tree/main/Semestre1/Probability
+topics: [maths-toolkit, probability-spaces, conditional-probability, discrete-random-variables, random-vectors, expectation-variance, continuous-random-variables, normal-law, continuous-pairs, point-estimation, exam-method-sheet, counting-arrangements, combinations]
+# What the exam covers, from a student's message (19 Dec 2026), not from the teacher.
+exam_scope:
+  en:
+    - "Everything except counting (dénombrement)."
+    - "Continuous variables, densities and the law of g(X) (Série 3)."
+    - "The normal law and reading the table (Série 3)."
+    - "Pairs: joint and marginal laws, independence, covariance, sums and transformations (Série 4)."
+    - "Point estimation: unbiased estimators, quadratic risk, maximum likelihood (Série 5)."
+  fr:
+    - "Tout sauf le dénombrement."
+    - "Variables continues, densités et loi de g(X) (Série 3)."
+    - "La loi normale et la lecture de la table (Série 3)."
+    - "Couples : lois conjointes et marginales, indépendance, covariance, sommes et transformations (Série 4)."
+    - "Estimation ponctuelle : estimateurs sans biais, risque quadratique, maximum de vraisemblance (Série 5)."
+  note_en: "This list comes from a student's message, not from the teacher, so it may change. Start with \"The maths you need first\" if integrals feel shaky."
+  note_fr: "Cette liste vient du message d'un étudiant, pas de l'enseignante, donc elle peut changer. Commence par « Les maths qu'il te faut d'abord » si les intégrales te font peur."
+exam_focus: [maths-toolkit, probability-spaces, conditional-probability, discrete-random-variables, random-vectors, expectation-variance, continuous-random-variables, normal-law, continuous-pairs, point-estimation, exam-method-sheet]
+not_on_exam: [counting-arrangements, combinations]

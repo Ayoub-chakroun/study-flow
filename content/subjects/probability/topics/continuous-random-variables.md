@@ -218,6 +218,22 @@ Probabilities are areas under the density, and every law question goes through $
 - Find the law of the first and the last of two lifetimes.
 - Find the density of $Y = g(X)$, and turn a uniform number into an exponential one.
 
+### Step 0: the maths you need here
+
+You will integrate and differentiate in every question. If a line below looks new, open **The maths you need first** before going on.
+
+- A primitive of $x^n$ is $\frac{x^{n+1}}{n+1}$. Example: $\int_0^3 x^2\,dx = \left[\frac{x^3}{3}\right]_0^3 = \frac{27}{3} - 0 = 9$.
+- A primitive of $e^{-\lambda x}$ is $-\frac{1}{\lambda}e^{-\lambda x}$, and $e^{-\lambda x} \to 0$ at $+\infty$.
+- $\int_0^{+\infty} t^n e^{-t}\,dt = n!$, so $\int_0^\infty t e^{-t}dt = 1$, $\int_0^\infty t^2 e^{-t}dt = 2$, $\int_0^\infty t^3 e^{-t}dt = 6$.
+- $\mathbb{1}_{[0,\theta]}(x)$ is 1 on $[0, \theta]$ and 0 elsewhere: integrate only on $[0, \theta]$.
+- Chain rule: the derivative of $F(t^2)$ is $2t\,F'(t^2)$, of $F(\ln y)$ is $\frac{1}{y}F'(\ln y)$.
+
+<details><summary>Try it: compute ∫₀¹ 2x dx line by line.</summary>
+
+A primitive of $2x$ is $x^2$. Top bound: $1^2 = 1$. Bottom bound: $0^2 = 0$. Subtract: $1 - 0 = 1$.
+
+</details>
+
 ### Step 1: why "exactly 7" stops making sense
 
 How long will you wait at the doctor's? 7 minutes? 7.2? 7.2381...? Time can take infinitely many values. The chance of hitting one exact value is 0.
@@ -362,6 +378,13 @@ $X = -\frac{1}{2}\ln 0.5 = \frac{\ln 2}{2} \approx 0.347$.
 2. For $t$ in that range, write $F_Y(t) = P(g(X) \le t)$ as an event on $X$.
 3. Write it with $F_X$. For $X^2$, use both branches.
 4. Differentiate with the chain rule. Write $f_Y = 0$ outside the range.
+
+### Exam recipe: a chance "given that"
+
+1. Write the condition as $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$.
+2. Turn $A \cap B$ into one interval: "$Y < 4$ and $Y > 1$" is $1 < Y < 4$.
+3. Compute $F$ once, then $P(1 < Y < 4) = F(4) - F(1)$ and $P(Y > 1) = 1 - F(1)$.
+4. Divide. Keep the exponentials exact until the last line (Série 3, exercise 2: $1 - \frac{5}{2}e^{-3} \approx 0.8755$).
 
 ### Exam recipe: exponential lifetimes
 

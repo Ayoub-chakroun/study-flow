@@ -215,6 +215,22 @@ Les probabilités sont des aires sous la densité, et toute question de loi pass
 - Trouver la loi de la première et de la dernière de deux durées de vie.
 - Trouver la densité de $Y = g(X)$, et transformer un nombre uniforme en nombre exponentiel.
 
+### Étape 0 : les maths qu'il te faut ici
+
+Tu vas intégrer et dériver à chaque question. Si une ligne ci-dessous te paraît nouvelle, ouvre **Les maths qu'il te faut d'abord** avant de continuer.
+
+- Une primitive de $x^n$ est $\frac{x^{n+1}}{n+1}$. Exemple : $\int_0^3 x^2\,dx = \left[\frac{x^3}{3}\right]_0^3 = \frac{27}{3} - 0 = 9$.
+- Une primitive de $e^{-\lambda x}$ est $-\frac{1}{\lambda}e^{-\lambda x}$, et $e^{-\lambda x} \to 0$ en $+\infty$.
+- $\int_0^{+\infty} t^n e^{-t}\,dt = n!$, donc $\int_0^\infty t e^{-t}dt = 1$, $\int_0^\infty t^2 e^{-t}dt = 2$, $\int_0^\infty t^3 e^{-t}dt = 6$.
+- $\mathbb{1}_{[0,\theta]}(x)$ vaut 1 sur $[0, \theta]$ et 0 ailleurs : on intègre seulement sur $[0, \theta]$.
+- Dérivée composée : la dérivée de $F(t^2)$ est $2t\,F'(t^2)$, celle de $F(\ln y)$ est $\frac{1}{y}F'(\ln y)$.
+
+<details><summary>Essaie : calcule ∫₀¹ 2x dx ligne par ligne.</summary>
+
+Une primitive de $2x$ est $x^2$. Borne du haut : $1^2 = 1$. Borne du bas : $0^2 = 0$. On soustrait : $1 - 0 = 1$.
+
+</details>
+
 ### Étape 1 : pourquoi « exactement 7 » n'a plus de sens
 
 Combien de temps vas-tu attendre chez le médecin ? 7 minutes ? 7,2 ? 7,2381... ? Le temps peut prendre une infinité de valeurs. La chance de tomber sur une valeur exacte vaut 0.
@@ -359,6 +375,13 @@ $X = -\frac{1}{2}\ln 0.5 = \frac{\ln 2}{2} \approx 0.347$.
 2. Pour $t$ dans cet intervalle, écris $F_Y(t) = P(g(X) \le t)$ comme un événement sur $X$.
 3. Écris-le avec $F_X$. Pour $X^2$, utilise les deux branches.
 4. Dérive avec la règle de la composée. Écris $f_Y = 0$ en dehors de l'intervalle.
+
+### Méthode pour l'examen : une probabilité « sachant que »
+
+1. Écris la condition : $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$.
+2. Transforme $A \cap B$ en un seul intervalle : « $Y < 4$ et $Y > 1$ » donne $1 < Y < 4$.
+3. Calcule $F$ une fois, puis $P(1 < Y < 4) = F(4) - F(1)$ et $P(Y > 1) = 1 - F(1)$.
+4. Divise. Garde les exponentielles exactes jusqu'à la dernière ligne (Série 3, exercice 2 : $1 - \frac{5}{2}e^{-3} \approx 0.8755$).
 
 ### Méthode pour l'examen : durées de vie exponentielles
 
