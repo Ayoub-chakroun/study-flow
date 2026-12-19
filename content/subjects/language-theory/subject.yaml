@@ -5,7 +5,7 @@ kind: course            # course | language | stack
 lang: en
 semester: L2 S1
 exam_date: 2027-01-05   # official timetable, Tue 5 Jan, 10:30 to 12:00
-source: ISIMM L2 Info course "Théorie des Langages" 2026/2027. Chapters 1 to 5 checked against this year's slides. This year's TD series and DS are not available yet.
+source: ISIMM L2 Info course "Théorie des Langages" 2026/2027. Chapters 1 to 5 checked against this year's slides. TD 1, 2 and 3 solved from the printed sheets and the class corrections. This year's DS is not available yet.
 sources:
   - title: THL chapitre 1, les bases
     url: https://drive.google.com/file/d/1du2O7EzBJDpRGiA-6UP9eUT6GS2JWaAR/view
