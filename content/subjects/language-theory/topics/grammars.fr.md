@@ -285,6 +285,8 @@ Non. $S \to aA$ met le non-terminal à droite, et $A \to Ab$ le met à gauche. L
 
 Une règle de **type 1** (monotone) ne raccourcit jamais : $|\alpha| \le |\beta|$. Sa partie gauche peut contenir plusieurs symboles, comme $CB \to BC$. L'axiome seul peut quand même donner $\varepsilon$.
 
+Une règle $A \to \varepsilon$ sur un autre non-terminal raccourcit, donc elle casse le type 1. D'où un piège : $S \to bA$, $A \to aA \mid \varepsilon$ est de type 3 par sa forme, mais pas de type 1. Son langage $ba^*$ reste de type 1, car $S \to bA \mid b$, $A \to aA \mid a$ l'engendre sans règle $\varepsilon$. L'inclusion type 3 $\subset$ type 1 est toujours vraie pour les langages. La série de révision de l'an dernier pose exactement cette question (exercice 4 b).
+
 Une grammaire de **type 0** accepte n'importe quelle règle, tant que la partie gauche contient au moins un non-terminal. Une règle comme $AB \to A$, qui raccourcit le mot, rend la grammaire de type 0.
 
 Le langage de type 1 classique est $\{a^n b^n c^n \mid n \ge 1\}$ : une grammaire de type 2 ne peut pas égaliser trois comptes. L'exercice 5 du cours, plus bas, dérive $aabbcc$ avec une telle grammaire.
@@ -492,6 +494,12 @@ flowchart TD
 <details><summary>Essaie : de quel type est S → aSbb | ε ?</summary>
 
 Type 2. La partie gauche est une seule majuscule, ce qui convient au type 2. Mais dans $aSbb$ la majuscule est au milieu, pas à la fin, donc ce n'est pas du type 3.
+
+</details>
+
+<details><summary>Essaie : S → bA, A → aA | ε est-elle de type 1 ?</summary>
+
+Non, alors qu'elle est de type 3. Type 1 veut dire qu'aucune règle ne raccourcit, et seul l'axiome peut donner $\varepsilon$. $A \to \varepsilon$ passe de 1 symbole à 0 et $A$ n'est pas l'axiome. Son langage $ba^*$ reste de type 1 : $S \to bA \mid b$, $A \to aA \mid a$ fait les mêmes mots sans règle qui raccourcit.
 
 </details>
 
