@@ -123,6 +123,37 @@ Tes changements ne sont pas définitifs tant que tu ne les enregistres pas. D'ic
 
 Une commande LDD (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) fait un commit automatique. Dans le TP, fais `COMMIT` après l'exercice 2. Ensuite tu peux essayer les mises à jour et suppressions, puis `ROLLBACK` pour retrouver les données d'origine.
 
+### Les diapos du chapitre 3, vérifiées dans Oracle
+
+Trois exemples des diapos demandent une petite correction avant qu'Oracle les exécute :
+
+| Diapo | Tel qu'écrit | Réponse d'Oracle | Écris plutôt |
+| --- | --- | --- | --- |
+| Insérer le deuxième client | `VALUES (1, 'Nadia', 'Sousse')` | `ORA-00001: unique constraint (...) violated` | `VALUES (2, 'Nadia', 'Sousse')` : le client 1 existe déjà |
+| Copier les lignes d'une autre table | `SELECT (colonne1, colonne2, ...)` | `ORA-00907: missing right parenthesis` | `SELECT colonne1, colonne2, ...` sans parenthèses |
+| Deux tables dans un UPDATE | `UPDATE Client, Commande SET ...` | `ORA-00971: missing SET keyword` | deux commandes `UPDATE`, comme le dit la diapo |
+
+La copie depuis une autre table, écrite à la manière d'Oracle :
+
+```sql
+INSERT INTO ClientArchive (Numclient, Nom, Ville, Telephone, Solde)
+SELECT Numclient, Nom, Ville, Telephone, Solde
+FROM Client
+WHERE Ville = 'Tunis';
+```
+
+```text
+1 row created.
+```
+
+Cette forme n'a pas de `VALUES` : c'est le `SELECT` qui donne les lignes. Il doit renvoyer autant de colonnes que la liste entre parenthèses, dans le même ordre.
+
+<details><summary>Vérifie-toi : Client a 5 colonnes. Que donne `INSERT INTO Client VALUES (4, 'Tunis', '20112233', 350.5);` ?</summary>
+
+`ORA-00947: not enough values`. Sans liste de colonnes, Oracle attend une valeur pour chaque colonne, dans l'ordre de la table. Ici le nom manque.
+
+</details>
+
 ### Exemple corrigé : TP 3, exercice 4
 
 On part des données d'origine.
@@ -167,6 +198,7 @@ Seulement SMITH : 800 + 100 = 900. JAMES a maintenant 950 + 100 = 1050. Si SMITH
 - Mettre du texte ou une date sans apostrophes, ou un nombre entre apostrophes dans un calcul.
 - Oublier `COMMIT`. Les autres sessions ne voient pas les changements, et un `ROLLBACK` ou une panne les annule.
 - Supprimer une ligne parente qui a encore des enfants.
+- Mettre des parenthèses autour de la liste de colonnes du `SELECT` dans un `INSERT ... SELECT`, comme le montre la syntaxe de la diapo. Oracle refuse avec `ORA-00907`.
 
 ### En une phrase
 
@@ -483,6 +515,7 @@ Bon plan pour le TP 3 : insère toutes les données, puis `COMMIT`. Essaie les m
 5. Écris le `WHERE`. Si un numéro n'est pas donné, trouve-le avec un `SELECT` entre parenthèses.
 6. Écris les textes en majuscules, comme ils sont rangés.
 7. Avant de lancer, vérifie avec un `SELECT` qui a le même `WHERE`.
+8. Pour copier les lignes d'une autre table : `INSERT INTO t (cols) SELECT cols FROM source WHERE ...;`, sans `VALUES` et sans parenthèses après `SELECT`.
 
 ### Exercice type examen, résolu lentement
 
@@ -567,6 +600,9 @@ A: `DELETE FROM EMP WHERE SAL < 500;`
 
 Q: Tu dois supprimer des lecteurs qui ont encore des emprunts. Comment ?
 A: Supprime d'abord leurs lignes dans la table enfant (`DELETE FROM Emprunt WHERE idLect IN (SELECT ...)`), puis les lecteurs. Sinon Oracle refuse (`ORA-02292`).
+
+Q: Qu'est-ce qui ne va pas dans `INSERT INTO ClientArchive (id, nom) SELECT (id, nom) FROM Client;` ?
+A: Les parenthèses après `SELECT`. Oracle refuse avec `ORA-00907` ; écris `SELECT id, nom FROM Client`.
 
 ## Quiz
 

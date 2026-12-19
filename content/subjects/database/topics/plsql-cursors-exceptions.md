@@ -234,6 +234,8 @@ Yes. The jump to `EXCEPTION` skips `CLOSE`. Close it in the handler: `IF c_emp%I
 - Expecting an error from an `UPDATE` that matches no row. Test `SQL%NOTFOUND`.
 - Putting `WHEN OTHERS` first. It catches everything, so keep it last.
 - Thinking the code after the failing line still runs. It does not.
+- Writing the "next `FETCH`" twice at the end of a `WHILE` loop, as the posted correction of chapter 5 Exercise 3 does. Each turn then reads two rows and treats one: every second employee is skipped.
+- Waiting for `NO_DATA_FOUND` when a cursor is empty. `FETCH` raises nothing; it sets `%NOTFOUND`. `NO_DATA_FOUND` comes from `SELECT ... INTO`.
 
 ### In one sentence
 
@@ -399,6 +401,7 @@ Put `WHEN OTHERS` **last**. It catches everything, so a `WHEN` written after it 
 5. Inside the loop: the `IF` of the task, and the `UPDATE` or `PUT_LINE`.
 6. `END LOOP;`, then `CLOSE`.
 7. A `SELECT ... INTO` anywhere? Add `EXCEPTION` with `NO_DATA_FOUND` and `TOO_MANY_ROWS`.
+8. With `WHILE`: one `FETCH` before the loop, and exactly one at the end of each turn. Count them.
 
 ### Exam-style exercise, solved slowly
 
@@ -491,6 +494,12 @@ A: It handles every other error. It goes last.
 
 Q: What does `RAISE;` do in a handler?
 A: Passes the same exception to the outer block.
+
+Q: A WHILE loop over a cursor has two FETCH lines at the end of each turn. What happens?
+A: Each turn reads two rows but treats only the first: every second row is skipped.
+
+Q: Does a FETCH on an empty cursor raise NO_DATA_FOUND?
+A: No. It raises nothing and sets `%NOTFOUND` to true. Test the attribute after the `FETCH`.
 
 ## Quiz
 

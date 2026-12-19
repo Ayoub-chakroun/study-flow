@@ -152,6 +152,35 @@ Quand rien ne pointe vers la table, `CASCADE CONSTRAINTS` ne change rien. C'est 
 | `TRUNCATE TABLE t` | toutes supprimées | gardée | non |
 | `DROP TABLE t` | supprimées | supprimée | non |
 
+### Les diapos du chapitre 2, vérifiées dans Oracle
+
+Les diapos donnent les opérations sous la forme « ADD / ADD COLUMN » et « MODIFY / ALTER COLUMN ». Le deuxième mot de chaque paire vient d'autres SGBD. Oracle XE 21c les refuse :
+
+```text
+ALTER TABLE employes ADD COLUMN prime NUMBER
+ORA-00904: : invalid identifier
+
+ALTER TABLE employes ALTER COLUMN nom VARCHAR2(50)
+ORA-01735: invalid ALTER TABLE option
+```
+
+En Oracle, écris `ADD (prime NUMBER)` et `MODIFY (nom VARCHAR2(50))`, comme dans les exemples des diapos.
+
+La correction de l'exercice BookStore montre un deuxième piège. Son `CREATE TABLE` crée déjà les clés étrangères avec `REFERENCES`, donc Oracle leur donne lui-même un nom (`SYS_C...`). Les redemander sous les noms voulus par la feuille est refusé :
+
+```text
+ALTER TABLE livres ADD CONSTRAINT fk_livres_auteurs FOREIGN KEY (id_auteur) REFERENCES auteurs(id_auteur)
+ORA-02275: such a referential constraint already exists in the table
+```
+
+Quand une étape suivante demande une clé étrangère nommée, n'écris pas `REFERENCES` dans le `CREATE TABLE`. L'exercice complet est résolu dans Examens, sous « TD 2026, Exercice récapitulatif LDD ».
+
+<details><summary>Vérifie-toi : pourquoi `ALTER TABLE etudiants ADD COLUMN email VARCHAR2(100);` est-il faux en Oracle ?</summary>
+
+Oracle n'a pas de `ADD COLUMN` : il lit `COLUMN` comme le nom de la nouvelle colonne et échoue avec `ORA-00904`. Écris `ALTER TABLE etudiants ADD (email VARCHAR2(100));`.
+
+</details>
+
 ### Exemple corrigé : TP 1, exercice 3
 
 **Point de départ.** Après l'exercice 2, les quatre tables ont leurs clés et le check sur la couleur. Supposons que `DESIGNATION` et `INTITULE` soient `VARCHAR2(20)` et `LOCALISATION` `VARCHAR2(20)`. `DESC` te donne les vraies tailles.
@@ -206,6 +235,8 @@ Les machines existantes reçoivent 'VALIDE', donc le check est accepté tout de 
 - Ajouter une contrainte alors que de mauvaises lignes sont encore dans la table. Corrige d'abord les lignes.
 - Confondre `DROP TABLE` (la table disparaît) et `DELETE` (seules les lignes partent).
 - Ajouter une clé étrangère avant la clé primaire qu'elle vise. Oracle refuse avec `ORA-02270`, donc ajoute d'abord la clé primaire du parent.
+- Écrire `ADD COLUMN` ou `ALTER COLUMN`, comme dans la liste des opérations des diapos. Oracle veut `ADD (...)` et `MODIFY (...)`.
+- Ajouter une clé étrangère nommée sur une colonne qui en a déjà une grâce à `REFERENCES`. Oracle refuse avec `ORA-02275`.
 
 ### En une phrase
 
@@ -459,6 +490,7 @@ Dans EMPLOYE. P1 et EMPLOYE sont la même table.
 5. Pour une nouvelle règle, demande-toi : les lignes déjà là la respectent-elles ?
 6. Pour une suppression, demande-toi : quelque chose pointe-t-il vers ça ? Si oui, ajoute `CASCADE` ou `CASCADE CONSTRAINTS`.
 7. Pour « ajouter les clés primaires et étrangères » sur des tables qui n'en ont aucune : toutes les clés primaires d'abord, puis les clés étrangères.
+8. Utilise seulement les mots d'Oracle : `ADD (...)`, `MODIFY (...)`, `DROP COLUMN`, `RENAME COLUMN ... TO ...`, `RENAME TO`. Jamais `ADD COLUMN` ni `ALTER COLUMN`.
 
 ### Exercice type examen, résolu lentement
 
@@ -568,6 +600,12 @@ A: DROP TABLE supprime la structure et les lignes. DELETE supprime seulement des
 
 Q: Tu ajoutes des clés à des tables créées sans aucune clé. Dans quel ordre ?
 A: Toutes les clés primaires d'abord, puis les clés étrangères. Une clé étrangère a besoin d'une clé primaire à l'autre bout, sinon Oracle refuse (`ORA-02270`).
+
+Q: Que répond Oracle à `ALTER TABLE employes ADD COLUMN prime NUMBER` ?
+A: `ORA-00904: : invalid identifier`. Écris `ALTER TABLE employes ADD (prime NUMBER);`.
+
+Q: Pourquoi `ADD CONSTRAINT fk_livres_auteurs FOREIGN KEY ...` peut-il échouer avec ORA-02275 ?
+A: La colonne a déjà cette clé étrangère, créée par `REFERENCES` dans le `CREATE TABLE`. Une colonne ne peut pas recevoir deux fois la même clé étrangère.
 
 ## Quiz
 

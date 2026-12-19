@@ -235,6 +235,8 @@ Le bloc s'arrête avec `TOO_MANY_ROWS` au premier tour : le département 10 a 3 
 - Deux variables sur une seule ligne de déclaration.
 - Oublier `SET SERVEROUTPUT ON`, puis croire que le bloc n'a rien affiché.
 - Oublier le `/` après `END;`, et le bloc ne s'exécute jamais.
+- Une ligne de commentaire sans `--` devant, comme dans la correction de l'exercice 1 du chapitre 5 (`1) Insérer 10 employés...`). Oracle la lit comme du code : `PLS-00103: Encountered the symbol "1"`.
+- Une `'` simple dans un texte, comme `'Plus d'un employé'`. Le texte se termine trop tôt (`ORA-01756: quoted string not properly terminated`). Double-la : `'Plus d''un employé'`.
 
 ### En une phrase
 
@@ -455,6 +457,7 @@ END LOOP;
 6. Pour changer la table : `UPDATE`, `INSERT`, `DELETE` comme en SQL.
 7. Pour montrer un résultat : `DBMS_OUTPUT.PUT_LINE`.
 8. Vérifie : chaque `IF` a son `END IF;`, chaque `LOOP` son `END LOOP;`, chaque affectation utilise `:=`.
+9. Avant de rendre : chaque commentaire commence par `--`, et chaque `'` dans un texte s'écrit `''`.
 
 ### Exercice type examen, résolu lentement
 
@@ -542,6 +545,9 @@ A: `ELSIF`
 
 Q: Les trois types de boucle ?
 A: `FOR i IN a..b`, `WHILE condition`, et une simple `LOOP` avec `EXIT WHEN`.
+
+Q: Comment afficher le texte Plus d'un employé avec DBMS_OUTPUT.PUT_LINE ?
+A: `DBMS_OUTPUT.PUT_LINE('Plus d''un employé');` : une `'` dans un texte est doublée. Une seule donne `ORA-01756`.
 
 ## Quiz
 

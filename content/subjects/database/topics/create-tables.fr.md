@@ -114,6 +114,40 @@ WHERE  table_name = 'EMP';   -- le nom doit être en majuscules ici
 
 Dans `user_constraints`, le genre est une lettre : `P` clé primaire, `R` clé étrangère (référence), `U` unicité, `C` vérification (et `NOT NULL`, qu'Oracle range comme une vérification).
 
+### Les diapos du chapitre 2, vérifiées dans Oracle
+
+Les diapos du chapitre 2 donnent ces types : `INT`, `DECIMAL(p,s)`, `FLOAT`, `CHAR(n)`, `VARCHAR(n)`, `DATE`, `TIMESTAMP`, `BOOLEAN` et `BLOB`. Oracle XE 21c, la version des TP, les accepte tous sauf un, et les transforme en ses propres types. Exécuté avec `DESC` :
+
+| Écrit | `DESC` affiche |
+| --- | --- |
+| `INT` | `NUMBER(38)` |
+| `DECIMAL(6,2)` | `NUMBER(6,2)` |
+| `FLOAT` | `FLOAT(126)` |
+| `VARCHAR(10)` | `VARCHAR2(10)` |
+| `TIMESTAMP` | `TIMESTAMP(6)` |
+| `BOOLEAN` | refusé : `ORA-00902: invalid datatype` |
+
+Seul Oracle 23ai accepte `BOOLEAN` comme type de colonne. Pour une colonne oui/non sur XE, écris `CHAR(1)` avec `CHECK (col IN ('O', 'N'))`.
+
+L'exemple `Produit` des diapos grandit d'une règle à la fois.
+
+Les quatre règles sont `Ck1_Produit CHECK (Poids >= 0)`, `Ck2_Produit CHECK (Qte_stk >= Qte_seuil)`, `Ck3_Produit CHECK (Qte_stk between 0 and 1000)`, `Ck4_Produit CHECK (Couleur IN ('N', 'G', 'B'))`. Quatre exemples des diapos ne s'exécutent pas tels quels. Lis-les pour l'idée, mais ne les recopie pas lettre par lettre :
+
+| Diapo | Tel qu'écrit | Réponse d'Oracle | Écris plutôt |
+| --- | --- | --- | --- |
+| Clé étrangère, solution 1 | `Foreing Key (CodMag)` | `ORA-00907: missing right parenthesis` | `Foreign Key` |
+| CHECK, exemples 3 et 4 | `CHECK (Qte_stk >= Qte_seuil)),` | `ORA-00922: missing or invalid option` | une seule `)` après la condition |
+| Clé primaire multiple | colonne `Num_cde`, clé `(NumCde, NumProd)` | `ORA-00904: "NUMCDE": invalid identifier` | le même nom aux deux endroits |
+| Tout exemple copié du PDF | `‘Salim’` (guillemets typographiques) | `ORA-00911: invalid character` | `'Salim'` (apostrophes droites) |
+
+Les exercices du chapitre 2, résolus et exécutés, sont dans Examens, sous « TD 2026 Chapitre 2, LDD ».
+
+<details><summary>Vérifie-toi : tu déclares `actif BOOLEAN` dans un TP sur Oracle XE. Que se passe-t-il, et qu'écris-tu ?</summary>
+
+Oracle refuse avec `ORA-00902: invalid datatype` : XE 21c n'a pas de type de colonne BOOLEAN. Écris `actif CHAR(1) CHECK (actif IN ('O', 'N'))`.
+
+</details>
+
 ### Exemple corrigé : les tables du TP 3
 
 **Énoncé.** Crée `DEPT`, `SALGRADE` et `EMP` avec leurs clés primaires et étrangères et les bons `NULL` et `NOT NULL`.
@@ -167,6 +201,7 @@ Le `CHECK` de `SALGRADE` compare deux colonnes, c'est donc une contrainte de tab
 - Laisser une virgule avant la parenthèse fermante, ou en oublier une entre deux colonnes.
 - Donner à une clé étrangère un autre type que la clé qu'elle vise.
 - Lire `NUMBER(7,3)` comme « 7 chiffres avant la virgule ».
+- Recopier un exemple des diapos lettre par lettre. Trois ont une faute de frappe (`Foreing`, une `)` en trop, `Num_cde` contre `NumCde`), et un texte collé depuis un PDF peut apporter des guillemets typographiques. L'`*` sous l'erreur d'Oracle montre le mot qu'il n'a pas pu lire.
 
 ### En une phrase
 
@@ -399,6 +434,7 @@ ARTICLE et SERVICES d'abord (dans n'importe quel ordre), puis COMMANDE, car COMM
 5. En bas : une clé de deux colonnes, un `CHECK` sur deux colonnes, et les clés étrangères si tu préfères les mettre là.
 6. Nomme chaque règle : `pk_`, `fk_`, `uq_`, `ck_`.
 7. Compte les virgules : une entre deux éléments, aucune avant `);`.
+8. Relis tes mots-clés (`FOREIGN KEY`, `REFERENCES`, `CONSTRAINT`), vérifie que la clé utilise les noms de colonnes écrits plus haut, et compte les parenthèses de chaque `CHECK`.
 
 ### Exercice type examen, résolu lentement
 
@@ -507,6 +543,12 @@ A: En contrainte de table : `CONSTRAINT pk PRIMARY KEY (a, b)`
 
 Q: Trois choses qu'une condition CHECK peut utiliser ?
 A: Un opérateur de comparaison, `BETWEEN a AND b`, ou `IN (liste)`.
+
+Q: Quel type des diapos du chapitre 2 Oracle XE 21c refuse-t-il pour une colonne ?
+A: `BOOLEAN` (`ORA-00902: invalid datatype`). Utilise `CHAR(1)` avec un `CHECK` sur les lettres permises.
+
+Q: Qu'affiche `DESC` pour une colonne déclarée `INT` dans Oracle ?
+A: `NUMBER(38)` : Oracle transforme `INT` en son propre type nombre.
 
 ## Quiz
 

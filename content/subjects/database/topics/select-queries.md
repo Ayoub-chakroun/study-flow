@@ -238,6 +238,7 @@ Two: ALLEN (300 < 400) and TURNER (0 < 375). WARD (500 > 312.5) and MARTIN fail 
 - A column in `SELECT` that is neither grouped nor aggregated (`ORA-00979`).
 - Using a column alias in `WHERE`. Repeat the expression instead.
 - Forgetting `NULLS LAST` in a descending sort on a column with NULLs.
+- Writing `AS` before a table alias, as the chapter 3 slide does (`FROM Employe AS e`). Oracle refuses with `ORA-00933: SQL command not properly ended`. Write `FROM Employe e`; `AS` is only for column aliases.
 
 ### In one sentence
 
@@ -485,6 +486,7 @@ ANALYST 3000, MANAGER 2758.33, PRESIDENT 5000.
 5. What to **show**? Write `SELECT`, with `NVL` where a value can be empty.
 6. "Sorted", "in decreasing order"? Write `ORDER BY`, and think about `NULLS LAST`.
 7. Write them in the order `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`.
+8. A table alias has no `AS`: `FROM Employe e`. A column alias may have one: `salaire AS salaire_annuel`.
 
 ### Exam-style exercise, solved slowly
 
@@ -578,6 +580,9 @@ A: `SELECT DEPTNO, COUNT(*) FROM EMP GROUP BY DEPTNO;`
 
 Q: Table alias in Oracle?
 A: `FROM EMP e`, without AS.
+
+Q: Does Oracle accept `SELECT e.nom FROM Employe AS e`?
+A: No: `ORA-00933`. A table alias is written without `AS`: `FROM Employe e`.
 
 ## Quiz
 

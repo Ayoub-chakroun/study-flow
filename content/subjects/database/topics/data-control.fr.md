@@ -96,7 +96,7 @@ Un droit peut être limité à certaines colonnes :
 GRANT UPDATE (note) ON Inscription TO profA;
 ```
 
-profA peut changer `note` et rien d'autre dans cette table. Le `GRANT` d'Oracle accepte une liste de colonnes seulement pour `INSERT`, `UPDATE` et `REFERENCES`. Donc `GRANT SELECT (nom, niveau) ON ...`, que montrent certains livres de SQL, est refusé. En Oracle, une vue qui montre seulement ces colonnes fait ce travail.
+profA peut changer `note` et rien d'autre dans cette table. Le `GRANT` d'Oracle accepte une liste de colonnes seulement pour `INSERT`, `UPDATE` et `REFERENCES`. Donc `GRANT SELECT (nom, niveau) ON ...`, que montre une diapo du chapitre 4, est refusé avec `ORA-00969: missing ON keyword`. En Oracle, une vue qui montre seulement ces colonnes fait ce travail.
 
 Oracle n'a pas non plus de liste de colonnes dans `REVOKE`. Pour reprendre `UPDATE (note)`, reprends `UPDATE` sur toute la table : `REVOKE UPDATE ON Inscription FROM profA;`. Une liste de colonnes à cet endroit donne `ORA-01750`.
 
@@ -186,6 +186,8 @@ SELECT * FROM SYSTEM.avion;     -- marche : voir_base donne SELECT
 - Lancer un `REVOKE` en étant connecté avec l'utilisateur qui a reçu le droit.
 - Lire ORA-00942 comme « la table n'existe pas ». Souvent, l'utilisateur n'a juste aucun droit dessus.
 - Donner `ALL` quand un seul droit suffit. Donne le minimum.
+- Recopier `REVOKE UPDATE (note) ON Inscription FROM profA` depuis la correction LCD. Oracle refuse une liste de colonnes dans `REVOKE` (`ORA-01750`) ; écris `REVOKE UPDATE ON Inscription FROM profA`.
+- Écrire `GRANT SELECT (nom, salaire) ...`, comme une diapo du chapitre 4. Oracle répond `ORA-00969: missing ON keyword` ; donne plutôt une vue.
 
 ### En une phrase
 
@@ -348,6 +350,7 @@ Non. Modifier demande `UPDATE`, et le trousseau n'a que des clés `SELECT`. user
 5. Non, mais un autre droit sur cette table ? **ORA-01031**, privilèges insuffisants.
 6. Aucun droit sur cette table ? **ORA-00942**, table ou vue inexistante.
 7. Écris une phrase de justification qui cite la question où le droit a été donné ou repris.
+8. Des colonnes entre parenthèses seulement après `UPDATE`, `INSERT` ou `REFERENCES` dans un `GRANT`. Jamais après `SELECT`, et jamais dans un `REVOKE` : utilise une vue, ou retire le droit sur toute la table.
 
 ### Exercice type examen, résolu lentement
 
@@ -383,7 +386,7 @@ Non. Modifier demande `UPDATE`, et le trousseau n'a que des clés `SELECT`. user
 - Le LCD contrôle les permissions, pas les données.
 - `GRANT privilèges ON objet TO utilisateur`. Privilèges : `SELECT`, `INSERT`, `UPDATE`, `DELETE` ou `ALL`.
 - `REVOKE privilèges ON objet FROM utilisateur`.
-- Une liste de colonnes, comme `SELECT (name, salary)`, limite le droit à ces colonnes.
+- Une liste de colonnes, comme `UPDATE (note)`, limite le droit à ces colonnes. Oracle l'accepte seulement après `INSERT`, `UPDATE` et `REFERENCES`, et jamais dans `REVOKE`.
 - `WITH GRANT OPTION` permet à l'utilisateur de transmettre le droit.
 
 ## Cards
@@ -417,6 +420,12 @@ A: SELECT, INSERT, UPDATE, DELETE, ou ALL PRIVILEGES.
 
 Q: Pourquoi utiliser le LCD ?
 A: Pour sécuriser les données, limiter les erreurs, respecter les droits et gérer les rôles.
+
+Q: Comment retirer `UPDATE (note) ON Inscription` à profA en Oracle ?
+A: `REVOKE UPDATE ON Inscription FROM profA;`. Une liste de colonnes dans `REVOKE` donne `ORA-01750`.
+
+Q: Comment laisser profA voir les étudiants inscrits mais pas les notes ?
+A: Crée une vue sans `note` (`CREATE VIEW InscriptionsSansNotes AS SELECT idEtu, idCours FROM Inscription;`), accorde `SELECT` sur la vue, et retire `SELECT` sur Inscription.
 
 ## Quiz
 

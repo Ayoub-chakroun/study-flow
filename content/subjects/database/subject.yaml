@@ -5,7 +5,7 @@ kind: course            # course | language | stack
 lang: en
 semester: L2 S1
 exam_date: 2027-01-08   # official timetable, Fri 8 Jan, 08:30 to 10:00
-source: ISIMM L2 Info course "Ingénierie des bases de données", checked against the 2026/2027 TPs (Oracle XE, SQL Developer) and past exams
+source: ISIMM L2 Info course "Ingénierie des bases de données", checked against the 2026/2027 course chapters 1 to 5, their posted exercises and corrections, the TPs (Oracle XE, SQL Developer) and past exams; every SQL and PL/SQL example was run on Oracle Database XE 21c
 sources:
   - title: TP 0, prise en main d’Oracle
     url: https://drive.google.com/file/d/1-NKyZyppav6mUCkTBWqNFCkDApEdQFK6/view
@@ -19,4 +19,34 @@ sources:
     url: https://drive.google.com/file/d/1g2Ufv9xwHy6uT0FZFuP1KcBLyai8W6Mw/view
   - title: TP 5, correction
     url: https://drive.google.com/file/d/1QHy9slptocn-Eh9VhTT6cmpXdLPTID3c/view
+  - title: Cours, chapitre 1 et chapitre 2 (partie 1)
+    url: https://drive.google.com/file/d/1zcnM7caTGBNeRzrbaRE8VuQR1qlYv9Bg/view
+  - title: Cours, chapitre 2 (partie 2), LDD
+    url: https://drive.google.com/file/d/1JGFH_blSyz0W_3DPNNru1r3Jq0Nrw5sn/view
+  - title: Cours, chapitre 2 (partie 3), ALTER et DROP
+    url: https://drive.google.com/file/d/1zep0G37wusAZ72Gohd159NvT3ECJOsyV/view
+  - title: Exercice récapitulatif LDD, avec correction
+    url: https://drive.google.com/file/d/1ZTyZfXPxNltjAPhG6FWylIwHfb_yQp5V/view
+  - title: Cours, chapitre 3 (partie 1), LMD
+    url: https://drive.google.com/file/d/1ch_5BGe5E4JpdiJUa9HpR1_sMg4a0-k1/view
+  - title: Cours, chapitre 3 (partie 2), fonctions et GROUP BY
+    url: https://drive.google.com/file/d/1pzYhfIgDrZ05GeYTcWHSBTSyKm5Xgeil/view
+  - title: Cours, chapitre 4, LCD
+    url: https://drive.google.com/file/d/1BKm9YGTDjoCMzRsnnEMWAZex0rmQGXsx/view
+  - title: Exercice LCD
+    url: https://drive.google.com/file/d/1GSse2vHfZfE6W3PlpOIMeGPqd1JuYdhh/view
+  - title: Exercice LCD, correction
+    url: https://drive.google.com/file/d/14r7Tz6veKrKyTa4-AtEfOTWAwy6PUnUV/view
+  - title: Cours, chapitre 5, PL/SQL
+    url: https://drive.google.com/file/d/1qmT7oDqH7UbdpikXXw7_gJQc3wnQoS3q/view
+  - title: Correction des exercices 2 et 3 PL/SQL
+    url: https://drive.google.com/file/d/15qLjeMrdNDJoDQrjbRcDShFnz4E_KlRh/view
+  - title: TD PL/SQL de révision, avec correction
+    url: https://drive.google.com/file/d/1rH8gGX8HRPwkYcjFxi0wHGVIz7xFsnWh/view
+  - title: TP 4, énoncé
+    url: https://drive.google.com/file/d/1fbWrWgqZdTasq8gXnuCEz1hLhxIXnOqx/view
+  - title: TP 4, script des tables et données
+    url: https://drive.google.com/file/d/1CwLcrGR5aWDW2Seqem8B4cJg82frnpY6/view
+  - title: TP 5, énoncé
+    url: https://drive.google.com/file/d/1ok8VnXf9QSZrPII7I4OXz9RGGc3b8eaD/view
 topics: [databases-basics, relational-model, create-tables, alter-drop, insert-update-delete, select-queries, joins-subqueries, data-control, plsql-basics, plsql-cursors-exceptions]

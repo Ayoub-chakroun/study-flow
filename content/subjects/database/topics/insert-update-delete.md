@@ -129,6 +129,37 @@ Your changes are not final until you save them. Until then, other sessions do no
 
 A DDL command (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) commits automatically. In the TP, `COMMIT` after exercise 2. Then you can try the updates and deletes, and `ROLLBACK` to get the original data back.
 
+### The chapter 3 slides, checked in Oracle
+
+Three slide examples need a small fix before Oracle runs them:
+
+| Slide | As printed | Oracle answers | Write instead |
+| --- | --- | --- | --- |
+| Insert the second client | `VALUES (1, 'Nadia', 'Sousse')` | `ORA-00001: unique constraint (...) violated` | `VALUES (2, 'Nadia', 'Sousse')`: client 1 already exists |
+| Copy rows from another table | `SELECT (colonne1, colonne2, ...)` | `ORA-00907: missing right parenthesis` | `SELECT colonne1, colonne2, ...` with no brackets |
+| Two tables in one UPDATE | `UPDATE Client, Commande SET ...` | `ORA-00971: missing SET keyword` | two `UPDATE` commands, as the slide says |
+
+The copy from another table, written the Oracle way:
+
+```sql
+INSERT INTO ClientArchive (Numclient, Nom, Ville, Telephone, Solde)
+SELECT Numclient, Nom, Ville, Telephone, Solde
+FROM Client
+WHERE Ville = 'Tunis';
+```
+
+```text
+1 row created.
+```
+
+There is no `VALUES` in this form: the `SELECT` gives the rows. It must return as many columns as the list in brackets, in the same order.
+
+<details><summary>Check yourself: Client has 5 columns. What does `INSERT INTO Client VALUES (4, 'Tunis', '20112233', 350.5);` give?</summary>
+
+`ORA-00947: not enough values`. Without a column list, Oracle expects one value for every column, in the table's order. Here the name is missing.
+
+</details>
+
 ### Worked example: TP 3, exercise 4
 
 Start from the original data.
@@ -173,6 +204,7 @@ Only SMITH: 800 + 100 = 900. JAMES now has 950 + 100 = 1050. If SMITH was alread
 - Putting text or a date without quotes, or a number with quotes into a calculation.
 - Forgetting `COMMIT`. Other sessions do not see the changes, and a `ROLLBACK` or a crash cancels them.
 - Deleting a parent row that still has children.
+- Putting brackets around the column list of `SELECT` in an `INSERT ... SELECT`, as the slide's syntax shows. Oracle refuses with `ORA-00907`.
 
 ### In one sentence
 
@@ -489,6 +521,7 @@ Good plan for TP 3: insert all the data, then `COMMIT`. Try the updates and dele
 5. Write the `WHERE`. If a number is not given, find it with a `SELECT` in brackets.
 6. Write text values in capitals, as they are stored.
 7. Before running, check with a `SELECT` that uses the same `WHERE`.
+8. To copy rows from another table: `INSERT INTO t (cols) SELECT cols FROM source WHERE ...;`, with no `VALUES` and no brackets after `SELECT`.
 
 ### Exam-style exercise, solved slowly
 
@@ -573,6 +606,9 @@ A: `DELETE FROM EMP WHERE SAL < 500;`
 
 Q: You must delete readers who still have loans. How?
 A: Delete their rows in the child table first (`DELETE FROM Emprunt WHERE idLect IN (SELECT ...)`), then the readers. Otherwise Oracle refuses (`ORA-02292`).
+
+Q: What is wrong with `INSERT INTO ClientArchive (id, nom) SELECT (id, nom) FROM Client;`?
+A: The brackets after `SELECT`. Oracle refuses with `ORA-00907`; write `SELECT id, nom FROM Client`.
 
 ## Quiz
 

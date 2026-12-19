@@ -104,7 +104,7 @@ A right can be limited to some columns:
 GRANT UPDATE (note) ON Inscription TO profA;
 ```
 
-profA can change `note` and nothing else in that table. Oracle's `GRANT` accepts a column list only for `INSERT`, `UPDATE` and `REFERENCES`. So `GRANT SELECT (nom, niveau) ON ...`, which some SQL books show, is refused. In Oracle, a view showing only those columns does that job.
+profA can change `note` and nothing else in that table. Oracle's `GRANT` accepts a column list only for `INSERT`, `UPDATE` and `REFERENCES`. So `GRANT SELECT (nom, niveau) ON ...`, which a chapter 4 slide shows, is refused with `ORA-00969: missing ON keyword`. In Oracle, a view showing only those columns does that job.
 
 Oracle also has no column list in `REVOKE`. To take back `UPDATE (note)`, revoke `UPDATE` on the whole table: `REVOKE UPDATE ON Inscription FROM profA;`. A column list there gives `ORA-01750`.
 
@@ -194,6 +194,8 @@ SELECT * FROM SYSTEM.avion;     -- works: voir_base gives SELECT
 - Running a `REVOKE` while connected as the user who received the right.
 - Reading ORA-00942 as "the table does not exist". Often the user just has no right on it.
 - Granting `ALL` when one right is enough. Give the minimum.
+- Copying `REVOKE UPDATE (note) ON Inscription FROM profA` from the LCD correction. Oracle refuses a column list in `REVOKE` (`ORA-01750`); write `REVOKE UPDATE ON Inscription FROM profA`.
+- Writing `GRANT SELECT (nom, salaire) ...`, as a chapter 4 slide does. Oracle answers `ORA-00969: missing ON keyword`; give a view instead.
 
 ### In one sentence
 
@@ -356,6 +358,7 @@ No. Changing needs `UPDATE`, and the ring has only `SELECT` keys. user3 gets ORA
 5. No, but some other right on that table? **ORA-01031**, insufficient privileges.
 6. No right at all on that table? **ORA-00942**, table or view does not exist.
 7. Write one sentence of justification that names the question where the right was given or taken.
+8. Columns in brackets only after `UPDATE`, `INSERT` or `REFERENCES` in a `GRANT`. Never after `SELECT`, and never in a `REVOKE`: use a view, or revoke on the whole table.
 
 ### Exam-style exercise, solved slowly
 
@@ -391,7 +394,7 @@ No. Changing needs `UPDATE`, and the ring has only `SELECT` keys. user3 gets ORA
 - DCL controls permissions, not data.
 - `GRANT privileges ON object TO user`. Privileges: `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `ALL`.
 - `REVOKE privileges ON object FROM user`.
-- A column list, like `SELECT (name, salary)`, limits the right to those columns.
+- A column list, like `UPDATE (note)`, limits the right to those columns. Oracle accepts it only after `INSERT`, `UPDATE` and `REFERENCES`, and never in `REVOKE`.
 - `WITH GRANT OPTION` lets the user pass the right on.
 
 ## Cards
@@ -426,6 +429,12 @@ A: SELECT, INSERT, UPDATE, DELETE, or ALL PRIVILEGES.
 
 Q: Why use DCL?
 A: To secure data, limit mistakes, respect rights and manage roles.
+
+Q: How do you take back `UPDATE (note) ON Inscription` from profA in Oracle?
+A: `REVOKE UPDATE ON Inscription FROM profA;`. A column list in `REVOKE` gives `ORA-01750`.
+
+Q: How do you let profA see the enrolled students but not the marks?
+A: Create a view without `note` (`CREATE VIEW InscriptionsSansNotes AS SELECT idEtu, idCours FROM Inscription;`), grant `SELECT` on the view, and revoke `SELECT` on Inscription.
 
 ## Quiz
 
